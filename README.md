@@ -1,5 +1,8 @@
 # globe-cdn
 
+**Repo:** [github.com/corio-platforms/globe-cdn](https://github.com/corio-platforms/globe-cdn)
+
+
 Corio **platform shape CDN** — county GeoJSON, browse UI, edge middleware.
 
 ## Build output
@@ -61,7 +64,7 @@ Optional: use a **globe-only** MapTiler key with the allowlist above instead of 
 | Path | Role |
 | --- | --- |
 | `build/` | Static CDN artifacts (from pipeline) |
-| `_generated/edge/` | Edge middleware routing (synced on `yarn cdn` — do not edit) |
+| `_generated/edge/` | Edge middleware routing (committed snapshot — refresh via `yarn cdn` in packages/pipeline; do not edit by hand) |
 | `middleware.ts` | Edge rewrites + shape preview |
 | `vercel.json` | Headers, output directory |
 
