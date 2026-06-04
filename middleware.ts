@@ -79,11 +79,31 @@ async function fetchShapeJson(request: Request, shapePath: string): Promise<Resp
   });
 }
 
+const GLOBE_SHAPE_SRC_TAG =
+  '<script type="application/json" id="globe-shape-src"></script>';
+
+function injectShapeSrc(html: string, shapePath: string): string {
+  const filled = `<script type="application/json" id="globe-shape-src">${JSON.stringify(shapePath)}</script>`;
+  if (html.includes(GLOBE_SHAPE_SRC_TAG)) return html.replace(GLOBE_SHAPE_SRC_TAG, filled);
+  return html.replace(
+    '<script type="module" src="/_view/shape.js">',
+    `${filled}
+  <script type="module" src="/_view/shape.js">`
+  );
+}
+
 async function fetchShapeHtml(request: Request, shapePath: string): Promise<Response> {
   const viewUrl = new URL(GLOBE_CDN_VIEW_SHAPE_PATH, request.url);
   viewUrl.searchParams.set('src', shapePath);
   const htmlResponse = await fetch(viewUrl.toString());
-  return new Response(htmlResponse.body, {
+  if (!htmlResponse.ok) {
+    return new Response(htmlResponse.body, {
+      status: htmlResponse.status,
+      headers: htmlResponse.headers,
+    });
+  }
+  const html = injectShapeSrc(await htmlResponse.text(), shapePath);
+  return new Response(html, {
     status: htmlResponse.status,
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
@@ -117,7 +137,7 @@ async function fetchBrowseHtml(request: Request, browsePath: string): Promise<Re
 }
 
 export const config = {
-  matcher: ['/_view/config.json', '/((?!_next/static|_next/image|favicon.ico|/_view/).*)'],
+  matcher: ['/_view/config.json', '/_view/shape.html', '/((?!_next/static|_next/image|favicon.ico|/_view/).*)'],
 };
 
 export default async function middleware(request: Request) {
@@ -129,6 +149,14 @@ export default async function middleware(request: Request) {
 
   if (url.pathname === VIEW_CONFIG_PATH) {
     return viewConfigResponse();
+  }
+
+  if (url.pathname === GLOBE_CDN_VIEW_SHAPE_PATH) {
+    const src = url.searchParams.get('src')?.trim();
+    if (!src) {
+      return Response.redirect(new URL('/us/states/index', request.url), 302);
+    }
+    return next();
   }
 
   const routes = await loadRoutes(request);
