@@ -5,6 +5,26 @@
 
 Corio **platform shape CDN** — county GeoJSON, browse UI, edge middleware.
 
+
+## Layering
+
+This repo is the **static host only** — no geokit, no demographics logic.
+
+| Layer | Where |
+| --- | --- |
+| fieldwise | env origin + `@corio-platforms/geo/cdn/client` |
+| geo `cdn/paths` | URL schema + `createGlobeCdnClient` |
+| geo `cdn/client` | fetch indexes + zip atoms, wire geokit |
+| geokit | H3 index, local zip store, polygon/aggregate |
+| **globe-cdn (here)** | `build/` static artifacts + edge middleware |
+
+**Before fieldwise can use CDN demographics (no locker fallback):** export and deploy so `/us/indexes/*` exists on production:
+
+```bash
+cd ../packages/pipeline && yarn cdn   # or corio root: yarn cdn:export
+cd ../apps/globe-cdn && yarn deploy
+```
+
 ## Build output
 
 Static files land in `build/` (gitignored). Generate from pipeline:
