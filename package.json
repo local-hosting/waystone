@@ -1,0 +1,15 @@
+{
+  "name": "@corio-platforms/globe-cdn",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Corio platform shape CDN — Vercel host for pipeline export",
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "deploy": "vercel --prod --archive=tgz",
+    "deploy:preview": "vercel --archive=tgz"
+  },
+  "dependencies": {
+    "@vercel/functions": "^2.2.12"
+  }
+}

@@ -1,0 +1,37 @@
+/**
+ * Edge-safe Globe CDN routing helpers (no Node fs/path) for Vercel middleware.
+ * Synced from packages/pipeline/src/cdn — do not edit by hand.
+ */
+
+export {
+  buildGlobeCdnEdgeRoutes,
+  emptyGlobeCdnEdgeRoutes,
+  GLOBE_CDN_LEGACY_REWRITES,
+  matchPatternRewrite,
+  normalizeGlobeCdnPathname,
+  resolveGlobeCdnAliasPath,
+  resolveGlobeCdnIndexPath,
+  type EdgePatternRewrite,
+  type GlobeCdnEdgeRoutes,
+} from './edge-routes.js';
+export {
+  GLOBE_CDN_VIEW_BROWSE_PATH,
+  isGlobeCdnBrowsePath,
+} from './browse-view.js';
+export {
+  GLOBE_CDN_COUNTIES_ALL_PATH,
+  GLOBE_CDN_COUNTY_FIPS_RE,
+  GLOBE_CDN_SHAPE_ROUTES,
+  GLOBE_CDN_STATE_COUNTY_FIPS_RE,
+  GLOBE_CDN_VIEW_SHAPE_PATH,
+  GLOBE_CDN_ZIP_CODE_RE,
+  globeCdnViewUrl,
+  isGlobeCdnCountiesAllPath,
+  isGlobeCdnCountyShapePath,
+  isGlobeCdnShapePath,
+  isGlobeCdnZipDataPath,
+  prefersHtmlResponse,
+  resolveGlobeCdnMiddlewareRewrite,
+  resolveGlobeCdnShapeSrc,
+  type GlobeCdnMiddlewareRewrite,
+} from './shape-view.js';
