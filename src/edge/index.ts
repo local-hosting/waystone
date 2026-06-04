@@ -1,0 +1,46 @@
+/**
+ * Edge-safe Globe CDN routing helpers (no Node fs/path) for Vercel middleware.
+ */
+
+export {
+  buildGlobeCdnEdgeRoutes,
+  emptyGlobeCdnEdgeRoutes,
+  GLOBE_CDN_LEGACY_REWRITES,
+  matchPatternRewrite,
+  normalizeGlobeCdnPathname,
+  resolveGlobeCdnAliasPath,
+  resolveGlobeCdnIndexPath,
+  resolveGlobeCdnPath,
+  normalizeAliasMapKey,
+  type EdgePatternRewrite,
+  type GlobeCdnEdgeRoutes,
+} from './edge-routes.js';
+export {
+  GLOBE_CDN_VIEW_BROWSE_PATH,
+  isGlobeCdnBrowsePath,
+  resolveGlobeCdnBrowseJsonPath,
+} from './browse-view.js';
+export {
+  GLOBE_CDN_COUNTIES_ALL_PATH,
+  GLOBE_CDN_COUNTY_FIPS_RE,
+  GLOBE_CDN_SHAPE_ROUTES,
+  GLOBE_CDN_STATE_COUNTY_FIPS_RE,
+  GLOBE_CDN_VIEW_SHAPE_PATH,
+  GLOBE_CDN_ZIP_CODE_RE,
+  globeCdnViewUrl,
+  isGlobeCdnCountiesAllPath,
+  isGlobeCdnCountyShapePath,
+  isGlobeCdnShapePath,
+  isGlobeCdnZipDataPath,
+  prefersHtmlResponse,
+  resolveGlobeCdnJsonShapePath,
+  resolveGlobeCdnMiddlewareRewrite,
+  resolveGlobeCdnShapeSrc,
+  type GlobeCdnMiddlewareRewrite,
+} from './shape-view.js';
+export {
+  isGlobeCdnSingleShapePath,
+  isGlobeCdnShapeRouteKind,
+  resolveGlobeCdnShapeCanonicalPath,
+  resolveGlobeCdnStateCountyPath,
+} from './shape-routes.js';

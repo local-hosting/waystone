@@ -1,0 +1,53 @@
+{
+  "name": "@corio-platforms/cdn",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Corio platform CDN \u2014 library, client, and Vercel host",
+  "license": "UNLICENSED",
+  "type": "module",
+  "exports": {
+    "./paths": {
+      "types": "./src/paths.ts",
+      "import": "./src/paths.ts",
+      "default": "./src/paths.ts"
+    },
+    "./paths/node": {
+      "types": "./src/paths-node.ts",
+      "import": "./src/paths-node.ts",
+      "default": "./src/paths-node.ts"
+    },
+    "./client": {
+      "types": "./src/client/index.ts",
+      "import": "./src/client/index.ts",
+      "default": "./src/client/index.ts"
+    },
+    "./edge": {
+      "types": "./src/edge/index.ts",
+      "import": "./src/edge/index.ts",
+      "default": "./src/edge/index.ts"
+    },
+    "./types": {
+      "types": "./src/types/globe-cdn.ts",
+      "import": "./src/types/globe-cdn.ts",
+      "default": "./src/types/globe-cdn.ts"
+    },
+    "./types/globe-cdn-gate": {
+      "types": "./src/types/globe-cdn-gate.ts",
+      "import": "./src/types/globe-cdn-gate.ts",
+      "default": "./src/types/globe-cdn-gate.ts"
+    }
+  },
+  "dependencies": {
+    "@corio-platforms/geokit": "portal:../geokit",
+    "@vercel/functions": "^2.2.12"
+  },
+  "devDependencies": {
+    "@types/geojson": "^7946.0.16",
+    "typescript": "^5.8.3"
+  },
+  "scripts": {
+    "deploy": "vercel --prod --archive=tgz --cwd host",
+    "deploy:preview": "vercel --archive=tgz --cwd host",
+    "export": "yarn --cwd ../.. cdn:export"
+  }
+}
