@@ -12,7 +12,7 @@ This repo is the **static host only** — no geokit, no demographics logic.
 
 | Layer | Where |
 | --- | --- |
-| fieldwise | env origin + `@corio-platforms/geo/cdn/client` |
+| fieldwise | env origin + `@corio-platforms/cdn/client` |
 | geo `cdn/paths` | URL schema + `createGlobeCdnClient` |
 | geo `cdn/client` | fetch indexes + zip atoms, wire geokit |
 | geokit | H3 index, local zip store, polygon/aggregate |

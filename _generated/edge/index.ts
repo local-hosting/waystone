@@ -1,6 +1,6 @@
 /**
  * Edge-safe Globe CDN routing helpers (no Node fs/path) for Vercel middleware.
- * Synced from packages/pipeline/src/cdn — do not edit by hand.
+ * Synced from packages/cdn/src/edge — do not edit by hand.
  */
 
 export {
@@ -31,6 +31,7 @@ export {
   isGlobeCdnShapePath,
   isGlobeCdnZipDataPath,
   prefersHtmlResponse,
+  resolveGlobeCdnJsonShapePath,
   resolveGlobeCdnMiddlewareRewrite,
   resolveGlobeCdnShapeSrc,
   type GlobeCdnMiddlewareRewrite,

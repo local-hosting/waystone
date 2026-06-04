@@ -90,7 +90,12 @@ export function prefersHtmlResponse(acceptHeader: string | null, format: string 
     return false;
   }
   if (accept.includes('text/html')) return true;
-  if ((!accept || accept.includes('*/*')) && isGlobeCdnBrowsePath(pathname)) return true;
+  if (
+    (!accept || accept.includes('*/*')) &&
+    (isGlobeCdnBrowsePath(pathname) || isGlobeCdnSingleShapePath(pathname))
+  ) {
+    return true;
+  }
   return false;
 }
 

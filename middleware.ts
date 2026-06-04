@@ -1,5 +1,5 @@
 /**
- * Vercel Edge Middleware — delegates routing to @corio-platforms/geo/cdn/edge.
+ * Vercel Edge Middleware — delegates routing to @corio-platforms/cdn/edge.
  */
 
 import { next, rewrite } from '@vercel/functions';
@@ -16,7 +16,7 @@ import {
 
 const VIEW_CONFIG_PATH = '/_view/config.json';
 const VIEW_BROWSE_INDEX = '/index.html';
-const INTERNAL_FETCH_HEADER = 'x-globe-cdn-internal';
+const INTERNAL_FETCH_HEADER = 'x-cdn-internal';
 
 const FALLBACK_ROUTES: GlobeCdnEdgeRoutes = {
   version: 1,
@@ -156,7 +156,18 @@ export default async function middleware(request: Request) {
     if (!src) {
       return Response.redirect(new URL('/us/states/index', request.url), 302);
     }
-    return next();
+    const htmlResponse = await fetch(new URL(GLOBE_CDN_VIEW_SHAPE_PATH, request.url).toString(), {
+      headers: { [INTERNAL_FETCH_HEADER]: '1' },
+    });
+    if (!htmlResponse.ok) return next();
+    const html = injectShapeSrc(await htmlResponse.text(), src);
+    return new Response(html, {
+      status: htmlResponse.status,
+      headers: {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400',
+      },
+    });
   }
 
   const routes = await loadRoutes(request);

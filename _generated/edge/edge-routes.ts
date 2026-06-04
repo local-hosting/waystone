@@ -1,6 +1,6 @@
 /**
  * Globe CDN edge routing — alias lookup, legacy paths, extensionless indexes.
- * Middleware imports `@corio-platforms/geo/cdn/edge` — keep rules in shape-routes.ts / shape-view.ts.
+ * Middleware imports `@corio-platforms/cdn/edge` — keep rules in shape-routes.ts / shape-view.ts.
  */
 
 import type { GlobeCdnAliasesMap } from './globe-cdn-types.js';
