@@ -8,7 +8,6 @@ import {
   GLOBE_CDN_LEGACY_REWRITES,
   matchPatternRewrite,
   normalizeGlobeCdnPathname,
-  resolveGlobeCdnAliasPath,
   resolveGlobeCdnIndexPath,
 } from './edge-routes.js';
 import {
@@ -24,6 +23,11 @@ import {
   resolveGlobeCdnShapeCanonicalPath,
   resolveGlobeCdnStateCountyPath,
 } from './shape-routes.js';
+import {
+  resolveGlobeCdnJsonVenueH3AtomPath,
+  isGlobeCdnVenueH3AtomPath,
+  resolveGlobeCdnVenueH3AtomPath,
+} from './venue-atom-routes.js';
 
 export const GLOBE_CDN_VIEW_SHAPE_PATH = '/_view/shape.html';
 /** Bulk county FeatureCollection (JSON API — not a map preview target). */
@@ -74,8 +78,14 @@ export function resolveGlobeCdnShapeSrc(options: {
   const stateCountyPath = resolveGlobeCdnStateCountyPath(path);
   if (stateCountyPath) return stateCountyPath;
 
+  const jsonVenueH3 = resolveGlobeCdnJsonVenueH3AtomPath(path);
+  if (jsonVenueH3) return jsonVenueH3;
+
   const jsonShapePath = resolveGlobeCdnJsonShapePath(path);
   if (jsonShapePath) return jsonShapePath;
+
+  const venueH3 = resolveGlobeCdnVenueH3AtomPath(path);
+  if (venueH3) return venueH3;
 
   return resolveGlobeCdnShapeCanonicalPath(path);
 }
@@ -92,7 +102,9 @@ export function prefersHtmlResponse(acceptHeader: string | null, format: string 
   if (accept.includes('text/html')) return true;
   if (
     (!accept || accept.includes('*/*')) &&
-    (isGlobeCdnBrowsePath(pathname) || isGlobeCdnSingleShapePath(pathname))
+    (isGlobeCdnBrowsePath(pathname) ||
+      isGlobeCdnSingleShapePath(pathname) ||
+      isGlobeCdnVenueH3AtomPath(pathname))
   ) {
     return true;
   }
@@ -107,7 +119,7 @@ export type GlobeCdnMiddlewareRewrite =
 
 export function resolveGlobeCdnMiddlewareRewrite(options: {
   pathname: string;
-  routes: Pick<GlobeCdnEdgeRoutes, 'aliases' | 'legacy'>;
+  routes: Pick<GlobeCdnEdgeRoutes, 'legacy'>;
   prefersHtml: boolean;
   legacy?: GlobeCdnEdgeRoutes['legacy'];
 }): GlobeCdnMiddlewareRewrite | null {
@@ -118,15 +130,25 @@ export function resolveGlobeCdnMiddlewareRewrite(options: {
     return { kind: 'redirect', targetPath: '/us/states/index' };
   }
 
+  const jsonVenueH3Path = resolveGlobeCdnJsonVenueH3AtomPath(path);
+  if (jsonVenueH3Path) path = jsonVenueH3Path;
+
   const jsonShapePath = resolveGlobeCdnJsonShapePath(path);
   if (jsonShapePath) path = jsonShapePath;
 
   const stateCountyPath = resolveGlobeCdnStateCountyPath(path);
   if (stateCountyPath) path = stateCountyPath;
 
-  const aliasTarget = resolveGlobeCdnAliasPath(path, options.routes.aliases);
   const legacyTarget = matchPatternRewrite(path, legacy);
-  const canonical = aliasTarget ?? legacyTarget ?? path;
+  const canonical = legacyTarget ?? path;
+
+  const venueH3Path = resolveGlobeCdnVenueH3AtomPath(canonical);
+  if (venueH3Path) {
+    if (options.prefersHtml) {
+      return { kind: 'view', canonicalShapePath: venueH3Path };
+    }
+    return { kind: 'json', canonicalShapePath: venueH3Path };
+  }
 
   if (isGlobeCdnSingleShapePath(canonical)) {
     if (options.prefersHtml) {
@@ -142,10 +164,6 @@ export function resolveGlobeCdnMiddlewareRewrite(options: {
 
   if (jsonShapePath && jsonShapePath !== normalizeGlobeCdnPathname(options.pathname)) {
     return { kind: 'path', targetPath: jsonShapePath };
-  }
-
-  if (aliasTarget && aliasTarget !== path) {
-    return { kind: 'path', targetPath: aliasTarget };
   }
 
   if (legacyTarget && legacyTarget !== path) {

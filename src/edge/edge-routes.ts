@@ -1,9 +1,7 @@
 /**
- * Globe CDN edge routing — alias lookup, legacy paths, extensionless indexes.
+ * Globe CDN edge routing — legacy paths and extensionless indexes.
  * Middleware imports `@corio-platforms/cdn/edge` — keep rules in shape-routes.ts / shape-view.ts.
  */
-
-import type { GlobeCdnAliasesMap } from '../types/globe-cdn.js';
 
 export type EdgePatternRewrite = {
   source: string;
@@ -12,16 +10,12 @@ export type EdgePatternRewrite = {
 
 export type GlobeCdnEdgeRoutes = {
   version: 1;
-  /** Friendly path (leading /) → canonical path (leading /). */
-  aliases: Record<string, string>;
   legacy: EdgePatternRewrite[];
 };
 
 export const GLOBE_CDN_LEGACY_REWRITES: EdgePatternRewrite[] = [
   { source: '/counties/all', destination: '/us/counties/all' },
 ];
-
-const EMPTY_ALIASES: Record<string, string> = {};
 
 export function normalizeGlobeCdnPathname(pathname: string): string {
   if (!pathname || pathname === '/') return '/';
@@ -71,7 +65,6 @@ export function matchPatternRewrite(
 /** Extensionless browse paths → on-disk `.json` indexes. */
 export function resolveGlobeCdnIndexPath(pathname: string): string | null {
   if (pathname === '/') return '/index.json';
-  if (pathname === '/aliases') return '/aliases.json';
   if (pathname === '/us/counties') return '/us/counties/index.json';
 
   if (pathname.endsWith('/index') && !pathname.endsWith('.json')) {
@@ -86,29 +79,11 @@ export function resolveGlobeCdnIndexPath(pathname: string): string | null {
   return null;
 }
 
-export function resolveGlobeCdnAliasPath(
-  pathname: string,
-  aliases: Record<string, string>
-): string | null {
-  const normalized = normalizeGlobeCdnPathname(pathname);
-  const direct = aliases[normalized];
-  if (direct && direct !== normalized) return direct;
-
-  const withSlash = normalized.endsWith('/') ? normalized.slice(0, -1) : `${normalized}/`;
-  const trailing = aliases[withSlash];
-  if (trailing && trailing !== normalized) return trailing;
-
-  return null;
-}
-
 export function resolveGlobeCdnPath(
   pathname: string,
-  routes: Pick<GlobeCdnEdgeRoutes, 'aliases' | 'legacy'>
+  routes: Pick<GlobeCdnEdgeRoutes, 'legacy'>
 ): string | null {
   const normalized = normalizeGlobeCdnPathname(pathname);
-
-  const aliasTarget = resolveGlobeCdnAliasPath(normalized, routes.aliases);
-  if (aliasTarget && aliasTarget !== normalized) return aliasTarget;
 
   const legacyTarget = matchPatternRewrite(normalized, routes.legacy);
   if (legacyTarget && legacyTarget !== normalized) return legacyTarget;
@@ -119,39 +94,18 @@ export function resolveGlobeCdnPath(
   return null;
 }
 
-export function normalizeAliasMapKey(
-  alias: string,
-  marketBasePath: string
-): string {
-  if (alias.startsWith('/')) return normalizeGlobeCdnPathname(alias);
-  return normalizeGlobeCdnPathname(`/${marketBasePath}/${alias}`);
-}
-
-export function buildGlobeCdnEdgeRoutes(options: {
-  aliasMap: GlobeCdnAliasesMap['map'];
-  marketBasePath?: string;
+export function buildGlobeCdnEdgeRoutes(options?: {
   legacy?: EdgePatternRewrite[];
 }): GlobeCdnEdgeRoutes {
-  const aliases: Record<string, string> = {};
-  if (options.marketBasePath) {
-    for (const [alias, canonical] of Object.entries(options.aliasMap)) {
-      const from = normalizeAliasMapKey(alias, options.marketBasePath);
-      const to = normalizeGlobeCdnPathname(canonical);
-      if (from !== to) aliases[from] = to;
-    }
-  }
-
   return {
     version: 1,
-    aliases,
-    legacy: options.legacy ?? GLOBE_CDN_LEGACY_REWRITES,
+    legacy: options?.legacy ?? GLOBE_CDN_LEGACY_REWRITES,
   };
 }
 
 export function emptyGlobeCdnEdgeRoutes(): GlobeCdnEdgeRoutes {
   return {
     version: 1,
-    aliases: EMPTY_ALIASES,
     legacy: GLOBE_CDN_LEGACY_REWRITES,
   };
 }

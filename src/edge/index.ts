@@ -8,10 +8,8 @@ export {
   GLOBE_CDN_LEGACY_REWRITES,
   matchPatternRewrite,
   normalizeGlobeCdnPathname,
-  resolveGlobeCdnAliasPath,
   resolveGlobeCdnIndexPath,
   resolveGlobeCdnPath,
-  normalizeAliasMapKey,
   type EdgePatternRewrite,
   type GlobeCdnEdgeRoutes,
 } from './edge-routes.js';
@@ -44,3 +42,9 @@ export {
   resolveGlobeCdnShapeCanonicalPath,
   resolveGlobeCdnStateCountyPath,
 } from './shape-routes.js';
+export {
+  GLOBE_CDN_VENUE_H3_ATOM_RE,
+  isGlobeCdnVenueH3AtomPath,
+  resolveGlobeCdnJsonVenueH3AtomPath,
+  resolveGlobeCdnVenueH3AtomPath,
+} from './venue-atom-routes.js';

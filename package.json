@@ -2,7 +2,7 @@
   "name": "@corio-platforms/cdn",
   "version": "0.1.0",
   "private": true,
-  "description": "Corio platform CDN \u2014 library, client, and Vercel host",
+  "description": "Corio platform CDN — library, client, and Vercel host",
   "license": "UNLICENSED",
   "type": "module",
   "exports": {

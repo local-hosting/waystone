@@ -15,7 +15,6 @@ export function isGlobeCdnBrowsePath(pathname: string): boolean {
   if (normalized.endsWith('.json')) return false;
   if (normalized === '/_view/browse.html') return false;
   if (normalized === '/') return true;
-  if (normalized === '/aliases') return true;
   if (normalized === '/us/counties') return true;
   if (normalized === '/us/counties/all') return true;
   if (normalized.endsWith('/index')) return true;

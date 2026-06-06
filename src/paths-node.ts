@@ -15,6 +15,7 @@ export {
   globeUrl,
   globeCountryUrl,
   globeAdminCountiesAllUrl,
+  globeCountiesMigrationUrl,
   globeCountyShapeUrl,
   globeZipShapeUrl,
   globeAdminStatesIndexUrl,
@@ -25,6 +26,14 @@ export {
   globeMarketIndexUrl,
   globeZipH3IndexUrl,
   globeMarketCellsIndexUrl,
+  globeVenuesIndexUrl,
+  globeVenueGeopointsUrl,
+  globeVenueGeopointsBrandTypeUrl,
+  globeVenueGeopointsByTypeUrl,
+  globeVenueTypeBrowseUrl,
+  globeVenueTypeCellsUrl,
+  globeVenueH3CellUrl,
+  globeVenueTypesCatalogUrl,
   globeAdminStateCityUrl,
   resolveGlobeCdnUrl,
   compactH3CellId,
@@ -53,3 +62,4 @@ export function globeProviderRelPath(
 ): string {
   return path.join(country, ...provider.basePath.split('/'), ...segments.filter(Boolean));
 }
+

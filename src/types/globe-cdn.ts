@@ -22,7 +22,7 @@ export type GlobeCdnProvider = {
   indexUrl: string;
 };
 
-export type GlobeCdnAssetKind = 'counties' | 'market';
+export type GlobeCdnAssetKind = 'counties' | 'market' | 'venue-geopoints';
 
 export type GlobeCdnAssetEntry = {
   kind: GlobeCdnAssetKind;
@@ -34,8 +34,6 @@ export type GlobeCdnAssetEntry = {
   url: string;
   bytes: number;
   name?: string;
-  /** Alternate URL paths (same content). */
-  aliases?: string[];
 };
 
 export type GlobeCdnManifestV2 = {
@@ -46,7 +44,6 @@ export type GlobeCdnManifestV2 = {
   namespace: '/';
   /** Country browse entry (default US). */
   browseIndex: '/us/index';
-  aliases: '/aliases';
   defaultCountry: GlobeCdnCountry;
   providers: GlobeCdnProvider[];
   /** Top-level paths to browse from the package root. */
@@ -70,14 +67,12 @@ export type GlobeCdnIndex = {
   url: string;
   children?: GlobeCdnNavNode[];
   providers?: GlobeCdnProvider[];
-  aliases?: string;
 };
 
 export type GlobeCdnCatalogEntry = {
   slug: string;
   name?: string;
   url: string;
-  aliases?: string[];
   bytes?: number;
 };
 
@@ -88,11 +83,6 @@ export type GlobeCdnCatalogIndex = {
   entries: GlobeCdnCatalogEntry[];
 };
 
-export type GlobeCdnAliasesMap = {
-  version: 1;
-  /** Friendly path → canonical path. */
-  map: Record<string, string>;
-};
 
 export type GlobeCdnMarketMeta = {
   slug: string;
