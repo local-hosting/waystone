@@ -17,3 +17,8 @@ export function expandH3CellId(cellId: string): string {
   }
   return normalized.padEnd(H3_INDEX_HEX_LEN, 'f');
 }
+
+/** Canonical venue atom id — compact form (no trailing `f` padding). */
+export function canonicalVenueH3CellId(cellId: string): string {
+  return compactH3CellId(cellId);
+}

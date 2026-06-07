@@ -9,14 +9,13 @@ import {
   matchPatternRewrite,
   normalizeGlobeCdnPathname,
   resolveGlobeCdnIndexPath,
+  resolveGlobeCdnShortAliasPath,
 } from './edge-routes.js';
 import {
-  GLOBE_CDN_COUNTIES_ALL_PATH,
   GLOBE_CDN_COUNTY_FIPS_RE,
   GLOBE_CDN_SHAPE_ROUTES,
   GLOBE_CDN_STATE_COUNTY_FIPS_RE,
   GLOBE_CDN_ZIP_CODE_RE,
-  isGlobeCdnCountiesAllPath,
   isGlobeCdnShapeRouteKind,
   isGlobeCdnSingleShapePath,
   resolveGlobeCdnJsonShapePath,
@@ -30,18 +29,12 @@ import {
 } from './venue-atom-routes.js';
 
 export const GLOBE_CDN_VIEW_SHAPE_PATH = '/_view/shape.html';
-/** Bulk county FeatureCollection (JSON API — not a map preview target). */
-export const GLOBE_CDN_COUNTIES_ALL_PATH_EXPORT = GLOBE_CDN_COUNTIES_ALL_PATH;
-/** @deprecated Use GLOBE_CDN_COUNTIES_ALL_PATH */
-export const GLOBE_CDN_COUNTIES_SHAPE_PATH = GLOBE_CDN_COUNTIES_ALL_PATH;
 
 export {
-  GLOBE_CDN_COUNTIES_ALL_PATH,
   GLOBE_CDN_COUNTY_FIPS_RE,
   GLOBE_CDN_SHAPE_ROUTES,
   GLOBE_CDN_STATE_COUNTY_FIPS_RE,
   GLOBE_CDN_ZIP_CODE_RE,
-  isGlobeCdnCountiesAllPath,
   resolveGlobeCdnJsonShapePath,
   resolveGlobeCdnStateCountyPath,
 };
@@ -65,7 +58,6 @@ export function resolveGlobeCdnShapeSrc(options: {
   const fromQuery = options.srcParam?.trim();
   if (fromQuery) {
     const normalized = normalizeGlobeCdnPathname(fromQuery);
-    if (isGlobeCdnCountiesAllPath(normalized)) return null;
     const stateCounty = resolveGlobeCdnStateCountyPath(normalized);
     if (stateCounty) return stateCounty;
     return resolveGlobeCdnShapeCanonicalPath(normalized) ?? (normalized.startsWith('/') ? normalized : null);
@@ -73,8 +65,6 @@ export function resolveGlobeCdnShapeSrc(options: {
 
   const path = normalizeGlobeCdnPathname(options.pathname);
   if (path === GLOBE_CDN_VIEW_SHAPE_PATH) return null;
-  if (isGlobeCdnCountiesAllPath(path)) return null;
-
   const stateCountyPath = resolveGlobeCdnStateCountyPath(path);
   if (stateCountyPath) return stateCountyPath;
 
@@ -90,10 +80,8 @@ export function resolveGlobeCdnShapeSrc(options: {
   return resolveGlobeCdnShapeCanonicalPath(path);
 }
 
-export function prefersHtmlResponse(acceptHeader: string | null, format: string | null, pathname = '/'): boolean {
+export function prefersHtmlResponse(acceptHeader: string | null, pathname = '/'): boolean {
   if (pathname.endsWith('.json')) return false;
-  if (format === 'json') return false;
-  if (format === 'map') return true;
 
   const accept = acceptHeader ?? '';
   if (accept.includes('application/json') && !accept.includes('text/html')) {
@@ -126,9 +114,8 @@ export function resolveGlobeCdnMiddlewareRewrite(options: {
   const legacy = options.legacy ?? GLOBE_CDN_LEGACY_REWRITES;
   let path = normalizeGlobeCdnPathname(options.pathname);
 
-  if (options.prefersHtml && isGlobeCdnCountiesAllPath(path)) {
-    return { kind: 'redirect', targetPath: '/us/states/index' };
-  }
+  const shortAlias = resolveGlobeCdnShortAliasPath(path);
+  if (shortAlias) path = shortAlias;
 
   const jsonVenueH3Path = resolveGlobeCdnJsonVenueH3AtomPath(path);
   if (jsonVenueH3Path) path = jsonVenueH3Path;
@@ -158,8 +145,24 @@ export function resolveGlobeCdnMiddlewareRewrite(options: {
   }
 
   const indexTarget = resolveGlobeCdnIndexPath(path);
-  if (indexTarget && indexTarget !== options.pathname) {
-    return { kind: 'path', targetPath: indexTarget };
+  if (indexTarget && indexTarget !== normalizeGlobeCdnPathname(options.pathname)) {
+    if (options.prefersHtml && isGlobeCdnBrowsePath(normalizeGlobeCdnPathname(options.pathname))) {
+      return {
+        kind: 'view',
+        canonicalShapePath: normalizeGlobeCdnPathname(options.pathname),
+      };
+    }
+    return { kind: 'json', canonicalShapePath: indexTarget };
+  }
+
+  if (
+    options.prefersHtml &&
+    isGlobeCdnBrowsePath(normalizeGlobeCdnPathname(options.pathname))
+  ) {
+    return {
+      kind: 'view',
+      canonicalShapePath: normalizeGlobeCdnPathname(options.pathname),
+    };
   }
 
   if (jsonShapePath && jsonShapePath !== normalizeGlobeCdnPathname(options.pathname)) {

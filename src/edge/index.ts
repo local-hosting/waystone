@@ -5,11 +5,16 @@
 export {
   buildGlobeCdnEdgeRoutes,
   emptyGlobeCdnEdgeRoutes,
+  GLOBE_CDN_COUNTY_FIPS_ALIAS_RE,
   GLOBE_CDN_LEGACY_REWRITES,
+  GLOBE_CDN_SHORT_ALIAS_REWRITES,
+  isGlobeCdnCityDetailPath,
+  isGlobeCdnStateCitiesCatalogPath,
   matchPatternRewrite,
   normalizeGlobeCdnPathname,
   resolveGlobeCdnIndexPath,
   resolveGlobeCdnPath,
+  resolveGlobeCdnShortAliasPath,
   type EdgePatternRewrite,
   type GlobeCdnEdgeRoutes,
 } from './edge-routes.js';
@@ -19,14 +24,12 @@ export {
   resolveGlobeCdnBrowseJsonPath,
 } from './browse-view.js';
 export {
-  GLOBE_CDN_COUNTIES_ALL_PATH,
   GLOBE_CDN_COUNTY_FIPS_RE,
   GLOBE_CDN_SHAPE_ROUTES,
   GLOBE_CDN_STATE_COUNTY_FIPS_RE,
   GLOBE_CDN_VIEW_SHAPE_PATH,
   GLOBE_CDN_ZIP_CODE_RE,
   globeCdnViewUrl,
-  isGlobeCdnCountiesAllPath,
   isGlobeCdnCountyShapePath,
   isGlobeCdnShapePath,
   isGlobeCdnZipDataPath,

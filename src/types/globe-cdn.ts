@@ -2,8 +2,8 @@
  * Globe CDN — hierarchical namespace, providers, manifests.
  *
  * URL shape: `/{country}/{branch}/…` (no `/globe` prefix)
- *   counties, states, zip — flat under /{country}/
- *   markets/{provider}/… — provider-specific regions
+ *   county, state, city, zip — flat under /{country}/ (geo only)
+ *   DMA boundaries and catalogs live on platform lockers, not CDN
  */
 
 export type GlobeCdnCountry = 'us';
@@ -22,7 +22,7 @@ export type GlobeCdnProvider = {
   indexUrl: string;
 };
 
-export type GlobeCdnAssetKind = 'counties' | 'market' | 'venue-geopoints';
+export type GlobeCdnAssetKind = 'counties' | 'states' | 'market' | 'venue-geopoints';
 
 export type GlobeCdnAssetEntry = {
   kind: GlobeCdnAssetKind;
@@ -43,7 +43,7 @@ export type GlobeCdnManifestV2 = {
   /** Public URL namespace root (`/`). */
   namespace: '/';
   /** Country browse entry (default US). */
-  browseIndex: '/us/index';
+  browseIndex: '/us';
   defaultCountry: GlobeCdnCountry;
   providers: GlobeCdnProvider[];
   /** Top-level paths to browse from the package root. */
@@ -110,6 +110,5 @@ export type GlobeCdnStateDetailIndex = {
   country: GlobeCdnCountry;
   state: string;
   fips: string;
-  counties: { fips: string; name: string; url: string; dmaSlug?: string }[];
-  markets: string[];
+  counties: { fips: string; name: string; url: string }[];
 };

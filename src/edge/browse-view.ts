@@ -3,6 +3,11 @@
  */
 
 import {
+  GLOBE_CDN_CATALOG_INDEX_PATHS,
+  isGlobeCdnCityDetailPath,
+  isGlobeCdnStateCatalogPath,
+  isGlobeCdnStateCitiesCatalogPath,
+  isGlobeCdnVenueTypeCatalogPath,
   normalizeGlobeCdnPathname,
   resolveGlobeCdnIndexPath,
 } from './edge-routes.js';
@@ -15,8 +20,11 @@ export function isGlobeCdnBrowsePath(pathname: string): boolean {
   if (normalized.endsWith('.json')) return false;
   if (normalized === '/_view/browse.html') return false;
   if (normalized === '/') return true;
-  if (normalized === '/us/counties') return true;
-  if (normalized === '/us/counties/all') return true;
+  if (GLOBE_CDN_CATALOG_INDEX_PATHS.has(normalized)) return true;
+  if (isGlobeCdnStateCatalogPath(normalized)) return true;
+  if (isGlobeCdnStateCitiesCatalogPath(normalized)) return true;
+  if (isGlobeCdnCityDetailPath(normalized)) return true;
+  if (isGlobeCdnVenueTypeCatalogPath(normalized)) return true;
   if (normalized.endsWith('/index')) return true;
 
   const segments = normalized.split('/').filter(Boolean);
@@ -27,11 +35,13 @@ export function isGlobeCdnBrowsePath(pathname: string): boolean {
 
 export function resolveGlobeCdnBrowseJsonPath(pathname: string): string {
   const normalized = normalizeGlobeCdnPathname(pathname);
-  return resolveGlobeCdnIndexPath(normalized) ?? `${normalized}.json`;
+  const resolved = resolveGlobeCdnIndexPath(normalized);
+  if (resolved) return resolved;
+  if (normalized.endsWith('.json')) return normalized;
+  return `${normalized}/index.json`;
 }
 
 export function globeCdnBrowseUrl(baseUrl: string, browsePath: string): URL {
-  const url = new URL(GLOBE_CDN_VIEW_BROWSE_PATH, baseUrl);
-  url.searchParams.set('src', normalizeGlobeCdnPathname(browsePath));
+  const url = new URL(browsePath, baseUrl);
   return url;
 }

@@ -48,6 +48,7 @@
   "scripts": {
     "deploy": "vercel --prod --archive=tgz --cwd host",
     "deploy:preview": "vercel --archive=tgz --cwd host",
+    "dev": "vercel dev --cwd host",
     "export": "yarn --cwd ../.. cdn:export"
   }
 }

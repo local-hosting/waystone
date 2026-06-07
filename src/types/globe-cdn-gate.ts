@@ -1,6 +1,6 @@
 /** Globe CDN GeoJSON verification gate results. */
 
-export type GlobeCdnShapeKind = 'counties' | 'market';
+export type GlobeCdnShapeKind = 'counties' | 'states' | 'market';
 
 export type GlobeCdnGeoJsonGateError = {
   path: string;
