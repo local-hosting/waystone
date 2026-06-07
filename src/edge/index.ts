@@ -8,7 +8,7 @@ export {
   GLOBE_CDN_COUNTY_FIPS_ALIAS_RE,
   GLOBE_CDN_LEGACY_REWRITES,
   GLOBE_CDN_SHORT_ALIAS_REWRITES,
-  isGlobeCdnCityDetailPath,
+  isGlobeCdnLegacyCityStateCatalogPath,
   isGlobeCdnStateCitiesCatalogPath,
   matchPatternRewrite,
   normalizeGlobeCdnPathname,
@@ -51,3 +51,14 @@ export {
   resolveGlobeCdnJsonVenueH3AtomPath,
   resolveGlobeCdnVenueH3AtomPath,
 } from './venue-atom-routes.js';
+export {
+  extractBearerToken,
+  extractGlobeCdnDmaMarketSlug,
+  globeCdnDmaUnauthorizedResponse,
+  isGlobeCdnDmaAuthEnforced,
+  isGlobeCdnDmaProtectedPath,
+  mintGlobeCdnIdentityJwt,
+  normalizeGlobeCdnDmaSlug,
+  resolveGlobeCdnJwtSecret,
+  verifyGlobeCdnIdentityJwt,
+} from './dma-auth.js';

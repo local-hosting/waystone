@@ -91,10 +91,10 @@ export const GLOBE_CDN_CATALOG_INDEX_PATHS = new Set([
   '/us/state',
   '/us/city',
   '/us/zip',
-  '/us/h3',
+  '/cell',
   '/us/venues',
-  '/us/markets',
-  '/us/markets/dma',
+  '/markets',
+  '/markets/dma',
 ]);
 
 /** Venue type browse catalogs: `/us/venues/types/{type}` → `…/index.json`. */
@@ -103,23 +103,31 @@ export const GLOBE_CDN_VENUE_TYPE_CATALOG_RE = /^\/us\/venues\/types\/[^/]+$/;
 export function isGlobeCdnVenueTypeCatalogPath(pathname: string): boolean {
   return GLOBE_CDN_VENUE_TYPE_CATALOG_RE.test(pathname);
 }
+/** Cell crosswalk tier catalogs: `/cell/r2` → `/cell/r2/index.json`. */
+export const GLOBE_CDN_CELL_TIER_CATALOG_RE = /^\/cell\/r\d+$/;
 
-/** Per-state city catalogs: `/us/city/ca` → `/us/city/ca/index.json`. */
-export const GLOBE_CDN_STATE_CITIES_CATALOG_RE = /^\/us\/city\/[a-z]{2}$/;
-
-export function isGlobeCdnStateCitiesCatalogPath(pathname: string): boolean {
-  return GLOBE_CDN_STATE_CITIES_CATALOG_RE.test(pathname);
+export function isGlobeCdnCellTierCatalogPath(pathname: string): boolean {
+  return GLOBE_CDN_CELL_TIER_CATALOG_RE.test(pathname);
 }
 
-/** City detail browse: `/us/city/ca/los-angeles` → `…/index.json`. */
-export const GLOBE_CDN_CITY_DETAIL_RE = /^\/us\/city\/[a-z]{2}\/[^/]+$/;
-
-export function isGlobeCdnCityDetailPath(pathname: string): boolean {
-  return GLOBE_CDN_CITY_DETAIL_RE.test(pathname);
-}
 
 /** Per-state county catalogs: `/us/state/ca` → `/us/state/ca/index.json`. */
 export const GLOBE_CDN_STATE_CATALOG_RE = /^\/us\/state\/[a-z]{2}$/;
+
+
+/** Legacy city state list: `/us/city/ca` (national index links to /us/state). */
+export const GLOBE_CDN_LEGACY_CITY_STATE_CATALOG_RE = /^\/us\/city\/[a-z]{2}$/;
+
+export function isGlobeCdnLegacyCityStateCatalogPath(pathname: string): boolean {
+  return GLOBE_CDN_LEGACY_CITY_STATE_CATALOG_RE.test(pathname);
+}
+
+/** State place catalog: `/us/state/tx/cities-index` → `…/cities-index.json`. */
+export const GLOBE_CDN_STATE_CITIES_INDEX_RE = /^\/us\/state\/[a-z]{2}\/cities-index$/;
+
+export function isGlobeCdnStateCitiesCatalogPath(pathname: string): boolean {
+  return GLOBE_CDN_STATE_CITIES_INDEX_RE.test(pathname);
+}
 
 export function isGlobeCdnStateCatalogPath(pathname: string): boolean {
   return GLOBE_CDN_STATE_CATALOG_RE.test(pathname);
@@ -132,10 +140,10 @@ export const GLOBE_CDN_CATALOG_JSON_ALIASES: Record<string, string> = {
   '/us/state.json': '/us/state/index.json',
   '/us/city.json': '/us/city/index.json',
   '/us/zip.json': '/us/zip/index.json',
-  '/us/h3.json': '/us/h3/index.json',
+  '/cell.json': '/cell/index.json',
   '/us/venues.json': '/us/venues/index.json',
-  '/us/markets.json': '/us/markets/index.json',
-  '/us/markets/dma.json': '/us/markets/dma/index.json',
+  '/markets.json': '/markets/index.json',
+  '/markets/dma.json': '/markets/dma/index.json',
 };
 
 /** Extensionless browse paths → on-disk `.json` indexes. */
@@ -158,14 +166,18 @@ export function resolveGlobeCdnIndexPath(pathname: string): string | null {
   }
 
   if (isGlobeCdnStateCitiesCatalogPath(pathname)) {
-    return `${pathname}/index.json`;
+    return `${pathname}.json`;
   }
 
-  if (isGlobeCdnCityDetailPath(pathname)) {
+  if (isGlobeCdnLegacyCityStateCatalogPath(pathname)) {
     return `${pathname}/index.json`;
   }
 
   if (isGlobeCdnVenueTypeCatalogPath(pathname)) {
+    return `${pathname}/index.json`;
+  }
+
+  if (isGlobeCdnCellTierCatalogPath(pathname)) {
     return `${pathname}/index.json`;
   }
 

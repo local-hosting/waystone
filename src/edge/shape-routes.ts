@@ -5,7 +5,7 @@
 
 import { normalizeGlobeCdnPathname } from './edge-routes.js';
 
-export type GlobeCdnShapeRouteKind = 'county' | 'zip';
+export type GlobeCdnShapeRouteKind = 'county' | 'zip' | 'state-cities' | 'dma-market';
 
 export type GlobeCdnShapeRoute = {
   kind: GlobeCdnShapeRouteKind;
@@ -23,6 +23,16 @@ export const GLOBE_CDN_SHAPE_ROUTES: readonly GlobeCdnShapeRoute[] = [
     kind: 'zip',
     match: /^\/us\/zip\/(\d{5})$/,
     canonical: (m) => `/us/zip/${m[1]}`,
+  },
+  {
+    kind: 'state-cities',
+    match: /^\/us\/state\/([a-z]{2})\/cities$/,
+    canonical: (m) => `/us/state/${m[1]}/cities`,
+  },
+  {
+    kind: 'dma-market',
+    match: /^\/markets\/dma\/(?!index$)([a-z0-9][a-z0-9-]*)$/,
+    canonical: (m) => `/markets/dma/${m[1]}`,
   },
 ] as const;
 

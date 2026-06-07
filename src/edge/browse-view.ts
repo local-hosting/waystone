@@ -4,8 +4,8 @@
 
 import {
   GLOBE_CDN_CATALOG_INDEX_PATHS,
-  isGlobeCdnCityDetailPath,
   isGlobeCdnStateCatalogPath,
+  isGlobeCdnLegacyCityStateCatalogPath,
   isGlobeCdnStateCitiesCatalogPath,
   isGlobeCdnVenueTypeCatalogPath,
   normalizeGlobeCdnPathname,
@@ -23,7 +23,7 @@ export function isGlobeCdnBrowsePath(pathname: string): boolean {
   if (GLOBE_CDN_CATALOG_INDEX_PATHS.has(normalized)) return true;
   if (isGlobeCdnStateCatalogPath(normalized)) return true;
   if (isGlobeCdnStateCitiesCatalogPath(normalized)) return true;
-  if (isGlobeCdnCityDetailPath(normalized)) return true;
+  if (isGlobeCdnLegacyCityStateCatalogPath(normalized)) return true;
   if (isGlobeCdnVenueTypeCatalogPath(normalized)) return true;
   if (normalized.endsWith('/index')) return true;
 

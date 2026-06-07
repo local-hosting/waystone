@@ -17,6 +17,7 @@ export {
   globeAdminCountiesAllUrl,
   globeCountiesBulkUrl,
   globeStateCitiesBulkUrl,
+  globeStateCitiesCatalogUrl,
   globeStatesBulkUrl,
   globeCountiesMigrationUrl,
   globeCountyShapeUrl,
@@ -27,12 +28,9 @@ export {
   globeMarketsIndexUrl,
   globeMarketUrl,
   globeMarketIndexUrl,
-  globeDmaRegionShapeUrl,
+  globeCellIndexUrl,
+  globeCellShardUrl,
   globeDmaMarketShapeUrl,
-  globeH3IndexUrl,
-  globeH3RegionShardUrl,
-  globeZipH3IndexUrl,
-  globeMarketCellsIndexUrl,
   globeVenuesIndexUrl,
   globeVenueGeopointsUrl,
   globeVenueGeopointsBrandTypeUrl,
@@ -58,19 +56,22 @@ export function globeCountryRelPath(
   return path.join(country, ...segments.filter(Boolean));
 }
 
+export function globeMarketsRelPath(...segments: string[]): string {
+  return path.join('markets', ...segments.filter(Boolean));
+}
+
 export function globeMarketRelPath(
   provider: GlobeCdnProvider,
   slug: string,
-  country: GlobeCdnCountry = 'us'
+  _country?: GlobeCdnCountry
 ): string {
-  return globeProviderRelPath(provider, country, slug);
+  return globeProviderRelPath(provider, slug);
 }
 
 export function globeProviderRelPath(
   provider: GlobeCdnProvider,
-  country: GlobeCdnCountry = 'us',
   ...segments: string[]
 ): string {
-  return path.join(country, ...provider.basePath.split('/'), ...segments.filter(Boolean));
+  return path.join(...provider.basePath.split('/'), ...segments.filter(Boolean));
 }
 

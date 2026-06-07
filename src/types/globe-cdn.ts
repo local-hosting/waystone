@@ -74,6 +74,7 @@ export type GlobeCdnCatalogEntry = {
   name?: string;
   url: string;
   bytes?: number;
+  region?: string;
 };
 
 export type GlobeCdnCatalogIndex = {
