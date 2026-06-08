@@ -45,6 +45,7 @@
   "scripts": {
     "deploy": "vercel --prod --archive=tgz",
     "deploy:preview": "vercel --archive=tgz",
+    "dev": "vercel dev",
     "export": "yarn --cwd ../../packages/pipeline cdn"
   },
   "dependencies": {
