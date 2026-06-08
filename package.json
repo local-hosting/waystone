@@ -1,15 +1,58 @@
 {
-  "name": "@corio-platforms/globe-cdn",
+  "name": "@corio-platforms/cdn",
   "version": "0.1.0",
   "private": true,
-  "description": "Corio platform shape CDN — Vercel host for pipeline export",
+  "description": "Corio Globe CDN — Vercel host, paths, edge routing, types",
   "license": "UNLICENSED",
   "type": "module",
+  "exports": {
+    "./paths": {
+      "types": "./src/paths.ts",
+      "import": "./src/paths.ts",
+      "default": "./src/paths.ts"
+    },
+    "./paths/node": {
+      "types": "./src/paths-node.ts",
+      "import": "./src/paths-node.ts",
+      "default": "./src/paths-node.ts"
+    },
+    "./client": {
+      "types": "./src/client/index.ts",
+      "import": "./src/client/index.ts",
+      "default": "./src/client/index.ts"
+    },
+    "./edge": {
+      "types": "./src/edge/index.ts",
+      "import": "./src/edge/index.ts",
+      "default": "./src/edge/index.ts"
+    },
+    "./edge/dma-auth": {
+      "types": "./src/edge/dma-auth.ts",
+      "import": "./src/edge/dma-auth.ts",
+      "default": "./src/edge/dma-auth.ts"
+    },
+    "./types": {
+      "types": "./src/types/globe-cdn.ts",
+      "import": "./src/types/globe-cdn.ts",
+      "default": "./src/types/globe-cdn.ts"
+    },
+    "./types/globe-cdn-gate": {
+      "types": "./src/types/globe-cdn-gate.ts",
+      "import": "./src/types/globe-cdn-gate.ts",
+      "default": "./src/types/globe-cdn-gate.ts"
+    }
+  },
   "scripts": {
     "deploy": "vercel --prod --archive=tgz",
-    "deploy:preview": "vercel --archive=tgz"
+    "deploy:preview": "vercel --archive=tgz",
+    "export": "yarn --cwd ../../packages/pipeline cdn"
   },
   "dependencies": {
-    "@vercel/functions": "^2.2.12"
+    "@vercel/functions": "^2.2.12",
+    "jose": "^6.2.3"
+  },
+  "devDependencies": {
+    "@types/geojson": "^7946.0.16",
+    "typescript": "^5.8.3"
   }
 }

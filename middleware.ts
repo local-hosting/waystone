@@ -6,22 +6,26 @@ import { next, rewrite } from '@vercel/functions';
 import {
   GLOBE_CDN_VIEW_BROWSE_PATH,
   GLOBE_CDN_VIEW_SHAPE_PATH,
-  isGlobeCdnBrowsePath,
   normalizeGlobeCdnPathname,
   prefersHtmlResponse,
   resolveGlobeCdnIndexPath,
   resolveGlobeCdnMiddlewareRewrite,
+  resolveGlobeCdnShapeStoragePath,
   type GlobeCdnEdgeRoutes,
+  extractBearerToken,
+  globeCdnDmaUnauthorizedResponse,
+  isGlobeCdnDmaAuthEnforced,
+  isGlobeCdnDmaProtectedPath,
+  resolveGlobeCdnJwtSecret,
+  verifyGlobeCdnIdentityJwt,
 } from './_generated/edge/index.js';
 
 const VIEW_CONFIG_PATH = '/_view/config.json';
-const VIEW_BROWSE_INDEX = '/index.html';
 const INTERNAL_FETCH_HEADER = 'x-cdn-internal';
 
 const FALLBACK_ROUTES: GlobeCdnEdgeRoutes = {
   version: 1,
-  aliases: {},
-  legacy: [{ source: '/counties/all', destination: '/us/counties/all' }],
+  legacy: [],
 };
 
 declare global {
@@ -66,7 +70,8 @@ async function loadRoutes(request: Request): Promise<GlobeCdnEdgeRoutes> {
 }
 
 async function fetchShapeJson(request: Request, shapePath: string): Promise<Response> {
-  const shapeUrl = new URL(shapePath, request.url);
+  const storagePath = resolveGlobeCdnShapeStoragePath(shapePath);
+  const shapeUrl = new URL(storagePath, request.url);
   const jsonResponse = await fetch(shapeUrl.toString(), {
     headers: { [INTERNAL_FETCH_HEADER]: '1' },
   });
@@ -81,6 +86,8 @@ async function fetchShapeJson(request: Request, shapePath: string): Promise<Resp
 
 const GLOBE_SHAPE_SRC_TAG =
   '<script type="application/json" id="globe-shape-src"></script>';
+const GLOBE_VIEW_CONFIG_TAG =
+  '<script type="application/json" id="globe-view-config"></script>';
 
 function injectShapeSrc(html: string, shapePath: string): string {
   const filled = `<script type="application/json" id="globe-shape-src">${JSON.stringify(shapePath)}</script>`;
@@ -90,6 +97,24 @@ function injectShapeSrc(html: string, shapePath: string): string {
     `${filled}
   <script type="module" src="/_view/shape.js">`
   );
+}
+
+function injectViewConfig(html: string): string {
+  const maptilerKey =
+    process.env.MAPTILER_KEY ?? process.env.VITE_MAPTILER_KEY ?? '';
+  if (!maptilerKey) return html;
+
+  const filled = `<script type="application/json" id="globe-view-config">${JSON.stringify({ maptilerKey }).replace(/</g, '\\u003c')}</script>`;
+  if (html.includes(GLOBE_VIEW_CONFIG_TAG)) return html.replace(GLOBE_VIEW_CONFIG_TAG, filled);
+  return html.replace(
+    '<script type="module" src="/_view/shape.js">',
+    `${filled}
+  <script type="module" src="/_view/shape.js">`
+  );
+}
+
+function injectShapePage(html: string, shapePath: string): string {
+  return injectViewConfig(injectShapeSrc(html, shapePath));
 }
 
 async function fetchShapeHtml(request: Request, shapePath: string): Promise<Response> {
@@ -102,32 +127,8 @@ async function fetchShapeHtml(request: Request, shapePath: string): Promise<Resp
       headers: htmlResponse.headers,
     });
   }
-  const html = injectShapeSrc(await htmlResponse.text(), shapePath);
+  const html = injectShapePage(await htmlResponse.text(), shapePath);
   return new Response(html, {
-    status: htmlResponse.status,
-    headers: {
-      'Content-Type': 'text/html; charset=utf-8',
-      'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400',
-    },
-  });
-}
-
-async function fetchBrowseHtml(request: Request, browsePath: string): Promise<Response> {
-  if (browsePath === '/') {
-    const htmlResponse = await fetch(new URL(VIEW_BROWSE_INDEX, request.url).toString());
-    return new Response(htmlResponse.body, {
-      status: htmlResponse.status,
-      headers: {
-        'Content-Type': 'text/html; charset=utf-8',
-        'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400',
-      },
-    });
-  }
-
-  const browseUrl = new URL(GLOBE_CDN_VIEW_BROWSE_PATH, request.url);
-  browseUrl.searchParams.set('src', browsePath);
-  const htmlResponse = await fetch(browseUrl.toString());
-  return new Response(htmlResponse.body, {
     status: htmlResponse.status,
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
@@ -151,16 +152,19 @@ export default async function middleware(request: Request) {
     return viewConfigResponse();
   }
 
-  if (url.pathname === GLOBE_CDN_VIEW_SHAPE_PATH) {
+  if (
+    url.pathname === GLOBE_CDN_VIEW_SHAPE_PATH ||
+    url.pathname === GLOBE_CDN_VIEW_BROWSE_PATH
+  ) {
     const src = url.searchParams.get('src')?.trim();
     if (!src) {
-      return Response.redirect(new URL('/us/states/index', request.url), 302);
+      return Response.redirect(new URL('/us', request.url), 302);
     }
     const htmlResponse = await fetch(new URL(GLOBE_CDN_VIEW_SHAPE_PATH, request.url).toString(), {
       headers: { [INTERNAL_FETCH_HEADER]: '1' },
     });
     if (!htmlResponse.ok) return next();
-    const html = injectShapeSrc(await htmlResponse.text(), src);
+    const html = injectShapePage(await htmlResponse.text(), src);
     return new Response(html, {
       status: htmlResponse.status,
       headers: {
@@ -172,11 +176,19 @@ export default async function middleware(request: Request) {
 
   const routes = await loadRoutes(request);
   const pathname = normalizeGlobeCdnPathname(url.pathname);
-  const prefersHtml = prefersHtmlResponse(
-    request.headers.get('accept'),
-    url.searchParams.get('format'),
-    pathname
-  );
+
+  if (isGlobeCdnDmaAuthEnforced(process.env) && isGlobeCdnDmaProtectedPath(pathname)) {
+    const secret = resolveGlobeCdnJwtSecret(process.env);
+    const token = extractBearerToken(request.headers.get('authorization'));
+    if (
+      !secret ||
+      !token ||
+      !(await verifyGlobeCdnIdentityJwt(token, secret, { pathname })).ok
+    ) {
+      return globeCdnDmaUnauthorizedResponse();
+    }
+  }
+  const prefersHtml = prefersHtmlResponse(request.headers.get('accept'), pathname);
 
   const rewritePlan = resolveGlobeCdnMiddlewareRewrite({
     pathname,
@@ -194,10 +206,6 @@ export default async function middleware(request: Request) {
 
   if (rewritePlan?.kind === 'json') {
     return fetchShapeJson(request, rewritePlan.canonicalShapePath);
-  }
-
-  if (prefersHtml && isGlobeCdnBrowsePath(pathname)) {
-    return fetchBrowseHtml(request, pathname);
   }
 
   if (rewritePlan?.kind === 'path') {
