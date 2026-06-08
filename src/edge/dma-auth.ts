@@ -1,6 +1,7 @@
 /**
  * Globe CDN DMA path auth — paid market shapes under /markets/dma/**.
- * Public geo (county/state/zip) stays open; DMA requires identity JWT + one dma slug claim.
+ * Public geo (county/state/zip) stays open; DMA requires identity JWT with dma: true.
+ * Package entitlements on account locker control whether user has DMA access.
  */
 
 import { SignJWT, jwtVerify } from 'jose';
@@ -21,6 +22,9 @@ export function isGlobeCdnDmaProtectedPath(pathname: string): boolean {
 }
 
 export function normalizeGlobeCdnDmaSlug(slug: string): string {
+  if (typeof slug !== 'string') {
+    throw new TypeError(`Expected string slug, got ${typeof slug}`);
+  }
   return slug.trim().toLowerCase();
 }
 
@@ -69,16 +73,9 @@ export async function verifyGlobeCdnIdentityJwt(
     if (!payload.sub && !payload.iss) {
       return { ok: false, reason: 'missing subject' };
     }
-    const dmaClaim =
-      typeof payload.dma === 'string' ? normalizeGlobeCdnDmaSlug(payload.dma) : '';
-    if (!dmaClaim) {
-      return { ok: false, reason: 'missing dma claim' };
-    }
-    const requestedSlug = options?.pathname
-      ? extractGlobeCdnDmaMarketSlug(options.pathname)
-      : null;
-    if (requestedSlug && requestedSlug !== dmaClaim) {
-      return { ok: false, reason: 'dma claim mismatch' };
+    // Simple boolean: has DMA access or not
+    if (payload.dma !== true) {
+      return { ok: false, reason: 'no dma access' };
     }
     return { ok: true };
   } catch (err) {
@@ -91,17 +88,19 @@ export async function verifyGlobeCdnIdentityJwt(
 
 export async function mintGlobeCdnIdentityJwt(
   secret: string,
-  claims: { sub: string; tenant?: string; dma: string }
+  claims: { sub: string; tenant?: string }
 ): Promise<string> {
-  const dma = normalizeGlobeCdnDmaSlug(claims.dma);
-  if (!dma) throw new Error('dma claim required');
-
   const key = new TextEncoder().encode(secret);
-  return new SignJWT({
-    ...(claims.tenant ? { tenant: claims.tenant } : {}),
+  const payload: Record<string, unknown> = {
     scope: 'globe-cdn-dma',
-    dma,
-  })
+    dma: true, // Simple: has DMA access
+  };
+  
+  if (claims.tenant) {
+    payload.tenant = claims.tenant;
+  }
+
+  return new SignJWT(payload)
     .setProtectedHeader({ alg: 'HS256' })
     .setSubject(claims.sub)
     .setIssuedAt()

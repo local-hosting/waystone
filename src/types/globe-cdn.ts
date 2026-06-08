@@ -22,7 +22,14 @@ export type GlobeCdnProvider = {
   indexUrl: string;
 };
 
-export type GlobeCdnAssetKind = 'counties' | 'states' | 'market' | 'venue-geopoints';
+export type GlobeCdnAssetKind =
+  | 'counties'
+  | 'states'
+  | 'market'
+  | 'venue-geopoints'
+  | 'dma-bundle'
+  | 'dma-r2-index'
+  | 'dma-r2-cluster';
 
 export type GlobeCdnAssetEntry = {
   kind: GlobeCdnAssetKind;

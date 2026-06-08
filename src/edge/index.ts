@@ -43,6 +43,7 @@ export {
   isGlobeCdnSingleShapePath,
   isGlobeCdnShapeRouteKind,
   resolveGlobeCdnShapeCanonicalPath,
+  resolveGlobeCdnShapeStoragePath,
   resolveGlobeCdnStateCountyPath,
 } from './shape-routes.js';
 export {

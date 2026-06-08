@@ -78,6 +78,14 @@ export function resolveGlobeCdnStateCountyPath(pathname: string): string | null 
   return `/us/county/${match[1]}`;
 }
 
+export function resolveGlobeCdnShapeStoragePath(canonicalShapePath: string): string {
+  const route = matchGlobeCdnShapeRoute(canonicalShapePath);
+  if (route?.kind === 'dma-market') {
+    return `${canonicalShapePath}.json`;
+  }
+  return canonicalShapePath;
+}
+
 export function resolveGlobeCdnJsonShapePath(pathname: string): string | null {
   if (!pathname.endsWith('.json')) return null;
   const withoutJson = pathname.slice(0, -'.json'.length);

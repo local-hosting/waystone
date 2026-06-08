@@ -3,7 +3,7 @@
  */
 
 import type { GlobeCdnCountry, GlobeCdnProvider } from './types/globe-cdn.js';
-import { expandH3CellId } from './h3-cell-id.js';
+import { compactH3CellId, expandH3CellId } from './h3-cell-id.js';
 
 export {
   canonicalVenueH3CellId,
@@ -166,12 +166,40 @@ export function globeMarketIndexUrl(
   return cdnUrl(provider.basePath);
 }
 
-/** Single DMA boundary (`/markets/dma/{slug}`). */
+/** Single DMA boundary (`/markets/dma/{slug}.json`). Extensionless `/markets/dma/{slug}` is for Globe browser UI. */
 export function globeDmaMarketShapeUrl(
   slug: string,
   _country?: GlobeCdnCountry
 ): string {
-  return globeMarketUrl(NIELSEN_DMA_PROVIDER, slug.trim().toLowerCase());
+  return `${globeMarketUrl(NIELSEN_DMA_PROVIDER, slug.trim().toLowerCase())}.json`;
+}
+
+/** H3 r2 DMA cluster catalog (`/markets/dma/r2/index.json`). @deprecated Use regions. */
+export function globeDmaR2IndexUrl(_country?: GlobeCdnCountry): string {
+  return cdnUrl(NIELSEN_DMA_PROVIDER.basePath, 'r2', 'index.json');
+}
+
+/** DMA polygons for one H3 r2 cell (`/markets/dma/r2/{cellId}.json`). @deprecated Use regions. */
+export function globeDmaR2ClusterUrl(
+  cellId: string,
+  _country?: GlobeCdnCountry
+): string {
+  const id = compactH3CellId(cellId);
+  return cdnUrl(NIELSEN_DMA_PROVIDER.basePath, 'r2', `${id}.json`);
+}
+
+/** GEOREF_US_REGIONS DMA catalog (`/markets/dma/regions/index.json`). */
+export function globeDmaRegionIndexUrl(_country?: GlobeCdnCountry): string {
+  return cdnUrl(NIELSEN_DMA_PROVIDER.basePath, 'regions', 'index.json');
+}
+
+/** DMA polygons for one macro-region (`/markets/dma/regions/{regionId}.json`). */
+export function globeDmaRegionShardUrl(
+  regionId: string,
+  _country?: GlobeCdnCountry
+): string {
+  const id = regionId.trim().toLowerCase();
+  return cdnUrl(NIELSEN_DMA_PROVIDER.basePath, 'regions', `${id}.json`);
 }
 
 
