@@ -55,6 +55,8 @@ export {
 export {
   extractBearerToken,
   extractGlobeCdnDmaMarketSlug,
+  GLOBE_CDN_CORS_HEADERS,
+  globeCdnPreflightResponse,
   globeCdnDmaUnauthorizedResponse,
   isGlobeCdnDmaAuthEnforced,
   isGlobeCdnDmaProtectedPath,

@@ -108,10 +108,27 @@ export async function mintGlobeCdnIdentityJwt(
     .sign(key);
 }
 
+
+export const GLOBE_CDN_CORS_HEADERS: Record<string, string> = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, OPTIONS',
+  'Access-Control-Allow-Headers': 'Authorization, Content-Type, Accept',
+  'Access-Control-Max-Age': '86400',
+};
+
+/** Browser CORS preflight — must succeed before Authorization-bearing GET. */
+export function globeCdnPreflightResponse(): Response {
+  return new Response(null, {
+    status: 204,
+    headers: GLOBE_CDN_CORS_HEADERS,
+  });
+}
+
 export function globeCdnDmaUnauthorizedResponse(): Response {
   return new Response('Unauthorized', {
     status: 401,
     headers: {
+      ...GLOBE_CDN_CORS_HEADERS,
       'Content-Type': 'text/plain; charset=utf-8',
       'Cache-Control': 'no-store',
       'WWW-Authenticate': 'Bearer realm="globe-cdn-dma"',

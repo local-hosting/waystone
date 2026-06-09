@@ -13,6 +13,7 @@ import {
   resolveGlobeCdnShapeStoragePath,
   type GlobeCdnEdgeRoutes,
   extractBearerToken,
+  globeCdnPreflightResponse,
   globeCdnDmaUnauthorizedResponse,
   isGlobeCdnDmaAuthEnforced,
   isGlobeCdnDmaProtectedPath,
@@ -146,6 +147,10 @@ export default async function middleware(request: Request) {
 
   if (request.headers.get(INTERNAL_FETCH_HEADER) === '1') {
     return next();
+  }
+
+  if (request.method === 'OPTIONS') {
+    return globeCdnPreflightResponse();
   }
 
   if (url.pathname === VIEW_CONFIG_PATH) {

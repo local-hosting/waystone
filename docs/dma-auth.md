@@ -25,3 +25,11 @@ Fieldwise mints a short-lived JWT (15m) and persists `accessToken` on the locker
 - `GLOBE_CDN_JWT_SECRET` in `apps/fieldwise/.env`
 - `FW_CDN_DEV_IDENTITY_TOKEN=1`
 - `GET /api/cdn/identity-token` with `x-account-locker-did` mints a token for that tenant
+
+## Browser CORS (localhost / Fieldwise)
+
+`vercel.json` sets `Access-Control-Allow-Origin: *`. DMA `GET` requests still send a preflight (`OPTIONS`) when using `Authorization`.
+
+Edge middleware must answer `OPTIONS` with **204** before JWT auth — otherwise browsers report a CORS failure (production was returning **401** on preflight).
+
+After deploy, direct browser fetches from `http://localhost:*` to `https://mapto.link/markets/dma/**` work with a valid Bearer JWT. No Vite `/__globe-cdn` proxy required.
