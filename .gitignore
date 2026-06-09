@@ -2,3 +2,8 @@
 build/
 node_modules/
 .DS_Store
+
+# TypeScript source package — exports .ts directly; block accidental tsc emit in src/
+src/**/*.js
+src/**/*.d.ts
+src/**/*.d.ts.map
