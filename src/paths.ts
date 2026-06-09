@@ -326,7 +326,7 @@ export type GlobeCdnClient = {
   venueGeopointsBrandTypeUrl(brand: string, type: string): string;
 };
 
-/** Resolve full CDN URLs from a deployment origin (e.g. https://cdn-corio.vercel.app). */
+/** Resolve full CDN URLs from a deployment origin (e.g. https://mapto.link). */
 export function createGlobeCdnClient(baseUrl: string): GlobeCdnClient {
   const base = baseUrl.trim().replace(/\/$/, '');
   return {

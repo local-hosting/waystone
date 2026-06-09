@@ -17,4 +17,4 @@ yarn cdn:export    # pipeline → apps/cdn/build/
 yarn cdn:deploy    # Vercel prod
 ```
 
-Production: [cdn-corio.vercel.app](https://cdn-corio.vercel.app)
+Production: [mapto.link](https://mapto.link)
