@@ -46,6 +46,8 @@ export {
   resolveGlobeCdnShapeCanonicalPath,
   resolveGlobeCdnShapeStoragePath,
   resolveGlobeCdnStateCountyPath,
+  resolveGlobeCdnStateBoundaryJsonPath,
+  isGlobeCdnStateBoundaryShapePath,
 } from './shape-routes.js';
 export {
   GLOBE_CDN_VENUE_H3_ATOM_RE,

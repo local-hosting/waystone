@@ -21,6 +21,8 @@ import {
   resolveGlobeCdnJsonShapePath,
   resolveGlobeCdnShapeCanonicalPath,
   resolveGlobeCdnStateCountyPath,
+  resolveGlobeCdnStateBoundaryJsonPath,
+  isGlobeCdnStateBoundaryShapePath,
 } from './shape-routes.js';
 import {
   resolveGlobeCdnJsonVenueH3AtomPath,
@@ -37,6 +39,8 @@ export {
   GLOBE_CDN_ZIP_CODE_RE,
   resolveGlobeCdnJsonShapePath,
   resolveGlobeCdnStateCountyPath,
+  resolveGlobeCdnStateBoundaryJsonPath,
+  isGlobeCdnStateBoundaryShapePath,
 };
 
 export function isGlobeCdnCountyShapePath(pathname: string): boolean {

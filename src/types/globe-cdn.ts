@@ -104,6 +104,8 @@ export type GlobeCdnStateEntry = {
   url: string;
   index: string;
   countyCount: number;
+  /** Dissolved state boundary shard (`/us/state/{code}.json`). */
+  geometry?: string;
 };
 
 export type GlobeCdnStatesIndex = {
@@ -118,5 +120,6 @@ export type GlobeCdnStateDetailIndex = {
   country: GlobeCdnCountry;
   state: string;
   fips: string;
+  geometry?: string;
   counties: { fips: string; name: string; url: string }[];
 };

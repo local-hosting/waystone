@@ -23,6 +23,39 @@ import {
 
 const VIEW_CONFIG_PATH = '/_view/config.json';
 const INTERNAL_FETCH_HEADER = 'x-cdn-internal';
+const MAPTILER_API_PREFIX = '/__maptiler-api/';
+const MAPTILER_CDN_PREFIX = '/__maptiler-cdn/';
+
+function maptilerProxyReferer(): string | undefined {
+  const explicit = process.env.MAPTILER_PROXY_REFERER?.trim();
+  if (explicit) return explicit.endsWith('/') ? explicit : `${explicit}/`;
+  const vercelUrl = process.env.VERCEL_URL?.trim();
+  if (vercelUrl) return `https://${vercelUrl.replace(/\/$/, '')}/`;
+  return undefined;
+}
+
+async function proxyMaptiler(request: Request, upstreamOrigin: string, stripPrefix: string): Promise<Response> {
+  const url = new URL(request.url);
+  const upstreamPath = url.pathname.startsWith(stripPrefix)
+    ? url.pathname.slice(stripPrefix.length)
+    : url.pathname.replace(/^\//, '');
+  const targetUrl = `${upstreamOrigin}/${upstreamPath}${url.search}`;
+  const headers = new Headers();
+  const referer = maptilerProxyReferer();
+  if (referer) {
+    headers.set('Referer', referer);
+    headers.set('Origin', referer.replace(/\/$/, ''));
+  }
+  const upstream = await fetch(targetUrl, { method: request.method, headers });
+  return new Response(upstream.body, {
+    status: upstream.status,
+    headers: {
+      'Content-Type': upstream.headers.get('Content-Type') ?? 'application/octet-stream',
+      'Cache-Control': upstream.headers.get('Cache-Control') ?? 'public, max-age=3600, stale-while-revalidate=86400',
+      'Access-Control-Allow-Origin': '*',
+    },
+  });
+}
 
 const FALLBACK_ROUTES: GlobeCdnEdgeRoutes = {
   version: 1,
@@ -139,7 +172,13 @@ async function fetchShapeHtml(request: Request, shapePath: string): Promise<Resp
 }
 
 export const config = {
-  matcher: ['/_view/config.json', '/_view/shape.html', '/((?!_next/static|_next/image|favicon.ico|/_view/).*)'],
+  matcher: [
+    '/_view/config.json',
+    '/_view/shape.html',
+    '/__maptiler-api/:path*',
+    '/__maptiler-cdn/:path*',
+    '/((?!_next/static|_next/image|favicon.ico|/_view/).*)',
+  ],
 };
 
 export default async function middleware(request: Request) {
@@ -155,6 +194,14 @@ export default async function middleware(request: Request) {
 
   if (url.pathname === VIEW_CONFIG_PATH) {
     return viewConfigResponse();
+  }
+
+  if (url.pathname.startsWith(MAPTILER_API_PREFIX)) {
+    return proxyMaptiler(request, 'https://api.maptiler.com', MAPTILER_API_PREFIX);
+  }
+
+  if (url.pathname.startsWith(MAPTILER_CDN_PREFIX)) {
+    return proxyMaptiler(request, 'https://cdn.maptiler.com', MAPTILER_CDN_PREFIX);
   }
 
   if (

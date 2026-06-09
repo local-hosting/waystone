@@ -3,6 +3,7 @@
 export type GlobeCdnShapeKind =
   | 'counties'
   | 'states'
+  | 'state-shard'
   | 'market'
   | 'cell-crosswalk';
 

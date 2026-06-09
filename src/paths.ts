@@ -81,6 +81,14 @@ export function globeStatesBulkUrl(
 ): string {
   return globeCountryUrl(country, 'indexes', 'states.json');
 }
+
+/** Per-state dissolved boundary (`/us/state/{code}.json`). */
+export function globeStateShapeUrl(
+  state: string,
+  country: GlobeCdnCountry = GLOBE_DEFAULT_COUNTRY
+): string {
+  return globeCountryUrl(country, 'state', `${state.toLowerCase()}.json`);
+}
 export function globeCountiesMigrationUrl(
   country: GlobeCdnCountry = GLOBE_DEFAULT_COUNTRY
 ): string {
@@ -134,14 +142,22 @@ export function globeAdminStateCitiesIndexUrl(
   return globeStateCitiesCatalogUrl(state, country).replace(/\.json$/, '');
 }
 
-/** Logical place id — geometry loads from globeStateCitiesBulkUrl + slug filter. */
+/** Per-place boundary shard (`/us/place/{st}/{slug}`). */
+export function globePlaceShapeUrl(
+  state: string,
+  placeSlug: string,
+  country: GlobeCdnCountry = GLOBE_DEFAULT_COUNTRY
+): string {
+  return globeCountryUrl(country, 'place', state.toLowerCase(), placeSlug.toLowerCase());
+}
+
+/** Logical place id — loads per-place shard geometry. */
 export function globeCityUrl(
   state: string,
   citySlug: string,
   country: GlobeCdnCountry = GLOBE_DEFAULT_COUNTRY
 ): string {
-  void citySlug;
-  return globeStateCitiesBulkUrl(state, country);
+  return globePlaceShapeUrl(state, citySlug, country);
 }
 
 /** Top-level markets catalog (`/markets`). */
