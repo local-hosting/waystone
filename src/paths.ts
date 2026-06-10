@@ -89,6 +89,32 @@ export function globeStateShapeUrl(
 ): string {
   return globeCountryUrl(country, 'state', `${state.toLowerCase()}.json`);
 }
+
+/** Per-state county FeatureCollection for viewport map layers. */
+export function globeStateCountiesShardUrl(
+  state: string,
+  country: GlobeCdnCountry = GLOBE_DEFAULT_COUNTRY
+): string {
+  return globeCountryUrl(country, 'state', state.toLowerCase(), 'counties.json');
+}
+
+/** H3 county cluster index for one resolution tier. */
+export function globeCountyClusterIndexUrl(
+  resolution: number,
+  country: GlobeCdnCountry = GLOBE_DEFAULT_COUNTRY
+): string {
+  return globeCountryUrl(country, 'county', 'clusters', `r${resolution}`, 'index.json');
+}
+
+/** H3 county FeatureCollection shard (`/us/county/clusters/r{res}/{cell}.json`). */
+export function globeCountyClusterShardUrl(
+  cellId: string,
+  resolution: number,
+  country: GlobeCdnCountry = GLOBE_DEFAULT_COUNTRY
+): string {
+  const cell = cellId.trim().toLowerCase();
+  return globeCountryUrl(country, 'county', 'clusters', `r${resolution}`, `${cell}.json`);
+}
 export function globeCountiesMigrationUrl(
   country: GlobeCdnCountry = GLOBE_DEFAULT_COUNTRY
 ): string {
@@ -232,6 +258,17 @@ export function globeCellShardUrl(resolution: number, cellId: string): string {
   return cdnUrl('cell', `r${resolution}`, id);
 }
 
+/** Unified H3 cell bundle — county, dma, … (`/cell/{cellId}.json`). */
+export function globeCellBundleUrl(cellId: string): string {
+  const id = cellId.trim().toLowerCase();
+  return cdnUrl('cell', `${id}.json`);
+}
+
+/** Catalog for viewport cell layer bundles (`/cell/layers/index.json`). */
+export function globeCellLayerCatalogUrl(): string {
+  return cdnUrl('cell', 'layers', 'index.json');
+}
+
 /** Browse catalog for anonymous venue H3 cells by POI type. */
 export function globeVenuesIndexUrl(
   country: GlobeCdnCountry = GLOBE_DEFAULT_COUNTRY
@@ -332,6 +369,8 @@ export type GlobeCdnClient = {
   zipDemographicsUrl(zip: string): string;
   cellCrosswalkCatalogUrl(): string;
   cellShardUrl(resolution: number, cellId: string): string;
+  cellBundleUrl(cellId: string): string;
+  cellLayerCatalogUrl(): string;
   dmaMarketShapeUrl(slug: string): string;
   venuesIndexUrl(): string;
   venueGeopointsUrl(brand: string): string;
@@ -358,6 +397,8 @@ export function createGlobeCdnClient(baseUrl: string): GlobeCdnClient {
     cellCrosswalkCatalogUrl: () => resolveGlobeCdnUrl(base, globeCellIndexUrl()),
     cellShardUrl: (resolution, cellId) =>
       resolveGlobeCdnUrl(base, globeCellShardUrl(resolution, cellId)),
+    cellBundleUrl: (cellId) => resolveGlobeCdnUrl(base, globeCellBundleUrl(cellId)),
+    cellLayerCatalogUrl: () => resolveGlobeCdnUrl(base, globeCellLayerCatalogUrl()),
     dmaMarketShapeUrl: (slug) =>
       resolveGlobeCdnUrl(base, globeDmaMarketShapeUrl(slug)),
     venuesIndexUrl: () => resolveGlobeCdnUrl(base, globeVenuesIndexUrl()),

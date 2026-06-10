@@ -95,7 +95,6 @@ export const GLOBE_CDN_CATALOG_INDEX_PATHS = new Set([
   '/us/venues',
   '/markets',
   '/markets/dma',
-  '/markets/dma/regions',
 ]);
 
 /** Venue type browse catalogs: `/us/venues/types/{type}` → `…/index.json`. */
@@ -145,7 +144,6 @@ export const GLOBE_CDN_CATALOG_JSON_ALIASES: Record<string, string> = {
   '/us/venues.json': '/us/venues/index.json',
   '/markets.json': '/markets/index.json',
   '/markets/dma.json': '/markets/dma/index.json',
-  '/markets/dma/regions.json': '/markets/dma/regions/index.json',
 };
 
 /** Extensionless browse paths → on-disk `.json` indexes. */
