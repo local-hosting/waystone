@@ -2,7 +2,7 @@
   "name": "@corio-platforms/cdn",
   "version": "0.1.0",
   "private": true,
-  "description": "Corio Globe CDN \u2014 Vercel host, paths, edge routing, types",
+  "description": "Corio Globe CDN — Vercel host, paths, edge routing, types",
   "license": "UNLICENSED",
   "type": "module",
   "exports": {
