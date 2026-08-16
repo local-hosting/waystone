@@ -1,0 +1,30 @@
+import { describe, expect, it } from 'vitest';
+import {
+  formatHighlightedJson,
+  highlightJson,
+  rawJsonHref,
+} from '../../../src/cdn/view/shape-json-panel.js';
+
+describe('shape json panel', () => {
+  it('builds raw json href with .json suffix', () => {
+    expect(rawJsonHref('/us/zip/01585')).toBe('/us/zip/01585.json');
+    expect(rawJsonHref('/us/state/al/01007')).toBe('/us/state/al/01007.json');
+    expect(rawJsonHref('/us/zip/01585.json')).toBe('/us/zip/01585.json');
+  });
+
+  it('color-codes json tokens', () => {
+    const html = highlightJson('{\n  "zip": "01585"\n}');
+    expect(html).toContain('<span class="json-key">"zip":</span>');
+    expect(html).toContain('<span class="json-string">"01585"</span>');
+  });
+
+  it('formats feature payloads', () => {
+    const html = formatHighlightedJson({
+      type: 'Feature',
+      properties: { zip: '01585', fips: '01007' },
+    });
+    expect(html).toContain('class="json-key"');
+    expect(html).toContain('class="json-string"');
+    expect(html).toContain('01585');
+  });
+});

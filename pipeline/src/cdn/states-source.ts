@@ -1,0 +1,35 @@
+/**
+ * Resolve Census TIGER state boundaries for globe CDN export.
+ */
+
+import * as fs from 'fs';
+import * as path from 'path';
+import type { Feature, MultiPolygon, Polygon } from 'geojson';
+import { censusAdapterPaths } from '../../adapters/census/paths.js';
+import { GEO_PIPELINE_ROOT, GEOREF_BUILD } from '../paths.js';
+import { relFromRoot } from '../adapters/root.js';
+
+const LEGACY_GEOREF_BUILD = path.join(GEO_PIPELINE_ROOT, 'build/georef-conus');
+
+export function resolveGlobeCdnStatesSrc(georefBuild = GEOREF_BUILD): string {
+  const candidates = [
+    path.join(georefBuild, 'shapes/states/all.json'),
+    path.join(LEGACY_GEOREF_BUILD, 'shapes/states/all.json'),
+    censusAdapterPaths.statesAll,
+  ];
+
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) return candidate;
+  }
+
+  throw new Error(
+    `cdn export: missing state shapes — run: yarn geo sync tiger-state (writes ${relFromRoot(censusAdapterPaths.statesAll)})`
+  );
+}
+
+export function readStateFeatures(statesSrc: string): Feature<Polygon | MultiPolygon>[] {
+  const raw = JSON.parse(fs.readFileSync(statesSrc, 'utf8')) as {
+    features?: Feature<Polygon | MultiPolygon>[];
+  };
+  return raw.features ?? [];
+}

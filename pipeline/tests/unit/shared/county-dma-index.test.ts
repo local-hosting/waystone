@@ -1,0 +1,44 @@
+import { describe, expect, it } from 'vitest';
+import {
+  applyCountyDmaFromIndex,
+  buildFipsToDmaMap,
+  canonicalDmaSlug,
+  CT_PLANNING_REGION_FIPS,
+  loadCountyDmaIndex,
+} from '../../../src/georef/county-dma-index.js';
+
+const indexPath = new URL(
+  '../../../adapters/census/data/counties/index.json',
+  import.meta.url
+);
+
+describe('county-dma-index', () => {
+  it('canonicalizes retired slug aliases', () => {
+    expect(canonicalDmaSlug('grand-forks')).toBe('great-falls');
+    expect(canonicalDmaSlug('jayess')).toBe('columbus-tupelo-west-point');
+    expect(canonicalDmaSlug('laurel')).toBe('jackson-ms');
+  });
+
+  it('maps Connecticut planning region FIPS to hartford-new-haven', () => {
+    const index = loadCountyDmaIndex(indexPath.pathname);
+    expect(index).not.toBeNull();
+    const byFips = buildFipsToDmaMap(index!);
+    for (const fips of CT_PLANNING_REGION_FIPS) {
+      expect(byFips.get(fips)?.dmaSlug).toBe('hartford-new-haven');
+    }
+  });
+
+  it('prefers index assignment over stale county dma meta', () => {
+    const byFips = buildFipsToDmaMap({ flagstaff: ['04005'] });
+    const enriched = applyCountyDmaFromIndex(
+      {
+        fips: '04005',
+        countyName: 'Coconino',
+        dmaSlug: 'prescott',
+        dmaName: 'Prescott, AZ',
+      },
+      byFips
+    );
+    expect(enriched.dmaSlug).toBe('flagstaff');
+  });
+});

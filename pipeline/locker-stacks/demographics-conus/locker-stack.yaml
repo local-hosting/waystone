@@ -1,0 +1,26 @@
+# Trustbase locker stack — demographics-conus (ACS on top of georef)
+# Apply after: yarn build (georef then demographics)
+# Publish: yarn lockers (default — DMA bundles) or yarn lockers --cells (legacy H3 shards)
+
+package: demographics-conus
+dependsOn:
+  - georef-conus
+buildDir: ../../../adapters/census/build/demographics-conus
+catalogKey: census.catalog.v1
+
+lockers:
+  catalog:
+    name: census-catalog
+    items:
+      - census.catalog.v1
+  # Primary — one locker per Nielsen DMA (Fieldwise: loadCensusDmaZipsFromLockers)
+  markets:
+    pattern: census-{dmaSlug}
+    marketsDir: markets
+    itemKey: census.dma.v1
+    seedSuffix: dma:{dmaSlug}
+  # Legacy — one locker per H3 r5 cell (opt-in: yarn lockers --cells)
+  cells:
+    pattern: census-{cellId}
+    cellsDir: cells
+    itemKey: census.zips

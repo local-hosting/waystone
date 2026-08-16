@@ -1,0 +1,295 @@
+/**
+ * Globe CDN URL preview — catalogs, shapes, edge routes for export output.
+ */
+
+import type { GlobeCdnManifestV2 } from '@corio-platforms/globe-static/types';
+import {
+  GLOBE_CDN_SHORT_ALIAS_REWRITES,
+  type EdgePatternRewrite,
+} from '@corio-platforms/globe-static/edge';
+import {
+  globeAdminCitiesIndexUrl,
+  globeCountiesBulkUrl,
+  globeStatesBulkUrl,
+  globeStateShapeUrl,
+  globeAdminStateCitiesIndexUrl,
+  globeStateCitiesBulkUrl,
+  globeStateCitiesCatalogUrl,
+  globeAdminStateIndexUrl,
+  globeAdminStatesIndexUrl,
+  globeAdminZipIndexUrl,
+  globeCountiesMigrationUrl,
+  globeCountryUrl,
+  globeCountyShapeUrl,
+  globeMarketIndexUrl,
+  globeMarketsIndexUrl,
+  globeVenueTypesCatalogUrl,
+  globeVenuesIndexUrl,
+  globeZipShapeUrl,
+  NIELSEN_DMA_PROVIDER,
+} from '@corio-platforms/globe-static/paths/node';
+import { c } from '../pipeline/terminal-color.js';
+
+const SHAPE_SAMPLE_LIMIT = 3;
+
+export type GlobeCdnUrlPreviewGroup = {
+  id: string;
+  label: string;
+  urls: string[];
+  pattern?: string;
+};
+
+export type GlobeCdnUrlPreview = {
+  version: 1;
+  builtAt: string;
+  groups: GlobeCdnUrlPreviewGroup[];
+  shortcuts: EdgePatternRewrite[];
+  totalUrls: number;
+};
+
+function uniqueSorted(urls: string[]): string[] {
+  return [...new Set(urls)].sort((a, b) => a.localeCompare(b));
+}
+
+function shapeGroup(
+  id: string,
+  label: string,
+  pattern: string,
+  urls: string[]
+): GlobeCdnUrlPreviewGroup {
+  return {
+    id,
+    label,
+    pattern,
+    urls: uniqueSorted(urls),
+  };
+}
+
+export function buildGlobeCdnUrlPreview(options: {
+  manifest: GlobeCdnManifestV2;
+  countyFips?: string[];
+  stateCodes?: string[];
+  zipCodes?: string[];
+}): GlobeCdnUrlPreview {
+  const { manifest, countyFips = [], stateCodes = [], zipCodes = [] } = options;
+  const groups: GlobeCdnUrlPreviewGroup[] = [];
+
+  groups.push({
+    id: 'root',
+    label: 'Package root',
+    urls: uniqueSorted([
+      '/',
+      '/index.json',
+      '/index.html',
+      '/_view/shape.html',
+      '/_view/browse.html',
+      '/_view/config.json',
+      '/_edge/routes.json',
+    ]),
+  });
+
+  groups.push({
+    id: 'country',
+    label: 'Country browse',
+    urls: uniqueSorted([
+      manifest.browseIndex,
+      `${manifest.browseIndex}.json`,
+      globeCountryUrl('us'),
+      globeCountryUrl('us', 'index'),
+      globeCountryUrl('us', 'index.json'),
+    ]),
+  });
+
+  groups.push({
+    id: 'county-catalog',
+    label: 'County catalogs',
+    urls: uniqueSorted([
+      globeCountryUrl('us', 'county'),
+      globeCountryUrl('us', 'county', 'index'),
+      globeCountryUrl('us', 'county', 'index.json'),
+      globeCountiesBulkUrl(),
+      globeStatesBulkUrl(),
+      globeCountiesMigrationUrl(),
+    ]),
+  });
+
+  if (countyFips.length > 0) {
+    groups.push(
+      shapeGroup(
+        'county-shapes',
+        'County shapes',
+        '/us/county/{fips}',
+        countyFips.map((fips) => globeCountyShapeUrl(fips))
+      )
+    );
+  }
+
+  groups.push(
+    shapeGroup(
+      'state-shapes',
+      'State shapes',
+      '/us/state/{code}.json',
+      uniqueSorted([
+        globeStatesBulkUrl(),
+        ...stateCodes.map((code) => globeStateShapeUrl(code)),
+      ])
+    )
+  );
+
+  groups.push({
+    id: 'state-catalog',
+    label: 'State catalogs',
+    urls: uniqueSorted([
+      globeCountryUrl('us', 'state'),
+      globeAdminStatesIndexUrl(),
+      `${globeAdminStatesIndexUrl()}.json`,
+      ...stateCodes.flatMap((code) => [
+        globeCountryUrl('us', 'state', code),
+        globeAdminStateIndexUrl(code),
+        `${globeAdminStateIndexUrl(code)}.json`,
+      ]),
+    ]),
+  });
+
+  groups.push({
+    id: 'city-catalog',
+    label: 'City catalogs',
+    urls: uniqueSorted([
+      globeCountryUrl('us', 'city'),
+      globeAdminCitiesIndexUrl(),
+      `${globeAdminCitiesIndexUrl()}.json`,
+      ...stateCodes.flatMap((code) => [
+        globeCountryUrl('us', 'city', code),
+        globeStateCitiesBulkUrl(code),
+        globeStateCitiesCatalogUrl(code),
+      ]),
+    ]),
+  });
+
+  groups.push({
+    id: 'zip-catalog',
+    label: 'ZIP catalog',
+    urls: uniqueSorted([
+      globeCountryUrl('us', 'zip'),
+      globeAdminZipIndexUrl(),
+      `${globeAdminZipIndexUrl()}.json`,
+    ]),
+  });
+
+  if (zipCodes.length > 0) {
+    groups.push(
+      shapeGroup(
+        'zip-shapes',
+        'ZIP shapes',
+        '/us/zip/{zip}',
+        zipCodes.map((zip) => globeZipShapeUrl(zip))
+      )
+    );
+  }
+
+  const marketAssets = manifest.assets.filter((asset) => asset.kind === 'market');
+  if (marketAssets.length > 0) {
+    groups.push({
+      id: 'markets-catalog',
+      label: 'Markets catalogs',
+      urls: uniqueSorted([
+        globeMarketsIndexUrl(),
+        `${globeMarketsIndexUrl()}.json`,
+        globeMarketIndexUrl(NIELSEN_DMA_PROVIDER),
+        `${globeMarketIndexUrl(NIELSEN_DMA_PROVIDER)}.json`,
+      ]),
+    });
+    const marketSlugAssets = marketAssets;
+    if (marketSlugAssets.length > 0) {
+      groups.push(
+        shapeGroup(
+          'market-shapes',
+          'Market shapes',
+          '/markets/dma/{slug}',
+          marketSlugAssets.map((asset) => asset.url)
+        )
+      );
+    }
+  }
+
+  const venueAssets = manifest.assets.filter((asset) => asset.kind === 'venue-geopoints');
+  if (venueAssets.length > 0) {
+    groups.push({
+      id: 'venues-catalog',
+      label: 'Venue catalogs',
+      urls: uniqueSorted([
+        globeVenuesIndexUrl(),
+        `${globeVenuesIndexUrl()}.json`,
+        globeVenueTypesCatalogUrl(),
+      ]),
+    });
+    groups.push({
+      id: 'venue-assets',
+      label: 'Venue type + H3 assets',
+      urls: uniqueSorted(venueAssets.map((asset) => asset.url)),
+    });
+  }
+
+  const bulkAssets = manifest.assets
+    .filter((asset) => asset.kind === 'counties')
+    .map((asset) => asset.url);
+  if (bulkAssets.length > 0) {
+    groups.push({
+      id: 'manifest-assets',
+      label: 'Manifest bulk assets',
+      urls: uniqueSorted(bulkAssets),
+    });
+  }
+
+  const totalUrls = groups.reduce((sum, group) => sum + group.urls.length, 0);
+
+  return {
+    version: 1,
+    builtAt: manifest.builtAt,
+    groups,
+    shortcuts: GLOBE_CDN_SHORT_ALIAS_REWRITES,
+    totalUrls,
+  };
+}
+
+function formatRewrite(rule: EdgePatternRewrite): string {
+  return `${rule.source} → ${rule.destination}`;
+}
+
+function printGroup(group: GlobeCdnUrlPreviewGroup): void {
+  const count = group.urls.length;
+  const countLabel = count.toLocaleString();
+  const header = group.pattern
+    ? `${group.label} (${countLabel}) · ${group.pattern}`
+    : `${group.label} (${countLabel})`;
+  console.log(`  ${c.cyan(group.id.padEnd(18))}${header}`);
+
+  const isLargeShapeGroup = Boolean(group.pattern) && count > SHAPE_SAMPLE_LIMIT;
+  const urls = isLargeShapeGroup ? group.urls.slice(0, SHAPE_SAMPLE_LIMIT) : group.urls;
+
+  for (const url of urls) {
+    console.log(`${' '.repeat(20)}${c.green('GET ')}${url}`);
+  }
+
+  if (isLargeShapeGroup) {
+    console.log(
+      `${' '.repeat(20)}${c.dim(`… ${(count - SHAPE_SAMPLE_LIMIT).toLocaleString()} more in urls.json`)}`
+    );
+  }
+}
+
+export function printGlobeCdnUrlPreview(preview: GlobeCdnUrlPreview): void {
+  console.log(`  ${c.cyan('urls'.padEnd(18))}${preview.totalUrls.toLocaleString()} public paths`);
+
+  for (const group of preview.groups) {
+    printGroup(group);
+  }
+
+  console.log(`  ${c.cyan('shortcuts'.padEnd(18))}${preview.shortcuts.length} root aliases`);
+  for (const rule of preview.shortcuts) {
+    console.log(`${' '.repeat(20)}${c.dim(formatRewrite(rule))}`);
+  }
+  console.log(
+    `${' '.repeat(20)}${c.dim('/county/{fips} → /us/county/{fips}  (five-digit FIPS)')}`
+  );
+}
