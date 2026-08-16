@@ -1,0 +1,159 @@
+import { datasetFetchBaseUrl } from '../dataset-options.js';
+import { applyAdminOutlineFill } from '../admin-outline-fill.js';
+/**
+ * County outline preset — H3 cell bundles (`/cell/{cellId}.json`).
+ */
+
+import {
+  createCellLayerLoader,
+  fetchCountyShapeFeature,
+  COUNTY_H3_MIN_ZOOM,
+  countyFeaturesToCollection,
+  resolveGlobeCdnBaseUrl,
+} from '@doppler-group/globe-static/client';
+import { bindIncrementalViewportSync } from '@doppler-group/geokit/geojson-loader';
+import { adminOutlinePreset, refreshAdminOutlineForPreset } from '../admin-outline-preset.js';
+import type {
+  LayerDatasetContext,
+  LayerDatasetHandle,
+  LayerDatasetOptions,
+} from '@doppler-group/geokit/ui/layer-datasets';
+import {
+  mountLoadedOutlineDataset,
+  attachOutlineLayers,
+  buildOutlineLayerConfig,
+  createOutlineLayerHandle,
+  dispatchLayerShardEvent,
+  loadCellLayerForViewport,
+  mapDatasetZoom,
+  resolveDatasetBeforeLayerId,
+  type OutlineLayerConfig,
+  type OutlineLayerOps,
+} from '@doppler-group/geokit/ui/layer-dataset-shared';
+
+export const COUNTY_DATASET_IDS = {
+  polygonSourceId: 'gk-dataset-county',
+  lineSourceId: 'gk-dataset-county-line-src',
+  fillLayerId: 'gk-dataset-county-fill',
+  lineLayerId: 'gk-dataset-county-line',
+} as const;
+
+const countyOutlineOps: OutlineLayerOps = {
+  ...adminOutlinePreset('county'),
+  refresh: (map, features, config) => refreshAdminOutlineForPreset(map, features, config),
+};
+
+function countyConfig(options: LayerDatasetOptions): OutlineLayerConfig {
+  return buildOutlineLayerConfig(COUNTY_DATASET_IDS, options, {
+    lineColor: 'rgba(255, 255, 255, 0.22)',
+    lineWidth: 0.45,
+    minzoom: options.minzoom ?? COUNTY_H3_MIN_ZOOM,
+  });
+}
+
+export async function mountCountyDataset(
+  ctx: LayerDatasetContext
+): Promise<LayerDatasetHandle | null> {
+  const { map, options, getRequestInit, element } = ctx;
+  const mode = options.mode ?? 'viewport';
+  const slugs = options.slugs;
+
+  if (mode === 'slugs' && slugs?.length) {
+    let config = countyConfig(options);
+    config = await applyAdminOutlineFill(config, options, 'dma', ctx);
+    const baseUrl = resolveGlobeCdnBaseUrl(datasetFetchBaseUrl(options));
+    return mountLoadedOutlineDataset(
+      ctx,
+      config,
+      async ({ getRequestInit: reqInit }) => {
+        const features: GeoJSON.Feature[] = [];
+        for (const fips of slugs) {
+          const feature = await fetchCountyShapeFeature(fips, {
+            baseUrl,
+            init: reqInit?.() ?? undefined,
+          });
+          if (feature) features.push(feature);
+        }
+        return features.length ? { type: 'FeatureCollection', features } : null;
+      },
+      countyOutlineOps,
+      {
+        hitLayerIds: options.interactive ? [config.fillLayerId] : undefined,
+      }
+    );
+  }
+
+  let config = countyConfig(options);
+  config = await applyAdminOutlineFill(config, options, 'dma', ctx);
+  const baseUrl = resolveGlobeCdnBaseUrl(datasetFetchBaseUrl(options));
+  const beforeLayerId = resolveDatasetBeforeLayerId(map, options);
+  const cellLoader = createCellLayerLoader({ baseUrl, getRequestInit });
+  const features = new Map<string, GeoJSON.Feature>();
+  const loadedCellIds = new Set<string>();
+  let viewportResolution: number | null = null;
+  const empty: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
+
+  attachOutlineLayers(map, empty, config, countyOutlineOps, beforeLayerId);
+
+  const refreshFromTarget = () => {
+    const collection = countyFeaturesToCollection(features);
+    if (!collection.features.length) return collection;
+    refreshAdminOutlineForPreset(map, collection, config);
+    return collection;
+  };
+
+  const runViewportLoad = async () => {
+    const zoom = mapDatasetZoom(map);
+    const resolution = cellLoader.cellLayerResolutionForZoom(zoom, 'county');
+    if (resolution == null) {
+      features.clear();
+      loadedCellIds.clear();
+      viewportResolution = null;
+      refreshAdminOutlineForPreset(map, empty, config);
+      return null;
+    }
+
+    if (viewportResolution != null && viewportResolution !== resolution) {
+      features.clear();
+      loadedCellIds.clear();
+    }
+    viewportResolution = resolution;
+
+    const result = await loadCellLayerForViewport({
+      map,
+      cellLoader,
+      layer: 'county',
+      target: features,
+      loadedCellIds,
+      getFeatureId: (feature) => {
+        const fips = String(
+          (feature.properties as { fips?: string } | undefined)?.fips ?? feature.id ?? ''
+        )
+          .trim()
+          .padStart(5, '0');
+        return fips || null;
+      },
+      onShardMerged: ({ cellId, featureCount }) =>
+        dispatchLayerShardEvent(element, { cellId, featureCount, layer: 'county' }),
+    });
+
+    if (result && result.features > 0) {
+      return refreshFromTarget();
+    }
+    return null;
+  };
+
+  const cleanupViewport = bindIncrementalViewportSync({
+    map,
+    load: async () => {
+      await runViewportLoad();
+    },
+  });
+
+  await runViewportLoad();
+
+  return createOutlineLayerHandle(map, config, countyOutlineOps.remove, {
+    hitLayerIds: options.interactive ? [config.fillLayerId] : undefined,
+    cleanupExtra: cleanupViewport,
+  });
+}
