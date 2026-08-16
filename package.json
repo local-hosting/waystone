@@ -49,6 +49,46 @@
       "types": "./host/types/cell-layers.ts",
       "import": "./host/types/cell-layers.ts",
       "default": "./host/types/cell-layers.ts"
+    },
+    "./types/dma": {
+      "types": "./host/types/dma.ts",
+      "import": "./host/types/dma.ts",
+      "default": "./host/types/dma.ts"
+    },
+    "./lockers/client": {
+      "types": "./pipeline/src/lockers/client.ts",
+      "import": "./pipeline/src/lockers/client.ts",
+      "default": "./pipeline/src/lockers/client.ts"
+    },
+    "./lockers": {
+      "types": "./pipeline/src/lockers/index.ts",
+      "import": "./pipeline/src/lockers/index.ts",
+      "default": "./pipeline/src/lockers/index.ts"
+    },
+    "./tenant": {
+      "types": "./pipeline/src/tenant/doppler.ts",
+      "import": "./pipeline/src/tenant/doppler.ts",
+      "default": "./pipeline/src/tenant/doppler.ts"
+    },
+    "./h3-resolution": {
+      "types": "./pipeline/src/h3-resolution.ts",
+      "import": "./pipeline/src/h3-resolution.ts",
+      "default": "./pipeline/src/h3-resolution.ts"
+    },
+    "./demographics": {
+      "types": "./pipeline/src/demographics/index.ts",
+      "import": "./pipeline/src/demographics/index.ts",
+      "default": "./pipeline/src/demographics/index.ts"
+    },
+    "./geokit": {
+      "types": "./host/geokit/index.ts",
+      "import": "./host/geokit/index.ts",
+      "default": "./host/geokit/index.ts"
+    },
+    "./geokit/node": {
+      "types": "./host/geokit/node.ts",
+      "import": "./host/geokit/node.ts",
+      "default": "./host/geokit/node.ts"
     }
   },
   "scripts": {
@@ -60,14 +100,41 @@
     "geo": "yarn workspace @doppler-group/geo geo",
     "pipeline": "yarn workspace @doppler-group/geo pipeline",
     "lockers": "yarn workspace @doppler-group/geo lockers",
-    "release": "yarn workspace @doppler-group/geo release"
+    "release": "yarn workspace @doppler-group/geo release",
+    "test:host": "yarn workspace @doppler-group/geo test:host",
+    "demo": "vite --config demo/config/vite.config.js",
+    "test:demo": "tsx tests/integration/demo-smoke.ts"
   },
   "dependencies": {
+    "@doppler-group/geokit": "portal:../../packages/geokit",
     "@vercel/functions": "^2.2.12",
+    "dotenv": "^17.2.3",
+    "h3-js": "^4.1.0",
     "jose": "^6.2.3"
   },
   "devDependencies": {
     "@types/geojson": "^7946.0.16",
-    "typescript": "^5.8.3"
+    "maplibre-gl": "^5.6.0",
+    "playwright": "^1.52.0",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  },
+  "peerDependencies": {
+    "@doppler-group/geokit": ">=0.2.33"
+  },
+  "resolutions": {
+    "@trustbase/artifact": "portal:../../../accord/packages/trustbase-ts/packages/artifact",
+    "@trustbase/core": "portal:../../../accord/packages/trustbase-ts/packages/core",
+    "@trustbase/discovery": "portal:../../../accord/packages/trustbase-ts/packages/discovery",
+    "@trustbase/host": "portal:../../../accord/packages/trustbase-ts/packages/host",
+    "@trustbase/ledger": "portal:../../../accord/packages/trustbase-ts/packages/ledger",
+    "@trustbase/locker": "portal:../../../accord/packages/trustbase-ts/packages/locker",
+    "@trustbase/sdk": "portal:../../../accord/packages/trustbase-ts/packages/sdk",
+    "@trustbase/series": "portal:../../../accord/packages/trustbase-ts/packages/series",
+    "@trustbase/view": "portal:../../../accord/packages/trustbase-ts/packages/view",
+    "@doppler-group/geokit": "portal:../../packages/geokit",
+    "@doppler-group/geotypes": "portal:../../packages/geotypes",
+    "@noble/hashes": "2.2.0"
   }
 }

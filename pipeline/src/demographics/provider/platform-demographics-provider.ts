@@ -22,7 +22,7 @@ import {
   findZipsInPolygon,
   getLocalDemographics,
   isDemographicsDataLoaded,
-} from '@doppler-group/geokit/demographics';
+} from '../../lib/demographics/index.js';
 import { aggregateDemographics } from '@doppler-group/geokit';
 
 function getPolygonCacheKey(

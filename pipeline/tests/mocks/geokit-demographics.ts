@@ -4,7 +4,7 @@ import {
   clearZipCache,
   loadDemographicsData,
   loadH3ZipIndex,
-} from '@doppler-group/geokit/demographics';
+} from '../../lib/demographics/index.js';
 
 export function seedPlatformDemographicsFixtures(): void {
   clearZipCache();

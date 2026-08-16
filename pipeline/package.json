@@ -2,7 +2,7 @@
   "name": "@doppler-group/geo",
   "version": "0.1.0",
   "private": true,
-  "description": "Doppler platform geo ETL \u2014 10 steps under steps/",
+  "description": "Doppler platform geo ETL — 10 steps under steps/",
   "license": "UNLICENSED",
   "type": "module",
   "packageManager": "yarn@4.14.1",
@@ -112,19 +112,23 @@
     "cdn:cell-layers": "yarn cdn:partial cell-layers",
     "cdn:build": "yarn build:globe",
     "cdn:partial": "node --import tsx src/cli.ts cdn --only",
-    "build:globe": "yarn geo build globe"
+    "build:globe": "yarn geo build globe",
+    "test:host": "vitest run --project unit:host"
   },
   "dependencies": {
     "@doppler-group/geokit": "portal:../../../packages/geokit",
     "@doppler-group/geotypes": "portal:../../../packages/geotypes",
     "@doppler-group/venue-platform": "portal:../../../misc/venue-platform",
     "@fast-csv/parse": "^5.0.5",
-    "@trustbase/core": "portal:../../../accord/packages/trustbase-ts/packages/core",
-    "@trustbase/discovery": "portal:../../../accord/packages/trustbase-ts/packages/discovery",
-    "@trustbase/host": "portal:../../../accord/packages/trustbase-ts/packages/host",
-    "@trustbase/ledger": "portal:../../../accord/packages/trustbase-ts/packages/ledger",
-    "@trustbase/locker": "portal:../../../accord/packages/trustbase-ts/packages/locker",
-    "@trustbase/sdk": "portal:../../../accord/packages/trustbase-ts/packages/sdk",
+    "@trustbase/artifact": "portal:../../../../accord/packages/trustbase-ts/packages/artifact",
+    "@trustbase/core": "portal:../../../../accord/packages/trustbase-ts/packages/core",
+    "@trustbase/discovery": "portal:../../../../accord/packages/trustbase-ts/packages/discovery",
+    "@trustbase/host": "portal:../../../../accord/packages/trustbase-ts/packages/host",
+    "@trustbase/ledger": "portal:../../../../accord/packages/trustbase-ts/packages/ledger",
+    "@trustbase/locker": "portal:../../../../accord/packages/trustbase-ts/packages/locker",
+    "@trustbase/sdk": "portal:../../../../accord/packages/trustbase-ts/packages/sdk",
+    "@trustbase/series": "portal:../../../../accord/packages/trustbase-ts/packages/series",
+    "@trustbase/view": "portal:../../../../accord/packages/trustbase-ts/packages/view",
     "@turf/union": "^7.3.5",
     "@types/geojson": "^7946.0.16",
     "commander": "^13.1.0",
@@ -136,20 +140,12 @@
     "yauzl": "^3.2.0"
   },
   "devDependencies": {
+    "@doppler-group/geokit": "portal:../../../packages/geokit",
     "@types/node": "^22.15.21",
     "@types/yauzl": "^2.10.3",
     "esbuild": "^0.25.0",
     "tsx": "^4.19.4",
     "typescript": "^5.8.3",
     "vitest": "^4.0.18"
-  },
-  "resolutions": {
-    "@trustbase/core": "portal:../../../accord/packages/trustbase-ts/packages/core",
-    "@trustbase/host": "portal:../../../accord/packages/trustbase-ts/packages/host",
-    "@trustbase/ledger": "portal:../../../accord/packages/trustbase-ts/packages/ledger",
-    "@trustbase/locker": "portal:../../../accord/packages/trustbase-ts/packages/locker",
-    "@trustbase/sdk": "portal:../../../accord/packages/trustbase-ts/packages/sdk",
-    "@doppler-group/geokit": "portal:../../../packages/geokit",
-    "@doppler-group/geotypes": "portal:../../../packages/geotypes"
   }
 }
