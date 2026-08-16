@@ -2,13 +2,13 @@
  * Browser map preview for a single county shape (/us/county/{fips}).
  */
 
-import { configure, MapElement } from '@corio-platforms/geokit/ui/core';
-import { mapTilerProviderConfig } from '@corio-platforms/geokit/ui/dev-proxy/maptiler';
+import { configure, MapElement } from '@doppler-group/geokit/ui/core';
+import { mapTilerProviderConfig } from '@doppler-group/geokit/ui/dev-proxy/maptiler';
 import {
   isGlobeCdnSingleShapePath,
   isGlobeCdnVenueH3AtomPath,
   resolveGlobeCdnShapeSrc,
-} from '@corio-platforms/globe-static/edge';
+} from '../../../../src/edge/index.js';
 import {
   collectBrowseLinks,
   fetchBrowseDocument,
@@ -737,7 +737,7 @@ async function main(): Promise<void> {
   const config = await loadConfig();
   if (!config.maptilerKey?.trim()) {
     throw new Error(
-      'MapTiler API key missing — set MAPTILER_KEY on the Vercel globe project, add it to packages/geokit/.env and re-run yarn cdn:export for local static preview, or use yarn workspace @corio-platforms/globe-static dev'
+      'MapTiler API key missing — set MAPTILER_KEY on the Vercel globe project, add it to packages/geokit/.env and re-run yarn cdn:export for local static preview, or use yarn --cwd .. dev'
     );
   }
   configure({

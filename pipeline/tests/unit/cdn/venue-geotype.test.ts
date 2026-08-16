@@ -5,7 +5,7 @@ import {
   geotypeFromFeature,
   normalizeGeotypeSlug,
   partitionFeaturesByGeotype,
-} from '@corio-platforms/geotypes';
+} from '@doppler-group/geotypes';
 
 describe('venue geotype (package)', () => {
   it('maps carrier brands to electronics_store', () => {

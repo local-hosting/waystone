@@ -1,1 +1,1 @@
-export * from '@corio-platforms/globe-static/edge';
+export * from '../../../../src/edge/index.js';

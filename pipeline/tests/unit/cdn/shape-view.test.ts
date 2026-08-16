@@ -8,7 +8,7 @@ import {
   resolveGlobeCdnMiddlewareRewrite,
   resolveGlobeCdnShapeSrc,
   emptyGlobeCdnEdgeRoutes,
-} from '@corio-platforms/globe-static/edge';
+} from '../../../../src/edge/index.js';
 
 describe('globe cdn shape view', () => {
   const routes = emptyGlobeCdnEdgeRoutes();

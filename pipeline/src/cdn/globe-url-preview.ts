@@ -2,11 +2,11 @@
  * Globe CDN URL preview — catalogs, shapes, edge routes for export output.
  */
 
-import type { GlobeCdnManifestV2 } from '@corio-platforms/globe-static/types';
+import type { GlobeCdnManifestV2 } from '../../../src/types/globe-cdn.js';
 import {
   GLOBE_CDN_SHORT_ALIAS_REWRITES,
   type EdgePatternRewrite,
-} from '@corio-platforms/globe-static/edge';
+} from '../../../src/edge/index.js';
 import {
   globeAdminCitiesIndexUrl,
   globeCountiesBulkUrl,
@@ -27,7 +27,7 @@ import {
   globeVenuesIndexUrl,
   globeZipShapeUrl,
   NIELSEN_DMA_PROVIDER,
-} from '@corio-platforms/globe-static/paths/node';
+} from '../../../src/paths-node.js';
 import { c } from '../pipeline/terminal-color.js';
 
 const SHAPE_SAMPLE_LIMIT = 3;

@@ -1,11 +1,11 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import type { GlobeCdnCatalogIndex } from '@corio-platforms/globe-static/types';
+import type { GlobeCdnCatalogIndex } from '../../../src/types/globe-cdn.js';
 import {
   canonicalVenueH3CellId,
   globeVenueH3CellUrl,
   globeVenueTypeBrowseUrl,
-} from '@corio-platforms/globe-static/paths/node';
+} from '../../../src/paths-node.js';
 import { writeJson } from '../fs/io.js';
 import { cellToLatLng } from 'h3-js';
 import { VENUE_H3_RESOLUTION } from './redact-public-venue.js';

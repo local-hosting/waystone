@@ -1,12 +1,12 @@
 /**
- * Corio composed map — platform locker payload (maps-catalog + maps-{mapId} shards).
+ * Doppler composed map — platform locker payload (maps-catalog + maps-{mapId} shards).
  *
  * Future app-links milestone may populate `futureDeepLink` in meta — never as MCP handoff URL.
  */
 
 import type { FeatureCollection } from 'geojson';
 
-export const CORIO_MAP_SCHEMA = 'corio.map.v1' as const;
+export const DOPPLER_MAP_SCHEMA = 'doppler.map.v1' as const;
 
 export type MapAccessTier = 'view' | 'edit';
 
@@ -42,7 +42,7 @@ export type MapPresentationV1 = {
 };
 
 export type CorioMapV1 = {
-  schema: typeof CORIO_MAP_SCHEMA;
+  schema: typeof DOPPLER_MAP_SCHEMA;
   mapId: string;
   title: string;
   summary?: string;

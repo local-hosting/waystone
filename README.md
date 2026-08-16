@@ -1,14 +1,14 @@
-# @corio-platforms/globe-static
+# @doppler-group/globe-static
 
 Globe CDN — Vercel host, URL paths, edge routing, and types in one repo.
 
 | Path | Role |
 | --- | --- |
-| `src/` | `@corio-platforms/globe-static/paths`, `/edge`, `/types`, `/client` |
+| `src/` | `@doppler-group/globe-static/paths`, `/edge`, `/types`, `/client` |
 | `build/` | Static export from pipeline (`yarn export`) |
 | `middleware.ts` | Vercel edge (uses `_generated/edge`) |
 
-Former host-only repo: [globe-cdn](https://github.com/corio-platforms/globe-cdn) (archived).
+Former host-only repo: [globe-cdn](https://github.com/doppler-group/globe-cdn) (archived).
 
 ## Commands
 

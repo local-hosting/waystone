@@ -1,5 +1,5 @@
 /**
- * Corio publish delivers to Rally but is not an ongoing sync consumer.
+ * Doppler publish delivers to Rally but is not an ongoing sync consumer.
  * Trustbase replication still writes `<slug>.<peer>.sync` cursors — strip them after push.
  */
 
@@ -13,9 +13,9 @@ import {
 } from '@trustbase/core';
 import { readActiveUserAlias, readActiveUserDid } from '@trustbase/core/storage';
 import {
-  resolveCorioTrustbaseEnvSlug,
-  resolveCorioTrustbaseNamespace,
-} from '@corio-platforms/geo/tenant';
+  resolveDopplerTrustbaseEnvSlug,
+  resolveDopplerTrustbaseNamespace,
+} from '@doppler-group/geo/tenant';
 import { ensureTrustbaseDataHome } from './data-home.js';
 
 export function resolvePublishUserLockerSliceRoot(): string {
@@ -26,8 +26,8 @@ export function resolvePublishUserLockerSliceRoot(): string {
   }
   const did = readActiveUserDid()?.trim();
   return resolveIdentityScopedAppSliceDir(resolveConfiguredStorageRoot(root), {
-    namespace: resolveCorioTrustbaseNamespace(),
-    env: resolveCorioTrustbaseEnvSlug(),
+    namespace: resolveDopplerTrustbaseNamespace(),
+    env: resolveDopplerTrustbaseEnvSlug(),
     identityScope: alias,
     ...(did?.startsWith('did:') ? { identityDid: did } : {}),
   });

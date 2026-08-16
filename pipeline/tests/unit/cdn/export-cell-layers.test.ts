@@ -3,7 +3,7 @@ import * as os from 'os';
 import * as path from 'path';
 import { describe, expect, it } from 'vitest';
 import { latLngToCell } from 'h3-js';
-import { compactH3CellId, globeCellBundleUrl } from '@corio-platforms/globe-static/paths/node';
+import { compactH3CellId, globeCellBundleUrl } from '../../../../src/paths-node.js';
 import {
   exportCellLayerBundles,
   groupCountyFeaturesByH3Cell,

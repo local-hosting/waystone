@@ -2,8 +2,8 @@
  * k-anonymized aggregate publication (R-C15–R-C18).
  */
 
-import { evaluateAggregatePublication } from '@corio/venue-platform';
-import type { VodsTypeId } from '@corio/venue-platform';
+import { evaluateAggregatePublication } from '@doppler-group/venue-platform';
+import type { VodsTypeId } from '@doppler-group/venue-platform';
 
 export const K_MINIMUM_BY_VODS_TYPE: Record<VodsTypeId, number> = {
   queue: 5,

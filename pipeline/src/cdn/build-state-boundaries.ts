@@ -10,7 +10,7 @@ import {
   geojsonToTopology,
   topoGeometriesByProperty,
   topoMerge,
-} from '@corio-platforms/geokit';
+} from '@doppler-group/geokit';
 import type { CountyFeature } from '../types/county-feature.js';
 import { FIPS_TO_STATE } from '../stacks/platform-geo/platform-geo-shard.js';
 import { optimizeCdnOutlineGeometry } from './cdn-outline-geometry.js';

@@ -16,8 +16,8 @@ function argvNeedsTrustbase(argv: string[]): boolean {
 async function main(): Promise<void> {
   const argv = process.argv.slice(2);
   if (argvNeedsTrustbase(argv)) {
-    const { requireCorioTrustbaseNamespace } = await import('@corio-platforms/geo/tenant');
-    requireCorioTrustbaseNamespace();
+    const { requireDopplerTrustbaseNamespace } = await import('@doppler-group/geo/tenant');
+    requireDopplerTrustbaseNamespace();
   }
   await runCli();
 }

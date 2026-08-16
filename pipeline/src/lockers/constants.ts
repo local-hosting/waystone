@@ -37,7 +37,7 @@ export const PLATFORM_VENUES_BRAND_LOCKER_PREFIX = 'venues-';
 /** Public place geopoints by geotype (`places-{geotype}`). */
 export const PLATFORM_PLACES_GEOTYPE_LOCKER_PREFIX = 'places-';
 export const PLATFORM_MANIFEST_NAME = 'platform-manifest';
-/** Composed map catalog + per-map platform shards (Corio MCP). */
+/** Composed map catalog + per-map platform shards (Doppler MCP). */
 export const PLATFORM_MAPS_CATALOG_NAME = 'maps-catalog';
 export const PLATFORM_MAPS_LOCKER_PREFIX = 'maps-';
 

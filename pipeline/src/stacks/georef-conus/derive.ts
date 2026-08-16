@@ -13,7 +13,7 @@ import {
   globeAdminCountiesAllUrl,
   globeAdminStatesIndexUrl,
   globeCountyShapeUrl,
-} from '@corio-platforms/globe-static/paths/node';
+} from '../../../../src/paths-node.js';
 import type { GeorefCatalogMeta, GeorefCatalogV3 } from '../../lockers/index.js';
 import { shortPath, stepLog } from '../../pipeline/log.js';
 import { buildDmaRegionMap, writeDmaRegionMap } from '../../georef/dma-region.js';
@@ -60,7 +60,7 @@ export function buildGeorefShapes(): void {
     version: 3,
     description:
       'CONUS georef: geo-catalog maps H3 r5 → region; geo payloads in geo-region-{id} lockers.',
-    geokit: '@corio-platforms/geokit',
+    geokit: '@doppler-group/geokit',
     regions: [...GEOREF_US_REGIONS],
     lockerKeys: {
       catalog: 'georef.catalog.v1',

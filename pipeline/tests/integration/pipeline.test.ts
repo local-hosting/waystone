@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { describe, expect, it } from 'vitest';
-import { DEMOGRAPHICS_BUILD, GEOREF_BUILD } from '@corio-platforms/geo/paths';
+import { DEMOGRAPHICS_BUILD, GEOREF_BUILD } from '@doppler-group/geo/paths';
 import {
   censusCatalogItem,
   censusDmaItem,
@@ -12,7 +12,7 @@ import {
   listCensusDmaSlugs,
   listGeorefCellIds,
 } from '../../src/publish/read-build.js';
-import { PLATFORM_LOCKER_KEYS } from '@corio-platforms/geo/lockers';
+import { PLATFORM_LOCKER_KEYS } from '@doppler-group/geo/lockers';
 import { getStack, resolveStackIds, resolveStackOrder } from '../../src/stacks/definitions.js';
 
 const builtGeoref = fs.existsSync(path.join(GEOREF_BUILD, 'catalog.json'));

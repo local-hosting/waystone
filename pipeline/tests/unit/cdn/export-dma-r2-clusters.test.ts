@@ -3,7 +3,7 @@ import * as os from 'os';
 import * as path from 'path';
 import { describe, expect, it } from 'vitest';
 import { exportDmaR2Clusters } from '../../../src/cdn/export-dma-r2-clusters.js';
-import { globeDmaR2ClusterUrl } from '@corio-platforms/globe-static/paths/node';
+import { globeDmaR2ClusterUrl } from '../../../../src/paths-node.js';
 
 const testRing = [
   [-97.0, 30.0],

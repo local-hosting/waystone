@@ -8,7 +8,7 @@ import {
   type LatLon,
   type MultiPolygon,
   type Polygon,
-} from '@corio-platforms/geokit';
+} from '@doppler-group/geokit';
 import { canonicalDmaSlug } from './county-dma-index.js';
 import type { DmaRegionMap } from './dma-region.js';
 import type { CountyFeature } from '../types/county-feature.js';

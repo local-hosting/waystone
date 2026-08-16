@@ -4,7 +4,7 @@ import {
   clearZipCache,
   loadDemographicsData,
   loadH3ZipIndex,
-} from '@corio-platforms/geokit/demographics';
+} from '@doppler-group/geokit/demographics';
 
 export function seedPlatformDemographicsFixtures(): void {
   clearZipCache();

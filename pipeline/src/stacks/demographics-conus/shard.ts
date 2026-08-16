@@ -143,7 +143,7 @@ export function buildDemographicsConus(): void {
     description:
       'ACS 5-year attributes by ZCTA5, bundled by US state (admin1). DMA + H3 cell shards remain for legacy publish.',
     dependsOn: ['georef-conus'],
-    geokit: '@corio-platforms/geokit',
+    geokit: '@doppler-group/geokit',
     deliveryUnit: 'admin1',
     lockerKeys: {
       catalog: 'census.catalog.v1',

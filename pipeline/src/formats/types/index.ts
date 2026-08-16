@@ -4,7 +4,7 @@ import type {
   Geometry,
   MultiPolygon,
   Polygon,
-} from '@corio-platforms/geokit';
+} from '@doppler-group/geokit';
 
 export type { Feature, FeatureCollection, Geometry, MultiPolygon, Polygon };
 

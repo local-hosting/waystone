@@ -3,7 +3,7 @@ import {
   buildGlobeCdnEdgeRoutes,
   resolveGlobeCdnPath,
   resolveGlobeCdnShortAliasPath,
-} from '@corio-platforms/globe-static/edge';
+} from '../../../../src/edge/index.js';
 
 describe('globe cdn edge routes', () => {
   const routes = buildGlobeCdnEdgeRoutes();

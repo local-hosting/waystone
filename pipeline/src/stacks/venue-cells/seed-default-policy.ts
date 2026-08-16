@@ -1,4 +1,4 @@
-import type { CellOwnerPolicy } from '@corio/venue-platform';
+import type { CellOwnerPolicy } from '@doppler-group/venue-platform';
 
 export function defaultCellPolicy(h3Index: string, resolution: number): CellOwnerPolicy {
   return {

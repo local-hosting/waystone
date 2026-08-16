@@ -1,4 +1,4 @@
-import type { Feature, FeatureCollection } from '@corio-platforms/geokit'
+import type { Feature, FeatureCollection } from '@doppler-group/geokit'
 import type { ConversionOptions } from '../types/index.js'
 
 /**

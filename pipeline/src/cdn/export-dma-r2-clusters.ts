@@ -6,7 +6,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import type { Feature, FeatureCollection, Geometry } from 'geojson';
-import { compactH3CellId, globeDmaR2ClusterUrl, globeDmaR2IndexUrl } from '@corio-platforms/globe-static/paths/node';
+import { compactH3CellId, globeDmaR2ClusterUrl, globeDmaR2IndexUrl } from '../../../src/paths-node.js';
 import { listNielsenDmaShapes, type NielsenDmaShape } from '../../adapters/nielsen/export.js';
 import { nielsenAdapterPaths } from '../../adapters/nielsen/paths.js';
 import { censusAdapterPaths } from '../../adapters/census/paths.js';

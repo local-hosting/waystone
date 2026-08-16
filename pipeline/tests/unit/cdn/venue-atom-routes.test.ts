@@ -3,7 +3,7 @@ import {
   isGlobeCdnVenueH3AtomPath,
   resolveGlobeCdnJsonVenueH3AtomPath,
   resolveGlobeCdnVenueH3AtomPath,
-} from '@corio-platforms/globe-static/edge';
+} from '../../../../src/edge/index.js';
 
 describe('globe cdn venue h3 atom routes', () => {
   const canonical = '/us/venues/h3/850c5557';

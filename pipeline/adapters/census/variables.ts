@@ -2,7 +2,7 @@
  * U.S. Census ACS 5-year variable groups (Node ingest / refresh scripts only).
  */
 
-import type { DemographicField } from '@corio-platforms/geokit/api/types';
+import type { DemographicField } from '@doppler-group/geokit/api/types';
 
 export const CENSUS_ACS5_URL = 'https://api.census.gov/data/2023/acs/acs5';
 export const CENSUS_DEFAULT_FIELDS: DemographicField[] = ['basic', 'age', 'language'];

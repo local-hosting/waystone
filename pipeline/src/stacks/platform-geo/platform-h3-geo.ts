@@ -8,7 +8,7 @@ import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson'
 import {
   coordinatesToH3,
   h3ToPolygon,
-} from '@corio-platforms/geokit';
+} from '@doppler-group/geokit';
 import { compactH3CellId, expandH3CellId } from '../../lockers/index.js';
 import { GEOREF_BUILD, H3_RES_CELL, PLATFORM_H3_BUILD, PLATFORM_LOCKER_MAX_BYTES } from '../../paths.js';
 import { ensureDir, readJson, writeJson } from '../../fs/io.js';

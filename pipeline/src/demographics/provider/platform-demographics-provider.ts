@@ -15,15 +15,15 @@ import {
   type DemographicsOptions,
   type DemographicsResult,
   type MapProviderConfig,
-} from '@corio-platforms/geokit/api/types';
-import { GeoCache, roundForCacheKey } from '@corio-platforms/geokit';
+} from '@doppler-group/geokit/api/types';
+import { GeoCache, roundForCacheKey } from '@doppler-group/geokit';
 import {
   estimateTravelRadius,
   findZipsInPolygon,
   getLocalDemographics,
   isDemographicsDataLoaded,
-} from '@corio-platforms/geokit/demographics';
-import { aggregateDemographics } from '@corio-platforms/geokit';
+} from '@doppler-group/geokit/demographics';
+import { aggregateDemographics } from '@doppler-group/geokit';
 
 function getPolygonCacheKey(
   polygon: Polygon | MultiPolygon,

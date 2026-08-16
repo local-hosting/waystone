@@ -1011,7 +1011,7 @@ export function resolveMaptilerKey(): string {
 function resolveGeokitThemeCss(): string {
   const candidates = [
     path.join(GEO_PIPELINE_ROOT, '../geokit/src/ui/theme.css'),
-    path.join(GEO_PIPELINE_ROOT, 'node_modules/@corio-platforms/geokit/src/ui/theme.css'),
+    path.join(GEO_PIPELINE_ROOT, 'node_modules/@doppler-group/geokit/src/ui/theme.css'),
   ];
   for (const candidate of candidates) {
     if (fs.existsSync(candidate)) {

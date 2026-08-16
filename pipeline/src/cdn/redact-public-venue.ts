@@ -1,6 +1,6 @@
 import { latLngToCell } from 'h3-js';
 
-/** Platform grid resolution (@corio-platforms/geo/h3-resolution). */
+/** Platform grid resolution (@doppler-group/geo/h3-resolution). */
 import { VENUE_H3_RESOLUTION } from '../h3-resolution.js';
 
 export { VENUE_H3_RESOLUTION };

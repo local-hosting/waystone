@@ -14,7 +14,7 @@ export type {
   Geometry,
   Feature,
   FeatureCollection
-} from '@corio-platforms/geokit'
+} from '@doppler-group/geokit'
 
 // Export geodrop-specific types
 export type {

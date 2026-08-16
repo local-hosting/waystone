@@ -2,7 +2,7 @@
  * URL slugs for Census place (city/CDP) features — disambiguate duplicate names within a state.
  */
 
-import { slugify } from '@corio-platforms/geokit';
+import { slugify } from '@doppler-group/geokit';
 
 export type PlaceSlugInput = {
   name: string;

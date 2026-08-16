@@ -2,7 +2,7 @@
  * Build slim public place geopoints by geotype from places-data brand indexes.
  */
 
-import { partitionFeaturesByGeotype } from '@corio-platforms/geotypes';
+import { partitionFeaturesByGeotype } from '@doppler-group/geotypes';
 import type { LockerItemEntry } from './read-build.js';
 import { listVenueBrandSlugs, readPlacesDataVenueGeopoints } from './places-data-venues.js';
 import { PLATFORM_LOCKER_KEYS } from '../lockers/constants.js';

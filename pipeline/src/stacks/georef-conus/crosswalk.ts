@@ -4,7 +4,7 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { loadH3ZipIndex } from '@corio-platforms/geokit';
+import { loadH3ZipIndex } from '@doppler-group/geokit';
 import {
   GEOREF_BUILD,
   GEOREF_COUNTIES_DIR,

@@ -8,7 +8,7 @@ import {
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-/** Corio platform pipeline root (`packages/pipeline`; legacy folder names: geo-pipeline, doppler). */
+/** Doppler platform pipeline root (`packages/pipeline`; legacy folder names: geo-pipeline, doppler). */
 export const GEO_PIPELINE_ROOT = path.resolve(__dirname, '..');
 
 /** Repo root — locker stack manifests live in `locker-stacks/`. */

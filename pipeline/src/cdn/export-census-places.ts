@@ -11,7 +11,7 @@ import {
   globeCountryRelPath,
   globePlaceShapeUrl,
   globeStateCitiesCatalogUrl,
-} from '@corio-platforms/globe-static/paths/node';
+} from '../../../src/paths-node.js';
 import { censusAdapterPaths } from '../../adapters/census/paths.js';
 import { assignPlaceSlugs } from './place-slug.js';
 import { ensureDir, writeJson } from '../fs/io.js';

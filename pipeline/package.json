@@ -1,8 +1,8 @@
 {
-  "name": "@corio-platforms/geo",
+  "name": "@doppler-group/geo",
   "version": "0.1.0",
   "private": true,
-  "description": "Corio platform geo ETL \u2014 10 steps under steps/",
+  "description": "Doppler platform geo ETL \u2014 10 steps under steps/",
   "license": "UNLICENSED",
   "type": "module",
   "packageManager": "yarn@4.14.1",
@@ -14,9 +14,9 @@
       "default": "./src/index.ts"
     },
     "./tenant": {
-      "types": "./src/tenant/corio.ts",
-      "import": "./src/tenant/corio.ts",
-      "default": "./src/tenant/corio.ts"
+      "types": "./src/tenant/doppler.ts",
+      "import": "./src/tenant/doppler.ts",
+      "default": "./src/tenant/doppler.ts"
     },
     "./paths": {
       "types": "./src/paths.ts",
@@ -71,15 +71,15 @@
     }
   },
   "scripts": {
-    "geo": "TR_NAMESPACE=corio CORIO_TRUSTBASE_NAMESPACE=corio node --import tsx src/cli.ts",
+    "geo": "TR_NAMESPACE=doppler DOPPLER_TRUSTBASE_NAMESPACE=corio node --import tsx src/cli.ts",
     "pipeline": "node --import tsx src/cli.ts pipeline",
     "ingest": "yarn pipeline 1",
     "build": "yarn pipeline 7",
     "build:types": "tsc -p tsconfig.consumer-types.json --noEmitOnError false",
-    "lockers": "TR_NAMESPACE=corio CORIO_TRUSTBASE_NAMESPACE=corio yarn geo lockers",
-    "release": "TR_NAMESPACE=corio CORIO_TRUSTBASE_NAMESPACE=corio yarn pipeline 10 --push",
-    "cdn": "TR_NAMESPACE=corio CORIO_TRUSTBASE_NAMESPACE=corio node --import tsx src/cli.ts cdn",
-    "cdn:publish": "TR_NAMESPACE=corio CORIO_TRUSTBASE_NAMESPACE=corio node --import tsx src/cli.ts cdn publish",
+    "lockers": "TR_NAMESPACE=doppler DOPPLER_TRUSTBASE_NAMESPACE=corio yarn geo lockers",
+    "release": "TR_NAMESPACE=doppler DOPPLER_TRUSTBASE_NAMESPACE=corio yarn pipeline 10 --push",
+    "cdn": "TR_NAMESPACE=doppler DOPPLER_TRUSTBASE_NAMESPACE=corio node --import tsx src/cli.ts cdn",
+    "cdn:publish": "TR_NAMESPACE=doppler DOPPLER_TRUSTBASE_NAMESPACE=corio node --import tsx src/cli.ts cdn publish",
     "download:tiger-zcta": "yarn geo download tiger-zcta",
     "download:tiger-tract": "yarn geo download tiger-tract",
     "sync:tiger-zcta": "yarn geo sync tiger-zcta",
@@ -115,10 +115,9 @@
     "build:globe": "yarn geo build globe"
   },
   "dependencies": {
-    "@corio-platforms/globe-static": "portal:..",
-    "@corio-platforms/geokit": "portal:../../../packages/geokit",
-    "@corio-platforms/geotypes": "portal:../../../packages/geotypes",
-    "@corio/venue-platform": "portal:../../../misc/venue-platform",
+    "@doppler-group/geokit": "portal:../../../packages/geokit",
+    "@doppler-group/geotypes": "portal:../../../packages/geotypes",
+    "@doppler-group/venue-platform": "portal:../../../misc/venue-platform",
     "@fast-csv/parse": "^5.0.5",
     "@trustbase/core": "portal:../../../accord/packages/trustbase-ts/packages/core",
     "@trustbase/discovery": "portal:../../../accord/packages/trustbase-ts/packages/discovery",
@@ -150,8 +149,7 @@
     "@trustbase/ledger": "portal:../../../accord/packages/trustbase-ts/packages/ledger",
     "@trustbase/locker": "portal:../../../accord/packages/trustbase-ts/packages/locker",
     "@trustbase/sdk": "portal:../../../accord/packages/trustbase-ts/packages/sdk",
-    "@corio-platforms/geokit": "portal:../../../packages/geokit",
-    "@corio-platforms/globe-static": "portal:..",
-    "@corio-platforms/geotypes": "portal:../../../packages/geotypes"
+    "@doppler-group/geokit": "portal:../../../packages/geokit",
+    "@doppler-group/geotypes": "portal:../../../packages/geotypes"
   }
 }

@@ -3,7 +3,7 @@
  */
 
 import * as path from 'node:path';
-import { polygonToH3 } from '@corio-platforms/geokit';
+import { polygonToH3 } from '@doppler-group/geokit';
 import { latLngToCell } from 'h3-js';
 import { readJsonFile } from '../ingest/io.js';
 import { NIELSEN_DIR, ZIP_H3_INDEX } from '../paths.js';

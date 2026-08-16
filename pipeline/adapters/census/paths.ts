@@ -59,11 +59,11 @@ function resolveCompileBuildDir(): string {
 }
 
 function resolveGlobeCdnAppRoot(): string {
-  const env = process.env.GLOBE_CDN_ROOT ?? process.env.CORIO_GLOBE_CDN_ROOT;
+  const env = process.env.GLOBE_CDN_ROOT ?? process.env.DOPPLER_GLOBE_CDN_ROOT;
   if (env) return path.resolve(env);
 
-  const inCorio = path.resolve(GEO_PIPELINE_ROOT, '..');
-  if (fs.existsSync(path.join(inCorio, 'vercel.json'))) return inCorio;
+  const inGlobeStaticHost = path.resolve(GEO_PIPELINE_ROOT, '..');
+  if (fs.existsSync(path.join(inGlobeStaticHost, 'vercel.json'))) return inGlobeStaticHost;
 
   return path.join(root, 'deliver');
 }

@@ -13,7 +13,7 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { h3ToParent, validateH3 } from '@corio-platforms/geokit';
+import { h3ToParent, validateH3 } from '@doppler-group/geokit';
 import { loadCensusZipDemographics } from '../../census/load-zip-demographics.js';
 import { compactH3CellId } from '../../lockers/index.js';
 import {

@@ -13,16 +13,16 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { validateGeoJSON } from '@corio-platforms/geokit/geojson';
-import type { GlobeCdnAssetEntry, GlobeCdnCatalogIndex } from '@corio-platforms/globe-static/types';
+import { validateGeoJSON } from '@doppler-group/geokit/geojson';
+import type { GlobeCdnAssetEntry, GlobeCdnCatalogIndex } from '../../../src/types/globe-cdn.js';
 import {
   globeCountryRelPath,
   globeVenueTypeBrowseUrl,
   globeVenueTypeCellsUrl,
-} from '@corio-platforms/globe-static/paths/node';
+} from '../../../src/paths-node.js';
 import { writeJson } from '../fs/io.js';
 import { GEO_PIPELINE_ROOT } from '../paths.js';
-import { partitionFeaturesByGeotype } from '@corio-platforms/geotypes';
+import { partitionFeaturesByGeotype } from '@doppler-group/geotypes';
 import {
   dedupePublicVenueFeatures,
   redactPublicVenueFeature,

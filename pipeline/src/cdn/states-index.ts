@@ -9,7 +9,7 @@ import type {
   GlobeCdnStateDetailIndex,
   GlobeCdnStateEntry,
   GlobeCdnStatesIndex,
-} from '@corio-platforms/globe-static/types';
+} from '../../../src/types/globe-cdn.js';
 import { FIPS_TO_STATE } from '../stacks/platform-geo/platform-geo-shard.js';
 import {
   globeAdminStateIndexUrl,
@@ -17,7 +17,7 @@ import {
   globeCountyShapeUrl,
   globeStateShapeUrl,
   GLOBE_DEFAULT_COUNTRY,
-} from '@corio-platforms/globe-static/paths/node';
+} from '../../../src/paths-node.js';
 
 const STATE_NAMES: Record<string, string> = {
   al: 'Alabama',

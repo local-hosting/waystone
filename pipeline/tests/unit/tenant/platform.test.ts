@@ -1,19 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import {
-  CORIO_PLATFORM_REGISTRY_DID,
-  CORIO_PLATFORM_TRUSTBASE_ALIAS,
-  resolveCorioPlatformRegistryDid,
-} from '../../../src/tenant/corio.js';
+  DOPPLER_PLATFORM_REGISTRY_DID,
+  DOPPLER_PLATFORM_TRUSTBASE_ALIAS,
+  resolveDopplerPlatformRegistryDid,
+} from '../../../src/tenant/doppler.js';
 
 describe('corio platform identity', () => {
   it('uses upbeat-leather-sealion as platform alias', () => {
-    expect(CORIO_PLATFORM_TRUSTBASE_ALIAS).toBe('upbeat-leather-sealion');
+    expect(DOPPLER_PLATFORM_TRUSTBASE_ALIAS).toBe('upbeat-leather-sealion');
   });
 
-  it('resolveCorioPlatformRegistryDid defaults to canonical DID', () => {
-    const prev = process.env.CORIO_PLATFORM_REGISTRY_DID;
-    delete process.env.CORIO_PLATFORM_REGISTRY_DID;
-    expect(resolveCorioPlatformRegistryDid()).toBe(CORIO_PLATFORM_REGISTRY_DID);
-    if (prev) process.env.CORIO_PLATFORM_REGISTRY_DID = prev;
+  it('resolveDopplerPlatformRegistryDid defaults to canonical DID', () => {
+    const prev = process.env.DOPPLER_PLATFORM_REGISTRY_DID;
+    delete process.env.DOPPLER_PLATFORM_REGISTRY_DID;
+    expect(resolveDopplerPlatformRegistryDid()).toBe(DOPPLER_PLATFORM_REGISTRY_DID);
+    if (prev) process.env.DOPPLER_PLATFORM_REGISTRY_DID = prev;
   });
 });

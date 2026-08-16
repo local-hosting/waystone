@@ -51,7 +51,7 @@ staging/tiger/*.zip  ──► adapters/census/data/zcta|tract/all.json   (optio
 
 ## Commands
 
-### Lockers only (Corio / Vortex sync)
+### Lockers only (Doppler / Vortex sync)
 
 ```bash
 yarn ingest census --fetch -- --zips

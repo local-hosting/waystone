@@ -16,6 +16,6 @@ export * from './platform-payload-codec.js';
 export * from './types/platform-locker-envelope.js';
 export * from '../census/county-state.js';
 
-export * from './types/corio-map-v1.js';
-export * from './corio-map-helpers.js';
+export * from './types/doppler-map-v1.js';
+export * from './doppler-map-helpers.js';
 export * from './maps-platform.js';

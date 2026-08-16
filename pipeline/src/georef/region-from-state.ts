@@ -5,7 +5,7 @@
 import { stateAbbrFromH3Cell } from '../census/zip-to-state.js';
 import type { GeorefUsRegionId } from '../types/georef-regions.js';
 
-/** US state / DC FIPS (2-digit) → Corio map region. */
+/** US state / DC FIPS (2-digit) → Doppler map region. */
 const STATE_FIPS_TO_REGION: Record<string, GeorefUsRegionId> = {
   '09': 'northeast',
   '23': 'northeast',

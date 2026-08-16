@@ -17,7 +17,7 @@ import {
   type MultiPolygon,
   type Position,
   type Topology,
-} from '@corio-platforms/geokit';
+} from '@doppler-group/geokit';
 import { writeJson } from '../fs/io.js';
 import type { CountyFeature } from '../types/county-feature.js';
 

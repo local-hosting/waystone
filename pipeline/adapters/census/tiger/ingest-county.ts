@@ -19,7 +19,7 @@ import {
   type FeatureCollection,
   type MultiPolygon,
   type Polygon,
-} from '@corio-platforms/geokit';
+} from '@doppler-group/geokit';
 import { convertToGeoJSON } from '../../../src/formats/index.js';
 import { relFromRoot } from '../../../src/adapters/root.js';
 import {

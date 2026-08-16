@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { gridDisk, latLngToCell } from 'h3-js';
-import { buildCellToDmaMap, compactH3CellId } from '@corio-platforms/geokit/h3';
+import { buildCellToDmaMap, compactH3CellId } from '@doppler-group/geokit/h3';
 import {
   assertEveryDmaHasMarketCell,
   createCellZipCounts,

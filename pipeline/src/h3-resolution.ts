@@ -1,5 +1,5 @@
 /**
- * Platform H3 resolution — single source of truth (@corio-platforms/geo).
+ * Platform H3 resolution — single source of truth (@doppler-group/geo).
  *
  * r1: place pairing, locker shards, Fieldwise map grid (default CDN tier).
  * r2–r4: optional CDN crosswalk tiers between grid and native index.

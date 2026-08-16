@@ -4,12 +4,12 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { validateGeoJSON } from '@corio-platforms/geokit/geojson';
+import { validateGeoJSON } from '@doppler-group/geokit/geojson';
 import type {
   GlobeCdnGeoJsonGateError,
   GlobeCdnGeoJsonGateResult,
   GlobeCdnShapeKind,
-} from '@corio-platforms/globe-static/types/globe-cdn-gate';
+} from '../../../src/types/globe-cdn-gate.js';
 import {
   assertRingVertexBudget,
   MAPLIBRE_RING_VERTEX_BUDGET,
@@ -24,7 +24,7 @@ import {
   globeCountryRelPath,
   globeProviderRelPath,
   NIELSEN_DMA_PROVIDER,
-} from '@corio-platforms/globe-static/paths/node';
+} from '../../../src/paths-node.js';
 
 const BOUNDARY_GEOMETRY_TYPES = new Set(['Polygon', 'MultiPolygon']);
 

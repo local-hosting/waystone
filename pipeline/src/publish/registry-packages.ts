@@ -13,7 +13,7 @@ import {
 import { buildPlatformManifestV1 } from './build-platform-manifest.js';
 import type { PublishLockerSummary } from './publish-platform-lockers.js';
 import type { RegistryIngestBody, RegistryPackageV1 } from './registry-types.js';
-import { resolveCorioPlatformRegistryDid } from '@corio-platforms/geo/tenant';
+import { resolveDopplerPlatformRegistryDid } from '@doppler-group/geo/tenant';
 
 export type RegistryPackageBuildInput = {
   lockers: PublishLockerSummary[];
@@ -38,8 +38,8 @@ export function shouldIngestRegistryAfterPublish(): boolean {
 
 export function censusRegistryPackageId(): string {
   return (
-    process.env.CORIO_PACKAGE_CENSUS_VINTAGE?.trim() ||
-    process.env.CORIO_PACKAGE_CENSUS?.trim() ||
+    process.env.DOPPLER_PACKAGE_CENSUS_VINTAGE?.trim() ||
+    process.env.DOPPLER_PACKAGE_CENSUS?.trim() ||
     'demographics-acs-2024'
   );
 }
@@ -194,6 +194,6 @@ export function buildBulkRegistryIngestBody(
 ): RegistryIngestBody {
   return {
     packages,
-    tenantDid: resolveCorioPlatformRegistryDid(),
+    tenantDid: resolveDopplerPlatformRegistryDid(),
   };
 }

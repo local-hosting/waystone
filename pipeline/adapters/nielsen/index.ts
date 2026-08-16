@@ -27,7 +27,7 @@ export async function ingestNielsen(ctx: IngestContext = {}): Promise<void> {
   });
 
   if (ctx.fetch) {
-    log.warn('nielsen has no fetch step — DMA polygons are committed (regenerate via Corio build)');
+    log.warn('nielsen has no fetch step — DMA polygons are committed (regenerate via Doppler build)');
   }
 
   const count = countJsonFiles(nielsenAdapterPaths.data);

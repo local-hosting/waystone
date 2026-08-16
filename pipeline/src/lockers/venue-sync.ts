@@ -2,7 +2,7 @@
  * Venue coordinates → H3 sync cell, Vortex place, census locker name.
  */
 
-import { coordinatesToH3 } from '@corio-platforms/geokit';
+import { coordinatesToH3 } from '@doppler-group/geokit';
 import {
   censusCellLockerName,
   DOPPLER_VORTEX_CODES,

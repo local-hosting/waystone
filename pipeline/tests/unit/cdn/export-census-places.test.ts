@@ -7,7 +7,7 @@ import {
   globeCountryRelPath,
   globePlaceShapeUrl,
   globeStateCitiesCatalogUrl,
-} from '@corio-platforms/globe-static/paths/node';
+} from '../../../../src/paths-node.js';
 
 const tempDirs: string[] = [];
 

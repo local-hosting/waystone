@@ -7,7 +7,7 @@ import {
   polygonCentroid,
   resolvePointToFeatureProperty,
   type LatLon,
-} from '@corio-platforms/geokit';
+} from '@doppler-group/geokit';
 import type { CountyFeature } from '../../types/county-feature.js';
 
 export const FIPS_TO_STATE: Record<string, string> = {

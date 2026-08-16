@@ -1,10 +1,10 @@
 /**
- * Pure Corio map helpers — no Trustbase imports (safe for unit tests).
+ * Pure Doppler map helpers — no Trustbase imports (safe for unit tests).
  */
 
 import { randomBytes, randomUUID } from 'node:crypto';
-import { CORIO_MAP_SCHEMA } from './types/corio-map-v1.js';
-import type { CorioMapV1 } from './types/corio-map-v1.js';
+import { DOPPLER_MAP_SCHEMA } from './types/doppler-map-v1.js';
+import type { CorioMapV1 } from './types/doppler-map-v1.js';
 import { normalizeCorioMapId } from './constants.js';
 
 const INVITE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -61,7 +61,7 @@ export function buildCorioMapV1(input: {
   const now = new Date().toISOString();
   const mapId = normalizeCorioMapId(input.mapId ?? newCorioMapId());
   return {
-    schema: CORIO_MAP_SCHEMA,
+    schema: DOPPLER_MAP_SCHEMA,
     mapId,
     title: input.title.trim(),
     ...(input.summary?.trim() ? { summary: input.summary.trim() } : {}),

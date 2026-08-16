@@ -1,5 +1,5 @@
 import { basename } from 'path'
-import type { FeatureCollection } from '@corio-platforms/geokit'
+import type { FeatureCollection } from '@doppler-group/geokit'
 import { extractShapefileFromZip, extractCSVFromZip, analyzeZip } from './zip/index.js'
 import { shapefileToGeoJSON, shapefileToGeoJSONStream } from './shapefile/index.js'
 import { csvH3ToGeoJSON, csvH3ToGeoJSONStream } from './csv/index.js'

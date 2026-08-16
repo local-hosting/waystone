@@ -5,13 +5,13 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson';
-import type { GlobeCdnCountry } from '@corio-platforms/globe-static/types';
+import type { GlobeCdnCountry } from '../../../src/types/globe-cdn.js';
 import {
   globeCountryRelPath,
   globeStateShapeUrl,
   globeStatesBulkUrl,
   GLOBE_DEFAULT_COUNTRY,
-} from '@corio-platforms/globe-static/paths/node';
+} from '../../../src/paths-node.js';
 import { ensureDir, writeJson } from '../fs/io.js';
 
 export type ExportStateBoundariesResult = {

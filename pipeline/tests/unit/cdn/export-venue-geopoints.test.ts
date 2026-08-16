@@ -8,7 +8,7 @@ import {
   canonicalVenueH3CellId,
   globeVenueH3CellUrl,
   globeVenueTypeCellsUrl,
-} from '@corio-platforms/globe-static/paths/node';
+} from '../../../../src/paths-node.js';
 
 function writeJson(filePath: string, data: unknown): void {
   fs.mkdirSync(path.dirname(filePath), { recursive: true });

@@ -14,7 +14,7 @@ import {
   type RegistryPackageBuildInput,
 } from './registry-packages.js';
 import type { RegistryIngestBody, RegistryPackageV1 } from './registry-types.js';
-import { resolveCorioPlatformRegistryDid } from '@corio-platforms/geo/tenant';
+import { resolveDopplerPlatformRegistryDid } from '@doppler-group/geo/tenant';
 import { requireActiveOperator } from './sdk-session.js';
 
 export type RegistryIngestOptions = RegistryPackageBuildInput;
@@ -102,7 +102,7 @@ async function postRegistryPackages(
 }
 
 function registryPlatformDid(): string {
-  return resolveCorioPlatformRegistryDid();
+  return resolveDopplerPlatformRegistryDid();
 }
 
 

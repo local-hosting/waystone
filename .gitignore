@@ -7,3 +7,4 @@ node_modules/
 src/**/*.js
 src/**/*.d.ts
 src/**/*.d.ts.map
+.yarn/install-state.gz

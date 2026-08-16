@@ -5,14 +5,14 @@ import {
   shouldIngestRegistryAfterPublish,
 } from '../../../src/publish/registry-packages.js';
 import { buildBulkRegistryIngestBody } from '../../../src/publish/registry-packages.js';
-import { CORIO_PLATFORM_REGISTRY_DID } from '@corio-platforms/geo/tenant';
+import { DOPPLER_PLATFORM_REGISTRY_DID } from '@doppler-group/geo/tenant';
 
 describe('registry-ingest', () => {
   it('censusRegistryPackageId defaults to demographics-acs-2024', () => {
-    const prev = process.env.CORIO_PACKAGE_CENSUS_VINTAGE;
-    delete process.env.CORIO_PACKAGE_CENSUS_VINTAGE;
+    const prev = process.env.DOPPLER_PACKAGE_CENSUS_VINTAGE;
+    delete process.env.DOPPLER_PACKAGE_CENSUS_VINTAGE;
     expect(censusRegistryPackageId()).toBe('demographics-acs-2024');
-    if (prev) process.env.CORIO_PACKAGE_CENSUS_VINTAGE = prev;
+    if (prev) process.env.DOPPLER_PACKAGE_CENSUS_VINTAGE = prev;
   });
 
   it('shouldIngestRegistryAfterPublish is false without VORTEX_HOST', () => {
@@ -54,7 +54,7 @@ describe('registry-ingest', () => {
       lockers: [{ name: 'geo-catalog', did: 'did:key:geo', itemCount: 1 }],
     });
     const body = buildBulkRegistryIngestBody(packages);
-    expect(body.tenantDid).toBe(CORIO_PLATFORM_REGISTRY_DID);
+    expect(body.tenantDid).toBe(DOPPLER_PLATFORM_REGISTRY_DID);
     expect(body.packages).toEqual(packages);
   });
 });

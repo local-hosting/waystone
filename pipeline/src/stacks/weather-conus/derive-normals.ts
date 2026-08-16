@@ -3,7 +3,7 @@
  * Placeholder until a dedicated NOAA/PRISM ingest lands.
  */
 
-import { polygonCentroid } from '@corio-platforms/geokit';
+import { polygonCentroid } from '@doppler-group/geokit';
 import type { MigrationFeatureCollection } from '../../lockers/types/migration-catalog.js';
 import type {
   WeatherCountyProperties,

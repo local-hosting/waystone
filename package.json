@@ -1,8 +1,8 @@
 {
-  "name": "@corio-platforms/globe-static",
+  "name": "@doppler-group/globe-static",
   "version": "0.1.0",
   "private": true,
-  "description": "Corio Globe static host — Vercel host, paths, edge routing, types",
+  "description": "Doppler Globe static host — Vercel host, paths, edge routing, types",
   "license": "UNLICENSED",
   "packageManager": "yarn@4.14.1",
   "type": "module",
@@ -55,12 +55,12 @@
     "deploy": "vercel --prod --archive=tgz",
     "deploy:preview": "vercel --archive=tgz",
     "dev": "node scripts/run-local.mjs",
-    "export": "yarn workspace @corio-platforms/geo cdn",
-    "export:markets": "yarn workspace @corio-platforms/geo geo cdn --markets",
-    "geo": "yarn workspace @corio-platforms/geo geo",
-    "pipeline": "yarn workspace @corio-platforms/geo pipeline",
-    "lockers": "yarn workspace @corio-platforms/geo lockers",
-    "release": "yarn workspace @corio-platforms/geo release"
+    "export": "yarn workspace @doppler-group/geo cdn",
+    "export:markets": "yarn workspace @doppler-group/geo geo cdn --markets",
+    "geo": "yarn workspace @doppler-group/geo geo",
+    "pipeline": "yarn workspace @doppler-group/geo pipeline",
+    "lockers": "yarn workspace @doppler-group/geo lockers",
+    "release": "yarn workspace @doppler-group/geo release"
   },
   "dependencies": {
     "@vercel/functions": "^2.2.12",

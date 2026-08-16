@@ -1,5 +1,5 @@
 /**
- * Corio composed maps — platform locker publish, catalog index, Vortex invite registration.
+ * Doppler composed maps — platform locker publish, catalog index, Vortex invite registration.
  */
 
 import type { TrustbaseSDK } from '@trustbase/sdk';
@@ -18,7 +18,7 @@ import type {
   MapAccessTier,
   MapsCatalogEntryV1,
   MapsCatalogV1,
-} from './types/corio-map-v1.js';
+} from './types/doppler-map-v1.js';
 import {
   ensurePlatformLocker,
   identityFromPlatformSeed,
@@ -32,7 +32,7 @@ export {
   newCorioMapId,
   normalizeMapStops,
   type MapStopInput,
-} from './corio-map-helpers.js';
+} from './doppler-map-helpers.js';
 
 export type PublishCorioMapResult = {
   mapId: string;
@@ -47,7 +47,7 @@ function emptyMapsCatalog(): MapsCatalogV1 {
   return {
     packageId: 'maps-platform',
     version: 1,
-    description: 'Corio composed maps — invite code resolves to map shard locker',
+    description: 'Doppler composed maps — invite code resolves to map shard locker',
     lockerKeys: {
       catalog: PLATFORM_LOCKER_KEYS.mapsCatalog,
       meta: PLATFORM_LOCKER_KEYS.mapsMeta,
@@ -130,7 +130,7 @@ async function platformLockerCredentials(seedSuffix: string): Promise<{
 
 export function resolveVortexHostForMaps(): string | undefined {
   return (
-    process.env.CORIO_VORTEX_HOST?.trim() ||
+    process.env.DOPPLER_VORTEX_HOST?.trim() ||
     process.env.VORTEX_HOST?.trim() ||
     process.env.FW_VORTEX_HOST?.trim() ||
     undefined
@@ -149,7 +149,7 @@ export async function registerMapInviteCode(
   const host = resolveVortexHostForMaps();
   if (!host) {
     throw new Error(
-      'Vortex host is not configured. Set CORIO_VORTEX_HOST, VORTEX_HOST, or FW_VORTEX_HOST to register invite codes.'
+      'Vortex host is not configured. Set DOPPLER_VORTEX_HOST, VORTEX_HOST, or FW_VORTEX_HOST to register invite codes.'
     );
   }
 
@@ -194,7 +194,7 @@ export async function publishCorioMap(
     registerInvite?: boolean;
   }
 ): Promise<PublishCorioMapResult> {
-  const { generateInviteCode } = await import('./corio-map-helpers.js');
+  const { generateInviteCode } = await import('./doppler-map-helpers.js');
 
   if (!map.title.trim()) {
     throw new Error('Map title is required');
@@ -281,7 +281,7 @@ export async function loadCorioMapById(
   return readCorioMapFromLocker(locker);
 }
 
-export async function resolveCorioMapHandoff(
+export async function resolveDopplerMapHandoff(
   sdk: TrustbaseSDK,
   opts: { mapId?: string; inviteCode?: string }
 ): Promise<PublishCorioMapResult | null> {

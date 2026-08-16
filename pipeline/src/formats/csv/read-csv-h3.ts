@@ -1,6 +1,6 @@
 import { createReadStream, readFileSync, statSync } from 'fs'
-import type { Feature, FeatureCollection, Polygon } from '@corio-platforms/geokit'
-import { h3ToPolygon, coordinatesToH3 } from '@corio-platforms/geokit'
+import type { Feature, FeatureCollection, Polygon } from '@doppler-group/geokit'
+import { h3ToPolygon, coordinatesToH3 } from '@doppler-group/geokit'
 import type { CSVConversionOptions } from '../types/index.js'
 import { parseCSVLine } from '../utils/parse-csv.js'
 import { detectColumns, readCSVSamples } from '../utils/detect-columns.js'

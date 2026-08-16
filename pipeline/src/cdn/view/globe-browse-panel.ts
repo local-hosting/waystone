@@ -1,4 +1,4 @@
-import { resolveGlobeCdnBrowseJsonPath } from '@corio-platforms/globe-static/edge';
+import { resolveGlobeCdnBrowseJsonPath } from '../../../../src/edge/index.js';
 import { normalizeShapePath } from './shape-json-panel.js';
 
 export type BrowseLink = {

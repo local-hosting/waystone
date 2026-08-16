@@ -32,6 +32,10 @@ locker-stacks/      Trustbase manifests (georef + demographics only)
 | **Trustbase lockers** | Crosswalks, catalogs, `census-{dma}` demographics | `yarn lockers` / `yarn lockers --push` |
 
 Details: [`DATA-FUNNEL.md`](DATA-FUNNEL.md).
+## Internal vs external imports
+
+Pipeline code under `src/cdn/` imports the co-located host via **relative paths** (`../../../src/…`). Apps outside this repo (fieldwise, geokit) should use **`@doppler-group/globe-static/*`** portal dependencies — not duplicated relative paths.
+
 ## Globe CDN layering
 
 Consumers (e.g. fieldwise) should stay thin — env origin + call the client. Do not embed URL paths or fetch logic in apps.
@@ -39,21 +43,21 @@ Consumers (e.g. fieldwise) should stay thin — env origin + call the client. Do
 | Layer | Package export | Role |
 | --- | --- | --- |
 | **App** (fieldwise) | — | `FW_GLOBE_CDN_URL` / `GLOBE_CDN_URL` origin → `createGlobeCdnClient` |
-| **Paths** | `@corio-platforms/globe-static/paths` | URL schema + `createGlobeCdnClient` (browser-safe, no fetch) |
-| **Client** | `@corio-platforms/globe-static/client` | Fetch CDN geo artifacts (deprecated census loaders) |
-| **Geokit** | `@corio-platforms/geokit/demographics` | H3 index, local zip store, polygon/aggregate |
+| **Paths** | `@doppler-group/globe-static/paths` | URL schema + `createGlobeCdnClient` (browser-safe, no fetch) |
+| **Client** | `@doppler-group/globe-static/client` | Fetch CDN geo artifacts (deprecated census loaders) |
+| **Geokit** | `@doppler-group/geokit/demographics` | H3 index, local zip store, polygon/aggregate |
 | **Host** | [globe-static](https://github.com/doppler-group/globe-static) | Static + edge middleware only — **no geokit** |
 
 ```typescript
 // fieldwise — geo shapes from CDN; ACS demographics from platform lockers
-import { createGlobeCdnClient } from '@corio-platforms/globe-static/paths';
-import { loadGeorefCrosswalkFromCdn } from '@corio-platforms/globe-static/client';
+import { createGlobeCdnClient } from '@doppler-group/globe-static/paths';
+import { loadGeorefCrosswalkFromCdn } from '@doppler-group/globe-static/client';
 
 const client = createGlobeCdnClient(GLOBE_CDN_URL);
 await loadGeorefCrosswalkFromCdn(client);
 ```
 
-**Deploy reminder:** run `yarn build:globe` (or corio root `yarn cdn:export`) then `yarn cdn:deploy` for geo shapes. Publish platform lockers (`yarn geo lockers --push`) for census attributes.
+**Deploy reminder:** run `yarn build:globe` (or doppler root `yarn cdn:export`) then `yarn cdn:deploy` for geo shapes. Publish platform lockers (`yarn geo lockers --push`) for census attributes.
 
 
 
@@ -62,7 +66,7 @@ await loadGeorefCrosswalkFromCdn(client);
 Talk to adapters — not global path constants:
 
 ```typescript
-import { censusAdapterPaths, getAdapterPaths } from '@corio-platforms/geo/paths';
+import { censusAdapterPaths, getAdapterPaths } from '@doppler-group/geo/paths';
 import { censusAdapter } from './adapters/census/index.js';
 
 censusAdapter.paths.data;           // adapters/census/data
@@ -124,9 +128,9 @@ yarn lockers --push
 | CDN | `yarn cdn:publish` | `apps/cdn/build/` → Vercel |
 | 8–10 | `yarn lockers` | Trustbase publish (DMA + catalogs), announce, pack |
 
-## Corio imports
+## Doppler imports
 
 ```typescript
-import { … } from '@corio-platforms/geo/lockers';
-import { censusAdapterPaths } from '@corio-platforms/geo/paths';
+import { … } from '@doppler-group/geo/lockers';
+import { censusAdapterPaths } from '@doppler-group/geo/paths';
 ```

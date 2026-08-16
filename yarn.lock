@@ -5,9 +5,9 @@ __metadata:
   version: 9
   cacheKey: 10c0
 
-"@corio-platforms/cdn@workspace:.":
+"@doppler-group/globe-static@workspace:.":
   version: 0.0.0-use.local
-  resolution: "@corio-platforms/cdn@workspace:."
+  resolution: "@doppler-group/globe-static@workspace:."
   dependencies:
     "@types/geojson": "npm:^7946.0.16"
     "@vercel/functions": "npm:^2.2.12"

@@ -75,7 +75,7 @@ export async function ingestFcc(ctx: IngestContext = {}): Promise<void> {
     ctx.fetch || penetrationOnly || mobileOnly || satelliteOnly
       ? 'fcc ingest complete'
       : 'fcc inputs verified';
-  log.done(action, 'Corio reports read adapters/fcc/data/ directly');
+  log.done(action, 'Doppler reports read adapters/fcc/data/ directly');
 }
 
 export class FccIngestAdapter extends IngestSourceAdapter {

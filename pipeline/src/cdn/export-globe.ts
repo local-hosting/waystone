@@ -24,12 +24,12 @@ import { deployGlobeCdn } from './deploy.js';
 import { syncGlobeCdnEdgeLib } from './sync-edge-lib.js';
 import { resolveGlobeCdnCountiesSrc } from './counties-source.js';
 import type { CountyFeature } from '../types/county-feature.js';
-import type { GlobeCdnAssetEntry, GlobeCdnManifestV2 } from '@corio-platforms/globe-static/types';
+import type { GlobeCdnAssetEntry, GlobeCdnManifestV2 } from '../../../src/types/globe-cdn.js';
 import {
   buildGlobeRootManifest,
   writeGlobeNamespaceIndexes,
 } from './globe-namespace.js';
-import { buildGlobeCdnEdgeRoutes } from '@corio-platforms/globe-static/edge';
+import { buildGlobeCdnEdgeRoutes } from '../../../src/edge/index.js';
 import { buildStateIndexesFromCounties } from './states-index.js';
 import { toCdnCountyCollection } from './county-cdn-feature.js';
 import { readDmaRegionMap } from '../georef/dma-region.js';
@@ -79,13 +79,13 @@ import {
   globeDmaMarketShapeUrl,
   globeProviderRelPath,
   NIELSEN_DMA_PROVIDER,
-} from '@corio-platforms/globe-static/paths/node';
+} from '../../../src/paths-node.js';
 import { assertGlobeCdnBrowseIndexesExist } from './validate-browse-indexes.js';
 import {
   globeCountiesBulkUrl,
   globeCountryRelPath,
   globeVenueGeopointsUrl,
-} from '@corio-platforms/globe-static/paths/node';
+} from '../../../src/paths-node.js';
 
 export type ExportGlobeCdnOptions = {
   georefBuild?: string;

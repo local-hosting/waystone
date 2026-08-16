@@ -7,9 +7,9 @@ import { TrustbaseSDK, type TrustbaseSDKConfig, resolveActiveUser, resolveUserFr
 import { readActiveUserAlias, readActiveUserDid } from '@trustbase/core/storage';
 import {
   buildCorioTrustbaseManagers,
-  resolveCorioTrustbaseNamespace,
-  resolveCorioTrustbaseSdkEnvironment,
-} from '@corio-platforms/geo/tenant';
+  resolveDopplerTrustbaseNamespace,
+  resolveDopplerTrustbaseSdkEnvironment,
+} from '@doppler-group/geo/tenant';
 import { ensureTrustbaseDataHome } from './data-home.js';
 import { publishVerbose } from './publish-progress.js';
 
@@ -42,8 +42,8 @@ export function resolvePublishSdkConfig(): Partial<TrustbaseSDKConfig> {
   const keychainStorageType = seedScope ? ('memory' as const) : ('os-keychain' as const);
 
   return {
-    namespace: resolveCorioTrustbaseNamespace(),
-    environment: resolveCorioTrustbaseSdkEnvironment(),
+    namespace: resolveDopplerTrustbaseNamespace(),
+    environment: resolveDopplerTrustbaseSdkEnvironment(),
     storage,
     managers: buildCorioTrustbaseManagers(root, alias, { keychainStorageType }),
     remote: process.env.TR_HOST_URL?.trim()
