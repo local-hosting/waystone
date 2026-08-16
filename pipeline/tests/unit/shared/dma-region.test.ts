@@ -2,7 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { describe, expect, it } from 'vitest';
 import { nielsenAdapterPaths } from '../../../adapters/nielsen/paths.js';
-import { buildDmaToCountiesFromIndex } from '../../../src/georef/county-dma-index.js';
+import { buildDmaToCountiesFromIndex } from '../../../host/georef/county-dma-index.js';
 import {
   assignDmaRegion,
   buildDmaRegionMap,
@@ -10,9 +10,9 @@ import {
   listNielsenDmaSlugs,
   loadDmaRegionOverrides,
   regionByCountyPlurality,
-} from '../../../src/georef/dma-region.js';
-import { GEOREF_US_REGIONS } from '../../../src/types/georef-regions.js';
-import { GEOREF_COUNTIES_DIR } from '../../../src/repo-paths.js';
+} from '../../../host/georef/dma-region.js';
+import { GEOREF_US_REGIONS } from '../../../host/types/georef-regions.js';
+import { GEOREF_COUNTIES_DIR } from '../../../host/repo-paths.js';
 
 const COUNTIES_INDEX = path.join(GEOREF_COUNTIES_DIR, 'index.json');
 const OVERRIDES = loadDmaRegionOverrides();

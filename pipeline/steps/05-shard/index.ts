@@ -9,4 +9,4 @@ export {
   buildPlatformH3,
   PLATFORM_GEO_MANIFEST_LOCKER,
   type PlatformGeoManifestV1,
-} from '../../src/stacks/compile-registry.js';
+} from '../../host/stacks/compile-registry.js';

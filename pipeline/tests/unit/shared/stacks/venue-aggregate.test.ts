@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { publishDistrictAggregate } from '../../../../src/stacks/venue-aggregate/publish-aggregate.js';
+import { publishDistrictAggregate } from '../../../../host/stacks/venue-aggregate/publish-aggregate.js';
 
 describe('publishDistrictAggregate', () => {
   it('withholds when below k', () => {

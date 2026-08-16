@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { censusAdapterPaths } from '../../../adapters/census/paths.js';
 import { fccAdapterPaths } from '../../../adapters/fcc/paths.js';
 import { nielsenAdapterPaths } from '../../../adapters/nielsen/paths.js';
-import { getAdapterPaths } from '../../../src/adapters/index.js';
-import { GEO_PIPELINE_ROOT } from '../../../src/repo-paths.js';
+import { getAdapterPaths } from '../../../host/adapters/index.js';
+import { GEO_PIPELINE_ROOT } from '../../../host/repo-paths.js';
 
 describe('adapter path APIs', () => {
   it('colocates census data, staging, compile, and deliver under adapters/census', () => {

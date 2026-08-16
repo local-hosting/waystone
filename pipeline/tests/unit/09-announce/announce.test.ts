@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { deliverSteps } from '../../../src/pipeline/run.js';
+import { deliverSteps } from '../../../host/pipeline/run.js';
 
 describe('09-announce step', () => {
   it('dry-run resolves place from lat/lng', async () => {

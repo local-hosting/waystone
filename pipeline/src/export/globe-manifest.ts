@@ -12,10 +12,10 @@ export type {
   GlobeCdnProvider,
   GlobeCdnStateDetailIndex,
   GlobeCdnStatesIndex,
-} from '../../../src/types/globe-cdn.js';
+} from '../../../host/types/globe-cdn.js';
 
 /** @deprecated Use GlobeCdnManifestV2 */
-export type GlobeCdnManifestV1 = import('../../../src/types/globe-cdn.js').GlobeCdnManifestV2;
+export type GlobeCdnManifestV1 = import('../../../host/types/globe-cdn.js').GlobeCdnManifestV2;
 
 export {
   GLOBE_CDN_NAMESPACE,
@@ -34,9 +34,9 @@ export {
   globeAdminStatesIndexUrl,
   globeCountryUrl,
   globeMarketUrl,
-} from '../../../src/paths-node.js';
+} from '../../../host/paths-node.js';
 
-import { globeMarketRelPath, NIELSEN_DMA_PROVIDER } from '../../../src/paths-node.js';
+import { globeMarketRelPath, NIELSEN_DMA_PROVIDER } from '../../../host/paths-node.js';
 
 /** @deprecated Use globeMarketRelPath */
 export function globeCdnAssetRelPath(_layer: string, slug: string): string {

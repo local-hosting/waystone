@@ -2,7 +2,7 @@
  * Extract — verify or pull raw geographic inputs.
  */
 
-export * from '../../src/formats/index.js';
+export * from '../../host/formats/index.js';
 export {
   ingestTigerGeo,
   censusAdapterPaths,
@@ -14,4 +14,4 @@ export {
   extractGeorefConus,
   extractDemographicsConus,
   extractPlatformGeo,
-} from '../../src/stacks/compile-registry.js';
+} from '../../host/stacks/compile-registry.js';

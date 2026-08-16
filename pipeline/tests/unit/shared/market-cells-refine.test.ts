@@ -7,7 +7,7 @@ import {
   largestConnectedComponent,
   pruneMarketCellOutliers,
   recordCellZipCount,
-} from '../../../src/census/market-cells-refine.js';
+} from '../../../host/census/market-cells-refine.js';
 
 function adjacentR2Cells(): { anchor: string; neighbor: string; outlier: string } {
   const anchorFull = latLngToCell(38.25, -85.75, 2);
@@ -93,7 +93,7 @@ describe('market-cells-refine', () => {
 describe('market-cells-refine integration', () => {
   it('denver no longer wins the eastern Nevada orphan cell', async () => {
     const { readFileSync, existsSync } = await import('fs');
-    const { buildDmaCatalog } = await import('../../../src/census/market-catalog.js');
+    const { buildDmaCatalog } = await import('../../../host/census/market-catalog.js');
     const { censusAdapterPaths } = await import('../../../adapters/census/paths.js');
     const zipToH3Path = `${censusAdapterPaths.georefBuild}/crosswalks/zip-to-h3-r5.json`;
     if (!existsSync(zipToH3Path)) return;

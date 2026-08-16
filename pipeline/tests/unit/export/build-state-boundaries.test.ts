@@ -6,9 +6,9 @@ import {
   MULTIPOLYGON_STATE_CODES,
   STATE_SIMPLIFY_TOLERANCE_M,
   stateOutlineGeometryStats,
-} from '../../../src/export/build-state-boundaries.js';
-import { STATE_OUTLINE_MAX_RING_POINTS } from '../../../src/export/globe-shape-vertex-budget.js';
-import type { CountyFeature } from '../../../src/types/county-feature.js';
+} from '../../../host/export/build-state-boundaries.js';
+import { STATE_OUTLINE_MAX_RING_POINTS } from '../../../host/export/globe-shape-vertex-budget.js';
+import type { CountyFeature } from '../../../host/types/county-feature.js';
 
 function square(minX: number, minY: number) {
   return {

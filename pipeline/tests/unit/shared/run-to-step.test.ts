@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   assertValidMaxStep,
   stepsThrough,
-} from '../../../src/pipeline/run-to-step.js';
+} from '../../../host/pipeline/run-to-step.js';
 
 describe('run-to-step', () => {
   it('stepsThrough(1) is ingest only', () => {

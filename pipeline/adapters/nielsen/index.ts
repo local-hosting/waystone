@@ -4,10 +4,10 @@
 
 import * as fs from 'fs';
 import { nielsenAdapterPaths } from './paths.js';
-import { stepLog } from '../../src/pipeline/log.js';
-import { IngestSourceAdapter } from '../../src/ingest/ingest-adapter.js';
-import type { IngestContext } from '../../src/types/ingest-adapter.js';
-import type { AdapterPhaseContext } from '../../src/types/adapter-lifecycle.js';
+import { stepLog } from '../../host/pipeline/log.js';
+import { IngestSourceAdapter } from '../../host/ingest/ingest-adapter.js';
+import type { IngestContext } from '../../host/types/ingest-adapter.js';
+import type { AdapterPhaseContext } from '../../host/types/adapter-lifecycle.js';
 import { cleanNielsen } from './clean.js';
 import { exportNielsen } from './export.js';
 

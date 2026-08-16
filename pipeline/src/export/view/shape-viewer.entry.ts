@@ -8,7 +8,7 @@ import {
   isGlobeCdnSingleShapePath,
   isGlobeCdnVenueH3AtomPath,
   resolveGlobeCdnShapeSrc,
-} from '../../../../src/edge/index.js';
+} from '../../../../host/edge/index.js';
 import {
   collectBrowseLinks,
   fetchBrowseDocument,

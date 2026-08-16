@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, afterEach } from 'vitest';
-import { formatProgressBar, progressEnabled } from '../../../src/cli/progress.js';
+import { formatProgressBar, progressEnabled } from '../../../host/cli/progress.js';
 
 describe('cli progress', () => {
   afterEach(() => {

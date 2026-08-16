@@ -4,7 +4,7 @@ import {
   assertLockerSnapshotFits,
   chunkLockerItemEntries,
   LOCKER_SYNC_MAX_BYTES,
-} from '../../../src/publish/locker-size-budget.js';
+} from '../../../host/publish/locker-size-budget.js';
 
 describe('locker-size-budget', () => {
   it('passes small snapshots', () => {

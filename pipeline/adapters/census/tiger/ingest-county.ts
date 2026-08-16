@@ -20,19 +20,19 @@ import {
   type MultiPolygon,
   type Polygon,
 } from '@doppler-group/geokit';
-import { convertToGeoJSON } from '../../../src/formats/index.js';
-import { relFromRoot } from '../../../src/adapters/root.js';
+import { convertToGeoJSON } from '../../../host/formats/index.js';
+import { relFromRoot } from '../../../host/adapters/root.js';
 import {
   applyCountyDmaFromIndex,
   buildFipsToDmaMap,
   collectDmaNamesFromCounties,
   loadCountyDmaIndex,
-} from '../../../src/georef/county-dma-index.js';
+} from '../../../host/georef/county-dma-index.js';
 import { censusAdapterPaths } from '../paths.js';
-import { ensureDir, readJson, writeJson } from '../../../src/fs/io.js';
-import { printSectionBox, printSuccess } from '../../../src/pipeline/section-box.js';
-import { c } from '../../../src/pipeline/terminal-color.js';
-import type { CountyFeature } from '../../../src/types/county-feature.js';
+import { ensureDir, readJson, writeJson } from '../../../host/fs/io.js';
+import { printSectionBox, printSuccess } from '../../../host/pipeline/section-box.js';
+import { c } from '../../../host/pipeline/terminal-color.js';
+import type { CountyFeature } from '../../../host/types/county-feature.js';
 
 const GEO_PRECISION = 5;
 /** County admin boundaries — topology-level simplify preserves shared TIGER arcs. */

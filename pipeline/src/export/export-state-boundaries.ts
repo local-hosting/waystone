@@ -5,13 +5,13 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson';
-import type { GlobeCdnCountry } from '../../../src/types/globe-cdn.js';
+import type { GlobeCdnCountry } from '../../../host/types/globe-cdn.js';
 import {
   globeCountryRelPath,
   globeStateShapeUrl,
   globeStatesBulkUrl,
   GLOBE_DEFAULT_COUNTRY,
-} from '../../../src/paths-node.js';
+} from '../../../host/paths-node.js';
 import { ensureDir, writeJson } from '../fs/io.js';
 
 export type ExportStateBoundariesResult = {

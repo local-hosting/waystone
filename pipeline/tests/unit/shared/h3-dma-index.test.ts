@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildH3ToDmaMap, resolveDmaSlugFromH3 } from '../../../src/georef/h3-dma-index.js';
+import { buildH3ToDmaMap, resolveDmaSlugFromH3 } from '../../../host/georef/h3-dma-index.js';
 
 describe('h3-dma-index', () => {
   it('builds compact cell → dma map', () => {

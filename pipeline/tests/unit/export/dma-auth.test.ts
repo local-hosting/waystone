@@ -6,7 +6,7 @@ import {
   isGlobeCdnDmaProtectedPath,
   mintGlobeCdnIdentityJwt,
   verifyGlobeCdnIdentityJwt,
-} from '../../../../src/edge/index.js';
+} from '../../../../host/edge/index.js';
 
 describe('globe cdn dma auth', () => {
   const secret = 'test-globe-cdn-secret';

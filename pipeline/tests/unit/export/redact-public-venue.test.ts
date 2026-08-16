@@ -3,7 +3,7 @@ import { latLngToCell } from 'h3-js';
 import {
   dedupePublicVenueFeatures,
   redactPublicVenueFeature,
-} from '../../../src/export/redact-public-venue.js';
+} from '../../../host/export/redact-public-venue.js';
 
 describe('redact public venue features', () => {
   it('keeps coordinates plus h3 and type only', () => {

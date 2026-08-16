@@ -5,11 +5,11 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { fccAdapterPaths } from './paths.js';
-import { stepLog } from '../../src/pipeline/log.js';
-import { passthroughFlags } from '../../src/ingest/passthrough.js';
-import { IngestSourceAdapter } from '../../src/ingest/ingest-adapter.js';
-import type { IngestContext } from '../../src/types/ingest-adapter.js';
-import type { AdapterPhaseContext } from '../../src/types/adapter-lifecycle.js';
+import { stepLog } from '../../host/pipeline/log.js';
+import { passthroughFlags } from '../../host/ingest/passthrough.js';
+import { IngestSourceAdapter } from '../../host/ingest/ingest-adapter.js';
+import type { IngestContext } from '../../host/types/ingest-adapter.js';
+import type { AdapterPhaseContext } from '../../host/types/adapter-lifecycle.js';
 import {
   ingestCoverageData,
   ingestFccPenetration,

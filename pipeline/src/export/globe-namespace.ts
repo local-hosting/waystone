@@ -13,7 +13,7 @@ import type {
   GlobeCdnManifestV2,
   GlobeCdnMarketMeta,
   GlobeCdnNavNode,
-} from '../../../src/types/globe-cdn.js';
+} from '../../../host/types/globe-cdn.js';
 import {
   CDN_NAMESPACE,
   GLOBE_DEFAULT_COUNTRY,
@@ -36,7 +36,7 @@ import {
   globeCellIndexUrl,
   globeVenuesIndexUrl,
   NIELSEN_DMA_PROVIDER,
-} from '../../../src/paths-node.js';
+} from '../../../host/paths-node.js';
 import { readDmaRegionMap } from '../georef/dma-region.js';
 import { buildStateIndexesFromCounties } from './states-index.js';
 import type { StatePlaceCatalog } from './export-census-places.js';

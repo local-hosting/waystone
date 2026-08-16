@@ -5,7 +5,7 @@ import {
   canonicalDmaSlug,
   CT_PLANNING_REGION_FIPS,
   loadCountyDmaIndex,
-} from '../../../src/georef/county-dma-index.js';
+} from '../../../host/georef/county-dma-index.js';
 
 const indexPath = new URL(
   '../../../adapters/census/data/counties/index.json',

@@ -1,23 +1,23 @@
 # @doppler-group/globe-static
 
-Globe CDN — Vercel host, URL paths, edge routing, and types in one repo.
+Globe CDN — Vercel host, URL paths, edge routing, and types.
 
 | Path | Role |
 | --- | --- |
-| `src/` | `@doppler-group/globe-static/paths`, `/edge`, `/types`, `/client` |
-| `pipeline/` | `@doppler-group/geo` — ETL; writes static assets via `pipeline/src/export/` |
-| `dist/` | Static export from pipeline (`yarn export`) |
-| `middleware.ts` | Vercel edge (imports `./src/edge`) |
+| `host/` | `@doppler-group/globe-static` exports — paths, edge, types, client |
+| `pipeline/` | `@doppler-group/geo` — local ETL only (`yarn export` → `dist/`) |
+| `dist/` | Static export served by Vercel |
+| `middleware.ts` | Edge routing (imports `./host/edge`) |
 
-Former host-only repo: [globe-cdn](https://github.com/doppler-group/globe-cdn) (archived).
+**Deploy surface:** Vercel gets `dist/`, `middleware.ts`, and `host/` only — `pipeline/` is in `.vercelignore`.
 
 ## Commands
 
 ```bash
-yarn export          # pipeline → dist/
+yarn export          # pipeline → dist/ (local)
 yarn export:markets  # DMA markets only
-yarn deploy          # Vercel prod
-yarn dev             # vercel dev (local static + middleware)
+yarn deploy          # Vercel prod (pre-built dist/)
+yarn dev             # vercel dev
 ```
 
 Production: [mapto.link](https://mapto.link)
@@ -40,4 +40,4 @@ Local static CDN: `GLOBE_CDN_DMA_AUTH=0` disables the gate.
 
 Fieldwise mints a short-lived JWT (15m) and persists `accessToken` on the locker after entitlement checks.
 
-**CORS:** `vercel.json` sets `Access-Control-Allow-Origin: *`. Edge middleware must answer DMA `OPTIONS` with **204** before JWT auth — otherwise browsers report a CORS failure.
+**CORS:** `vercel.json` sets `Access-Control-Allow-Origin: *`. Edge middleware must answer DMA `OPTIONS` with **204** before JWT auth.

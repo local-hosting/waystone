@@ -13,7 +13,7 @@ import {
   globeAdminCountiesAllUrl,
   globeAdminStatesIndexUrl,
   globeCountyShapeUrl,
-} from '../../../../src/paths-node.js';
+} from '../../../../host/paths-node.js';
 import type { GeorefCatalogMeta, GeorefCatalogV3 } from '../../lockers/index.js';
 import { shortPath, stepLog } from '../../pipeline/log.js';
 import { buildDmaRegionMap, writeDmaRegionMap } from '../../georef/dma-region.js';

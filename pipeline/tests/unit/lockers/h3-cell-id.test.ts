@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compactH3CellId, expandH3CellId } from '../../../src/lockers/h3-cell-id.js';
+import { compactH3CellId, expandH3CellId } from '../../../host/lockers/h3-cell-id.js';
 
 describe('lockers h3-cell-id', () => {
   it('compacts trailing f padding', () => {

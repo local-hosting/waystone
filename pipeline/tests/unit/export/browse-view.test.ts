@@ -3,7 +3,7 @@ import {
   GLOBE_CDN_VIEW_BROWSE_PATH,
   isGlobeCdnBrowsePath,
   resolveGlobeCdnBrowseJsonPath,
-} from '../../../../src/edge/index.js';
+} from '../../../../host/edge/index.js';
 
 describe('globe cdn browse view', () => {
   it('detects browseable index paths', () => {

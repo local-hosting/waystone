@@ -7,11 +7,11 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { latLngToCell, polygonToCells } from 'h3-js';
 import type { Feature, FeatureCollection, Geometry } from 'geojson';
-import type { CellLayerBundleV1, CellLayerCatalogV1, CellLayerId } from '../../../src/types/cell-layers.js';
+import type { CellLayerBundleV1, CellLayerCatalogV1, CellLayerId } from '../../../host/types/cell-layers.js';
 import {
   compactH3CellId,
   globeCellLayerCatalogUrl,
-} from '../../../src/paths-node.js';
+} from '../../../host/paths-node.js';
 import { listNielsenDmaShapes, type NielsenDmaShape } from '../../adapters/nielsen/export.js';
 import { nielsenAdapterPaths } from '../../adapters/nielsen/paths.js';
 import { readDmaRegionMap, type DmaRegionMap } from '../georef/dma-region.js';

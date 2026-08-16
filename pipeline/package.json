@@ -49,20 +49,20 @@
       "default": "./src/census/index.ts"
     },
     "./cdn/edge": {
-      "types": "../src/edge/index.ts",
-      "import": "../src/edge/index.ts",
-      "default": "../src/edge/index.ts"
+      "types": "../host/edge/index.ts",
+      "import": "../host/edge/index.ts",
+      "default": "../host/edge/index.ts"
     },
     "./data/zip-h3-index.json": "./adapters/census/data/zip-h3-index.json",
     "./cdn/paths": {
-      "types": "../src/paths.ts",
-      "import": "../src/paths.ts",
-      "default": "../src/paths.ts"
+      "types": "../host/paths.ts",
+      "import": "../host/paths.ts",
+      "default": "../host/paths.ts"
     },
     "./cdn/client": {
-      "types": "../src/client/index.ts",
-      "import": "../src/client/index.ts",
-      "default": "../src/client/index.ts"
+      "types": "../host/client/index.ts",
+      "import": "../host/client/index.ts",
+      "default": "../host/client/index.ts"
     },
     "./h3-resolution": {
       "types": "./dist/types/h3-resolution.d.ts",

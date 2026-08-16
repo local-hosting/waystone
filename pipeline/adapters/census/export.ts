@@ -4,14 +4,14 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import type { AdapterPhaseContext } from '../../src/types/adapter-lifecycle.js';
-import { GEOREF_BUILD } from '../../src/repo-paths.js';
-import { resolveGlobeCdnCountiesSrc } from '../../src/export/counties-source.js';
-import { toCdnCountyFeature } from '../../src/export/county-cdn-feature.js';
-import { writeGeoJsonFeatureShards } from '../../src/export/export-shards.js';
-import { ensureDir, writeJson } from '../../src/fs/io.js';
-import type { CountyFeature } from '../../src/types/county-feature.js';
-import { stepLog } from '../../src/pipeline/log.js';
+import type { AdapterPhaseContext } from '../../host/types/adapter-lifecycle.js';
+import { GEOREF_BUILD } from '../../host/repo-paths.js';
+import { resolveGlobeCdnCountiesSrc } from '../../host/export/counties-source.js';
+import { toCdnCountyFeature } from '../../host/export/county-cdn-feature.js';
+import { writeGeoJsonFeatureShards } from '../../host/export/export-shards.js';
+import { ensureDir, writeJson } from '../../host/fs/io.js';
+import type { CountyFeature } from '../../host/types/county-feature.js';
+import { stepLog } from '../../host/pipeline/log.js';
 import { censusAdapterPaths } from './paths.js';
 
 function readFeatureCollection(filePath: string): CountyFeature[] {
@@ -114,7 +114,7 @@ export function exportCensusZips(options: {
 
 export async function exportCensus(ctx: AdapterPhaseContext = {}): Promise<void> {
   if (ctx.publish || ctx.preview !== undefined) {
-    const { runGlobeCdn } = await import('../../src/export/export-globe.js');
+    const { runGlobeCdn } = await import('../../host/export/export-globe.js');
     await runGlobeCdn({
       dryRun: ctx.dryRun,
       publish: ctx.publish,
@@ -133,5 +133,5 @@ export async function exportCensus(ctx: AdapterPhaseContext = {}): Promise<void>
 }
 
 /** Geo-only place shards for Globe CDN — requires ingestTigerPlaces output. */
-export { exportCensusPlaces } from '../../src/export/export-census-places.js';
-export type { StatePlaceCatalog, PlaceCatalogEntry } from '../../src/export/export-census-places.js';
+export { exportCensusPlaces } from '../../host/export/export-census-places.js';
+export type { StatePlaceCatalog, PlaceCatalogEntry } from '../../host/export/export-census-places.js';

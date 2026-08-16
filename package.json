@@ -11,50 +11,50 @@
   ],
   "exports": {
     "./paths": {
-      "types": "./src/paths.ts",
-      "import": "./src/paths.ts",
-      "default": "./src/paths.ts"
+      "types": "./host/paths.ts",
+      "import": "./host/paths.ts",
+      "default": "./host/paths.ts"
     },
     "./paths/node": {
-      "types": "./src/paths-node.ts",
-      "import": "./src/paths-node.ts",
-      "default": "./src/paths-node.ts"
+      "types": "./host/paths-node.ts",
+      "import": "./host/paths-node.ts",
+      "default": "./host/paths-node.ts"
     },
     "./client": {
-      "types": "./src/client/index.ts",
-      "import": "./src/client/index.ts",
-      "default": "./src/client/index.ts"
+      "types": "./host/client/index.ts",
+      "import": "./host/client/index.ts",
+      "default": "./host/client/index.ts"
     },
     "./edge": {
-      "types": "./src/edge/index.ts",
-      "import": "./src/edge/index.ts",
-      "default": "./src/edge/index.ts"
+      "types": "./host/edge/index.ts",
+      "import": "./host/edge/index.ts",
+      "default": "./host/edge/index.ts"
     },
     "./edge/dma-auth": {
-      "types": "./src/edge/dma-auth.ts",
-      "import": "./src/edge/dma-auth.ts",
-      "default": "./src/edge/dma-auth.ts"
+      "types": "./host/edge/dma-auth.ts",
+      "import": "./host/edge/dma-auth.ts",
+      "default": "./host/edge/dma-auth.ts"
     },
     "./types": {
-      "types": "./src/types/globe-cdn.ts",
-      "import": "./src/types/globe-cdn.ts",
-      "default": "./src/types/globe-cdn.ts"
+      "types": "./host/types/globe-cdn.ts",
+      "import": "./host/types/globe-cdn.ts",
+      "default": "./host/types/globe-cdn.ts"
     },
     "./types/globe-cdn-gate": {
-      "types": "./src/types/globe-cdn-gate.ts",
-      "import": "./src/types/globe-cdn-gate.ts",
-      "default": "./src/types/globe-cdn-gate.ts"
+      "types": "./host/types/globe-cdn-gate.ts",
+      "import": "./host/types/globe-cdn-gate.ts",
+      "default": "./host/types/globe-cdn-gate.ts"
     },
     "./types/cell-layers": {
-      "types": "./src/types/cell-layers.ts",
-      "import": "./src/types/cell-layers.ts",
-      "default": "./src/types/cell-layers.ts"
+      "types": "./host/types/cell-layers.ts",
+      "import": "./host/types/cell-layers.ts",
+      "default": "./host/types/cell-layers.ts"
     }
   },
   "scripts": {
     "deploy": "vercel --prod --archive=tgz",
     "deploy:preview": "vercel --archive=tgz",
-    "dev": "node scripts/run-local.mjs",
+    "dev": "node host/scripts/run-local.mjs",
     "export": "yarn workspace @doppler-group/geo cdn",
     "export:markets": "yarn workspace @doppler-group/geo geo cdn --markets",
     "geo": "yarn workspace @doppler-group/geo geo",

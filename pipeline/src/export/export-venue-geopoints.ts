@@ -14,12 +14,12 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { validateGeoJSON } from '@doppler-group/geokit/geojson';
-import type { GlobeCdnAssetEntry, GlobeCdnCatalogIndex } from '../../../src/types/globe-cdn.js';
+import type { GlobeCdnAssetEntry, GlobeCdnCatalogIndex } from '../../../host/types/globe-cdn.js';
 import {
   globeCountryRelPath,
   globeVenueTypeBrowseUrl,
   globeVenueTypeCellsUrl,
-} from '../../../src/paths-node.js';
+} from '../../../host/paths-node.js';
 import { writeJson } from '../fs/io.js';
 import { GEO_PIPELINE_ROOT } from '../repo-paths.js';
 import { partitionFeaturesByGeotype } from '@doppler-group/geotypes';

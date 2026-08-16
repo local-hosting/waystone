@@ -8,10 +8,10 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import type { AdapterPhaseContext } from '../../src/types/adapter-lifecycle.js';
-import { ensureDir, writeJson } from '../../src/fs/io.js';
-import { relFromRoot } from '../../src/adapters/root.js';
-import { stepLog } from '../../src/pipeline/log.js';
+import type { AdapterPhaseContext } from '../../host/types/adapter-lifecycle.js';
+import { ensureDir, writeJson } from '../../host/fs/io.js';
+import { relFromRoot } from '../../host/adapters/root.js';
+import { stepLog } from '../../host/pipeline/log.js';
 import { nielsenAdapterPaths } from './paths.js';
 
 export type NielsenDmaShape = {

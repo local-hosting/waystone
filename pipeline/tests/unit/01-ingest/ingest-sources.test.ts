@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   resolveIngestRequest,
   resolveIngestSourceIds,
-} from '../../../src/ingest/request.js';
-import { INGEST_SOURCE_ORDER } from '../../../src/ingest/types.js';
+} from '../../../host/ingest/request.js';
+import { INGEST_SOURCE_ORDER } from '../../../host/ingest/types.js';
 
 describe('01-ingest sources', () => {
   it('defines census → nielsen → fcc → enrichment order', () => {

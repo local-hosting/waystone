@@ -7,7 +7,7 @@ import * as path from 'path';
 import { censusAdapterPaths } from '../../adapters/census/paths.js';
 import { ensureDir, writeJson } from '../fs/io.js';
 import { c } from '../pipeline/terminal-color.js';
-import { globeCountryRelPath } from '../../../src/paths-node.js';
+import { globeCountryRelPath } from '../../../host/paths-node.js';
 
 export type ExportGlobeDemographicsIndexesOptions = {
   destRoot: string;

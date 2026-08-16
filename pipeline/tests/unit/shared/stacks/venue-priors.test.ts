@@ -4,7 +4,7 @@ import {
   bootstrapLockerFromPriors,
   type H3PriorStore,
   type VenueOperationalPrior,
-} from '../../../../src/stacks/venue-priors/archive-priors.js';
+} from '../../../../host/stacks/venue-priors/archive-priors.js';
 
 describe('venue priors', () => {
   it('archives and bootstraps priors', async () => {

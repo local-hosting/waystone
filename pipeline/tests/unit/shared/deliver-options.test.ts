@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { deliverContextFromOptions } from '../../../src/cli/deliver-options.js';
+import { deliverContextFromOptions } from '../../../host/cli/deliver-options.js';
 
 describe('deliverContextFromOptions', () => {
   it('--georef-only publishes catalog + crosswalks without cell shards', () => {

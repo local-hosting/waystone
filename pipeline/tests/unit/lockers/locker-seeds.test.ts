@@ -10,7 +10,7 @@ import {
   PLATFORM_GEOREF_CROSSWALKS_NAME,
   platformSeedEntropy,
   seedSuffixForPlatformName,
-} from '../../../src/lockers/index.js';
+} from '../../../host/lockers/index.js';
 
 describe('locker names and seeds', () => {
   it('derives distinct entropy per compact cell suffix', async () => {

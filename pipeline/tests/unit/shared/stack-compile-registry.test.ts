@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_STACKS } from '../../../src/stacks/definitions.js';
+import { ALL_STACKS } from '../../../host/stacks/definitions.js';
 import {
   getStackCompileAdapter,
   listStackCompileAdapters,
   STACK_COMPILE_ADAPTER_ORDER,
   STACK_COMPILE_ADAPTERS,
-} from '../../../src/stacks/compile-registry.js';
+} from '../../../host/stacks/compile-registry.js';
 
 describe('stack compile registry', () => {
   it('registers georef → demographics → platform-geo (platform-geo deprecated)', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildPlatformManifestV1FromSources } from '../../../src/publish/build-platform-manifest.js';
+import { buildPlatformManifestV1FromSources } from '../../../host/publish/build-platform-manifest.js';
 
 describe('buildPlatformManifestV1FromSources admin1', () => {
   it('builds state regions and protobuf layer metadata', () => {

@@ -2,12 +2,12 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { exportCensusPlaces } from '../../../src/export/export-census-places.js';
+import { exportCensusPlaces } from '../../../host/export/export-census-places.js';
 import {
   globeCountryRelPath,
   globePlaceShapeUrl,
   globeStateCitiesCatalogUrl,
-} from '../../../../src/paths-node.js';
+} from '../../../../host/paths-node.js';
 
 const tempDirs: string[] = [];
 

@@ -9,7 +9,7 @@ import {
   probeFirstHealthyPublishGateway,
   probeSyncGatewayHealth,
   resolvePublishGatewayUrlForPushAsync,
-} from '../../../src/publish/gateway-discovery.js';
+} from '../../../host/publish/gateway-discovery.js';
 
 const mockHealthCheck = vi.mocked(performHealthCheck);
 

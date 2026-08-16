@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { buildStateIndexesFromCounties } from '../../../src/export/states-index.js';
-import type { CountyFeature } from '../../../src/types/county-feature.js';
+import { buildStateIndexesFromCounties } from '../../../host/export/states-index.js';
+import type { CountyFeature } from '../../../host/types/county-feature.js';
 
 describe('globe states index', () => {
   it('groups counties by state fips', () => {

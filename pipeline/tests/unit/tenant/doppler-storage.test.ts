@@ -10,7 +10,7 @@ import {
   resolveDopplerTrustbaseSdkEnvironment,
   resolveDopplerTrustbaseStorageSegment,
   DOPPLER_TRUSTBASE_IDB_ROOT,
-} from '../../../src/tenant/doppler.js';
+} from '../../../host/tenant/doppler.js';
 
 const ENV_KEYS = [
   'TR_ENV',

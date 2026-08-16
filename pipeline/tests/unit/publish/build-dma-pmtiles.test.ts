@@ -6,7 +6,7 @@ import {
   buildDmaFeatureCollection,
   buildDmaPmtilesForLocker,
   resolveTippecanoeBin,
-} from '../../../src/publish/build-dma-pmtiles.js';
+} from '../../../host/publish/build-dma-pmtiles.js';
 
 function writeJson(filePath: string, data: unknown): void {
   fs.mkdirSync(path.dirname(filePath), { recursive: true });

@@ -34,7 +34,7 @@ locker-stacks/      Trustbase manifests (georef + demographics only)
 Details: [`DATA-FUNNEL.md`](DATA-FUNNEL.md).
 ## Internal vs external imports
 
-Pipeline code under `src/export/` imports the co-located host via **relative paths** (`../../../src/…`). Apps outside this repo (fieldwise, geokit) should use **`@doppler-group/globe-static/*`** portal dependencies — not duplicated relative paths.
+Pipeline code under `src/export/` imports the co-located host via **relative paths** (`../../../host/…`). Apps outside this repo (fieldwise, geokit) should use **`@doppler-group/globe-static/*`** portal dependencies — not duplicated relative paths.
 
 ## Globe CDN layering
 

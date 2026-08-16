@@ -979,7 +979,7 @@ function readEnvValue(filePath: string, key: string): string | undefined {
   return undefined;
 }
 
-/** Local static preview only — excluded from Vercel deploy via host/.vercelignore. */
+/** Local static preview only — excluded from Vercel deploy via .vercelignore. */
 export function writeLocalViewConfig(viewDir: string): void {
   const maptilerKey = resolveMaptilerKey();
   if (!maptilerKey) return;

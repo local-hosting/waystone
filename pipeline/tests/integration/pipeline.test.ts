@@ -11,9 +11,9 @@ import {
   listCensusCellIds,
   listCensusDmaSlugs,
   listGeorefCellIds,
-} from '../../src/publish/read-build.js';
+} from '../../host/publish/read-build.js';
 import { PLATFORM_LOCKER_KEYS } from '@doppler-group/geo/lockers';
-import { getStack, resolveStackIds, resolveStackOrder } from '../../src/stacks/definitions.js';
+import { getStack, resolveStackIds, resolveStackOrder } from '../../host/stacks/definitions.js';
 
 const builtGeoref = fs.existsSync(path.join(GEOREF_BUILD, 'catalog.json'));
 const builtDemographics = fs.existsSync(path.join(DEMOGRAPHICS_BUILD, 'catalog.json'));

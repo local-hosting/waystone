@@ -5,7 +5,7 @@ import { spawn } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const userArgs = process.argv.slice(2);
 const hasListen = userArgs.some((arg, index) => {
   if (arg === '--listen' || arg === '-l') return true;

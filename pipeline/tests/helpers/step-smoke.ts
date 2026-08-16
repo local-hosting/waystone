@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PIPELINE_STEPS } from '../../src/pipeline/order.js';
+import { PIPELINE_STEPS } from '../../host/pipeline/order.js';
 
 /** Minimal registry test when a step has no dedicated behavior tests yet. */
 export function stepRegistrySmoke(stepN: number, stepId: string, folder: string): void {

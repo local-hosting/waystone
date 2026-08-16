@@ -9,7 +9,7 @@ import type { FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 import {
   globeDmaRegionIndexUrl,
   globeDmaRegionShardUrl,
-} from '../../../src/paths-node.js';
+} from '../../../host/paths-node.js';
 import { listNielsenDmaShapes } from '../../adapters/nielsen/export.js';
 import { nielsenAdapterPaths } from '../../adapters/nielsen/paths.js';
 import { censusAdapterPaths } from '../../adapters/census/paths.js';

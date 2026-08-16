@@ -1,4 +1,4 @@
-import { resolveGlobeCdnBrowseJsonPath } from '../../../../src/edge/index.js';
+import { resolveGlobeCdnBrowseJsonPath } from '../../../../host/edge/index.js';
 import { normalizeShapePath } from './shape-json-panel.js';
 
 export type BrowseLink = {

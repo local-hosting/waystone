@@ -8,7 +8,7 @@ import {
   resolveGlobeCdnStateCountyPath,
   resolveGlobeCdnStateBoundaryJsonPath,
   isGlobeCdnStateBoundaryShapePath,
-} from '../../../../src/edge/index.js';
+} from '../../../../host/edge/index.js';
 
 describe('globe cdn shape routes', () => {
   it('registers county and zip shape routes', () => {

@@ -1,6 +1,7 @@
 {
-  "devCommand": "node scripts/dev-command.mjs",
+  "devCommand": "node host/scripts/dev-command.mjs",
   "outputDirectory": "dist",
+  "installCommand": "npm install --no-package-lock @vercel/functions@^2.2.12 jose@^6.2.3",
   "rewrites": [
     {
       "source": "/favicon.ico",
@@ -132,5 +133,5 @@
       ]
     }
   ],
-  "buildCommand": "echo 'Using pre-built build/ — run yarn export in services/globe-static, then deploy'"
+  "buildCommand": "echo 'Using pre-built dist/ — run yarn export locally, then deploy'"
 }

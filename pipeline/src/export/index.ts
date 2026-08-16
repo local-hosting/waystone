@@ -26,7 +26,7 @@ export {
   buildGlobeCdnEdgeRoutes,
   resolveGlobeCdnPath,
   type GlobeCdnEdgeRoutes,
-} from '../../../src/edge/index.js';
+} from '../../../host/edge/index.js';
 export {
   assertGlobeCdnGeoJsonGate,
   runGlobeCdnGeoJsonGateForBuild,
@@ -37,7 +37,7 @@ export {
   isGlobeCdnShapePath,
   prefersHtmlResponse,
   resolveGlobeCdnMiddlewareRewrite,
-} from '../../../src/edge/index.js';
+} from '../../../host/edge/index.js';
 export { writeGlobeCdnViewAssets } from './write-view-assets.js';
 
 export {

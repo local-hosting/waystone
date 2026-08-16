@@ -3,7 +3,7 @@ import {
   buildGlobeCdnEdgeRoutes,
   resolveGlobeCdnPath,
   resolveGlobeCdnShortAliasPath,
-} from '../../../../src/edge/index.js';
+} from '../../../../host/edge/index.js';
 
 describe('globe cdn edge routes', () => {
   const routes = buildGlobeCdnEdgeRoutes();

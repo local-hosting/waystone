@@ -3,8 +3,8 @@ import {
   decodePublicPlacesEnvelope,
   encodePublicPlacesEnvelope,
   toPublicPlacePoint,
-} from '../../../src/lockers/public-places-codec.js';
-import { slugToBrandIndex } from '../../../src/lockers/types/public-place-geopoint.js';
+} from '../../../host/lockers/public-places-codec.js';
+import { slugToBrandIndex } from '../../../host/lockers/types/public-place-geopoint.js';
 
 describe('public-places-codec', () => {
   it('round-trips protobuf without brand on wire', () => {

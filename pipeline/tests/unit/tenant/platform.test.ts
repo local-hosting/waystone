@@ -3,7 +3,7 @@ import {
   DOPPLER_PLATFORM_REGISTRY_DID,
   DOPPLER_PLATFORM_TRUSTBASE_ALIAS,
   resolveDopplerPlatformRegistryDid,
-} from '../../../src/tenant/doppler.js';
+} from '../../../host/tenant/doppler.js';
 
 describe('corio platform identity', () => {
   it('uses upbeat-leather-sealion as platform alias', () => {

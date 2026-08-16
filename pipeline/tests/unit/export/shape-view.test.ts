@@ -8,7 +8,7 @@ import {
   resolveGlobeCdnMiddlewareRewrite,
   resolveGlobeCdnShapeSrc,
   emptyGlobeCdnEdgeRoutes,
-} from '../../../../src/edge/index.js';
+} from '../../../../host/edge/index.js';
 
 describe('globe cdn shape view', () => {
   const routes = emptyGlobeCdnEdgeRoutes();

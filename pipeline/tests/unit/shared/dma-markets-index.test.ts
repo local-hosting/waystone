@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildDmaMarketsIndex } from '../../../src/georef/dma-markets-index.js';
+import { buildDmaMarketsIndex } from '../../../host/georef/dma-markets-index.js';
 
 describe('buildDmaMarketsIndex', () => {
   it('canonicalizes legacy slugs and preserves Nielsen rank', () => {

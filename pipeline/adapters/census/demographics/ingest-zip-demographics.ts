@@ -5,12 +5,12 @@
  */
 
 import * as fs from 'fs';
-import { allZipsFromIndex, zipsForDmaSlug } from '../../../src/census/dma-zips.js';
+import { allZipsFromIndex, zipsForDmaSlug } from '../../../host/census/dma-zips.js';
 import {
   loadCensusZipDemographics,
   zipToH3FromIndex,
-} from '../../../src/census/load-zip-demographics.js';
-import { readJsonFile, writeJsonFile } from '../../../src/ingest/io.js';
+} from '../../../host/census/load-zip-demographics.js';
+import { readJsonFile, writeJsonFile } from '../../../host/ingest/io.js';
 import { censusAdapterPaths } from '../paths.js';
 import { nielsenAdapterPaths } from '../../nielsen/paths.js';
 import * as path from 'node:path';

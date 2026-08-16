@@ -2,7 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { describe, expect, it } from 'vitest';
 import { GEOREF_BUILD, PACK_BUILD } from '@doppler-group/geo/paths';
-import { buildPackManifest } from '../../../src/pack/build-manifest.js';
+import { buildPackManifest } from '../../../host/pack/build-manifest.js';
 
 const hasGeorefBuild = fs.existsSync(path.join(GEOREF_BUILD, 'catalog.json'));
 

@@ -5,11 +5,11 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { censusAdapterPaths } from '../paths.js';
-import { ensureDir } from '../../../src/fs/io.js';
-import { downloadUrlToFile } from '../../../src/fs/download.js';
-import { formatBytes } from '../../../src/pipeline/log.js';
-import { printSectionBox } from '../../../src/pipeline/section-box.js';
-import { c } from '../../../src/pipeline/terminal-color.js';
+import { ensureDir } from '../../../host/fs/io.js';
+import { downloadUrlToFile } from '../../../host/fs/download.js';
+import { formatBytes } from '../../../host/pipeline/log.js';
+import { printSectionBox } from '../../../host/pipeline/section-box.js';
+import { c } from '../../../host/pipeline/terminal-color.js';
 import { US_STATE_FIPS } from './place-states.js';
 
 export const DEFAULT_TIGER_YEAR = process.env.CENSUS_TIGER_YEAR ?? '2024';

@@ -2,7 +2,7 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { georefNeedsCompileForCdn } from '../../../src/export/ensure-georef-for-cdn.js';
+import { georefNeedsCompileForCdn } from '../../../host/export/ensure-georef-for-cdn.js';
 
 describe('georefNeedsCompileForCdn', () => {
   let tmpDir: string | undefined;

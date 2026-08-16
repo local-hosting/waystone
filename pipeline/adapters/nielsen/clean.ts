@@ -3,9 +3,9 @@
  * DMA polygons in data/ are committed reference geography.
  */
 
-import type { AdapterCleanTarget, AdapterPhaseContext } from '../../src/types/adapter-lifecycle.js';
-import { cleanAdapterWorkspace } from '../../src/adapters/workspace-fs.js';
-import { stepLog } from '../../src/pipeline/log.js';
+import type { AdapterCleanTarget, AdapterPhaseContext } from '../../host/types/adapter-lifecycle.js';
+import { cleanAdapterWorkspace } from '../../host/adapters/workspace-fs.js';
+import { stepLog } from '../../host/pipeline/log.js';
 import { nielsenAdapterPaths } from './paths.js';
 
 /** Gitignored dirs owned by the Nielsen adapter. */

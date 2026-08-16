@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { censusCellLockerName } from '../../../src/lockers/constants.js';
-import { compactH3CellId } from '../../../src/lockers/h3-cell-id.js';
+import { censusCellLockerName } from '../../../host/lockers/constants.js';
+import { compactH3CellId } from '../../../host/lockers/h3-cell-id.js';
 import {
   censusLockerFromLatLng,
   DOPPLER_VORTEX_CODES,
   PLATFORM_SYNC_RES,
   vortexPlaceFromLatLng,
-} from '../../../src/lockers/venue-sync.js';
+} from '../../../host/lockers/venue-sync.js';
 
 describe('lockers venue-sync', () => {
   it('maps Augusta GA to r5 place and census locker', () => {

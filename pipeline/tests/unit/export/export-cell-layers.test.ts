@@ -3,13 +3,13 @@ import * as os from 'os';
 import * as path from 'path';
 import { describe, expect, it } from 'vitest';
 import { latLngToCell } from 'h3-js';
-import { compactH3CellId, globeCellBundleUrl } from '../../../../src/paths-node.js';
+import { compactH3CellId, globeCellBundleUrl } from '../../../../host/paths-node.js';
 import {
   exportCellLayerBundles,
   groupCountyFeaturesByH3Cell,
   groupDmaFeaturesByH3Cell,
-} from '../../../src/export/export-cell-layers.js';
-import type { CountyFeature } from '../../../src/types/county-feature.js';
+} from '../../../host/export/export-cell-layers.js';
+import type { CountyFeature } from '../../../host/types/county-feature.js';
 import type { Geometry } from 'geojson';
 
 describe('exportCellLayerBundles', () => {

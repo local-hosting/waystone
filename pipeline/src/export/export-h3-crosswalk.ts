@@ -5,7 +5,7 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { compactH3CellId, globeCellShardUrl } from '../../../src/paths-node.js';
+import { compactH3CellId, globeCellShardUrl } from '../../../host/paths-node.js';
 import { writeJson } from '../fs/io.js';
 import { rollupH3ToZips } from '../georef/crosswalks.js';
 import {

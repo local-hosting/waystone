@@ -1,11 +1,11 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { describe, expect, it } from 'vitest';
-import { GEOREF_COUNTIES_DIR, GEOREF_NORMALIZED_DIR } from '../../../src/repo-paths.js';
+import { GEOREF_COUNTIES_DIR, GEOREF_NORMALIZED_DIR } from '../../../host/repo-paths.js';
 import {
   resolveCountiesPathForBuild,
   resolveNormalizedCountiesPath,
-} from '../../../src/georef/paths.js';
+} from '../../../host/georef/paths.js';
 
 describe('03-normalize georef-conus paths', () => {
   it('prefers normalized counties when present', () => {

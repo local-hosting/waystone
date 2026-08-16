@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { printSectionBox, printSectionDivider, sectionDisplayName } from '../../../src/pipeline/section-box.js';
+import { printSectionBox, printSectionDivider, sectionDisplayName } from '../../../host/pipeline/section-box.js';
 
 describe('section-box', () => {
   it('maps adapter ids to display titles', () => {

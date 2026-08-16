@@ -1,5 +1,5 @@
 /**
- * Globe CDN URL schema (./src/paths).
+ * Globe CDN URL schema (./host/paths).
  */
 
 import type { GlobeCdnCountry, GlobeCdnProvider } from './types/globe-cdn.js';

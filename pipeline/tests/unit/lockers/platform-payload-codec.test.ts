@@ -3,7 +3,7 @@ import {
   decodePlatformPayloadEnvelope,
   encodePlatformPayloadEnvelope,
   isPlatformLockerEnvelope,
-} from '../../../src/lockers/platform-payload-codec.js';
+} from '../../../host/lockers/platform-payload-codec.js';
 
 describe('platform-payload-codec', () => {
   it('round-trips gzip json migration state attrs', () => {

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   deriveCountyNormalsFromMigration,
   roughCountyNormals,
-} from '../../../src/stacks/weather-conus/derive-normals.js';
+} from '../../../host/stacks/weather-conus/derive-normals.js';
 
 describe('weather derive normals', () => {
   it('assigns warmer highs for southern latitudes', () => {

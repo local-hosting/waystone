@@ -17,12 +17,12 @@ import {
   type MultiPolygon,
   type Polygon,
 } from '@doppler-group/geokit';
-import { convertToGeoJSON } from '../../../src/formats/index.js';
-import { relFromRoot } from '../../../src/adapters/root.js';
+import { convertToGeoJSON } from '../../../host/formats/index.js';
+import { relFromRoot } from '../../../host/adapters/root.js';
 import { censusAdapterPaths } from '../paths.js';
-import { ensureDir, writeJson } from '../../../src/fs/io.js';
-import { printSectionBox, printSuccess } from '../../../src/pipeline/section-box.js';
-import { c } from '../../../src/pipeline/terminal-color.js';
+import { ensureDir, writeJson } from '../../../host/fs/io.js';
+import { printSectionBox, printSuccess } from '../../../host/pipeline/section-box.js';
+import { c } from '../../../host/pipeline/terminal-color.js';
 import { parsePlaceZipStateFips, stateCodeFromFips } from './place-states.js';
 
 const GEO_PRECISION = 5;
