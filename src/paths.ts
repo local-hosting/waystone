@@ -1,5 +1,5 @@
 /**
- * Globe CDN URL schema (@corio-platforms/cdn/paths).
+ * Globe CDN URL schema (@corio-platforms/globe-static/paths).
  */
 
 import type { GlobeCdnCountry, GlobeCdnProvider } from './types/globe-cdn.js';

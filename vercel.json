@@ -1,4 +1,5 @@
 {
+  "devCommand": "node scripts/dev-command.mjs",
   "outputDirectory": "build",
   "rewrites": [
     {
@@ -131,5 +132,5 @@
       ]
     }
   ],
-  "buildCommand": "echo 'Using pre-built deliver/build/ \u2014 run yarn cdn in packages/pipeline, then deploy from apps/cdn'"
+  "buildCommand": "echo 'Using pre-built build/ — run yarn export in services/globe-static, then deploy'"
 }

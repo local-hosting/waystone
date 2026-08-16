@@ -1,5 +1,5 @@
 /**
- * Vercel Edge Middleware — delegates routing to @corio-platforms/cdn/edge.
+ * Vercel Edge Middleware — delegates routing to @corio-platforms/globe-static/edge.
  */
 
 import { next, rewrite } from '@vercel/functions';

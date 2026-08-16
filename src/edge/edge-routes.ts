@@ -1,6 +1,6 @@
 /**
  * Globe CDN edge routing — shortcuts and extensionless indexes.
- * Middleware imports `@corio-platforms/cdn/edge` — keep rules in shape-routes.ts / shape-view.ts.
+ * Middleware imports `@corio-platforms/globe-static/edge` — keep rules in shape-routes.ts / shape-view.ts.
  */
 
 export type EdgePatternRewrite = {

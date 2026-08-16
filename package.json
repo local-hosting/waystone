@@ -1,10 +1,14 @@
 {
-  "name": "@corio-platforms/cdn",
+  "name": "@corio-platforms/globe-static",
   "version": "0.1.0",
   "private": true,
-  "description": "Corio Globe CDN — Vercel host, paths, edge routing, types",
+  "description": "Corio Globe static host — Vercel host, paths, edge routing, types",
   "license": "UNLICENSED",
+  "packageManager": "yarn@4.14.1",
   "type": "module",
+  "workspaces": [
+    "pipeline"
+  ],
   "exports": {
     "./paths": {
       "types": "./src/paths.ts",
@@ -50,8 +54,13 @@
   "scripts": {
     "deploy": "vercel --prod --archive=tgz",
     "deploy:preview": "vercel --archive=tgz",
-    "dev": "vercel dev",
-    "export": "yarn --cwd ../../packages/pipeline cdn"
+    "dev": "node scripts/run-local.mjs",
+    "export": "yarn workspace @corio-platforms/geo cdn",
+    "export:markets": "yarn workspace @corio-platforms/geo geo cdn --markets",
+    "geo": "yarn workspace @corio-platforms/geo geo",
+    "pipeline": "yarn workspace @corio-platforms/geo pipeline",
+    "lockers": "yarn workspace @corio-platforms/geo lockers",
+    "release": "yarn workspace @corio-platforms/geo release"
   },
   "dependencies": {
     "@vercel/functions": "^2.2.12",
