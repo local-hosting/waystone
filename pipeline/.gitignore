@@ -13,7 +13,7 @@ build/
 dist/
 /adapters/*/data/
 /adapters/*/staging/
-/adapters/*/deliver/build/
+/adapters/*/deliver/dist/
 /adapters/*/deliver/node_modules/
 .trustbase/
 secrets.env

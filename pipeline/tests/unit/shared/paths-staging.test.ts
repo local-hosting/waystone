@@ -16,7 +16,7 @@ describe('adapter path APIs', () => {
     expect(censusAdapterPaths.demographicsBuild).toBe(
       `${censusAdapterPaths.compileBuild}/demographics-conus`
     );
-    expect(censusAdapterPaths.deliverBuild).toMatch(/(\/deliver\/build|apps\/cdn\/build)$/);
+    expect(censusAdapterPaths.deliverBuild).toMatch(/(\/deliver\/build|globe-static/dist)$/);
   });
 
   it('colocates fcc data and staging under adapters/fcc', () => {
@@ -26,7 +26,7 @@ describe('adapter path APIs', () => {
 
   it('colocates nielsen data and deliver under adapters/nielsen', () => {
     expect(nielsenAdapterPaths.data).toBe(`${GEO_PIPELINE_ROOT}/adapters/nielsen/data`);
-    expect(nielsenAdapterPaths.deliverBuild).toBe(`${nielsenAdapterPaths.root}/deliver/build`);
+    expect(nielsenAdapterPaths.deliverBuild).toBe(`${nielsenAdapterPaths.root}/deliver/dist`);
   });
 
   it('exposes registry lookup by adapter id', () => {

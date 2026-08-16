@@ -1,6 +1,6 @@
 {
   "devCommand": "node scripts/dev-command.mjs",
-  "outputDirectory": "build",
+  "outputDirectory": "dist",
   "rewrites": [
     {
       "source": "/favicon.ico",

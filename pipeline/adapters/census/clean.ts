@@ -1,5 +1,5 @@
 /**
- * Census adapter clean — data/, staging/ (TIGER), compile/build/, deliver/build/.
+ * Census adapter clean — data/, staging/ (TIGER), compile/build/, deliver/dist/.
  * Keeps deliver/vercel.json and .vercel project config.
  */
 
@@ -23,7 +23,7 @@ export function resolveCensusCleanTargets(ctx: AdapterPhaseContext): AdapterClea
 
 export function cleanCensus(ctx: AdapterPhaseContext = {}): void {
   const log = stepLog('clean', 'census', {
-    purpose: 'Remove data/, staging/tiger/, compile/build/, deliver/build/.',
+    purpose: 'Remove data/, staging/tiger/, compile/build/, deliver/dist/.',
   });
 
   const removed = cleanAdapterWorkspace(censusAdapterPaths, {

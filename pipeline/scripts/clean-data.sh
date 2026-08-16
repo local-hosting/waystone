@@ -25,7 +25,7 @@ full_build() {
   section_box "Clean" "compile output"
   rm -rf build
   yarn geo adapter clean census --compile --deliver
-  section_success "cleaned build/ (platform stacks) and adapters/census/{build,deliver/build}/"
+  section_success "cleaned build/ (platform stacks) and adapters/census/{build,deliver/dist}/"
 }
 
 case "$mode" in

@@ -1,5 +1,5 @@
 /**
- * Write geokit map preview assets into deliver/build/_view/.
+ * Write geokit map preview assets into deliver/dist/_view/.
  */
 
 import * as esbuild from 'esbuild';

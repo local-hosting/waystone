@@ -71,20 +71,20 @@ import { censusAdapter } from './adapters/census/index.js';
 
 censusAdapter.paths.data;           // adapters/census/data
 censusAdapter.paths.tiger;          // adapters/census/staging/tiger
-censusAdapter.paths.deliverBuild;   // globe-static/build
+censusAdapter.paths.deliverBuild;   // globe-static/dist
 getAdapterPaths('fcc').staging;     // adapters/fcc/staging
 ```
 
 Each adapter implements **clean → stage → build → export**:
 
 ```bash
-yarn geo adapter clean census          # data/, staging/, build/, deliver/build/
+yarn geo adapter clean census          # data/, staging/, build/, deliver/dist/
 yarn geo adapter clean fcc             # data/, staging/
 yarn geo adapter clean nielsen         # staging/ only (--force for data/)
 yarn geo adapter clean all
 yarn geo adapter stage census          # TIGER → staging/tiger
 yarn geo adapter build census --fetch  # staging → data/ (same as ingest)
-yarn geo adapter export nielsen         # dma → adapters/nielsen/deliver/build/dma/
+yarn geo adapter export nielsen         # dma → adapters/nielsen/deliver/dist/dma/
 yarn geo adapter export census          # counties only (or --publish for full globe)
 yarn build:globe                    # georef-conus compile → Globe CDN export
 yarn cdn:publish                    # export + Vercel deploy
@@ -97,13 +97,13 @@ yarn cdn:publish                    # export + Vercel deploy
 | Raw | `adapters/{id}/staging/` |
 | Clean JSON | `adapters/{id}/data/` |
 | Compile (census) | `adapters/census/build/` |
-| Globe CDN | `globe-static/build/` |
+| Globe CDN | `globe-static/dist/` |
 | Pack manifest | `build/pack/` (locker-oriented artifacts; shapes excluded in edge-local profile) |
 
 ```bash
 yarn clean              # optional compile stacks (platform-geo, pack)
-yarn clean:adapters     # wipe adapters/*/data, staging, census deliver/build
-yarn clean:build        # wipe build/ (platform) + adapters/census/{build,deliver/build}
+yarn clean:adapters     # wipe adapters/*/data, staging, census deliver/dist
+yarn clean:build        # wipe build/ (platform) + adapters/census/{build,deliver/dist}
 yarn clean:all          # adapters + optional stacks + full build/
 ```
 
@@ -111,7 +111,7 @@ yarn clean:all          # adapters + optional stacks + full build/
 
 ```bash
 yarn build                      # compile through validate (georef + demographics)
-yarn build:globe                # georef-conus compile → globe-static/build
+yarn build:globe                # georef-conus compile → globe-static/dist
 yarn cdn:publish                # export + deploy Vercel globe
 yarn download:tiger-zcta          # → adapters/census/staging/tiger (optional)
 yarn sync:tiger-zcta              # alias → yarn geo sync tiger-zcta
@@ -125,7 +125,7 @@ yarn lockers --push
 | --- | --- | --- |
 | 1 | `yarn ingest` | verifies/writes `adapters/*/data/` |
 | 2–7 | `yarn build` | `adapters/census/build/{georef,demographics}-conus/` |
-| CDN | `yarn cdn:publish` | `globe-static/build/` → Vercel |
+| CDN | `yarn cdn:publish` | `globe-static/dist/` → Vercel |
 | 8–10 | `yarn lockers` | Trustbase publish (DMA + catalogs), announce, pack |
 
 ## Doppler imports

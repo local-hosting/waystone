@@ -8,7 +8,7 @@ Platform sync, lockers, and Vortex pairing use **H3 resolution 5**. Ingest stays
 
 | Artifact | Surface | Command / path |
 | --- | --- | --- |
-| County shapes (+ per-FIPS shards) | CDN | `yarn cdn` → `adapters/census/deliver/build/us/county/` |
+| County shapes (+ per-FIPS shards) | CDN | `yarn cdn` → `adapters/census/deliver/dist/us/county/` |
 | States index, ZIP catalog, browse/shape UI | CDN | same |
 | Nielsen DMA shapes (optional) | CDN | `exportGlobeCdn({ includeMarkets: true })` |
 | `georef.catalog.v1` | Locker (`geo-catalog`) | `yarn lockers` |
@@ -64,7 +64,7 @@ yarn lockers --push             # Rally gateway
 
 ```bash
 yarn build
-yarn cdn                        # adapters/census/deliver/build
+yarn cdn                        # adapters/census/deliver/dist
 yarn cdn:publish                # export + Vercel
 ```
 

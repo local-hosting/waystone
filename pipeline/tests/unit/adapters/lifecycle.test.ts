@@ -51,7 +51,7 @@ describe('adapter lifecycle', () => {
   });
 
   it('nielsen has deliver workspace for dma export', () => {
-    expect(nielsenAdapterPaths.deliverBuild).toContain('adapters/nielsen/deliver/build');
+    expect(nielsenAdapterPaths.deliverBuild).toContain('adapters/nielsen/deliver/dist');
   });
 
   it('census export with publish runs full globe cdn', async () => {
@@ -68,6 +68,6 @@ describe('adapter lifecycle', () => {
   });
 
   it('census deliver path is on adapter paths', () => {
-    expect(censusAdapterPaths.deliverBuild).toContain('adapters/census/deliver/build');
+    expect(censusAdapterPaths.deliverBuild).toContain('adapters/census/deliver/dist');
   });
 });

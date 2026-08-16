@@ -1,5 +1,5 @@
 /**
- * Deploy apps/cdn/build/ to Vercel globe project.
+ * Deploy globe-static/dist/ to Vercel globe project.
  */
 
 import { spawnSync } from 'node:child_process';

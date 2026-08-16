@@ -97,7 +97,7 @@ export const censusAdapterPaths: AdapterDeliverWorkspace &
   georefBuild: path.join(compileBuild, 'georef-conus'),
   demographicsBuild: path.join(compileBuild, 'demographics-conus'),
   deliver,
-  deliverBuild: path.join(deliver, 'build'),
+  deliverBuild: path.join(deliver, 'dist'),
   acs: path.join(data, 'acs'),
   counties: path.join(data, 'counties'),
   states: path.join(data, 'states'),

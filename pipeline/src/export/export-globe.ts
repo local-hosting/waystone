@@ -549,7 +549,7 @@ export async function runGlobeCdn(options: RunGlobeCdnOptions = {}): Promise<voi
     return;
   }
 
-  console.log(`  ${c.dim('build')}     ${c.green(shortPath(CDN_BUILD))}/`);
+  console.log(`  ${c.dim('dist')}     ${c.green(shortPath(CDN_BUILD))}/`);
   console.log(`${' '.repeat(12)}${c.green('index.json')}${c.dim('  package manifest')}`);
   console.log(`${' '.repeat(12)}${c.green('urls.json')}${c.dim('  full url preview')}`);
   console.log(`${' '.repeat(12)}${c.green('/us')}${c.dim('  country browse')}`);

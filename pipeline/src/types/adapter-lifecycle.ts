@@ -10,7 +10,7 @@ export type AdapterPhaseContext = IngestContext & {
   clean?: AdapterCleanTarget[] | 'all';
   /** clean: allow removing committed reference data (nielsen). */
   force?: boolean;
-  /** export: deploy after writing deliver/build (census CDN). */
+  /** export: deploy after writing deliver/dist (census CDN). */
   publish?: boolean;
   /** export: preview deploy instead of production. */
   preview?: boolean;

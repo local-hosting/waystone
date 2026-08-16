@@ -6,7 +6,7 @@ Globe CDN — Vercel host, URL paths, edge routing, and types in one repo.
 | --- | --- |
 | `src/` | `@doppler-group/globe-static/paths`, `/edge`, `/types`, `/client` |
 | `pipeline/` | `@doppler-group/geo` — ETL; writes static assets via `pipeline/src/export/` |
-| `build/` | Static export from pipeline (`yarn export`) |
+| `dist/` | Static export from pipeline (`yarn export`) |
 | `middleware.ts` | Vercel edge (imports `./src/edge`) |
 
 Former host-only repo: [globe-cdn](https://github.com/doppler-group/globe-cdn) (archived).
@@ -14,7 +14,7 @@ Former host-only repo: [globe-cdn](https://github.com/doppler-group/globe-cdn) (
 ## Commands
 
 ```bash
-yarn export          # pipeline → build/
+yarn export          # pipeline → dist/
 yarn export:markets  # DMA markets only
 yarn deploy          # Vercel prod
 yarn dev             # vercel dev (local static + middleware)

@@ -143,7 +143,7 @@ export function buildGlobeCdnBuildPlan(input: GlobeCdnBuildPlanInput = {}): Glob
 
   return {
     mode,
-    destLabel: partialStep ? 'merge into existing build' : 'clean export → apps/cdn/build',
+    destLabel: partialStep ? 'merge into existing build' : 'clean export → globe-static/dist',
     includeMarkets,
     steps,
     activeStepIds,

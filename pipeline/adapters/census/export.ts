@@ -124,7 +124,7 @@ export async function exportCensus(ctx: AdapterPhaseContext = {}): Promise<void>
   }
 
   const log = stepLog('export', 'census', {
-    purpose: 'County shapes → adapters/census/deliver/build/counties/all.json',
+    purpose: 'County shapes → adapters/census/deliver/dist/counties/all.json',
   });
 
   const { destFile } = exportCensusCounties({ dryRun: ctx.dryRun });

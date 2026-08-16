@@ -1,5 +1,5 @@
 /**
- * Nielsen adapter export — DMA boundaries → deliver/build/dma/{slug}.json
+ * Nielsen adapter export — DMA boundaries → deliver/dist/dma/{slug}.json
  *
  * CDN shape: { slug, name, geometry }. For aligned shared borders between
  * adjacent markets, source data must come from rebuild-dma (county dissolve),
@@ -122,7 +122,7 @@ export function exportNielsenDma(options: {
 
 export async function exportNielsen(ctx: AdapterPhaseContext = {}): Promise<void> {
   const log = stepLog('export', 'nielsen', {
-    purpose: 'DMA boundaries → adapters/nielsen/deliver/build/dma/{slug}.json',
+    purpose: 'DMA boundaries → adapters/nielsen/deliver/dist/dma/{slug}.json',
   });
 
   const { count, destDir } = exportNielsenDma({ dryRun: ctx.dryRun });

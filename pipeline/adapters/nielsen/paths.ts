@@ -21,5 +21,5 @@ export const nielsenAdapterPaths: AdapterDeliverWorkspace = {
   data,
   staging: path.join(root, 'staging'),
   deliver,
-  deliverBuild: path.join(deliver, 'build'),
+  deliverBuild: path.join(deliver, 'dist'),
 };

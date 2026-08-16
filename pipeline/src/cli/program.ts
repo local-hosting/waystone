@@ -208,7 +208,7 @@ export function buildProgram(): Command {
     });
   }
 
-  const cdn = program.command('cdn').description('Export platform shapes → adapters/census/deliver/build');
+  const cdn = program.command('cdn').description('Export platform shapes → adapters/census/deliver/dist');
 
   cdn
     .option('--dry-run', 'validate census + nielsen inputs; write nothing')
@@ -369,7 +369,7 @@ export function buildProgram(): Command {
       .option('--data', 'clean: remove data/ only')
       .option('--staging', 'clean: remove staging/ only')
       .option('--compile', 'clean: remove compile/build/ only (census)')
-      .option('--deliver', 'clean: remove deliver/build/ only')
+      .option('--deliver', 'clean: remove deliver/dist/ only')
       .option('--publish', 'export: deploy to Vercel after export')
       .option('--preview', 'export: preview deploy instead of production')
       .option('--json', 'JSON output');
