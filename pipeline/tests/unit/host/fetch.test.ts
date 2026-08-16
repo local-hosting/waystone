@@ -20,7 +20,8 @@ describe('globe-static client fetch', () => {
       'fetch',
       vi.fn(async () => ({
         ok: true,
-        json: async () => ({ ok: true }),
+        headers: { get: () => 'application/json' },
+        text: async () => JSON.stringify({ ok: true }),
       }))
     );
     const data = await fetchGlobeCdnJson<{ ok: boolean }>('/us/indexes/states.json', {
