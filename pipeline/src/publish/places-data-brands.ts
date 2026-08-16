@@ -5,7 +5,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { readJson } from '../fs/io.js';
-import { GEO_PIPELINE_ROOT } from '../paths.js';
+import { GEO_PIPELINE_ROOT } from '../repo-paths.js';
 import type {
   PlatformBrandColors,
   PlatformBrandLabels,

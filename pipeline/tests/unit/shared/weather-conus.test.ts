@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { describe, expect, it } from 'vitest';
-import { WEATHER_BUILD } from '../../../src/paths.js';
+import { WEATHER_BUILD } from '../../../src/repo-paths.js';
 
 describe('weather-conus build', () => {
   it('writes catalog and regional shards from county normals', () => {

@@ -4,7 +4,7 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { GEO_PIPELINE_ROOT, PLATFORM_COMPILE_ROOT } from '../paths.js';
+import { GEO_PIPELINE_ROOT, PLATFORM_COMPILE_ROOT } from '../repo-paths.js';
 import {
   compileStepSummary,
   formatStepLabel,

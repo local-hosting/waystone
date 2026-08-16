@@ -4,7 +4,7 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { GEOREF_BUILD, H3_RES_SYNC, GEO_PIPELINE_ROOT } from '../../paths.js';
+import { GEOREF_BUILD, H3_RES_SYNC, GEO_PIPELINE_ROOT } from '../../repo-paths.js';
 import { censusAdapterPaths } from '../../../adapters/census/paths.js';
 import { ensureDir, readJson, writeJson } from '../../fs/io.js';
 import { resolveCountiesPathForBuild } from '../../georef/paths.js';

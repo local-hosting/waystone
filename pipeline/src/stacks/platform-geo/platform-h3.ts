@@ -22,7 +22,7 @@ import {
   H3_RES_LOCKER,
   PLATFORM_H3_BUILD,
   PLATFORM_LOCKER_MAX_BYTES,
-} from '../../paths.js';
+} from '../../repo-paths.js';
 import { ensureDir, readJson, writeJson } from '../../fs/io.js';
 import { printSuccess } from '../../pipeline/section-box.js';
 import { c } from '../../pipeline/terminal-color.js';

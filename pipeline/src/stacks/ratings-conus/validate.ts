@@ -1,6 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { RATINGS_BUILD } from '../../paths.js';
+import { RATINGS_BUILD } from '../../repo-paths.js';
 import { stepLog } from '../../pipeline/log.js';
 
 export function validateRatingsConus(): void {

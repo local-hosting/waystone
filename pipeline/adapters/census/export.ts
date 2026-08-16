@@ -5,10 +5,10 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import type { AdapterPhaseContext } from '../../src/types/adapter-lifecycle.js';
-import { GEOREF_BUILD } from '../../src/paths.js';
-import { resolveGlobeCdnCountiesSrc } from '../../src/cdn/counties-source.js';
-import { toCdnCountyFeature } from '../../src/cdn/county-cdn-feature.js';
-import { writeGeoJsonFeatureShards } from '../../src/cdn/export-shards.js';
+import { GEOREF_BUILD } from '../../src/repo-paths.js';
+import { resolveGlobeCdnCountiesSrc } from '../../src/export/counties-source.js';
+import { toCdnCountyFeature } from '../../src/export/county-cdn-feature.js';
+import { writeGeoJsonFeatureShards } from '../../src/export/export-shards.js';
 import { ensureDir, writeJson } from '../../src/fs/io.js';
 import type { CountyFeature } from '../../src/types/county-feature.js';
 import { stepLog } from '../../src/pipeline/log.js';
@@ -114,7 +114,7 @@ export function exportCensusZips(options: {
 
 export async function exportCensus(ctx: AdapterPhaseContext = {}): Promise<void> {
   if (ctx.publish || ctx.preview !== undefined) {
-    const { runGlobeCdn } = await import('../../src/cdn/export-globe.js');
+    const { runGlobeCdn } = await import('../../src/export/export-globe.js');
     await runGlobeCdn({
       dryRun: ctx.dryRun,
       publish: ctx.publish,
@@ -133,5 +133,5 @@ export async function exportCensus(ctx: AdapterPhaseContext = {}): Promise<void>
 }
 
 /** Geo-only place shards for Globe CDN — requires ingestTigerPlaces output. */
-export { exportCensusPlaces } from '../../src/cdn/export-census-places.js';
-export type { StatePlaceCatalog, PlaceCatalogEntry } from '../../src/cdn/export-census-places.js';
+export { exportCensusPlaces } from '../../src/export/export-census-places.js';
+export type { StatePlaceCatalog, PlaceCatalogEntry } from '../../src/export/export-census-places.js';

@@ -7,7 +7,7 @@ import * as path from 'path';
 import {
   GEOREF_COUNTIES_DIR,
   ZIP_H3_INDEX,
-} from '../../paths.js';
+} from '../../repo-paths.js';
 import { readJson } from '../../fs/io.js';
 import { stepLog } from '../../pipeline/log.js';
 

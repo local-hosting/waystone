@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { describe, expect, it } from 'vitest';
-import { GEOREF_COUNTIES_DIR, GEOREF_NORMALIZED_DIR } from '../../../src/paths.js';
+import { GEOREF_COUNTIES_DIR, GEOREF_NORMALIZED_DIR } from '../../../src/repo-paths.js';
 import {
   resolveCountiesPathForBuild,
   resolveNormalizedCountiesPath,

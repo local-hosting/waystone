@@ -8,7 +8,7 @@ import { readJson } from '../fs/io.js';
 import {
   listVenueBrandDirs,
   resolvePlacesDataVenuesDir,
-} from '../cdn/export-venue-geopoints.js';
+} from '../export/export-venue-geopoints.js';
 
 export type VenueGeopointsFeatureCollection = {
   type: 'FeatureCollection';

@@ -11,7 +11,7 @@ import { cleanFcc, FCC_CLEAN_TARGETS } from '../../../adapters/fcc/clean.js';
 import { CENSUS_CLEAN_TARGETS } from '../../../adapters/census/clean.js';
 import { NIELSEN_CLEAN_TARGETS } from '../../../adapters/nielsen/clean.js';
 
-vi.mock('../../../src/cdn/export-globe.js', () => ({
+vi.mock('../../../src/export/export-globe.js', () => ({
   runGlobeCdn: vi.fn().mockResolvedValue(undefined),
 }));
 
@@ -55,7 +55,7 @@ describe('adapter lifecycle', () => {
   });
 
   it('census export with publish runs full globe cdn', async () => {
-    const { runGlobeCdn } = await import('../../../src/cdn/export-globe.js');
+    const { runGlobeCdn } = await import('../../../src/export/export-globe.js');
     const { exportCensus } = await import('../../../adapters/census/export.js');
 
     await exportCensus({ publish: true, preview: true });

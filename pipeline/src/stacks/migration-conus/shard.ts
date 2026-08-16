@@ -16,7 +16,7 @@ import type {
   MigrationRegionPayloadV1,
   MigrationStateAttrsV1,
 } from '../../lockers/types/migration-catalog.js';
-import { MIGRATION_BUILD } from '../../paths.js';
+import { MIGRATION_BUILD } from '../../repo-paths.js';
 import { stepLog } from '../../pipeline/log.js';
 import {
   GEOREF_US_REGIONS,

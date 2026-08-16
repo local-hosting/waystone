@@ -23,7 +23,7 @@ const TEST_PROJECTS = [
       'tests/unit/shared/**/*.test.ts',
       'tests/unit/adapters/**/*.test.ts',
       'tests/unit/lockers/**/*.test.ts',
-      'tests/unit/cdn/**/*.test.ts',
+      'tests/unit/export/**/*.test.ts',
       'tests/unit/publish/**/*.test.ts',
       'tests/unit/tenant/**/*.test.ts',
     ],

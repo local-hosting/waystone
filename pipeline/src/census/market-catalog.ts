@@ -7,7 +7,7 @@ import * as path from 'node:path';
 import { zipToH3ParentCell } from '../georef/crosswalks.js';
 import { readJsonFile } from '../ingest/io.js';
 import { compactH3CellId } from '../lockers/h3-cell-id.js';
-import { NIELSEN_DIR, ZIP_H3_INDEX } from '../paths.js';
+import { NIELSEN_DIR, ZIP_H3_INDEX } from '../repo-paths.js';
 import { canonicalDmaSlug } from '../georef/county-dma-index.js';
 import { zipsForDmaGeometry } from './dma-zips.js';
 import {

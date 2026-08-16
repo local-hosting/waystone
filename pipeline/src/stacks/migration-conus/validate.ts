@@ -1,6 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { MIGRATION_BUILD } from '../../paths.js';
+import { MIGRATION_BUILD } from '../../repo-paths.js';
 
 export function validateMigrationConus(): void {
   const catalogPath = path.join(MIGRATION_BUILD, 'catalog.json');

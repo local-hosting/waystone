@@ -12,7 +12,7 @@ import * as path from 'path';
 import { fileURLToPath } from 'url';
 import { nielsenAdapterPaths } from '../../adapters/nielsen/paths.js';
 import { readJson } from '../fs/io.js';
-import { GEOREF_BUILD, GEOREF_COUNTIES_DIR } from '../paths.js';
+import { GEOREF_BUILD, GEOREF_COUNTIES_DIR } from '../repo-paths.js';
 import {
   GEOREF_US_REGIONS,
   type GeorefUsRegionId,

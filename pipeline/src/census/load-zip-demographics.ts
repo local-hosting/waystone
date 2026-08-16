@@ -5,7 +5,7 @@
 import * as fs from 'fs';
 import * as path from 'node:path';
 import { readJson, writeJson } from '../fs/io.js';
-import { CENSUS_ACS_DIR, CENSUS_ZIPS_PATH } from '../paths.js';
+import { CENSUS_ACS_DIR, CENSUS_ZIPS_PATH } from '../repo-paths.js';
 
 export type ZipDemographicRow = Record<string, unknown>;
 

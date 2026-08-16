@@ -13,7 +13,7 @@ import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson'
 import {
   GEOREF_COUNTIES_DIR,
   PLATFORM_GEO_BUILD,
-} from '../../paths.js';
+} from '../../repo-paths.js';
 import { ensureDir, readJson, writeJson } from '../../fs/io.js';
 import { printSuccess } from '../../pipeline/section-box.js';
 import { c } from '../../pipeline/terminal-color.js';
@@ -29,7 +29,7 @@ import {
   resolveDmaSourceDir,
   resolveGeoLayerSourceDir,
 } from './sources.js';
-import { NIELSEN_DIR } from '../../paths.js';
+import { NIELSEN_DIR } from '../../repo-paths.js';
 
 export const PLATFORM_GEO_MANIFEST_LOCKER = 'manifest';
 

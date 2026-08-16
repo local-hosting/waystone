@@ -3,7 +3,7 @@
  */
 
 import * as fs from 'fs';
-import { TIGER_TRACT_OUT, TIGER_ZCTA_OUT } from '../../paths.js';
+import { TIGER_TRACT_OUT, TIGER_ZCTA_OUT } from '../../repo-paths.js';
 import { stepLog } from '../../pipeline/log.js';
 
 export function extractPlatformGeo(): void {

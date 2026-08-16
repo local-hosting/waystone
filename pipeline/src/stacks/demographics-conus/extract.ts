@@ -4,7 +4,7 @@
 
 import * as fs from 'fs';
 import { countCensusZipRows, loadCensusZipDemographics } from '../../census/load-zip-demographics.js';
-import { CENSUS_ZIPS_PATH } from '../../paths.js';
+import { CENSUS_ZIPS_PATH } from '../../repo-paths.js';
 import { formatBytes, stepLog } from '../../pipeline/log.js';
 
 export function extractDemographicsConus(): void {

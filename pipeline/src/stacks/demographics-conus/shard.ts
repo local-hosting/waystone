@@ -12,7 +12,7 @@ import {
   GEOREF_BUILD,
   H3_RES_SYNC,
   GEO_PIPELINE_ROOT,
-} from '../../paths.js';
+} from '../../repo-paths.js';
 import { ensureDir, readJson, writeJson } from '../../fs/io.js';
 import { zipToH3ParentCell } from '../../georef/crosswalks.js';
 import type { DemographicsCatalogV1 } from '../../lockers/index.js';

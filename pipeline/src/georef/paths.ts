@@ -3,7 +3,7 @@ import * as path from 'path';
 import {
   GEOREF_COUNTIES_DIR,
   GEOREF_NORMALIZED_DIR,
-} from '../paths.js';
+} from '../repo-paths.js';
 
 function resolveCountySourcePath(): string {
   return path.join(GEOREF_COUNTIES_DIR, 'all.json');

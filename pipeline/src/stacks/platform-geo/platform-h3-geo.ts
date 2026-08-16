@@ -10,7 +10,7 @@ import {
   h3ToPolygon,
 } from '@doppler-group/geokit';
 import { compactH3CellId, expandH3CellId } from '../../lockers/index.js';
-import { GEOREF_BUILD, H3_RES_CELL, PLATFORM_H3_BUILD, PLATFORM_LOCKER_MAX_BYTES } from '../../paths.js';
+import { GEOREF_BUILD, H3_RES_CELL, PLATFORM_H3_BUILD, PLATFORM_LOCKER_MAX_BYTES } from '../../repo-paths.js';
 import { ensureDir, readJson, writeJson } from '../../fs/io.js';
 import type { CountyFeature } from '../../types/county-feature.js';
 import { geoLockerName } from './platform-h3-names.js';

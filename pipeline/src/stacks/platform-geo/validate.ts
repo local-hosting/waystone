@@ -1,6 +1,6 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { PLATFORM_GEO_BUILD } from '../../paths.js';
+import { PLATFORM_GEO_BUILD } from '../../repo-paths.js';
 import { readJson } from '../../fs/io.js';
 import { stepLog } from '../../pipeline/log.js';
 import type { StackContext } from '../../pipeline/types.js';

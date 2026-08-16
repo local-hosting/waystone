@@ -6,7 +6,7 @@ import * as path from 'node:path';
 import { polygonToH3 } from '@doppler-group/geokit';
 import { latLngToCell } from 'h3-js';
 import { readJsonFile } from '../ingest/io.js';
-import { NIELSEN_DIR, ZIP_H3_INDEX } from '../paths.js';
+import { NIELSEN_DIR, ZIP_H3_INDEX } from '../repo-paths.js';
 
 import { H3_ZIP_INDEX_RESOLUTION } from '../h3-resolution.js';
 

@@ -5,7 +5,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { DATA_HOME_ENV, resolveDataHome } from '@trustbase/core/storage';
-import { GEO_PIPELINE_ROOT } from '../paths.js';
+import { GEO_PIPELINE_ROOT } from '../repo-paths.js';
 
 export { DATA_HOME_ENV };
 

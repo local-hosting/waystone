@@ -12,7 +12,7 @@ import {
   H3_RES_GEOREF,
   H3_RES_REFERENCE,
   GEO_PIPELINE_ROOT,
-} from '../../paths.js';
+} from '../../repo-paths.js';
 import { ensureDir, readJson, writeJson } from '../../fs/io.js';
 import { buildDmaToCountiesFromIndex } from '../../georef/county-dma-index.js';
 import { invertH3ToZips, rollupH3ToZips, type H3ToZips } from '../../georef/crosswalks.js';
@@ -20,7 +20,7 @@ import { resolveCountiesPathForBuild } from '../../georef/paths.js';
 import type { CountyFeature } from '../../types/county-feature.js';
 import { shortPath, stepLog } from '../../pipeline/log.js';
 import { censusAdapterPaths } from '../../../adapters/census/paths.js';
-import { assignPlaceSlugs } from '../../cdn/place-slug.js';
+import { assignPlaceSlugs } from '../../export/place-slug.js';
 import { buildPlaceToDmaIndex, type PlaceDmaLookupInput } from '../../georef/place-dma-index.js';
 import { readDmaRegionMap } from '../../georef/dma-region.js';
 import type { Polygon, MultiPolygon } from 'geojson';

@@ -4,7 +4,7 @@ import { enrichmentAdapterPaths } from '../../../adapters/enrichment/paths.js';
 import { readEnrichmentRecords } from '../../enrichment/record.js';
 import { ensureDir, writeJson } from '../../fs/io.js';
 import type { RatingsCatalogV1, RatingsVenuePayloadV1 } from '../../lockers/types/ratings-catalog.js';
-import { RATINGS_BUILD } from '../../paths.js';
+import { RATINGS_BUILD } from '../../repo-paths.js';
 import { stepLog } from '../../pipeline/log.js';
 
 const DEFAULT_VINTAGE = 'ratings-v1';

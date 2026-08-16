@@ -1,6 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { WEATHER_BUILD } from '../../paths.js';
+import { WEATHER_BUILD } from '../../repo-paths.js';
 
 export function validateWeatherConus(): void {
   const catalogPath = path.join(WEATHER_BUILD, 'catalog.json');

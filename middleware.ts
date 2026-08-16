@@ -19,7 +19,7 @@ import {
   isGlobeCdnDmaProtectedPath,
   resolveGlobeCdnJwtSecret,
   verifyGlobeCdnIdentityJwt,
-} from './_generated/edge/index.js';
+} from './src/edge/index.js';
 
 const VIEW_CONFIG_PATH = '/_view/config.json';
 const INTERNAL_FETCH_HEADER = 'x-cdn-internal';

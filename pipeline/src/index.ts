@@ -1,4 +1,4 @@
-export * from './paths.js';
+export * from './repo-paths.js';
 export * from './fs/io.js';
 export * from './lockers/index.js';
 export * from './census/index.js';

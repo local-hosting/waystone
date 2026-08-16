@@ -12,7 +12,7 @@ import {
   regionByCountyPlurality,
 } from '../../../src/georef/dma-region.js';
 import { GEOREF_US_REGIONS } from '../../../src/types/georef-regions.js';
-import { GEOREF_COUNTIES_DIR } from '../../../src/paths.js';
+import { GEOREF_COUNTIES_DIR } from '../../../src/repo-paths.js';
 
 const COUNTIES_INDEX = path.join(GEOREF_COUNTIES_DIR, 'index.json');
 const OVERRIDES = loadDmaRegionOverrides();

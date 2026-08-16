@@ -11,7 +11,7 @@ import {
   MIGRATION_BUILD,
   WEATHER_BUILD,
   PACK_BUILD,
-} from '../paths.js';
+} from '../repo-paths.js';
 import { ensureDir, writeJson } from '../fs/io.js';
 import type {
   PackArtifactEntry,

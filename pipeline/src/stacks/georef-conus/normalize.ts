@@ -8,7 +8,7 @@ import { roundGeometry, type MultiPolygon, type Polygon } from '@doppler-group/g
 import {
   GEOREF_BUILD,
   GEOREF_COUNTIES_DIR,
-} from '../../paths.js';
+} from '../../repo-paths.js';
 import { ensureDir, readJson, writeJson } from '../../fs/io.js';
 import type { CountyFeature } from '../../types/county-feature.js';
 import { resolveNormalizedCountiesPath } from '../../georef/paths.js';

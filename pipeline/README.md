@@ -11,7 +11,7 @@ adapters/           ingest sources — each adapter owns data + staging + API
     data/             clean JSON (gitignored)
     staging/          raw TIGER zips (gitignored)
     build/            compile output — georef + demographics (gitignored)
-    apps/cdn/    Vercel host — build/ from yarn cdn (gitignored)
+    globe-static/    Vercel host — build/ from yarn cdn (gitignored)
   nielsen/data/
   fcc/data/ + staging/
 src/
@@ -34,7 +34,7 @@ locker-stacks/      Trustbase manifests (georef + demographics only)
 Details: [`DATA-FUNNEL.md`](DATA-FUNNEL.md).
 ## Internal vs external imports
 
-Pipeline code under `src/cdn/` imports the co-located host via **relative paths** (`../../../src/…`). Apps outside this repo (fieldwise, geokit) should use **`@doppler-group/globe-static/*`** portal dependencies — not duplicated relative paths.
+Pipeline code under `src/export/` imports the co-located host via **relative paths** (`../../../src/…`). Apps outside this repo (fieldwise, geokit) should use **`@doppler-group/globe-static/*`** portal dependencies — not duplicated relative paths.
 
 ## Globe CDN layering
 
@@ -71,7 +71,7 @@ import { censusAdapter } from './adapters/census/index.js';
 
 censusAdapter.paths.data;           // adapters/census/data
 censusAdapter.paths.tiger;          // adapters/census/staging/tiger
-censusAdapter.paths.deliverBuild;   // apps/cdn/build
+censusAdapter.paths.deliverBuild;   // globe-static/build
 getAdapterPaths('fcc').staging;     // adapters/fcc/staging
 ```
 
@@ -97,7 +97,7 @@ yarn cdn:publish                    # export + Vercel deploy
 | Raw | `adapters/{id}/staging/` |
 | Clean JSON | `adapters/{id}/data/` |
 | Compile (census) | `adapters/census/build/` |
-| Globe CDN | `apps/cdn/build/` |
+| Globe CDN | `globe-static/build/` |
 | Pack manifest | `build/pack/` (locker-oriented artifacts; shapes excluded in edge-local profile) |
 
 ```bash
@@ -111,7 +111,7 @@ yarn clean:all          # adapters + optional stacks + full build/
 
 ```bash
 yarn build                      # compile through validate (georef + demographics)
-yarn build:globe                # georef-conus compile → apps/cdn/build
+yarn build:globe                # georef-conus compile → globe-static/build
 yarn cdn:publish                # export + deploy Vercel globe
 yarn download:tiger-zcta          # → adapters/census/staging/tiger (optional)
 yarn sync:tiger-zcta              # alias → yarn geo sync tiger-zcta
@@ -125,7 +125,7 @@ yarn lockers --push
 | --- | --- | --- |
 | 1 | `yarn ingest` | verifies/writes `adapters/*/data/` |
 | 2–7 | `yarn build` | `adapters/census/build/{georef,demographics}-conus/` |
-| CDN | `yarn cdn:publish` | `apps/cdn/build/` → Vercel |
+| CDN | `yarn cdn:publish` | `globe-static/build/` → Vercel |
 | 8–10 | `yarn lockers` | Trustbase publish (DMA + catalogs), announce, pack |
 
 ## Doppler imports

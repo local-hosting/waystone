@@ -17,7 +17,7 @@ import type {
   PlatformManifestV1,
   PlatformRegionIndexEntry,
 } from '../lockers/types/platform-manifest.js';
-import { COVERAGE_BUILD, DEMOGRAPHICS_BUILD, MIGRATION_BUILD, WEATHER_BUILD } from '../paths.js';
+import { COVERAGE_BUILD, DEMOGRAPHICS_BUILD, MIGRATION_BUILD, WEATHER_BUILD } from '../repo-paths.js';
 import { readPlacesDataBrandsIndex } from './places-data-brands.js';
 
 const BASE_LAYERS: PlatformManifestV1['layers'] = [

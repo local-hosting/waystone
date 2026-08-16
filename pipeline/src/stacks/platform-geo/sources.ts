@@ -9,7 +9,7 @@ import {
   CENSUS_ZCTA_DIR,
   GEOREF_BUILD,
   NIELSEN_DIR,
-} from '../../paths.js';
+} from '../../repo-paths.js';
 
 function dirHasGeoJson(dir: string): boolean {
   if (!fs.existsSync(dir)) return false;

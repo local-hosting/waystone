@@ -1,6 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { COVERAGE_BUILD } from '../../paths.js';
+import { COVERAGE_BUILD } from '../../repo-paths.js';
 
 export function validateCoverageConus(): void {
   const catalogPath = path.join(COVERAGE_BUILD, 'catalog.json');

@@ -4,7 +4,7 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { COVERAGE_BUILD, DEMOGRAPHICS_BUILD, GEOREF_BUILD, MIGRATION_BUILD, WEATHER_BUILD } from '../paths.js';
+import { COVERAGE_BUILD, DEMOGRAPHICS_BUILD, GEOREF_BUILD, MIGRATION_BUILD, WEATHER_BUILD } from '../repo-paths.js';
 import { readJson } from '../fs/io.js';
 import {
   compactH3CellId,
