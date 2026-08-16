@@ -9,7 +9,7 @@ import { open as openShapefile } from 'shapefile';
 import yauzl from 'yauzl';
 import { roundGeometry } from '@doppler-group/geokit';
 import { convertToGeoJSON } from '../../../host/formats/index.js';
-import { relFromRoot } from '../../../host/adapters/root.js';
+import { relFromRoot } from '../../../src/adapters/root.js';
 import { ensureDir, writeJson } from '../../../host/fs/io.js';
 import { printSectionBox, printSuccess } from '../../../host/pipeline/section-box.js';
 import { c } from '../../../host/pipeline/terminal-color.js';

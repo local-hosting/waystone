@@ -1,6 +1,6 @@
 import * as path from 'path';
-import { adapterRoot } from '../../host/adapters/root.js';
-import type { AdapterDeliverWorkspace } from '../../host/adapters/types.js';
+import { adapterRoot } from '../../src/adapters/root.js';
+import type { AdapterDeliverWorkspace } from '../../src/adapters/types.js';
 
 const root = adapterRoot('nielsen');
 

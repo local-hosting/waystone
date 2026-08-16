@@ -4,7 +4,7 @@
  */
 
 import type { AdapterCleanTarget, AdapterPhaseContext } from '../../host/types/adapter-lifecycle.js';
-import { cleanAdapterWorkspace } from '../../host/adapters/workspace-fs.js';
+import { cleanAdapterWorkspace } from '../../src/adapters/workspace-fs.js';
 import { stepLog } from '../../host/pipeline/log.js';
 import { nielsenAdapterPaths } from './paths.js';
 

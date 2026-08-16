@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, writeFileSync } from 'fs';
 import { dirname } from 'path';
 import { latLngToCell } from 'h3-js';
 import { censusAdapterPaths } from './paths.js';
-import { relFromRoot } from '../../../host/adapters/root.js';
+import { relFromRoot } from '../../../src/adapters/root.js';
 
 const H3_RESOLUTION = 5;
 

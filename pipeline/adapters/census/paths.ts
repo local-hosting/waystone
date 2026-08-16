@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { adapterRoot, GEO_PIPELINE_ROOT } from '../../host/adapters/root.js';
-import type { AdapterCompileWorkspace, AdapterDeliverWorkspace } from '../../host/adapters/types.js';
+import { adapterRoot, GEO_PIPELINE_ROOT } from '../../src/adapters/root.js';
+import type { AdapterCompileWorkspace, AdapterDeliverWorkspace } from '../../src/adapters/types.js';
 
 const root = adapterRoot('census');
 

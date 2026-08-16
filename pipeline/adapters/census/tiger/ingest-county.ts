@@ -21,7 +21,7 @@ import {
   type Polygon,
 } from '@doppler-group/geokit';
 import { convertToGeoJSON } from '../../../host/formats/index.js';
-import { relFromRoot } from '../../../host/adapters/root.js';
+import { relFromRoot } from '../../../src/adapters/root.js';
 import {
   applyCountyDmaFromIndex,
   buildFipsToDmaMap,

@@ -1,6 +1,6 @@
 import * as path from 'path';
-import { adapterRoot } from '../../host/adapters/root.js';
-import type { AdapterWorkspace } from '../../host/adapters/types.js';
+import { adapterRoot } from '../../src/adapters/root.js';
+import type { AdapterWorkspace } from '../../src/adapters/types.js';
 
 const root = adapterRoot('enrichment');
 const data = process.env.ENRICHMENT_DATA_DIR

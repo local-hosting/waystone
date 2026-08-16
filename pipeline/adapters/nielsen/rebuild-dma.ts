@@ -6,7 +6,7 @@
 import * as fs from 'fs';
 import { buildDmaShapesFromCounties } from '../../host/georef/dma-shapes.js';
 import { readJson } from '../../host/fs/io.js';
-import { relFromRoot } from '../../host/adapters/root.js';
+import { relFromRoot } from '../../src/adapters/root.js';
 import { censusAdapterPaths } from '../census/paths.js';
 import { nielsenAdapterPaths } from './paths.js';
 import type { CountyFeature } from '../../host/types/county-feature.js';
