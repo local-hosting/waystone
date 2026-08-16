@@ -28,6 +28,21 @@
       "import": "./src/lockers/index.ts",
       "default": "./src/lockers/index.ts"
     },
+    "./lockers/maps-platform": {
+      "types": "./src/lockers/maps-platform.ts",
+      "import": "./src/lockers/maps-platform.ts",
+      "default": "./src/lockers/maps-platform.ts"
+    },
+    "./lockers/doppler-map-helpers": {
+      "types": "./src/lockers/doppler-map-helpers.ts",
+      "import": "./src/lockers/doppler-map-helpers.ts",
+      "default": "./src/lockers/doppler-map-helpers.ts"
+    },
+    "./lockers/types/doppler-map-v1": {
+      "types": "./src/lockers/types/doppler-map-v1.ts",
+      "import": "./src/lockers/types/doppler-map-v1.ts",
+      "default": "./src/lockers/types/doppler-map-v1.ts"
+    },
     "./lockers/client": {
       "types": "./dist/types/lockers/client.d.ts",
       "import": "./src/lockers/client.ts",

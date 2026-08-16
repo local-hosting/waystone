@@ -4,7 +4,7 @@
 
 import type { SecureResourceIdentity } from '@trustbase/core';
 import type { Locker, TrustbaseSDK } from '@trustbase/sdk';
-import { platformSeedEntropy } from '../lockers/index.js';
+import { platformSeedEntropy } from '../lockers/platform-seed-entropy.js';
 import { requireActiveOperator } from './sdk-session.js';
 import { operatorCanAppendPlatformLockerItems } from './platform-locker-ownership.js';
 
