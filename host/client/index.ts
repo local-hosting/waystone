@@ -7,3 +7,181 @@ export {
   type GlobeCdnClientLog,
   type LoadMarketDemographicsFromCdnOptions,
 } from './demographics.js';
+
+export { isGeoCdnConfigured, resolveGeoCdnBaseUrl, resolveGlobeCdnBaseUrl } from './config';
+export {
+  fetchGlobeCdn,
+  fetchGlobeCdnJson,
+  mergeGlobeCdnInit,
+  registerGlobeCdnBytesObserver,
+  resolveGlobeCdnRequestUrl,
+  type GlobeCdnBytesDetail,
+  type GlobeCdnBytesObserver,
+  type GlobeCdnFetchOptions,
+} from './fetch';
+export { boundsFromFeature, boundsFromFeatures } from './bounds';
+export {
+  clearCountyViewportCache,
+  countyFeaturesToCollection,
+  createCountyViewportLoader,
+  mergeCountyFeaturesByFips,
+  resolveStateCodesForViewportBounds,
+  type CountyViewportLoaderOptions,
+} from './county-viewport';
+export {
+  clearCellLayerCache,
+  cellLayerResolutionForZoom,
+  dmaCellLayerResolutionForZoom,
+  DMA_CELL_LAYER_MAX_CELLS,
+  createCellLayerLoader,
+  pickLayersFromBundle,
+  fetchCellLayerCatalog,
+  probeCellLayerCatalog,
+  clearCellLayerCatalogCache,
+  registerCellLayerBundleRequestHook,
+  CELL_LAYER_MAX_CELLS,
+  type CellLayerLoaderOptions,
+  type CellLayerBundleRequestDetail,
+  type CellLayerBundleRequestHook,
+  type CellLayerBundleV1,
+  type CellLayerId,
+} from './cell-layers';
+export {
+  clearCountyH3ClusterCache,
+  countyH3ResolutionForZoom,
+  COUNTY_H3_MIN_ZOOM,
+  createCountyH3ClusterLoader,
+  COUNTY_H3_MAX_CELLS,
+  type CountyH3ClusterLoaderOptions,
+} from './county-h3-clusters';
+export {
+  h3CellIdsForViewportLoad,
+  loadFeatureCollectionShardsForH3Cells,
+  bindIncrementalViewportSync,
+  normalizeLoadedCellId,
+  type ViewportH3LoadOptions,
+} from './viewport-shard-loader';
+export {
+  fetchCountyShapeFeature,
+  fetchCountyShapesForFips,
+  normalizeCountyFips,
+  normalizeCountyName,
+  resolveUsCountyShapeFeature,
+} from './county';
+export {
+  fetchStateShapeFeature,
+  normalizeStateCode,
+  resolveUsStateShapeFeature,
+  stateFeatureMatchesHint,
+} from './state';
+export {
+  fetchStateCitiesGeoJson,
+  fetchStatePlaceCatalog,
+  fetchStatePlaceFeature,
+  fetchStatePlaceFeatureFromUrl,
+  fetchStatePlacesForViewport,
+  findStatePlaceEntry,
+  type StatePlaceCatalogEntry,
+} from './place';
+export {
+  clearZipCatalogCache,
+  fetchZipCatalog,
+  fetchZipFeature,
+  fetchZipFeatures,
+  type ZipCatalogEntry,
+} from './zip';
+export {
+  BOROUGH_COUNTY_ALIASES,
+  resolvePlaceOrBoroughBounds,
+  resolveShapeBounds,
+  type GlobeShapeRef,
+  type ResolveShapeBoundsOptions,
+} from './resolve-shape';
+export {
+  clearBoundaryOutlineCache,
+  fetchCountiesBulkGeoJson,
+  fetchStatesBulkGeoJson,
+  prefetchBoundaryOutlines,
+  prefetchCountyBoundaries,
+  prefetchStateBoundaries,
+} from './bulk';
+export { canonicalDmaCdnSlug, isLegacyDmaSlug } from './dma-slug';
+export {
+  clearDmaMarketCatalogCache,
+  fetchDmaMarketCatalog,
+  formatDmaCatalogSuggestions,
+  matchDmaSlugInCatalog,
+  lookupDmaRegionForSlug,
+  resolveDmaCatalogSlug,
+  resolveDmaMarketFromCatalog,
+  type DmaCatalogSlugMatch,
+  type ResolvedDmaMarketCatalogEntry,
+} from './dma-catalog';
+export { dmaSlugFromQuery, fetchDmaMarketShapeFeature, resolveDmaShapeFromQuery } from './dma';
+export { validateDmaCdnJwt, validateIdentityJwt, type CdnJwtValidation } from './jwt';
+export {
+  clearDmaRegionClusterCache,
+  createDmaRegionClusterLoader,
+  dmaCatalogEntriesFromRegionIndex,
+  dmaFeaturesToCollection,
+  dmaRegionBySlugFromRegionIndex,
+  dmaSlugsFromRegionIndex,
+  mergeDmaFeaturesBySlug,
+  prefetchDmaRegionsForViewportBounds,
+  resolveRegionIdsForSlugs,
+  resolveRegionIdsForViewport,
+  resolveRegionIdsForViewportBounds,
+  type DmaRegionClusterLoader,
+  type DmaRegionClusterLoaderOptions,
+} from './dma-regions';
+export {
+  GLOBE_CDN_DEV_PROXY_PREFIX,
+  rewriteGlobeCdnUrlForDevProxy,
+  type GlobeCdnDevProxyOptions,
+} from './dev-proxy';
+export {
+  globeCdnOriginFromBaseUrl,
+  injectGlobeCdnPreconnect,
+  shouldInjectCrossOriginPreconnect,
+} from './browser';
+export { createGlobeCdnOptions, type CreateGlobeCdnOptionsInput } from './options';
+export {
+  countiesBulkUrl,
+  countyShapeUrl,
+  globeCountiesBulkUrl,
+  globeCountyShapeUrl,
+  globeStateCitiesBulkUrl,
+  globeStateCitiesCatalogUrl,
+  globeStatesBulkUrl,
+  globeStateShapeUrl,
+  globeDmaMarketShapePath,
+  globeDmaMarketIndexPath,
+  globeDmaMarketBundlePath,
+  globeDmaRegionIndexPath,
+  globeDmaRegionShardPath,
+  dmaMarketShapeUrl,
+  dmaMarketIndexUrl,
+  dmaMarketBundleUrl,
+  dmaRegionIndexUrl,
+  dmaRegionShardUrl,
+  resolveGlobeCdnUrl,
+  stateCitiesBulkUrl,
+  stateCitiesCatalogUrl,
+  globePlaceShapeUrl,
+  placeShapeUrl,
+  statesBulkUrl,
+  stateShapeUrl,
+  stateCountiesShardUrl,
+  countyClusterIndexUrl,
+  countyClusterShardUrl,
+  globeCountyClusterIndexUrl,
+  globeCountyClusterShardUrl,
+  globeStateCountiesShardUrl,
+} from '../paths.js';
+export type {
+  DmaCatalogEntry,
+  DmaRegionBbox,
+  DmaRegionClusterIndex,
+  DmaRegionClusterIndexEntry,
+  ViewportRegionResolveOptions,
+} from '../types/dma.js';
