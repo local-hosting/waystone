@@ -4,7 +4,7 @@ import {
   optimizePlaceGeometry,
   placeGeometryBbox,
   toCdnPlaceFeature,
-} from '../../../host/export/place-cdn-feature.js';
+} from '../../../src/export/place-cdn-feature.js';
 
 describe('place-cdn-feature', () => {
   it('strips interior rings for CDN outline geometry', () => {

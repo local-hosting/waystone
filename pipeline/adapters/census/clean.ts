@@ -3,9 +3,9 @@
  * Keeps deliver/vercel.json and .vercel project config.
  */
 
-import type { AdapterCleanTarget, AdapterPhaseContext } from '../../host/types/adapter-lifecycle.js';
+import type { AdapterCleanTarget, AdapterPhaseContext } from '../../src/types/adapter-lifecycle.js';
 import { cleanAdapterWorkspace } from '../../src/adapters/workspace-fs.js';
-import { stepLog } from '../../host/pipeline/log.js';
+import { stepLog } from '../../src/pipeline/log.js';
 import { censusAdapterPaths } from './paths.js';
 
 /** Gitignored dirs owned by the census adapter. */

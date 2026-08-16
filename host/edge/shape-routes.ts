@@ -30,6 +30,11 @@ export const GLOBE_CDN_SHAPE_ROUTES: readonly GlobeCdnShapeRoute[] = [
     canonical: (m) => `/us/place/${m[1]}/${m[2]}`,
   },
   {
+    kind: 'place',
+    match: /^\/ca\/place\/([a-z]{2})\/([a-z0-9][a-z0-9-]*)$/,
+    canonical: (m) => `/ca/place/${m[1]}/${m[2]}`,
+  },
+  {
     kind: 'state-cities',
     match: /^\/us\/state\/([a-z]{2})\/cities$/,
     canonical: (m) => `/us/state/${m[1]}/cities`,

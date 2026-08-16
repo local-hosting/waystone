@@ -6,7 +6,7 @@
  *   DMA boundaries and catalogs live on platform lockers, not CDN
  */
 
-export type GlobeCdnCountry = 'us';
+export type GlobeCdnCountry = 'us' | 'ca';
 
 export type GlobeCdnBranch = 'markets';
 

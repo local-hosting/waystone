@@ -7,6 +7,7 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
+import type { GlobeCdnCountry } from '../../../host/types/globe-cdn.js';
 import {
   globeCountryRelPath,
   globePlaceShapeUrl,
@@ -88,6 +89,7 @@ function bboxIntersectsViewport(
 export function exportCensusPlaces(options: {
   placesSrc?: string;
   destRoot: string;
+  country?: GlobeCdnCountry;
   dryRun?: boolean;
   /** Write per-state bulk FeatureCollection (legacy map layers). Default false. */
   writeBulk?: boolean;
@@ -96,6 +98,7 @@ export function exportCensusPlaces(options: {
 }): { stateCatalogs: StatePlaceCatalog[]; totalPlaces: number; shardCount: number } {
   const placesSrc = options.placesSrc ?? censusAdapterPaths.places;
   const destRoot = options.destRoot;
+  const country = options.country ?? 'us';
   const dryRun = options.dryRun ?? false;
   const writeBulk = options.writeBulk ?? false;
   const stateCatalogs: StatePlaceCatalog[] = [];
@@ -133,15 +136,15 @@ export function exportCensusPlaces(options: {
         slug,
         name: feature.properties.name,
         geoid: feature.properties.geoid,
-        url: globePlaceShapeUrl(stateCode, slug),
+        url: globePlaceShapeUrl(stateCode, slug, country),
         bbox,
       });
     }
     entries.sort((a, b) => a.slug.localeCompare(b.slug));
 
     if (!dryRun) {
-      const stateDir = path.join(destRoot, globeCountryRelPath('us', 'state', stateCode));
-      const placeShardDir = path.join(destRoot, globeCountryRelPath('us', 'place', stateCode));
+      const stateDir = path.join(destRoot, globeCountryRelPath(country, 'state', stateCode));
+      const placeShardDir = path.join(destRoot, globeCountryRelPath(country, 'place', stateCode));
       ensureDir(stateDir);
       ensureDir(placeShardDir);
 
@@ -159,12 +162,12 @@ export function exportCensusPlaces(options: {
 
       writeJson(path.join(stateDir, 'cities-index.json'), {
         version: 2,
-        country: 'us',
+        country,
         state: stateCode,
         label: `${stateCode.toUpperCase()} places`,
         count: entries.length,
-        shardPattern: '/us/place/{state}/{slug}',
-        index: globeStateCitiesCatalogUrl(stateCode),
+        shardPattern: `/${country}/place/{state}/{slug}`,
+        index: globeStateCitiesCatalogUrl(stateCode, country),
         entries,
       });
     }

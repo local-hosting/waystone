@@ -8,6 +8,7 @@ import { c } from '../pipeline/terminal-color.js';
 import { printSectionDivider } from '../pipeline/section-box.js';
 
 export type GlobeCdnBuildStepId =
+  | 'canada-places'
   | 'counties'
   | 'states'
   | 'cell-layers'
@@ -28,6 +29,8 @@ export type GlobeCdnBuildStep = {
 };
 
 export type GlobeCdnBuildPlanInput = {
+  includeUs?: boolean;
+  includeCanada?: boolean;
   includeMarkets?: boolean;
   includeVenues?: boolean;
   dryRun?: boolean;
@@ -59,6 +62,30 @@ export function parseGlobeCdnPartialStep(raw: string | undefined): GlobeCdnBuild
   return step;
 }
 
+
+function canadaPlaceSteps(): GlobeCdnBuildStep[] {
+  return [
+    {
+      id: 'canada-places',
+      label: 'Canada CSD municipal boundaries',
+      paths: ['/ca/place/{province}/{slug}', '/ca/city/index.json'],
+    },
+    {
+      id: 'manifest',
+      label: 'Package manifest, edge routes, browse indexes',
+      paths: ['/index.json', '/urls.json', '/_edge/routes.json', '/ca/index.json'],
+    },
+  ];
+}
+
+function manifestStep(): GlobeCdnBuildStep {
+  return {
+    id: 'manifest',
+    label: 'Package manifest, edge routes, browse indexes',
+    paths: ['/index.json', '/urls.json', '/_edge/routes.json'],
+  };
+}
+
 function allSteps(input: {
   includeMarkets: boolean;
   includeVenues: boolean;
@@ -86,13 +113,13 @@ function allSteps(input: {
       id: 'zips',
       label: 'ZCTA zip polygons',
       paths: ['/us/zip/{zip}.json'],
-      skipReason: hasZcta ? undefined : 'missing ZCTA ingest (yarn geo sync tiger-zcta)',
+      skipReason: hasZcta ? undefined : 'missing ZCTA ingest (yarn ingest:us:zcta)',
     },
     {
       id: 'cities',
       label: 'Census place shapes',
       paths: ['/us/place/{state}/{slug}', '/us/state/{code}/cities-index.json'],
-      skipReason: hasPlaces ? undefined : 'missing places ingest (yarn geo sync tiger-place --all)',
+      skipReason: hasPlaces ? undefined : 'missing places ingest (yarn ingest:us:places)',
     },
     {
       id: 'venues',
@@ -126,10 +153,23 @@ function allSteps(input: {
 }
 
 export function buildGlobeCdnBuildPlan(input: GlobeCdnBuildPlanInput = {}): GlobeCdnBuildPlan {
-  const includeMarkets = input.includeMarkets ?? true;
+  const includeUs = input.includeUs ?? true;
+  const includeCanada = input.includeCanada ?? false;
+  const includeMarkets = (input.includeMarkets ?? true) && includeUs;
   const includeVenues = input.includeVenues ?? false;
   const partialStep = input.partialStep ?? null;
-  const steps = allSteps({ includeMarkets, includeVenues });
+  const steps = (() => {
+    if (!includeUs && includeCanada) {
+      return canadaPlaceSteps();
+    }
+    const usSteps = includeUs
+      ? allSteps({ includeMarkets, includeVenues }).filter((step) => step.id !== 'manifest')
+      : [];
+    const canadaSteps = includeCanada
+      ? canadaPlaceSteps().filter((step) => step.id !== 'manifest')
+      : [];
+    return [...usSteps, ...canadaSteps, manifestStep()];
+  })();
 
   const activeStepIds = partialStep
     ? new Set<GlobeCdnBuildStepId>([partialStep])
@@ -157,7 +197,9 @@ export function printGlobeCdnBuildPlan(plan: GlobeCdnBuildPlan): void {
       ? `partial (${[...plan.activeStepIds].join(', ')})`
       : plan.mode === 'dry-run'
         ? 'dry-run validate'
-        : 'full export';
+        : plan.steps.some((s) => s.id === 'canada-places') && !plan.steps.some((s) => s.id === 'counties')
+          ? 'Canada places export'
+          : 'full export';
   console.log(`  ${c.cyan('build plan')}  ${modeLabel} · ${plan.destLabel}`);
   if (plan.mode === 'full' && plan.includeMarkets) {
     console.log(`  ${c.dim('markets')}    DMA shapes + cell bundles included`);

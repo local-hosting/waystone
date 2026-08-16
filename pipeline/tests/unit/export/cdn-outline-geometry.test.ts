@@ -5,7 +5,7 @@ import {
   coalescePolygonParts,
   exteriorOnlyGeometry,
   optimizeCdnOutlineGeometry,
-} from '../../../host/export/cdn-outline-geometry.js';
+} from '../../../src/export/cdn-outline-geometry.js';
 
 describe('cdn-outline-geometry', () => {
   it('exteriorOnlyGeometry drops interior rings', () => {

@@ -1,0 +1,81 @@
+import * as fs from 'fs';
+import * as os from 'os';
+import * as path from 'path';
+import { afterEach, describe, expect, it } from 'vitest';
+import {
+  hasCanadaPlaceData,
+  resolveDistBuildScope,
+} from '../../../src/export/dist-build-scope.js';
+
+describe('resolveDistBuildScope', () => {
+  const tmpDirs: string[] = [];
+
+  afterEach(() => {
+    for (const dir of tmpDirs.splice(0)) {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  function writeCanadaQc(root: string): void {
+    const places = path.join(root, 'places', 'qc');
+    fs.mkdirSync(places, { recursive: true });
+    fs.writeFileSync(
+      path.join(places, 'all.json'),
+      JSON.stringify({ type: 'FeatureCollection', features: [] })
+    );
+  }
+
+  function writeUsCounties(georefBuild: string, countiesSrc?: string): string {
+    const counties = countiesSrc ?? path.join(georefBuild, 'shapes/counties/all.json');
+    fs.mkdirSync(path.dirname(counties), { recursive: true });
+    fs.writeFileSync(
+      counties,
+      JSON.stringify({
+        type: 'FeatureCollection',
+        features: [
+          {
+            type: 'Feature',
+            properties: { fips: '48453', countyName: 'Travis' },
+            geometry: { type: 'Polygon', coordinates: [[[0, 0], [1, 0], [1, 1], [0, 0]]] },
+          },
+        ],
+      })
+    );
+    return counties;
+  }
+
+  it('selects US when county shapes exist', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'scope-us-'));
+    tmpDirs.push(root);
+    const georefBuild = path.join(root, 'georef');
+    const countiesSrc = writeUsCounties(georefBuild);
+
+    const scope = resolveDistBuildScope({ georefBuild, countiesSrc });
+    expect(scope.includeUs).toBe(true);
+    expect(scope.countiesSrc).toBe(countiesSrc);
+  });
+
+  it.skipIf(!hasCanadaPlaceData())(
+    'auto-selects Canada when US counties are missing but adapter QC places exist',
+    () => {
+      const scope = resolveDistBuildScope({ georefBuild: path.join(os.tmpdir(), 'missing-georef') });
+      expect(scope.includeUs).toBe(false);
+      expect(scope.includeCanada).toBe(true);
+      expect(scope.autoSkippedUs).toBe(true);
+    }
+  );
+
+  it.skipIf(hasCanadaPlaceData())('throws when neither US nor Canada ingest is available', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'scope-none-'));
+    tmpDirs.push(root);
+    expect(() => resolveDistBuildScope({ georefBuild: path.join(root, 'georef') })).toThrow(
+      /no shapes to export/i
+    );
+  });
+});
+
+describe('hasCanadaPlaceData', () => {
+  it.skipIf(!hasCanadaPlaceData())('is true when QC adapter places are ingested', () => {
+    expect(hasCanadaPlaceData()).toBe(true);
+  });
+});

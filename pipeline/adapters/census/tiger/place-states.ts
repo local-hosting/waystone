@@ -2,7 +2,7 @@
  * US state FIPS codes for per-state TIGER Place shapefile downloads.
  */
 
-import { FIPS_TO_STATE } from '../../../host/stacks/platform-geo/platform-geo-shard.js';
+import { FIPS_TO_STATE } from '../../../src/stacks/platform-geo/platform-geo-shard.js';
 
 export { FIPS_TO_STATE };
 

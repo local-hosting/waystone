@@ -408,16 +408,29 @@ export function zipIndexUrl(baseUrl: string): string {
   return resolveGlobeCdnUrl(baseUrl, cdnUrl('us', 'zip', 'index.json'));
 }
 
-export function stateCitiesBulkUrl(baseUrl: string, state: string): string {
-  return resolveGlobeCdnUrl(baseUrl, globeStateCitiesBulkUrl(state));
+export function stateCitiesBulkUrl(
+  baseUrl: string,
+  state: string,
+  country: GlobeCdnCountry = GLOBE_DEFAULT_COUNTRY
+): string {
+  return resolveGlobeCdnUrl(baseUrl, globeStateCitiesBulkUrl(state, country));
 }
 
-export function stateCitiesCatalogUrl(baseUrl: string, state: string): string {
-  return resolveGlobeCdnUrl(baseUrl, globeStateCitiesCatalogUrl(state));
+export function stateCitiesCatalogUrl(
+  baseUrl: string,
+  state: string,
+  country: GlobeCdnCountry = GLOBE_DEFAULT_COUNTRY
+): string {
+  return resolveGlobeCdnUrl(baseUrl, globeStateCitiesCatalogUrl(state, country));
 }
 
-export function placeShapeUrl(baseUrl: string, state: string, placeSlug: string): string {
-  return resolveGlobeCdnUrl(baseUrl, globePlaceShapeUrl(state, placeSlug));
+export function placeShapeUrl(
+  baseUrl: string,
+  state: string,
+  placeSlug: string,
+  country: GlobeCdnCountry = GLOBE_DEFAULT_COUNTRY
+): string {
+  return resolveGlobeCdnUrl(baseUrl, globePlaceShapeUrl(state, placeSlug, country));
 }
 
 export function dmaMarketShapeUrl(baseUrl: string, slug: string): string {

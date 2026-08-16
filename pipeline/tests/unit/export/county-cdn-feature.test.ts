@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   countyDisplayName,
   toCdnCountyFeature,
-} from '../../../host/export/county-cdn-feature.js';
+} from '../../../src/export/county-cdn-feature.js';
 import type { CountyFeature } from '../../../host/types/county-feature.js';
 
 describe('county cdn feature', () => {

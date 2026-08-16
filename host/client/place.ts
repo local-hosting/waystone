@@ -1,5 +1,6 @@
-import { placeShapeUrl, stateCitiesBulkUrl, stateCitiesCatalogUrl } from '../paths.js';
-import type { GlobeCdnFetchOptions } from './fetch';
+import { GLOBE_DEFAULT_COUNTRY, placeShapeUrl, stateCitiesBulkUrl, stateCitiesCatalogUrl } from '../paths.js';
+import type { GlobeCdnCountry } from '../types/globe-cdn.js';
+import type { GlobeCdnFetchOptions } from './fetch-options.js';
 import { fetchGlobeCdnJson } from './fetch';
 import { resolveGlobeCdnBaseUrl } from './config';
 
@@ -19,6 +20,10 @@ type StatePlaceCatalog = {
 const catalogCache = new Map<string, StatePlaceCatalogEntry[]>();
 const citiesBulkCache = new Map<string, GeoJSON.FeatureCollection>();
 
+function resolveCountry(options?: GlobeCdnFetchOptions): GlobeCdnCountry {
+  return options?.country ?? GLOBE_DEFAULT_COUNTRY;
+}
+
 function normalizeState(state: string): string {
   return state.trim().toLowerCase();
 }
@@ -27,16 +32,22 @@ function normalizePlaceSlug(slug: string): string {
   return slug.trim().toLowerCase();
 }
 
+function catalogCacheKey(country: GlobeCdnCountry, state: string): string {
+  return `${country}:${state}`;
+}
+
 export async function fetchStatePlaceCatalog(
   stateCode: string,
   options?: GlobeCdnFetchOptions
 ): Promise<StatePlaceCatalogEntry[]> {
+  const country = resolveCountry(options);
   const state = normalizeState(stateCode);
-  const cached = catalogCache.get(state);
+  const cacheKey = catalogCacheKey(country, state);
+  const cached = catalogCache.get(cacheKey);
   if (cached) return cached;
 
   const base = resolveGlobeCdnBaseUrl(options?.baseUrl);
-  const catalogUrl = stateCitiesCatalogUrl(base, state);
+  const catalogUrl = stateCitiesCatalogUrl(base, state, country);
   const catalog = await fetchGlobeCdnJson<StatePlaceCatalog>(catalogUrl, options);
   const entries: StatePlaceCatalogEntry[] = [];
   for (const entry of catalog?.entries ?? []) {
@@ -45,7 +56,7 @@ export async function fetchStatePlaceCatalog(
     entries.push({ slug, name: entry.name, geoid: entry.geoid, url: entry.url, bbox: entry.bbox });
   }
 
-  catalogCache.set(state, entries);
+  catalogCache.set(cacheKey, entries);
   return entries;
 }
 
@@ -68,17 +79,19 @@ export async function fetchStateCitiesGeoJson(
   stateCode: string,
   options?: GlobeCdnFetchOptions
 ): Promise<GeoJSON.FeatureCollection | null> {
+  const country = resolveCountry(options);
   const state = normalizeState(stateCode);
-  const cached = citiesBulkCache.get(state);
+  const cacheKey = catalogCacheKey(country, state);
+  const cached = citiesBulkCache.get(cacheKey);
   if (cached) return cached;
 
   const base = resolveGlobeCdnBaseUrl(options?.baseUrl);
-  const bulkUrl = stateCitiesBulkUrl(base, state);
+  const bulkUrl = stateCitiesBulkUrl(base, state, country);
   const geojson = await fetchGlobeCdnJson<GeoJSON.FeatureCollection>(bulkUrl, options);
   if (geojson?.type !== 'FeatureCollection' || !geojson.features?.length) {
     return null;
   }
-  citiesBulkCache.set(state, geojson);
+  citiesBulkCache.set(cacheKey, geojson);
   return geojson;
 }
 
@@ -119,6 +132,7 @@ export async function fetchStatePlacesForViewport(
   north: number,
   options?: GlobeCdnFetchOptions & { limit?: number }
 ): Promise<GeoJSON.FeatureCollection> {
+  const country = resolveCountry(options);
   const state = normalizeState(stateCode);
   const catalog = await fetchStatePlaceCatalog(state, options);
   const limit = options?.limit ?? 200;
@@ -130,7 +144,7 @@ export async function fetchStatePlacesForViewport(
 
   const features: GeoJSON.Feature[] = [];
   for (const entry of matches) {
-    const url = entry.url ?? placeShapeUrl(base, state, entry.slug);
+    const url = entry.url ?? placeShapeUrl(base, state, entry.slug, country);
     const feature = await fetchStatePlaceFeatureFromUrl(url, options);
     if (feature) features.push(feature);
   }
@@ -143,6 +157,7 @@ export async function fetchStatePlaceFeature(
   placeSlug: string,
   options?: GlobeCdnFetchOptions
 ): Promise<GeoJSON.Feature | null> {
+  const country = resolveCountry(options);
   const entry = await findStatePlaceEntry(stateCode, placeSlug, options);
   if (!entry) return null;
 
@@ -152,7 +167,7 @@ export async function fetchStatePlaceFeature(
 
   const state = normalizeState(stateCode);
   const base = resolveGlobeCdnBaseUrl(options?.baseUrl);
-  const shardUrl = placeShapeUrl(base, state, entry.slug);
+  const shardUrl = placeShapeUrl(base, state, entry.slug, country);
   const shard = await fetchStatePlaceFeatureFromUrl(shardUrl, options);
   if (shard) return shard;
 

@@ -3,7 +3,7 @@ import * as os from 'os';
 import * as path from 'path';
 import { describe, expect, it } from 'vitest';
 import { censusAdapterPaths } from '../../../adapters/census/paths.js';
-import { resolveGlobeCdnCountiesSrc } from '../../../host/export/counties-source.js';
+import { resolveGlobeCdnCountiesSrc } from '../../../src/export/counties-source.js';
 
 function writeJson(filePath: string, data: unknown): void {
   fs.mkdirSync(path.dirname(filePath), { recursive: true });

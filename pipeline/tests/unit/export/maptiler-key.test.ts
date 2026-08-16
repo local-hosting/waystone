@@ -2,7 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { describe, expect, it } from 'vitest';
 import { GEO_PIPELINE_ROOT } from '../../../host/repo-paths.js';
-import { resolveMaptilerKey } from '../../../host/export/write-view-assets.js';
+import { resolveMaptilerKey } from '../../../src/export/write-view-assets.js';
 
 describe('resolveMaptilerKey', () => {
   it('prefers MAPTILER_KEY from the process environment', () => {

@@ -2,9 +2,9 @@
  * FCC adapter clean — data/ and staging/ (raw CSVs, census-extract, 477-tract).
  */
 
-import type { AdapterCleanTarget, AdapterPhaseContext } from '../../host/types/adapter-lifecycle.js';
+import type { AdapterCleanTarget, AdapterPhaseContext } from '../../src/types/adapter-lifecycle.js';
 import { cleanAdapterWorkspace } from '../../src/adapters/workspace-fs.js';
-import { stepLog } from '../../host/pipeline/log.js';
+import { stepLog } from '../../src/pipeline/log.js';
 import { fccAdapterPaths } from './paths.js';
 
 /** Gitignored dirs owned by the FCC adapter. */

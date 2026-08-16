@@ -5,28 +5,30 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { fccAdapterPaths } from './paths.js';
-import { stepLog } from '../../host/pipeline/log.js';
-import { passthroughFlags } from '../../host/ingest/passthrough.js';
-import { IngestSourceAdapter } from '../../host/ingest/ingest-adapter.js';
-import type { IngestContext } from '../../host/types/ingest-adapter.js';
-import type { AdapterPhaseContext } from '../../host/types/adapter-lifecycle.js';
-import {
-  ingestCoverageData,
-  ingestFccPenetration,
-  ingestMobilePenetration,
-  ingestSatellitePenetration,
-} from './coverage/index.js';
-import { stageFccBroadband } from './coverage/fcc-broadband.js';
+import { stepLog } from '../../src/pipeline/log.js';
+import { passthroughFlags } from '../../src/ingest/passthrough.js';
+import { IngestSourceAdapter } from '../../src/ingest/ingest-adapter.js';
+import type { IngestContext } from '../../src/types/ingest-adapter.js';
+import type { AdapterPhaseContext } from '../../src/types/adapter-lifecycle.js';
 import { cleanFcc } from './clean.js';
 
 export { fccAdapterPaths } from './paths.js';
 export { cleanFcc, FCC_CLEAN_TARGETS, resolveFccCleanTargets } from './clean.js';
+
+async function loadCoverage() {
+  return import('./coverage/index.js');
+}
+
+async function loadFccBroadband() {
+  return import('./coverage/fcc-broadband.js');
+}
 
 export async function stageFcc(ctx: IngestContext = {}): Promise<void> {
   const log = stepLog('stage', 'fcc', {
     purpose: 'Download FCC block estimates + Census block→ZCTA rel file → staging/fixed',
   });
   log.line('Downloading FCC + Census source files…');
+  const { stageFccBroadband } = await loadFccBroadband();
   await stageFccBroadband();
   log.done('fcc stage complete', 'yarn geo adapter build fcc --fetch');
 }
@@ -40,19 +42,20 @@ export async function ingestFcc(ctx: IngestContext = {}): Promise<void> {
   const penetrationOnly = flags.has('--penetration');
   const mobileOnly = flags.has('--mobile');
   const satelliteOnly = flags.has('--satellite');
+  const coverage = await loadCoverage();
 
   if (mobileOnly) {
     log.line('Building mobile tract penetration…');
-    await ingestMobilePenetration();
+    await coverage.ingestMobilePenetration();
   } else if (satelliteOnly) {
     log.line('Building satellite tract penetration…');
-    await ingestSatellitePenetration();
+    await coverage.ingestSatellitePenetration();
   } else if (penetrationOnly) {
     log.line('Building fixed tract penetration…');
-    await ingestFccPenetration();
+    await coverage.ingestFccPenetration();
   } else if (ctx.fetch) {
     log.line('Downloading FCC block estimates + building households JSON…');
-    await ingestCoverageData({ download: true, penetration: true });
+    await coverage.ingestCoverageData({ download: true, penetration: true });
   }
 
   const households = path.join(fccAdapterPaths.fixed, 'by-zip', 'households.json');

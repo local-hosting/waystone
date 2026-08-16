@@ -12,7 +12,7 @@ import {
 
 describe('globe cdn shape routes', () => {
   it('registers county and zip shape routes', () => {
-    expect(GLOBE_CDN_SHAPE_ROUTES.map((route) => route.kind)).toEqual(['county', 'zip', 'place', 'state-cities', 'dma-market']);
+    expect(GLOBE_CDN_SHAPE_ROUTES.map((route) => route.kind)).toEqual(['county', 'zip', 'place', 'place', 'state-cities', 'dma-market']);
   });
 
   it('matches county and zip canonical paths', () => {
@@ -38,6 +38,7 @@ describe('globe cdn shape routes', () => {
   });
   it('resolves place shard paths', () => {
     expect(resolveGlobeCdnShapeCanonicalPath('/us/place/tx/austin')).toBe('/us/place/tx/austin');
+    expect(resolveGlobeCdnShapeCanonicalPath('/ca/place/qc/montreal')).toBe('/ca/place/qc/montreal');
   });
 
 });

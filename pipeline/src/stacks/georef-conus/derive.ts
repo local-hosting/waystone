@@ -14,7 +14,7 @@ import {
   globeAdminStatesIndexUrl,
   globeCountyShapeUrl,
 } from '../../../../host/paths-node.js';
-import type { GeorefCatalogMeta, GeorefCatalogV3 } from '../../lockers/index.js';
+import type { GeorefCatalogMeta, GeorefCatalogV3 } from '../../lockers/types/catalog.js';
 import { shortPath, stepLog } from '../../pipeline/log.js';
 import { buildDmaRegionMap, writeDmaRegionMap } from '../../georef/dma-region.js';
 import { GEOREF_US_REGIONS } from '../../types/georef-regions.js';

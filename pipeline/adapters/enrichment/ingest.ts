@@ -11,9 +11,9 @@
  *   yarn ingest enrichment --fetch -- --manifest ./venues-ratings.json
  */
 import * as fs from 'fs';
-import type { IngestContext } from '../../host/types/ingest-adapter.js';
-import { passthroughFlags } from '../../host/ingest/passthrough.js';
-import { stepLog } from '../../host/pipeline/log.js';
+import type { IngestContext } from '../../src/types/ingest-adapter.js';
+import { passthroughFlags } from '../../src/ingest/passthrough.js';
+import { stepLog } from '../../src/pipeline/log.js';
 import {
   createDeweyEnrichmentClient,
   createEsriEnrichmentClient,
@@ -26,7 +26,7 @@ import {
   resolveGooglePlacesApiKey,
   resolveTomorrowIoApiKey,
   writeEnrichmentRecord,
-} from '../../host/enrichment/index.js';
+} from '../../src/enrichment/index.js';
 import { enrichmentAdapterPaths } from './paths.js';
 
 type ManifestRow = {

@@ -133,5 +133,5 @@
       ]
     }
   ],
-  "buildCommand": "echo 'Using pre-built dist/ — run yarn export locally, then deploy'"
+  "buildCommand": "echo 'Using pre-built dist/ — run yarn build locally, then yarn deploy'"
 }

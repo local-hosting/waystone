@@ -3,7 +3,7 @@ import * as os from 'os';
 import * as path from 'path';
 import { latLngToCell } from 'h3-js';
 import { describe, expect, it } from 'vitest';
-import { exportVenueGeopoints } from '../../../host/export/export-venue-geopoints.js';
+import { exportVenueGeopoints } from '../../../src/export/export-venue-geopoints.js';
 import {
   canonicalVenueH3CellId,
   globeVenueH3CellUrl,

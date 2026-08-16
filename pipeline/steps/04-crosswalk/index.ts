@@ -12,4 +12,4 @@ export {
   resolveDmaSourceDir,
   resolveGeoLayerSourceDir,
   type H3ToZips,
-} from '../../host/stacks/compile-registry.js';
+} from '../../src/stacks/compile-registry.js';

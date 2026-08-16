@@ -19,6 +19,15 @@ export {
   type GlobeCdnBytesObserver,
   type GlobeCdnFetchOptions,
 } from './fetch';
+export {
+  CANADA_PROVINCE_BY_PRUID,
+  CANADA_PROVINCE_NAMES,
+  provinceCodeFromName,
+  provinceCodeFromPruid,
+  provinceCodeFromShortCode,
+  provinceNameFromCode,
+} from './canada-provinces.js';
+
 export { boundsFromFeature, boundsFromFeatures } from './bounds';
 
 export {

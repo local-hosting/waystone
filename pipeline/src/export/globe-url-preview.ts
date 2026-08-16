@@ -25,12 +25,19 @@ import {
   globeMarketsIndexUrl,
   globeVenueTypesCatalogUrl,
   globeVenuesIndexUrl,
+  globePlaceShapeUrl,
   globeZipShapeUrl,
   NIELSEN_DMA_PROVIDER,
 } from '../../../host/paths-node.js';
 import { c } from '../pipeline/terminal-color.js';
 
 const SHAPE_SAMPLE_LIMIT = 3;
+
+export type GlobeCdnUrlPreviewScope = {
+  includeUs?: boolean;
+  includeCanada?: boolean;
+  canadaProvinceCodes?: string[];
+};
 
 export type GlobeCdnUrlPreviewGroup = {
   id: string;
@@ -65,29 +72,13 @@ function shapeGroup(
   };
 }
 
-export function buildGlobeCdnUrlPreview(options: {
-  manifest: GlobeCdnManifestV2;
-  countyFips?: string[];
-  stateCodes?: string[];
-  zipCodes?: string[];
-}): GlobeCdnUrlPreview {
-  const { manifest, countyFips = [], stateCodes = [], zipCodes = [] } = options;
-  const groups: GlobeCdnUrlPreviewGroup[] = [];
-
-  groups.push({
-    id: 'root',
-    label: 'Package root',
-    urls: uniqueSorted([
-      '/',
-      '/index.json',
-      '/index.html',
-      '/_view/shape.html',
-      '/_view/browse.html',
-      '/_view/config.json',
-      '/_edge/routes.json',
-    ]),
-  });
-
+function pushUsUrlPreviewGroups(
+  groups: GlobeCdnUrlPreviewGroup[],
+  manifest: GlobeCdnManifestV2,
+  countyFips: string[],
+  stateCodes: string[],
+  zipCodes: string[]
+): void {
   groups.push({
     id: 'country',
     label: 'Country browse',
@@ -187,6 +178,89 @@ export function buildGlobeCdnUrlPreview(options: {
     );
   }
 
+}
+
+function pushCanadaUrlPreviewGroups(
+  groups: GlobeCdnUrlPreviewGroup[],
+  canadaProvinceCodes: string[]
+): void {
+  groups.push({
+    id: 'country',
+    label: 'Country browse',
+    urls: uniqueSorted([
+      globeCountryUrl('ca'),
+      `${globeCountryUrl('ca')}.json`,
+      globeCountryUrl('ca', 'index'),
+      globeCountryUrl('ca', 'index.json'),
+    ]),
+  });
+
+  groups.push({
+    id: 'city-catalog',
+    label: 'Census subdivisions',
+    urls: uniqueSorted([
+      globeCountryUrl('ca', 'city'),
+      globeAdminCitiesIndexUrl('ca'),
+      `${globeAdminCitiesIndexUrl('ca')}.json`,
+      ...canadaProvinceCodes.flatMap((code) => [
+        globeStateCitiesCatalogUrl(code, 'ca'),
+      ]),
+    ]),
+  });
+
+  if (canadaProvinceCodes.length > 0) {
+    groups.push(
+      shapeGroup(
+        'place-shapes',
+        'CSD shapes',
+        '/ca/place/{province}/{slug}',
+        canadaProvinceCodes.map((code) => globePlaceShapeUrl(code, 'sample', 'ca'))
+      )
+    );
+  }
+}
+
+export function buildGlobeCdnUrlPreview(options: {
+  manifest: GlobeCdnManifestV2;
+  countyFips?: string[];
+  stateCodes?: string[];
+  zipCodes?: string[];
+  scope?: GlobeCdnUrlPreviewScope;
+}): GlobeCdnUrlPreview {
+  const {
+    manifest,
+    countyFips = [],
+    stateCodes = [],
+    zipCodes = [],
+    scope = {},
+  } = options;
+  const includeUs = scope.includeUs ?? true;
+  const includeCanada = scope.includeCanada ?? false;
+  const canadaProvinceCodes = scope.canadaProvinceCodes ?? [];
+  const groups: GlobeCdnUrlPreviewGroup[] = [];
+
+  groups.push({
+    id: 'root',
+    label: 'Package root',
+    urls: uniqueSorted([
+      '/',
+      '/index.json',
+      '/index.html',
+      '/_view/shape.html',
+      '/_view/browse.html',
+      '/_view/config.json',
+      '/_edge/routes.json',
+    ]),
+  });
+
+  if (includeUs) {
+    pushUsUrlPreviewGroups(groups, manifest, countyFips, stateCodes, zipCodes);
+  }
+
+  if (includeCanada) {
+    pushCanadaUrlPreviewGroups(groups, canadaProvinceCodes);
+  }
+
   const marketAssets = manifest.assets.filter((asset) => asset.kind === 'market');
   if (marketAssets.length > 0) {
     groups.push({
@@ -247,7 +321,7 @@ export function buildGlobeCdnUrlPreview(options: {
     version: 1,
     builtAt: manifest.builtAt,
     groups,
-    shortcuts: GLOBE_CDN_SHORT_ALIAS_REWRITES,
+    shortcuts: includeUs ? GLOBE_CDN_SHORT_ALIAS_REWRITES : [],
     totalUrls,
   };
 }
@@ -285,11 +359,13 @@ export function printGlobeCdnUrlPreview(preview: GlobeCdnUrlPreview): void {
     printGroup(group);
   }
 
-  console.log(`  ${c.cyan('shortcuts'.padEnd(18))}${preview.shortcuts.length} root aliases`);
-  for (const rule of preview.shortcuts) {
-    console.log(`${' '.repeat(20)}${c.dim(formatRewrite(rule))}`);
+  if (preview.shortcuts.length > 0) {
+    console.log(`  ${c.cyan('shortcuts'.padEnd(18))}${preview.shortcuts.length} root aliases`);
+    for (const rule of preview.shortcuts) {
+      console.log(`${' '.repeat(20)}${c.dim(formatRewrite(rule))}`);
+    }
+    console.log(
+      `${' '.repeat(20)}${c.dim('/county/{fips} → /us/county/{fips}  (five-digit FIPS)')}`
+    );
   }
-  console.log(
-    `${' '.repeat(20)}${c.dim('/county/{fips} → /us/county/{fips}  (five-digit FIPS)')}`
-  );
 }

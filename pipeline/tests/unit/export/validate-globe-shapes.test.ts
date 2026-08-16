@@ -10,7 +10,7 @@ import {
   validateGlobeCdnStatesDocument,
   validateGlobeCdnStateShardDocument,
   MAPLIBRE_RING_VERTEX_BUDGET,
-} from '../../../host/export/validate-globe-shapes.js';
+} from '../../../src/export/validate-globe-shapes.js';
 
 const closedRing = [
   [-97.0, 30.0],

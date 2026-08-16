@@ -8,3 +8,4 @@ host/**/*.js
 host/**/*.d.ts
 host/**/*.d.ts.map
 .yarn/install-state.gz
+.env*.local

@@ -3,7 +3,7 @@ import {
   formatHighlightedJson,
   highlightJson,
   rawJsonHref,
-} from '../../../host/export/view/shape-json-panel.js';
+} from '../../../src/export/view/shape-json-panel.js';
 
 describe('shape json panel', () => {
   it('builds raw json href with .json suffix', () => {

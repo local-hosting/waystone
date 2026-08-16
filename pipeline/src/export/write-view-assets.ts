@@ -1010,6 +1010,7 @@ export function resolveMaptilerKey(): string {
 
 function resolveGeokitThemeCss(): string {
   const candidates = [
+    path.join(GEO_PIPELINE_ROOT, '../../../packages/geokit/src/ui/theme.css'),
     path.join(GEO_PIPELINE_ROOT, '../geokit/src/ui/theme.css'),
     path.join(GEO_PIPELINE_ROOT, 'node_modules/@doppler-group/geokit/src/ui/theme.css'),
   ];
@@ -1025,7 +1026,7 @@ function bundleShapeViewer(outFile: string): void {
   const entry = path.join(moduleDir, 'view/shape-viewer.entry.ts');
   const polygonEntry = path.resolve(
     GEO_PIPELINE_ROOT,
-    '../geokit/src/ui/components/elements/polygon.ts'
+    '../../../packages/geokit/src/ui/components/elements/polygon.ts'
   );
 
   esbuild.buildSync({

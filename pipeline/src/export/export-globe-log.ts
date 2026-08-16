@@ -4,6 +4,7 @@
 
 import { c } from '../pipeline/terminal-color.js';
 import type { ExportH3CrosswalkResult } from './export-h3-crosswalk.js';
+import type { GlobeCdnCountry } from '../../../host/types/globe-cdn.js';
 import type { StatePlaceCatalog } from './export-census-places.js';
 import type { ExportStateBoundariesResult } from './export-state-boundaries.js';
 
@@ -35,7 +36,8 @@ export function logZipExport(zipCount: number): void {
 
 export function logCityExport(
   totalPlaces: number,
-  stateCatalogs: readonly StatePlaceCatalog[]
+  stateCatalogs: readonly StatePlaceCatalog[],
+  country: GlobeCdnCountry = 'us'
 ): void {
   const stateCount = stateCatalogs.length;
   const counts = stateCatalogs.map((s) => s.featureCount).filter((n) => n > 0);
@@ -43,12 +45,17 @@ export function logCityExport(
   const max = counts.length ? Math.max(...counts) : 0;
   const avg = stateCount > 0 ? Math.round(totalPlaces / stateCount) : 0;
 
+  const regionLabel = country === 'ca' ? 'province' : 'state';
   line(
     'city',
-    `${totalPlaces.toLocaleString()} places · ${stateCount} state catalogs`
+    `${totalPlaces.toLocaleString()} places · ${stateCount} ${regionLabel} catalogs`
   );
-  cont(`per state ${min.toLocaleString()}–${max.toLocaleString()} places (avg ${avg.toLocaleString()})`);
-  cont('shards /us/place/{state}/{slug} + cities-index.json catalogs');
+  cont(`per ${regionLabel} ${min.toLocaleString()}–${max.toLocaleString()} places (avg ${avg.toLocaleString()})`);
+  cont(
+    country === 'ca'
+      ? 'shards /ca/place/{province}/{slug} + /ca/city/index.json'
+      : 'shards /us/place/{state}/{slug} + cities-index.json catalogs'
+  );
 }
 
 export function logH3CrosswalkExport(h3: ExportH3CrosswalkResult): void {

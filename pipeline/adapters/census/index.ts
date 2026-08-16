@@ -7,17 +7,17 @@ import * as path from 'path';
 import {
   consolidateLegacyZipDemographics,
   countCensusZipRows,
-} from '../../host/census/load-zip-demographics.js';
+} from '../../src/census/load-zip-demographics.js';
 import {
   censusAdapterPaths,
 } from './paths.js';
 import { ingestTigerGeo } from './tiger/ingest-geo.js';
 import { downloadTigerPlaces, downloadTigerTract, downloadTigerZcta } from './tiger/download.js';
-import { formatBytes, stepLog } from '../../host/pipeline/log.js';
-import { passthroughFlags } from '../../host/ingest/passthrough.js';
-import { IngestSourceAdapter } from '../../host/ingest/ingest-adapter.js';
-import type { IngestContext } from '../../host/types/ingest-adapter.js';
-import type { AdapterPhaseContext } from '../../host/types/adapter-lifecycle.js';
+import { formatBytes, stepLog } from '../../src/pipeline/log.js';
+import { passthroughFlags } from '../../src/ingest/passthrough.js';
+import { IngestSourceAdapter } from '../../src/ingest/ingest-adapter.js';
+import type { IngestContext } from '../../src/types/ingest-adapter.js';
+import type { AdapterPhaseContext } from '../../src/types/adapter-lifecycle.js';
 import { ingestZipDemographics } from './demographics/ingest-zip-demographics.js';
 import { ingestZipH3Index } from './zip-h3-index.js';
 import { cleanCensus } from './clean.js';

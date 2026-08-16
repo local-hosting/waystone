@@ -14,11 +14,18 @@ Globe CDN — Vercel host, URL paths, edge routing, and types.
 ## Commands
 
 ```bash
-yarn export          # pipeline → dist/ (local)
-yarn export:markets  # DMA markets only
-yarn deploy          # Vercel prod (pre-built dist/)
-yarn dev             # vercel dev
+yarn build              # compile shapes → dist/ (local, no DMA markets)
+yarn build:all          # dist/ including Nielsen DMA market shapes
+yarn publish            # build dist/ + Vercel production deploy
+yarn deploy             # Vercel only (dist/ must already exist)
+yarn dev                # local static host + viewer
+
+yarn ingest:canada:qc   # StatCan municipal boundaries (Quebec)
+yarn compile              # georef crosswalk + county shapes (pipeline step 7)
+yarn lockers:publish      # demographics → Trustbase platform lockers
 ```
+
+Legacy aliases: `yarn export` (= `yarn build`), `yarn geo` (= `yarn globe` CLI).
 
 Production: [mapto.link](https://mapto.link)
 

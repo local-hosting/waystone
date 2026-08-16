@@ -1,6 +1,6 @@
-import { IngestSourceAdapter } from '../../host/ingest/ingest-adapter.js';
-import type { IngestContext } from '../../host/types/ingest-adapter.js';
-import type { AdapterPhaseContext } from '../../host/types/adapter-lifecycle.js';
+import { IngestSourceAdapter } from '../../src/ingest/ingest-adapter.js';
+import type { IngestContext } from '../../src/types/ingest-adapter.js';
+import type { AdapterPhaseContext } from '../../src/types/adapter-lifecycle.js';
 import { enrichmentAdapterPaths } from './paths.js';
 import { ingestEnrichment } from './ingest.js';
 import { cleanEnrichment } from './clean.js';

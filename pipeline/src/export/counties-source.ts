@@ -10,7 +10,8 @@ import { relFromRoot } from '../adapters/root.js';
 
 const LEGACY_GEOREF_BUILD = path.join(GEO_PIPELINE_ROOT, 'build/georef-conus');
 
-export function resolveGlobeCdnCountiesSrc(georefBuild = GEOREF_BUILD): string {
+
+export function tryResolveGlobeCdnCountiesSrc(georefBuild = GEOREF_BUILD): string | null {
   const candidates = [
     path.join(georefBuild, 'shapes/counties/all.json'),
     path.join(georefBuild, 'normalized/counties/all.json'),
@@ -23,7 +24,15 @@ export function resolveGlobeCdnCountiesSrc(georefBuild = GEOREF_BUILD): string {
     if (fs.existsSync(candidate)) return candidate;
   }
 
-  throw new Error(
-    `cdn export: missing county shapes — run: yarn build (writes ${relFromRoot(path.join(georefBuild, 'shapes/counties/all.json'))})`
-  );
+  return null;
+}
+
+export function resolveGlobeCdnCountiesSrc(georefBuild = GEOREF_BUILD): string {
+  const resolved = tryResolveGlobeCdnCountiesSrc(georefBuild);
+  if (!resolved) {
+    throw new Error(
+      `dist build: missing US county shapes — run: yarn compile or yarn ingest:us:counties`
+    );
+  }
+  return resolved;
 }

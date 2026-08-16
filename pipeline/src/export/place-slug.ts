@@ -4,13 +4,18 @@
 
 import { slugify } from '@doppler-group/geokit';
 
+/** Strip accents so Montréal → montreal (not montral). */
+function normalizePlaceNameForSlug(name: string): string {
+  return name.normalize('NFD').replace(/\p{M}/gu, '');
+}
+
 export type PlaceSlugInput = {
   name: string;
   placefp: string;
 };
 
 export function placeSlugBase(name: string, placefp: string): string {
-  const base = slugify(name);
+  const base = slugify(normalizePlaceNameForSlug(name));
   return base.length > 0 ? base : `place-${placefp.padStart(5, '0')}`;
 }
 

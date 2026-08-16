@@ -18,4 +18,4 @@ export * from '../census/county-state.js';
 
 export * from './types/doppler-map-v1.js';
 export * from './doppler-map-helpers.js';
-export * from './maps-platform.js';
+// maps-platform imports @trustbase/sdk — import from ./maps-platform.js in publish paths only

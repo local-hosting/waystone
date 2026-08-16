@@ -90,7 +90,9 @@ async function loadRoutes(request: Request): Promise<GlobeCdnEdgeRoutes> {
 
   try {
     const routesUrl = new URL('/_edge/routes.json', request.url);
-    const response = await fetch(routesUrl);
+    const response = await fetch(routesUrl, {
+      headers: { [INTERNAL_FETCH_HEADER]: '1' },
+    });
     if (response.ok) {
       globalThis.__globeCdnEdgeRoutes = (await response.json()) as GlobeCdnEdgeRoutes;
       return globalThis.__globeCdnEdgeRoutes;
@@ -153,8 +155,9 @@ function injectShapePage(html: string, shapePath: string): string {
 
 async function fetchShapeHtml(request: Request, shapePath: string): Promise<Response> {
   const viewUrl = new URL(GLOBE_CDN_VIEW_SHAPE_PATH, request.url);
-  viewUrl.searchParams.set('src', shapePath);
-  const htmlResponse = await fetch(viewUrl.toString());
+  const htmlResponse = await fetch(viewUrl.toString(), {
+    headers: { [INTERNAL_FETCH_HEADER]: '1' },
+  });
   if (!htmlResponse.ok) {
     return new Response(htmlResponse.body, {
       status: htmlResponse.status,
@@ -177,7 +180,7 @@ export const config = {
     '/_view/shape.html',
     '/__maptiler-api/:path*',
     '/__maptiler-cdn/:path*',
-    '/((?!_next/static|_next/image|favicon.ico|/_view/).*)',
+    '/((?!_next/static|_next/image|favicon.ico|/_view/|/_edge/).*)',
   ],
 };
 
@@ -210,7 +213,7 @@ export default async function middleware(request: Request) {
   ) {
     const src = url.searchParams.get('src')?.trim();
     if (!src) {
-      return Response.redirect(new URL('/us', request.url), 302);
+      return Response.redirect(new URL('/', request.url), 302);
     }
     const htmlResponse = await fetch(new URL(GLOBE_CDN_VIEW_SHAPE_PATH, request.url).toString(), {
       headers: { [INTERNAL_FETCH_HEADER]: '1' },

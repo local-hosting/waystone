@@ -18,13 +18,13 @@ optional_build() {
 
 adapter_clean() {
   section_box "Clean" "adapter workspaces"
-  yarn geo adapter clean all "$@"
+  yarn globe adapter clean all "$@"
 }
 
 full_build() {
   section_box "Clean" "compile output"
   rm -rf build
-  yarn geo adapter clean census --compile --deliver
+  yarn globe adapter clean census --compile --deliver
   section_success "cleaned build/ (platform stacks) and adapters/census/{build,deliver/dist}/"
 }
 

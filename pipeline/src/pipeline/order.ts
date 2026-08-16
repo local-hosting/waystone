@@ -153,3 +153,6 @@ export function stepFolder(stepId: string): string | undefined {
 export const COMPILE_STEP_ORDER: CompileStepId[] = NUMBERED_COMPILE_STEPS.map((s) => s.id);
 
 export const DELIVER_STEP_ORDER: DeliverStepId[] = NUMBERED_DELIVER_STEPS.map((s) => s.id);
+
+export const PIPELINE_MAX_STEP = PIPELINE_STEPS.length;
+export const PIPELINE_MIN_STEP = 1;

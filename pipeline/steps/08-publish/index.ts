@@ -8,4 +8,4 @@ export {
   type PublishPlatformLockersOptions,
   type PublishPlatformLockersResult,
   type PublishLockerSummary,
-} from '../../host/publish/index.js';
+} from '../../src/publish/index.js';

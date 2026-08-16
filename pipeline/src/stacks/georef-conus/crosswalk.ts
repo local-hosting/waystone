@@ -4,7 +4,6 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { loadH3ZipIndex } from '@doppler-group/geokit';
 import {
   GEOREF_BUILD,
   GEOREF_COUNTIES_DIR,
@@ -67,8 +66,6 @@ export function buildGeorefCrosswalks(): void {
   ensureDir(crosswalksDir);
 
   const h3R5ToZips = readJson<H3ToZips>(ZIP_H3_INDEX);
-  loadH3ZipIndex(h3R5ToZips);
-
   writeJson(path.join(crosswalksDir, 'h3-r5-to-zips.json'), h3R5ToZips);
   const zipToH3R5 = invertH3ToZips(h3R5ToZips);
   writeJson(path.join(crosswalksDir, 'zip-to-h3-r5.json'), zipToH3R5);

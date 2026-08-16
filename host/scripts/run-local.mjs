@@ -15,6 +15,24 @@ const hasListen = userArgs.some((arg, index) => {
 const defaultPort = process.env.CDN_DEV_PORT?.trim() || process.env.PORT?.trim() || '3333';
 const args = hasListen ? ['dev', ...userArgs] : ['dev', '--listen', defaultPort, ...userArgs];
 
+const scope = process.env.VERCEL_SCOPE?.trim();
+const hasScopeFlag = args.some(
+  (arg, index) =>
+    arg === '--scope' ||
+    arg === '-S' ||
+    arg.startsWith('--scope=') ||
+    (index > 0 && (args[index - 1] === '--scope' || args[index - 1] === '-S'))
+);
+if (scope && !hasScopeFlag) {
+  args.push('--scope', scope);
+}
+
+const skipConfirm = process.env.VERCEL_DEV_CONFIRM?.trim() !== '0';
+const hasYesFlag = args.includes('--yes');
+if (skipConfirm && !hasYesFlag) {
+  args.push('--yes');
+}
+
 const child = spawn('vercel', args, {
   cwd: root,
   stdio: 'inherit',

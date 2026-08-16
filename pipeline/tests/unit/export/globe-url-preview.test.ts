@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildGlobeCdnUrlPreview } from '../../../host/export/globe-url-preview.js';
+import { buildGlobeCdnUrlPreview } from '../../../src/export/globe-url-preview.js';
 import type { GlobeCdnManifestV2 } from '../../../../host/types/globe-cdn.js';
 
 function sampleManifest(): GlobeCdnManifestV2 {
@@ -44,3 +44,23 @@ describe('globe cdn url preview', () => {
     expect(preview.shortcuts.length).toBeGreaterThan(0);
   });
 });
+
+
+  it('lists canada catalogs when US is excluded', () => {
+    const preview = buildGlobeCdnUrlPreview({
+      manifest: {
+        ...sampleManifest(),
+        browseIndex: '/ca',
+        defaultCountry: 'ca',
+        assets: [],
+        assetCount: 0,
+        totalBytes: 0,
+      },
+      scope: { includeUs: false, includeCanada: true, canadaProvinceCodes: ['qc'] },
+    });
+
+    expect(preview.groups.find((group) => group.id === 'county-catalog')).toBeUndefined();
+    expect(preview.groups.find((group) => group.id === 'country')?.urls).toContain('/ca');
+    expect(preview.groups.find((group) => group.id === 'city-catalog')?.urls).toContain('/ca/city/index.json');
+    expect(preview.shortcuts).toEqual([]);
+  });

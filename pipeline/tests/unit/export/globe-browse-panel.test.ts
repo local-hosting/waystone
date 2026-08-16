@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   collectBrowseLinks,
   parentBrowsePath,
-} from '../../../host/export/view/globe-browse-panel.js';
+} from '../../../src/export/view/globe-browse-panel.js';
 
 describe('globe-browse-panel cell crosswalk', () => {
   it('lists resolution tiers from /cell/index.json', () => {

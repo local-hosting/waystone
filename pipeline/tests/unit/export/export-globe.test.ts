@@ -2,8 +2,8 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { describe, expect, it } from 'vitest';
-import { exportGlobeCdn } from '../../../host/export/export-globe.js';
-import { resolveMaptilerKey } from '../../../host/export/write-view-assets.js';
+import { exportGlobeCdn } from '../../../src/export/export-globe.js';
+import { resolveMaptilerKey } from '../../../src/export/write-view-assets.js';
 import {
   globeCountiesBulkUrl,
   globeStateShapeUrl,

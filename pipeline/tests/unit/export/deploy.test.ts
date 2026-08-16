@@ -9,7 +9,7 @@ describe('globe cdn deploy', () => {
     const { spawnSync } = await import('node:child_process');
     vi.mocked(spawnSync).mockReturnValue({ status: 0 } as ReturnType<typeof spawnSync>);
 
-    const { deployGlobeCdn } = await import('../../../host/export/deploy.js');
+    const { deployGlobeCdn } = await import('../../../src/export/deploy.js');
     deployGlobeCdn();
 
     expect(spawnSync).toHaveBeenCalledWith(
@@ -23,7 +23,7 @@ describe('globe cdn deploy', () => {
     const { spawnSync } = await import('node:child_process');
     vi.mocked(spawnSync).mockReturnValue({ status: 1 } as ReturnType<typeof spawnSync>);
 
-    const { deployGlobeCdn } = await import('../../../host/export/deploy.js');
+    const { deployGlobeCdn } = await import('../../../src/export/deploy.js');
     expect(() => deployGlobeCdn()).toThrow(/vercel exited with code 1/);
   });
 });

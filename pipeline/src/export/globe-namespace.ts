@@ -40,6 +40,7 @@ import {
 import { readDmaRegionMap } from '../georef/dma-region.js';
 import { buildStateIndexesFromCounties } from './states-index.js';
 import type { StatePlaceCatalog } from './export-census-places.js';
+import { provinceNameFromCode } from '../../adapters/canada/provinces.js';
 
 export const GLOBE_CDN_NAMESPACE = CDN_NAMESPACE;
 
@@ -282,39 +283,98 @@ export function writeGlobeNamespaceIndexes(options: {
 }
 
 
+export function writeCanadaNamespaceIndexes(options: {
+  destRoot: string;
+  provinceCatalogs: StatePlaceCatalog[];
+}): void {
+  const { destRoot, provinceCatalogs } = options;
+  const country = 'ca' as const;
+  const totalCount = provinceCatalogs.reduce((sum, catalog) => sum + catalog.featureCount, 0);
+
+  const countryIndex: GlobeCdnIndex = {
+    version: 1,
+    title: 'Canada',
+    url: globeCountryUrl(country),
+    children: [
+      {
+        id: 'city',
+        label: 'Census subdivisions',
+        url: globeCountryUrl(country, 'city'),
+        index: globeAdminCitiesIndexUrl(country),
+        description: 'Municipal boundaries at /ca/place/{province}/{slug}',
+      },
+    ],
+  };
+  writeJson(path.join(destRoot, globeCountryRelPath(country, 'index.json')), countryIndex);
+
+  writeJson(path.join(destRoot, globeCountryRelPath(country, 'city', 'index.json')), {
+    version: 1,
+    label: 'Census subdivisions',
+    count: totalCount,
+    states: provinceCatalogs.map((catalog) => ({
+      code: catalog.state,
+      name: provinceNameFromCode(catalog.state),
+      url: globeAdminStateIndexUrl(catalog.state, country),
+      index: globeStateCitiesCatalogUrl(catalog.state, country),
+      placeCount: catalog.featureCount,
+    })),
+  });
+}
+
+
 export function buildGlobeRootManifest(
   assets: GlobeCdnAssetEntry[],
   builtAt: string,
   providers: GlobeCdnManifestV2['providers'] = [],
-  options: { includeVenues?: boolean; includeMarkets?: boolean } = {}
+  options: {
+    includeVenues?: boolean;
+    includeMarkets?: boolean;
+    includeUs?: boolean;
+    includeCanada?: boolean;
+  } = {}
 ): GlobeCdnManifestV2 {
-  const country = GLOBE_DEFAULT_COUNTRY;
-  const includeMarkets = options.includeMarkets ?? false;
+  const includeUs = options.includeUs ?? true;
+  const includeCanada = options.includeCanada ?? false;
+  const includeMarkets = (options.includeMarkets ?? false) && includeUs;
   const manifestProviders =
     providers.length > 0
       ? providers
       : includeMarkets
         ? [NIELSEN_DMA_PROVIDER]
         : [];
-  const children: GlobeCdnNavNode[] = [
-    {
-      id: country,
+  const children: GlobeCdnNavNode[] = [];
+
+  if (includeUs) {
+    children.push({
+      id: 'us',
       label: 'United States',
-      url: globeCountryUrl(country),
-      index: globeCountryUrl(country),
+      url: globeCountryUrl('us'),
+      index: globeCountryUrl('us'),
       description: includeMarkets
         ? 'County, state, ZIP shapes, H3 crosswalk, and DMA regions'
         : 'County, state, ZIP shapes, and H3 crosswalk',
-    },
-  ];
+    });
+  }
+
+  if (includeCanada) {
+    children.push({
+      id: 'ca',
+      label: 'Canada',
+      url: globeCountryUrl('ca'),
+      index: globeCountryUrl('ca'),
+      description: 'Census subdivisions at /ca/place/{province}/{slug}',
+    });
+  }
+
+  const defaultCountry = !includeUs && includeCanada ? 'ca' : GLOBE_DEFAULT_COUNTRY;
 
   return {
     version: 2,
     packageId: 'globe',
     builtAt,
     namespace: CDN_NAMESPACE,
-    browseIndex: globeCountryUrl(country),
-    defaultCountry: country,
+    browseIndex: globeCountryUrl(defaultCountry),
+    defaultCountry,
     providers: manifestProviders,
     children,
     assetCount: assets.length,

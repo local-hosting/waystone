@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * geo — platform geo ETL CLI (Doppler).
+ * globe — globe-static pipeline CLI (Doppler).
  */
 
 import { runCli } from './cli/program.js';

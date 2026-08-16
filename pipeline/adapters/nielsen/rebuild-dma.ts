@@ -4,12 +4,12 @@
  */
 
 import * as fs from 'fs';
-import { buildDmaShapesFromCounties } from '../../host/georef/dma-shapes.js';
-import { readJson } from '../../host/fs/io.js';
+import { buildDmaShapesFromCounties } from '../../src/georef/dma-shapes.js';
+import { readJson } from '../../src/fs/io.js';
 import { relFromRoot } from '../../src/adapters/root.js';
 import { censusAdapterPaths } from '../census/paths.js';
 import { nielsenAdapterPaths } from './paths.js';
-import type { CountyFeature } from '../../host/types/county-feature.js';
+import type { CountyFeature } from '../../src/types/county-feature.js';
 
 export function rebuildNielsenDmaFromCounties(options: {
   countiesPath?: string;

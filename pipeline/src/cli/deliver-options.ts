@@ -1,5 +1,5 @@
 import type { Command } from 'commander';
-import { DOPPLER_VORTEX_CODES } from '../lockers/index.js';
+import { DOPPLER_VORTEX_CODES } from '../lockers/constants.js';
 import type { PublishContext } from '../pipeline/deliver-types.js';
 
 export interface DeliverCliOptions {

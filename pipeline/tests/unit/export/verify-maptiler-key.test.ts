@@ -3,8 +3,8 @@ import {
   GLOBE_CDN_MAPTILER_ALLOWLIST,
   verifyMaptilerAllowlist,
   verifyMaptilerKey,
-} from '../../../host/export/verify-maptiler-key.js';
-import { resolveMaptilerKey } from '../../../host/export/write-view-assets.js';
+} from '../../../src/export/verify-maptiler-key.js';
+import { resolveMaptilerKey } from '../../../src/export/write-view-assets.js';
 
 describe('verifyMaptilerKey', () => {
   afterEach(() => {
