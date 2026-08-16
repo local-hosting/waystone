@@ -1,5 +1,5 @@
 import { isGeoCdnConfiguredFromEnv, resolveGeoCdnBaseUrlFromEnv } from './globe-cdn-env.js';
-import type { GlobeRuntimeEnv } from './fetch-options.js';
+import type { GlobeRuntimeEnv } from './globe-cdn-env.js';
 import { readRuntimeEnv } from './globe-cdn-env.js';
 
 /**

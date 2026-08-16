@@ -3,6 +3,8 @@
 export type GlobeRuntimeEnv = Record<string, string | undefined>;
 
 const URL_KEYS = [
+  'GEOKIT_GEO_CDN_URL',
+  'GEOKIT_GLOBE_CDN_URL',
   'FW_GLOBE_CDN_URL',
   'GLOBE_CDN_URL',
   'VITE_FW_GLOBE_CDN_URL',
@@ -11,8 +13,17 @@ const URL_KEYS = [
   'VITE_GLOBE_STATIC_URL',
 ] as const;
 
-const JWT_KEYS = ['FW_GLOBE_CDN_JWT', 'GLOBE_CDN_JWT', 'VITE_GLOBE_CDN_JWT'] as const;
-const JWT_SECRET_KEYS = ['GLOBE_CDN_JWT_SECRET', 'FW_GLOBE_CDN_JWT_SECRET'] as const;
+const JWT_KEYS = [
+  'GEOKIT_GEO_CDN_JWT',
+  'FW_GLOBE_CDN_JWT',
+  'GLOBE_CDN_JWT',
+  'VITE_GLOBE_CDN_JWT',
+] as const;
+const JWT_SECRET_KEYS = [
+  'GLOBE_CDN_JWT_SECRET',
+  'FW_GLOBE_CDN_JWT_SECRET',
+  'GEOKIT_GEO_CDN_JWT_SECRET',
+] as const;
 const TOKEN_SUB_KEYS = ['CDN_TOKEN_SUB', 'FW_CDN_TOKEN_SUB'] as const;
 
 function readRuntimeEnv(): GlobeRuntimeEnv {
@@ -20,7 +31,6 @@ function readRuntimeEnv(): GlobeRuntimeEnv {
     return process.env as GlobeRuntimeEnv;
   }
   try {
-    // @ts-expect-error import.meta.env in Vite
     return (import.meta as { env?: GlobeRuntimeEnv }).env ?? {};
   } catch {
     return {};

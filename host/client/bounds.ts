@@ -1,9 +1,11 @@
-import type { Feature, Bounds } from '@doppler-group/geokit/types';
-import { getBounds } from '@doppler-group/geokit/bounds';
+import type { Bounds } from '../types/bounds.js';
+import { getBounds } from './bounds-geo.js';
 
-export function boundsFromFeature(feature: Feature | GeoJSON.Feature): Bounds | null {
+export type { Bounds };
+
+export function boundsFromFeature(feature: GeoJSON.Feature): Bounds | null {
   if (!feature?.geometry) return null;
-  return getBounds([feature as Feature]);
+  return getBounds(feature);
 }
 
 export function boundsFromFeatures(features: GeoJSON.Feature[]): Bounds | null {

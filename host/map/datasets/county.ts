@@ -28,6 +28,7 @@ import {
   mapDatasetZoom,
   resolveDatasetBeforeLayerId,
   type OutlineLayerConfig,
+  type CellLayerLoaderForViewport,
   type OutlineLayerOps,
 } from '@doppler-group/geokit/ui/layer-dataset-shared';
 
@@ -38,10 +39,10 @@ export const COUNTY_DATASET_IDS = {
   lineLayerId: 'gk-dataset-county-line',
 } as const;
 
-const countyOutlineOps: OutlineLayerOps = {
+const countyOutlineOps = {
   ...adminOutlinePreset('county'),
   refresh: (map, features, config) => refreshAdminOutlineForPreset(map, features, config),
-};
+} as OutlineLayerOps;
 
 function countyConfig(options: LayerDatasetOptions): OutlineLayerConfig {
   return buildOutlineLayerConfig(COUNTY_DATASET_IDS, options, {
@@ -60,7 +61,7 @@ export async function mountCountyDataset(
 
   if (mode === 'slugs' && slugs?.length) {
     let config = countyConfig(options);
-    config = await applyAdminOutlineFill(config, options, 'dma', ctx);
+    config = await applyAdminOutlineFill(config as Parameters<typeof applyAdminOutlineFill>[0], options, 'dma', ctx);
     const baseUrl = resolveGlobeCdnBaseUrl(datasetFetchBaseUrl(options));
     return mountLoadedOutlineDataset(
       ctx,
@@ -84,7 +85,7 @@ export async function mountCountyDataset(
   }
 
   let config = countyConfig(options);
-  config = await applyAdminOutlineFill(config, options, 'dma', ctx);
+  config = await applyAdminOutlineFill(config as Parameters<typeof applyAdminOutlineFill>[0], options, 'dma', ctx);
   const baseUrl = resolveGlobeCdnBaseUrl(datasetFetchBaseUrl(options));
   const beforeLayerId = resolveDatasetBeforeLayerId(map, options);
   const cellLoader = createCellLayerLoader({ baseUrl, getRequestInit });
@@ -121,7 +122,7 @@ export async function mountCountyDataset(
 
     const result = await loadCellLayerForViewport({
       map,
-      cellLoader,
+      cellLoader: cellLoader as CellLayerLoaderForViewport,
       layer: 'county',
       target: features,
       loadedCellIds,

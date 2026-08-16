@@ -2,7 +2,6 @@ import type { GeoJsonLoader, GeoJsonLoadRequest } from '@doppler-group/geokit/ge
 import { featuresMapToCollection } from '@doppler-group/geokit/geojson-loader';
 import {
   createCellLayerLoader,
-  pickLayersFromBundle,
   type CellLayerId,
 } from '../../client/cell-layers.js';
 import type { GlobeCdnFetchOptions } from '../../client/fetch-options.js';

@@ -20,6 +20,20 @@ export {
   type GlobeCdnFetchOptions,
 } from './fetch';
 export { boundsFromFeature, boundsFromFeatures } from './bounds';
+
+export {
+  h3CellIdsForViewportLoad,
+  loadFeatureCollectionShardsForH3Cells,
+  normalizeLoadedCellId,
+  type ViewportH3LoadOptions,
+} from './geojson-merge.js';
+export {
+  fetchGlobeCdnDmaColorCatalog,
+  type DmaColorCatalogRequest,
+} from './dma-color-catalog.js';
+export { ensureGlobeCdnJwt, isGlobeCdnAuthConfigured } from './geo-cdn-auth.js';
+export { geoCdnStartupNote, resolveGlobeCdnFetchOptions } from './cdn-resolve.js';
+
 export {
   clearCountyViewportCache,
   countyFeaturesToCollection,
@@ -54,13 +68,6 @@ export {
   COUNTY_H3_MAX_CELLS,
   type CountyH3ClusterLoaderOptions,
 } from './county-h3-clusters';
-export {
-  h3CellIdsForViewportLoad,
-  loadFeatureCollectionShardsForH3Cells,
-  bindIncrementalViewportSync,
-  normalizeLoadedCellId,
-  type ViewportH3LoadOptions,
-} from './viewport-shard-loader';
 export {
   fetchCountyShapeFeature,
   fetchCountyShapesForFips,

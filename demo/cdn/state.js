@@ -7,7 +7,7 @@ import {
   addStateBoundaries,
   applyStateLinePaint,
   refreshStateBoundaries,
-} from '../../host/geokit/admin-outline-preset.js';
+} from '../../host/map/admin-outline-preset.js';
 import {
   appendLog,
   fitBounds,

@@ -2,7 +2,7 @@
  * Resolve H3 cell ids to sparse CDN catalog keys (r1 compact ids vary from 4–5 hex chars).
  */
 
-import { compactH3CellId, expandH3CellId } from '@doppler-group/geokit/h3';
+import { compactH3CellId, expandH3CellId } from '../h3-cell-id.js';
 import { getResolution } from 'h3-js';
 
 function resolutionOf(cellId: string): number | null {

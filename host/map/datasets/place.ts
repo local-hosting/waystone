@@ -82,7 +82,12 @@ export async function mountPlaceDataset(ctx: LayerDatasetContext): Promise<Layer
     return null;
   }
   let config = placeConfig(ctx.options);
-  config = await applyAdminOutlineFill(config, ctx.options, 'dma', ctx);
+  config = await applyAdminOutlineFill(
+    config as Parameters<typeof applyAdminOutlineFill>[0],
+    ctx.options,
+    'dma',
+    ctx
+  );
   const mode = ctx.options.mode ?? 'viewport';
   return mountLoadedOutlineDataset(ctx, config, loadPlaceFeatures, placeOutlineOps, {
     hitLayerIds: (c) => (c.options.interactive ? [config.fillLayerId] : undefined),

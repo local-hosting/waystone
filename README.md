@@ -4,7 +4,7 @@ Globe CDN — Vercel host, URL paths, edge routing, and types.
 
 | Path | Role |
 | --- | --- |
-| `host/` | `@doppler-group/globe-static` exports — paths, edge, types, client |
+| `host/` | `@doppler-group/globe-static` exports — paths, edge, types, client, map |
 | `pipeline/` | `@doppler-group/geo` — local ETL only (`yarn export` → `dist/`) |
 | `dist/` | Static export served by Vercel |
 | `middleware.ts` | Edge routing (imports `./host/edge`) |

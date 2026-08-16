@@ -1,4 +1,4 @@
-import type { Bounds } from '@doppler-group/geokit/types';
+import type { Bounds } from '../types/bounds.js';
 import { boundsFromFeature } from './bounds';
 import { fetchCountyShapeFeature } from './county';
 import { fetchStatePlaceFeature } from './place';

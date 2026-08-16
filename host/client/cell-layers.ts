@@ -17,14 +17,14 @@ import {
 } from './fetch';
 import { resolveGlobeCdnUrl } from '../paths.js';
 import { resolvePublishedCellLayerId } from './cell-catalog-alias';
-import type { CellLayerViewport, ViewportBounds } from '@doppler-group/geokit/h3';
-import { prioritizeH3CellsForViewport, prioritizeH3CellsNearCenter } from '@doppler-group/geokit/h3';
+import type { CellLayerViewport, ViewportBounds } from '../types/viewport.js';
+import { prioritizeH3CellsForViewport, prioritizeH3CellsNearCenter } from './h3-viewport.js';
 import {
   h3CellIdsForViewportLoad,
   loadFeatureCollectionShardsForH3Cells,
-} from '@doppler-group/geokit/geojson-loader';
+} from './geojson-merge.js';
 import { countyH3ResolutionForZoom, COUNTY_H3_MAX_CELLS } from './county-h3-clusters';
-import { compactH3CellId, expandH3CellId } from '@doppler-group/geokit/h3';
+import { compactH3CellId, expandH3CellId } from '../h3-cell-id.js';
 import { cellToBoundary, getResolution } from 'h3-js';
 
 export type { CellLayerBundleV1, CellLayerId };

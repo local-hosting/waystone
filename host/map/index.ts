@@ -19,13 +19,47 @@ export function registerGlobeCdnLayerDatasets(): void {
   registerLayerDatasetMount('zip', mountZipDataset);
 }
 
+export {
+  configureGlobeCdnMap,
+  getGlobeCdnMapPaintConfig,
+  resetGlobeCdnMapPaintConfig,
+  type AdminColorMode,
+  type AdminFillPaint,
+  type DmaColorOptions,
+  type DmaMarketColorInput,
+  type GlobeCdnMapPaintConfig,
+} from './config.js';
+
 export { mountCountyDataset } from './datasets/county.js';
 export { mountDmaDataset } from './datasets/dma.js';
 export { mountPlaceDataset } from './datasets/place.js';
 export { mountStateDataset } from './datasets/state.js';
 export { mountZipDataset } from './datasets/zip.js';
-export { fetchGlobeCdnDmaColorCatalog } from './dma-color-catalog.js';
-export { ensureGlobeCdnJwt, isGlobeCdnAuthConfigured } from './geo-cdn-auth.js';
-export { geoCdnStartupNote, resolveGlobeCdnFetchOptions } from './cdn-env.js';
 
 export { createGlobeCdnCellLayerLoader, type CreateGlobeCdnCellLayerLoaderOptions } from './loaders/cell-layer.js';
+
+export {
+  addCountyBoundaries,
+  addStateBoundaries,
+  addAdminOutlineForPreset,
+  adminOutlinePreset,
+  adminOutlinePresetConfig,
+  applyCountyLinePaint,
+  applyPlaceLinePaint,
+  applyStateLinePaint,
+  ensurePlaceBoundaries,
+  refreshAdminOutlineForPreset,
+  refreshCountyBoundaries,
+  refreshPlaceBoundaries,
+  refreshStateBoundaries,
+  removeCountyBoundaries,
+  removePlaceBoundaries,
+  removeStateBoundaries,
+  setPlaceLineOpacity,
+  type AdminOutlineBoundaryConfig,
+  type AdminOutlineLayerConfig,
+  type AdminOutlinePresetKind,
+  type CountyBoundaryConfig,
+  type PlaceBoundaryConfig,
+  type StateBoundaryConfig,
+} from './admin-outline-preset.js';

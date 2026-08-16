@@ -11,8 +11,17 @@ import {
   type GlobeRuntimeEnv,
 } from '../client/globe-cdn-env.js';
 
-const JWT_KEYS = ['FW_GLOBE_CDN_JWT', 'GLOBE_CDN_JWT', 'VITE_GLOBE_CDN_JWT'] as const;
-const JWT_SECRET_KEYS = ['GLOBE_CDN_JWT_SECRET', 'FW_GLOBE_CDN_JWT_SECRET'] as const;
+const JWT_KEYS = [
+  'GEOKIT_GEO_CDN_JWT',
+  'FW_GLOBE_CDN_JWT',
+  'GLOBE_CDN_JWT',
+  'VITE_GLOBE_CDN_JWT',
+] as const;
+const JWT_SECRET_KEYS = [
+  'GLOBE_CDN_JWT_SECRET',
+  'FW_GLOBE_CDN_JWT_SECRET',
+  'GEOKIT_GEO_CDN_JWT_SECRET',
+] as const;
 
 const TOKEN_TTL_MS = 12 * 60 * 1000;
 

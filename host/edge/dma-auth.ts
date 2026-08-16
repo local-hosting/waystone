@@ -62,7 +62,7 @@ export function extractBearerToken(
 export async function verifyGlobeCdnIdentityJwt(
   token: string,
   secret: string,
-  options?: { pathname?: string }
+  _options?: { pathname?: string }
 ): Promise<{ ok: boolean; reason?: string }> {
   const raw = token.trim().replace(/^Bearer\s+/i, '');
   if (!raw) return { ok: false, reason: 'empty token' };

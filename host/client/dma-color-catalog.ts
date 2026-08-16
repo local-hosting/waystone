@@ -1,12 +1,14 @@
-import {
-  dmaCatalogEntriesFromRegionIndex,
-  dmaRegionIndexUrl,
-  fetchDmaMarketCatalog,
-  fetchGlobeCdnJson,
-} from '../client/index.js';
+import { dmaRegionIndexUrl } from '../paths.js';
 import type { DmaRegionClusterIndex } from '../types/dma.js';
-import type { DmaColorCatalogRequest } from '@doppler-group/geokit/geojson-loader';
-import type { DmaMarketColorInput } from '../utils/dma-colors.js';
+import type { DmaMarketColorInput } from '../map/config.js';
+import { fetchDmaMarketCatalog } from './dma-catalog.js';
+import { dmaCatalogEntriesFromRegionIndex } from './dma-regions.js';
+import { fetchGlobeCdnJson } from './fetch.js';
+import type { GlobeCdnFetchOptions } from './fetch-options.js';
+
+export type DmaColorCatalogRequest = GlobeCdnFetchOptions & {
+  cdnBase?: string;
+};
 
 export async function fetchGlobeCdnDmaColorCatalog(
   options: DmaColorCatalogRequest

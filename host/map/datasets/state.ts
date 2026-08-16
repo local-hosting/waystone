@@ -36,7 +36,12 @@ function stateConfig(options: LayerDatasetOptions): OutlineLayerConfig {
 
 export async function mountStateDataset(ctx: LayerDatasetContext): Promise<LayerDatasetHandle | null> {
   let config = stateConfig(ctx.options);
-  config = await applyAdminOutlineFill(config, ctx.options, 'region', ctx);
+  config = await applyAdminOutlineFill(
+    config as Parameters<typeof applyAdminOutlineFill>[0],
+    ctx.options,
+    'region',
+    ctx
+  );
   const baseUrl = resolveGlobeCdnBaseUrl(datasetFetchBaseUrl(ctx.options));
   const mode = ctx.options.mode ?? 'viewport';
   const slugs = ctx.options.slugs;
@@ -48,10 +53,12 @@ export async function mountStateDataset(ctx: LayerDatasetContext): Promise<Layer
         const feature = await fetchStateShapeFeature(slug, { baseUrl, init: getRequestInit?.() ?? undefined });
         if (feature) features.push(feature);
       }
-      return features.length ? { type: 'FeatureCollection', features } : null;
+      return features.length
+        ? ({ type: 'FeatureCollection', features } satisfies GeoJSON.FeatureCollection)
+        : null;
     }
     const states = await fetchStatesBulkGeoJson({ baseUrl, init: getRequestInit?.() ?? undefined });
-    return states?.features?.length ? states : null;
+    return states?.features?.length ? (states as GeoJSON.FeatureCollection) : null;
   };
 
   return mountLoadedOutlineDataset(ctx, config, load, stateOutlineOps, {

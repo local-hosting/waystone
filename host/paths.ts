@@ -381,6 +381,83 @@ export type GlobeCdnClient = {
   venueGeopointsBrandTypeUrl(brand: string, type: string): string;
 };
 
+
+
+/** Join a deployment origin with relative globe path helpers. */
+export function countiesBulkUrl(baseUrl: string): string {
+  return resolveGlobeCdnUrl(baseUrl, globeCountiesBulkUrl());
+}
+
+export function statesBulkUrl(baseUrl: string): string {
+  return resolveGlobeCdnUrl(baseUrl, globeStatesBulkUrl());
+}
+
+export function countyShapeUrl(baseUrl: string, fips: string): string {
+  return resolveGlobeCdnUrl(baseUrl, globeCountyShapeUrl(fips));
+}
+
+export function stateShapeUrl(baseUrl: string, state: string): string {
+  return resolveGlobeCdnUrl(baseUrl, globeStateShapeUrl(state));
+}
+
+export function zipShapeUrl(baseUrl: string, zip: string): string {
+  return resolveGlobeCdnUrl(baseUrl, globeZipShapeUrl(zip));
+}
+
+export function zipIndexUrl(baseUrl: string): string {
+  return resolveGlobeCdnUrl(baseUrl, cdnUrl('us', 'zip', 'index.json'));
+}
+
+export function stateCitiesBulkUrl(baseUrl: string, state: string): string {
+  return resolveGlobeCdnUrl(baseUrl, globeStateCitiesBulkUrl(state));
+}
+
+export function stateCitiesCatalogUrl(baseUrl: string, state: string): string {
+  return resolveGlobeCdnUrl(baseUrl, globeStateCitiesCatalogUrl(state));
+}
+
+export function placeShapeUrl(baseUrl: string, state: string, placeSlug: string): string {
+  return resolveGlobeCdnUrl(baseUrl, globePlaceShapeUrl(state, placeSlug));
+}
+
+export function dmaMarketShapeUrl(baseUrl: string, slug: string): string {
+  return resolveGlobeCdnUrl(baseUrl, globeDmaMarketShapeUrl(slug));
+}
+
+export function dmaMarketIndexUrl(baseUrl: string): string {
+  return resolveGlobeCdnUrl(baseUrl, cdnUrl(NIELSEN_DMA_PROVIDER.basePath, 'index.json'));
+}
+
+export function dmaMarketBundleUrl(baseUrl: string): string {
+  return resolveGlobeCdnUrl(baseUrl, cdnUrl(NIELSEN_DMA_PROVIDER.basePath, 'all.json'));
+}
+
+export function dmaRegionIndexUrl(baseUrl: string): string {
+  return resolveGlobeCdnUrl(baseUrl, globeDmaRegionIndexUrl());
+}
+
+export function dmaRegionShardUrl(baseUrl: string, regionId: string): string {
+  return resolveGlobeCdnUrl(baseUrl, globeDmaRegionShardUrl(regionId));
+}
+
+export function stateCountiesShardUrl(baseUrl: string, state: string): string {
+  return resolveGlobeCdnUrl(baseUrl, globeStateCountiesShardUrl(state));
+}
+
+export function countyClusterIndexUrl(baseUrl: string, resolution = 2): string {
+  return resolveGlobeCdnUrl(baseUrl, globeCountyClusterIndexUrl(resolution));
+}
+
+export function countyClusterShardUrl(baseUrl: string, cellId: string, resolution = 2): string {
+  return resolveGlobeCdnUrl(baseUrl, globeCountyClusterShardUrl(cellId, resolution));
+}
+
+export const globeDmaMarketShapePath = globeDmaMarketShapeUrl;
+export const globeDmaMarketIndexPath = () => cdnUrl(NIELSEN_DMA_PROVIDER.basePath, 'index.json');
+export const globeDmaMarketBundlePath = () => cdnUrl(NIELSEN_DMA_PROVIDER.basePath, 'all.json');
+export { globeDmaRegionIndexUrl as globeDmaRegionIndexPath, globeDmaRegionShardUrl as globeDmaRegionShardPath };
+
+
 /** Resolve full CDN URLs from a deployment origin (e.g. https://mapto.link). */
 export function createGlobeCdnClient(baseUrl: string): GlobeCdnClient {
   const base = baseUrl.trim().replace(/\/$/, '');
