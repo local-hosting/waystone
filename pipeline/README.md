@@ -1,3 +1,7 @@
+## History
+
+This workspace **is** `@doppler-group/geo` (formerly the standalone [geo-pipeline](https://github.com/doppler-group/geo-pipeline) repo). ETL and CDN export live here; the Vercel host is the parent `services/globe-static/` package.
+
 # pipeline
 
 **Corio** platform geo ETL — **10 numbered steps** at repo root.
