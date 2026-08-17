@@ -4,8 +4,8 @@ import {
   PLATFORM_H3_REFERENCE_RESOLUTION,
   PLATFORM_H3_RESOLUTION,
   VENUE_H3_RESOLUTION,
-} from '../../../host/h3-resolution.js';
-import { H3_RES_GEOREF, H3_RES_REFERENCE, H3_RES_SYNC } from '../../../host/repo-paths.js';
+} from '../../../src/h3-resolution.js';
+import { H3_RES_GEOREF, H3_RES_REFERENCE, H3_RES_SYNC } from '../../../src/repo-paths.js';
 
 describe('h3-resolution', () => {
   it('defines r1 place sync and r4 rollup', () => {

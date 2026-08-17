@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lockerAliasShardBucket } from '../../../host/lockers/shard-bucket.js';
+import { lockerAliasShardBucket } from '../../../src/lockers/shard-bucket.js';
 
 describe('locker alias shard buckets', () => {
   it('uses the first three alias letters as the bucket', () => {

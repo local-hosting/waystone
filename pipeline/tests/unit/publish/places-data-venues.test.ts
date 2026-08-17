@@ -6,9 +6,9 @@ import {
   listVenueBrandSlugs,
   readPlacesDataVenueGeopoints,
   venuesGeopointsBuildReady,
-} from '../../../host/publish/places-data-venues.js';
-import { venuesBrandItem } from '../../../host/publish/read-build.js';
-import { PLATFORM_LOCKER_KEYS } from '../../../host/lockers/constants.js';
+} from '../../../src/publish/places-data-venues.js';
+import { venuesBrandItem } from '../../../src/publish/read-build.js';
+import { PLATFORM_LOCKER_KEYS } from '../../../src/lockers/constants.js';
 
 const prevVenues = process.env.PLACES_DATA_VENUES_DIR;
 

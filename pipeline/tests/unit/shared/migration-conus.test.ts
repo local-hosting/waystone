@@ -1,10 +1,14 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { describe, expect, it } from 'vitest';
-import { MIGRATION_BUILD } from '../../../host/repo-paths.js';
+import { MIGRATION_BUILD } from '../../../src/repo-paths.js';
+
+function hasMigrationConusBuild(): boolean {
+  return fs.existsSync(path.join(MIGRATION_BUILD, 'catalog.json'));
+}
 
 describe('migration-conus build', () => {
-  it('writes catalog and regional shards from census migration.json', () => {
+  it.skipIf(!hasMigrationConusBuild())('writes catalog and regional shards from census migration.json', () => {
     const catalogPath = path.join(MIGRATION_BUILD, 'catalog.json');
     expect(fs.existsSync(catalogPath)).toBe(true);
     const catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));

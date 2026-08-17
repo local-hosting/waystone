@@ -3,7 +3,7 @@ import { censusAdapterPaths } from '../../../adapters/census/paths.js';
 import { fccAdapterPaths } from '../../../adapters/fcc/paths.js';
 import { nielsenAdapterPaths } from '../../../adapters/nielsen/paths.js';
 import { getAdapterPaths } from '../../../src/adapters/index.js';
-import { GEO_PIPELINE_ROOT } from '../../../host/repo-paths.js';
+import { GEO_PIPELINE_ROOT } from '../../../src/repo-paths.js';
 
 describe('adapter path APIs', () => {
   it('colocates census data, staging, compile, and deliver under adapters/census', () => {
@@ -16,7 +16,7 @@ describe('adapter path APIs', () => {
     expect(censusAdapterPaths.demographicsBuild).toBe(
       `${censusAdapterPaths.compileBuild}/demographics-conus`
     );
-    expect(censusAdapterPaths.deliverBuild).toMatch(/(\/deliver\/build|globe-static/dist)$/);
+    expect(censusAdapterPaths.deliverBuild).toMatch(/(\/deliver\/build|globe-static\/dist)$/);
   });
 
   it('colocates fcc data and staging under adapters/fcc', () => {

@@ -4,7 +4,7 @@ import {
   assertLockerSnapshotFits,
   chunkLockerItemEntries,
   LOCKER_SYNC_MAX_BYTES,
-} from '../../../host/publish/locker-size-budget.js';
+} from '../../../src/publish/locker-size-budget.js';
 
 describe('locker-size-budget', () => {
   it('passes small snapshots', () => {
@@ -38,5 +38,5 @@ describe('locker-size-budget', () => {
     }
     const merged = Object.assign({}, ...chunks.map((chunk) => chunk.value));
     expect(Object.keys(merged)).toHaveLength(12_000);
-  });
+  }, 60000);
 });

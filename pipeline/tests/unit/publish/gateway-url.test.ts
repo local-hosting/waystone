@@ -3,7 +3,7 @@ import {
   getPublishDiscoveryManualList,
   normalizeGatewayUrl,
   resolvePublishGatewayUrl,
-} from '../../../host/publish/gateway-url.js';
+} from '../../../src/publish/gateway-url.js';
 
 describe('gateway-url', () => {
   it('normalizes 127.0.0.1 to localhost', () => {

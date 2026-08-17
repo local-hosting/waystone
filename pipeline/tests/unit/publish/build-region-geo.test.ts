@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { buildDmaRegionMap } from '../../../host/georef/dma-region.js';
-import { GEOREF_US_REGIONS } from '../../../host/types/georef-regions.js';
-import { buildRegionShapeCollection } from '../../../host/publish/build-region-geo.js';
+import { buildDmaRegionMap } from '../../../src/georef/dma-region.js';
+import { GEOREF_US_REGIONS } from '../../../src/types/georef-regions.js';
+import { buildRegionShapeCollection } from '../../../src/publish/build-region-geo.js';
 
 describe('buildRegionGeo', () => {
   it('assigns DMA shapes across regions', () => {

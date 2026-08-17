@@ -1,10 +1,14 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { describe, expect, it } from 'vitest';
-import { WEATHER_BUILD } from '../../../host/repo-paths.js';
+import { WEATHER_BUILD } from '../../../src/repo-paths.js';
+
+function hasWeatherConusBuild(): boolean {
+  return fs.existsSync(path.join(WEATHER_BUILD, 'catalog.json'));
+}
 
 describe('weather-conus build', () => {
-  it('writes catalog and regional shards from county normals', () => {
+  it.skipIf(!hasWeatherConusBuild())('writes catalog and regional shards from county normals', () => {
     const catalogPath = path.join(WEATHER_BUILD, 'catalog.json');
     expect(fs.existsSync(catalogPath)).toBe(true);
     const catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));

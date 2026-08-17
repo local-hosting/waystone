@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Locker } from '@trustbase/sdk';
-import { operatorCanAppendPlatformLockerItems } from '../../../host/publish/platform-locker-ownership.js';
+import { operatorCanAppendPlatformLockerItems } from '../../../src/publish/platform-locker-ownership.js';
 
 function lockerWithOwnerRows(rows: Array<{ type: string; actorDid: string; payload?: Record<string, unknown> }>): Locker {
   return {

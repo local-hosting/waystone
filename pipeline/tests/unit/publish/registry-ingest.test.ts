@@ -3,8 +3,8 @@ import {
   buildRegistryPackagesFromPublish,
   censusRegistryPackageId,
   shouldIngestRegistryAfterPublish,
-} from '../../../host/publish/registry-packages.js';
-import { buildBulkRegistryIngestBody } from '../../../host/publish/registry-packages.js';
+} from '../../../src/publish/registry-packages.js';
+import { buildBulkRegistryIngestBody } from '../../../src/publish/registry-packages.js';
 import { DOPPLER_PLATFORM_REGISTRY_DID } from '@doppler-group/geo/tenant';
 
 describe('registry-ingest', () => {

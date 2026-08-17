@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_STACKS } from '../../../host/stacks/definitions.js';
+import { ALL_STACKS } from '../../../src/stacks/definitions.js';
 import {
   getStackCompileAdapter,
   listStackCompileAdapters,
   STACK_COMPILE_ADAPTER_ORDER,
   STACK_COMPILE_ADAPTERS,
-} from '../../../host/stacks/compile-registry.js';
+} from '../../../src/stacks/compile-registry.js';
 
 describe('stack compile registry', () => {
   it('registers georef → demographics → platform-geo (platform-geo deprecated)', () => {
@@ -13,9 +13,12 @@ describe('stack compile registry', () => {
       'georef-conus',
       'demographics-conus',
       'coverage-conus',
+      'migration-conus',
+      'weather-conus',
+      'ratings-conus',
       'platform-geo',
     ]);
-    expect(listStackCompileAdapters()).toHaveLength(4);
+    expect(listStackCompileAdapters()).toHaveLength(7);
   });
 
   it('exposes a handler for every compile step on each stack', () => {

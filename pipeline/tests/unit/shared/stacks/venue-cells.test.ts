@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cellPolicyKey, defaultCellPolicy } from '../../../../host/stacks/venue-cells/seed-default-policy.js';
+import { cellPolicyKey, defaultCellPolicy } from '../../../../src/stacks/venue-cells/seed-default-policy.js';
 
 describe('defaultCellPolicy', () => {
   it('allows locker registration on unclaimed cells', () => {

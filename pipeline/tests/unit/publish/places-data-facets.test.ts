@@ -8,8 +8,8 @@ import {
   readPlacesDataSegmentsIndex,
   readPlacesDataServicesIndex,
   venuesFacetsBuildReady,
-} from '../../../host/publish/places-data-facets.js';
-import { venuesCatalogLockerItems } from '../../../host/publish/read-build.js';
+} from '../../../src/publish/places-data-facets.js';
+import { venuesCatalogLockerItems } from '../../../src/publish/read-build.js';
 
 const prevBuild = process.env.PLACES_DATA_BUILD;
 const prevPublic = process.env.PLACES_DATA_PUBLIC_DIR;

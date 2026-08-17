@@ -6,8 +6,8 @@ import {
   readPlacesDataBrandsIndex,
   resolvePlacesDataPublicDir,
   venuesBrandsBuildReady,
-} from '../../../host/publish/places-data-brands.js';
-import { venuesCatalogLockerItems } from '../../../host/publish/read-build.js';
+} from '../../../src/publish/places-data-brands.js';
+import { venuesCatalogLockerItems } from '../../../src/publish/read-build.js';
 
 const prevPublic = process.env.PLACES_DATA_PUBLIC_DIR;
 

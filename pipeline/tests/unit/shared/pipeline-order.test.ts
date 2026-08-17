@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { COMPILE_STEP_ORDER, DELIVER_STEP_ORDER, PIPELINE_STEPS } from '../../../host/pipeline/order.js';
+import { COMPILE_STEP_ORDER, DELIVER_STEP_ORDER, PIPELINE_STEPS } from '../../../src/pipeline/order.js';
 
 describe('shared pipeline order', () => {
   it('defines 10 numbered steps', () => {
