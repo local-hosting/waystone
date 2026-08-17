@@ -21,6 +21,8 @@ export const DEFAULT_CANADA_CSD_MAPSERVER_LAYER =
   'https://geo.statcan.gc.ca/geo_wa/rest/services/2021/Cartographic_boundary_files/MapServer/9';
 
 const OBJECT_ID_BATCH_SIZE = 25;
+/** StatCan MapServer 500s on complex geometry unless simplified server-side. */
+const CSD_MAPSERVER_MAX_OFFSET = process.env.CANADA_CSD_MAPSERVER_MAX_OFFSET ?? '0.005';
 
 export type DownloadCanadaCsdOptions = {
   force?: boolean;
@@ -76,13 +78,13 @@ async function fetchFeaturesByObjectIds(
 ): Promise<FeatureCollection['features']> {
   if (objectIds.length === 0) return [];
   if (objectIds.length === 1) {
-    const features = await fetchFeaturesByObjectIdsOnce(layerUrl, objectIds);
+    const features = await fetchFeaturesByObjectIdsWithFallback(layerUrl, objectIds);
     progress?.report(features.length);
     return features;
   }
 
   try {
-    const features = await fetchFeaturesByObjectIdsOnce(layerUrl, objectIds);
+    const features = await fetchFeaturesByObjectIdsWithFallback(layerUrl, objectIds);
     progress?.report(features.length);
     return features;
   } catch {
@@ -96,13 +98,17 @@ async function fetchFeaturesByObjectIds(
 
 async function fetchFeaturesByObjectIdsOnce(
   layerUrl: string,
-  objectIds: number[]
+  objectIds: number[],
+  maxAllowableOffset?: string
 ): Promise<FeatureCollection['features']> {
   const query = new URL(`${layerUrl.replace(/\/$/, '')}/query`);
   query.searchParams.set('objectIds', objectIds.join(','));
   query.searchParams.set('outFields', 'CSDUID,CSDNAME,PRUID');
   query.searchParams.set('returnGeometry', 'true');
   query.searchParams.set('outSR', '4326');
+  if (maxAllowableOffset) {
+    query.searchParams.set('maxAllowableOffset', maxAllowableOffset);
+  }
   query.searchParams.set('f', 'geojson');
 
   const response = await fetch(query);
@@ -118,6 +124,17 @@ async function fetchFeaturesByObjectIdsOnce(
     throw new Error('MapServer returned unexpected payload');
   }
   return collection.features;
+}
+
+async function fetchFeaturesByObjectIdsWithFallback(
+  layerUrl: string,
+  objectIds: number[]
+): Promise<FeatureCollection['features']> {
+  try {
+    return await fetchFeaturesByObjectIdsOnce(layerUrl, objectIds);
+  } catch {
+    return await fetchFeaturesByObjectIdsOnce(layerUrl, objectIds, CSD_MAPSERVER_MAX_OFFSET);
+  }
 }
 
 async function downloadCanadaCsdFromMapServer(options: {

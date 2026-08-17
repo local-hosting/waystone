@@ -55,7 +55,7 @@ describe('exportCanadaPlaces', () => {
     expect(globePlaceShapeUrl('qc', 'montreal', 'ca')).toBe('/ca/place/qc/montreal');
 
     const shardPath = path.join(destRoot, 'ca/place/qc/montreal');
-    const catalogPath = path.join(destRoot, 'ca/state/qc/cities-index.json');
+    const catalogPath = path.join(destRoot, 'ca/province/qc/city/index.json');
     expect(fs.existsSync(shardPath)).toBe(true);
     expect(fs.existsSync(catalogPath)).toBe(true);
 

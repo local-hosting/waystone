@@ -15,6 +15,39 @@ export const CANADA_PROVINCE_BY_PRUID: Record<string, string> = {
   '62': 'nu',
 };
 
+/** Province codes only (excludes territories). */
+export const CANADA_PROVINCE_ONLY_CODES = [
+  'ab',
+  'bc',
+  'mb',
+  'nb',
+  'nl',
+  'ns',
+  'on',
+  'pe',
+  'qc',
+  'sk',
+] as const;
+
+/** Territory codes only. */
+export const CANADA_TERRITORY_CODES = ['yt', 'nt', 'nu'] as const;
+
+/** All two-letter province/territory codes (sorted). */
+export const CANADA_PROVINCE_CODES = [
+  ...CANADA_PROVINCE_ONLY_CODES,
+  ...CANADA_TERRITORY_CODES,
+] as const;
+
+export type CanadaProvinceCode = (typeof CANADA_PROVINCE_CODES)[number];
+
+export type CanadaAdminDivisionKind = 'province' | 'territory';
+
+export function canadaAdminDivisionKind(code: string): CanadaAdminDivisionKind {
+  const normalized = code.trim().toLowerCase();
+  if ((CANADA_TERRITORY_CODES as readonly string[]).includes(normalized)) return 'territory';
+  return 'province';
+}
+
 export const CANADA_PROVINCE_NAMES: Record<string, string> = {
   nl: 'Newfoundland and Labrador',
   pe: 'Prince Edward Island',
