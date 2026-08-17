@@ -46,12 +46,13 @@ const BROWSE_HTML = `<!DOCTYPE html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-store" />
 ${FAVICON_LINK}  <title>Globe CDN</title>
   <link rel="stylesheet" href="/_view/browse.css">
 </head>
 <body>
   <header class="view-header">
-    <div class="view-kicker">globe-cdn</div>
+    <div class="view-kicker">globe</div>
     <nav id="crumb"><a href="/">/</a></nav>
     <h1 id="title" hidden></h1>
     <p id="meta"></p>
@@ -108,7 +109,8 @@ body {
 }
 
 #crumb {
-  display: flex;
+  display: none;
+  flex:
   flex-wrap: wrap;
   align-items: center;
   gap: 0.2rem 0.35rem;
@@ -268,7 +270,7 @@ function readBrowseSrc() {
   return path;
 }
 
-const CATALOG_INDEX_PATHS = new Set(['/us/county', '/us/state', '/us/city', '/us/zip', '/cell', '/us/venues', '/markets', '/markets/dma', '/markets/dma/regions']);
+const CATALOG_INDEX_PATHS = new Set(['/us/county', '/us/state', '/us/city', '/us/zip', '/ca/province', '/ca/territory', '/ca/city', '/cell', '/us/venues', '/markets', '/markets/dma', '/markets/dma/regions']);
 
 function resolveJsonPath(src) {
   const path = normalizePath(src);
@@ -292,6 +294,8 @@ const SEGMENT_LABELS = {
   us: 'United States',
   county: 'Counties',
   state: 'States',
+  province: 'Provinces',
+  territory: 'Territories',
   city: 'Cities',
   zip: 'ZIP codes',
   markets: 'Markets',
@@ -359,6 +363,19 @@ function isShapePath(path) {
   return /^\\/us\\/county\\/\\d{5}$/.test(normalizePath(path));
 }
 
+function storageToBrowseHref(path) {
+  if (!path) return path;
+  if (path.endsWith('/index.json')) return path.slice(0, -'/index.json'.length) || '/';
+  if (path.endsWith('.json')) return path.slice(0, -'.json'.length);
+  return path;
+}
+
+function entryBrowseHref(entry) {
+  const index = entry.index ?? '';
+  if (index) return storageToBrowseHref(index);
+  return storageToBrowseHref(entry.url ?? '');
+}
+
 function addRow(container, { href, label, path, note }) {
   const row = document.createElement('div');
   row.className = 'link-row';
@@ -397,7 +414,7 @@ function collectLinks(data, src) {
   if (Array.isArray(data.entries)) {
     for (const entry of data.entries.slice(0, 200)) {
       links.push({
-        href: entry.index ?? entry.url,
+        href: entryBrowseHref(entry),
         label: entry.name ?? entry.slug,
         path: entry.url,
         note: entry.bytes ? \`\${Math.round(entry.bytes / 1024)} KB\` : undefined,
@@ -416,7 +433,7 @@ function collectLinks(data, src) {
     if (nested && Array.isArray(nested.entries)) {
       for (const entry of nested.entries.slice(0, 200)) {
         links.push({
-          href: entry.index ?? entry.url,
+          href: entryBrowseHref(entry),
           label: entry.name ?? entry.slug,
           path: entry.url,
           note: entry.bytes ? \`\${Math.round(entry.bytes / 1024)} KB\` : undefined,
@@ -499,7 +516,7 @@ function collectLinks(data, src) {
       });
     }
   }
-  if (Array.isArray(data.providers)) {
+  if (normalizePath(src) !== '/' && Array.isArray(data.providers)) {
     for (const provider of data.providers) {
       links.push({
         href: provider.indexUrl,
@@ -610,19 +627,10 @@ ${FAVICON_LINK}  <title>Globe CDN</title>
 </head>
 <body>
   <div id="app">
-    <header class="view-header">
-      <nav id="crumb" aria-label="Breadcrumb"></nav>
-      <nav id="shape-nav" class="shape-nav" aria-label="Adjacent shapes" hidden></nav>
-      <h1 id="title" hidden><span class="view-status"></span></h1>
-    </header>
     <div class="globe-body">
       <aside class="left-column" aria-label="Browse and data">
         <section id="browse-panel" class="browse-panel" aria-label="Browse">
-          <div class="panel-head">
-            <span class="panel-label">Browse</span>
-            <span id="browse-meta" class="panel-meta"></span>
-          </div>
-          <div id="browse-links" class="browse-links"></div>
+          <div id="browse-columns" class="browse-columns" role="navigation" aria-label="Browse hierarchy"></div>
         </section>
         <section id="json-panel" class="json-panel" aria-label="GeoJSON">
           <div class="json-panel-head">
@@ -659,100 +667,6 @@ html, body {
   min-height: 100dvh;
 }
 
-.view-header {
-  position: relative;
-  padding: 0.55rem 9.5rem 0.55rem 0.75rem;
-  font-family: var(--font-mono);
-  background: var(--bg-panel);
-  color: var(--fg);
-  border-bottom: 1px solid var(--line);
-}
-
-#crumb {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.2rem 0.35rem;
-  font-size: 12px;
-  margin: 0;
-  color: var(--fg-dim);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-#crumb a {
-  color: var(--fg);
-  text-decoration: none;
-}
-
-#crumb a:hover {
-  color: var(--fg-muted);
-  text-decoration: underline;
-}
-
-#crumb .crumb-sep {
-  color: var(--fg-dim);
-  user-select: none;
-}
-
-#crumb [aria-current="page"] {
-  color: var(--fg);
-  font-weight: 500;
-}
-
-.shape-nav {
-  position: absolute;
-  top: 0.5rem;
-  right: 0.75rem;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.35rem;
-  margin: 0;
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  z-index: 2;
-}
-
-.shape-nav[hidden] {
-  display: none;
-}
-
-.shape-nav a {
-  color: var(--fg);
-  text-decoration: none;
-  padding: 0.15rem 0.35rem;
-  border: 1px solid var(--line);
-  border-radius: 3px;
-  background: var(--bg);
-  white-space: nowrap;
-}
-
-.shape-nav a:hover {
-  color: var(--fg-muted);
-  border-color: var(--fg-dim);
-}
-
-#title {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 400;
-}
-
-#title[hidden] {
-  display: none;
-}
-
-#title .view-status {
-  font-size: 13px;
-  color: var(--fg);
-}
-
-#title.error .view-status {
-  color: var(--fg-muted);
-}
-
 .globe-body {
   display: flex;
   flex: 1 1 auto;
@@ -761,14 +675,68 @@ html, body {
 }
 
 .left-column {
-  flex: 0 0 22rem;
-  max-width: 24rem;
-  min-width: 16rem;
+  flex: 0 0 40rem;
+  max-width: 56rem;
+  min-width: 24rem;
   display: flex;
   flex-direction: column;
   min-height: 0;
   border-right: 1px solid var(--line);
   background: var(--bg);
+}
+
+.browse-columns {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.browse-column {
+  flex: 0 0 11rem;
+  min-width: 11rem;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.browse-column + .browse-column {
+  border-left: 1px solid var(--line-dim);
+}
+
+.browse-column[hidden] {
+  display: none;
+}
+
+.browse-column-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  padding: 0.35rem 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--fg-dim);
+  border-bottom: 1px solid var(--line-dim);
+  background: var(--bg-panel);
+}
+
+.browse-column-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.browse-column-count {
+  flex: 0 0 auto;
+  color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .browse-panel {
@@ -778,31 +746,6 @@ html, body {
   flex-direction: column;
   overflow: hidden;
   border-bottom: 1px solid var(--line);
-}
-
-.panel-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.45rem 0.65rem;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--fg-dim);
-  border-bottom: 1px solid var(--line-dim);
-  background: var(--bg-panel);
-}
-
-.panel-meta {
-  font-size: 10px;
-  color: var(--fg-muted);
-  text-transform: none;
-  letter-spacing: normal;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .browse-links {
@@ -835,26 +778,11 @@ html, body {
   text-decoration: underline;
 }
 
-.browse-path {
-  grid-column: 1 / -1;
+.browse-count {
   color: var(--fg-muted);
   font-size: 10px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.browse-path::before {
-  content: './';
-  color: var(--fg-dim);
-}
-
-.browse-note {
-  color: var(--fg-muted);
-  font-size: 10px;
-  border: 1px solid var(--line);
-  padding: 0.05rem 0.3rem;
-  background: var(--bg);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 
 .json-panel {
@@ -979,6 +907,16 @@ function readEnvValue(filePath: string, key: string): string | undefined {
   return undefined;
 }
 
+function embedViewConfigInHtml(html: string): string {
+  const maptilerKey = resolveMaptilerKey();
+  if (!maptilerKey) return html;
+  const filled = `<script type="application/json" id="globe-view-config">${JSON.stringify({ maptilerKey }).replace(/</g, '\\u003c')}</script>`;
+  return html.replace(
+    '<script type="application/json" id="globe-view-config"></script>',
+    filled
+  );
+}
+
 /** Local static preview only — excluded from Vercel deploy via .vercelignore. */
 export function writeLocalViewConfig(viewDir: string): void {
   const maptilerKey = resolveMaptilerKey();
@@ -1044,6 +982,12 @@ function bundleShapeViewer(outFile: string): void {
   });
 }
 
+
+function withShapeScriptCacheBust(html: string, builtAt?: string): string {
+  const version = encodeURIComponent(builtAt ?? new Date().toISOString());
+  return html.replace('/_view/shape.js', `/_view/shape.js?v=${version}`);
+}
+
 export function writeGlobeCdnViewAssets(
   destRoot: string,
   options: { rootManifest?: unknown } = {}
@@ -1051,8 +995,10 @@ export function writeGlobeCdnViewAssets(
   const viewDir = path.join(destRoot, '_view');
   ensureDir(viewDir);
 
-  fs.writeFileSync(path.join(viewDir, 'shape.html'), SHAPE_HTML, 'utf8');
-  fs.writeFileSync(path.join(viewDir, 'browse.html'), SHAPE_HTML, 'utf8');
+  const viewCacheVersion = new Date().toISOString();
+  const viewHtml = withShapeScriptCacheBust(embedViewConfigInHtml(SHAPE_HTML), viewCacheVersion);
+  fs.writeFileSync(path.join(viewDir, 'shape.html'), viewHtml, 'utf8');
+  fs.writeFileSync(path.join(viewDir, 'browse.html'), viewHtml, 'utf8');
   fs.writeFileSync(path.join(viewDir, 'browse.css'), BROWSE_CSS, 'utf8');
   fs.writeFileSync(path.join(viewDir, 'browse.js'), BROWSE_JS, 'utf8');
   fs.writeFileSync(path.join(viewDir, 'theme.css'), resolveGeokitThemeCss(), 'utf8');
@@ -1062,13 +1008,15 @@ export function writeGlobeCdnViewAssets(
   const bootScript = options.rootManifest
     ? `<script type="application/json" id="globe-boot">${JSON.stringify(options.rootManifest).replace(/</g, '\\u003c')}</script>\n  `
     : '';
-  const indexHtml = bootScript
-    ? SHAPE_HTML.replace(
-        '  <script type="application/json" id="globe-shape-src"></script>',
-        `  ${bootScript}<script type="application/json" id="globe-shape-src"></script>`
-      )
-    : SHAPE_HTML;
-  fs.writeFileSync(path.join(destRoot, 'index.html'), indexHtml, 'utf8');
+  const indexHtml = embedViewConfigInHtml(
+    bootScript
+      ? SHAPE_HTML.replace(
+          '  <script type="application/json" id="globe-shape-src"></script>',
+          `  ${bootScript}<script type="application/json" id="globe-shape-src"></script>`
+        )
+      : SHAPE_HTML
+  );
+  fs.writeFileSync(path.join(destRoot, 'index.html'), withShapeScriptCacheBust(indexHtml, viewCacheVersion), 'utf8');
   writeLocalViewConfig(viewDir);
 
   bundleShapeViewer(path.join(viewDir, 'shape.js'));

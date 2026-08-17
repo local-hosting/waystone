@@ -109,6 +109,9 @@ export type GlobeCdnMiddlewareRewrite =
   | { kind: 'path'; targetPath: string }
   | { kind: 'redirect'; targetPath: string };
 
+const GLOBE_CDN_DEPRECATED_CITIES_INDEX_RE =
+  /^\/(?:us\/state|ca\/(?:province|territory))\/[a-z]{2}\/cities-index$/;
+
 export function resolveGlobeCdnMiddlewareRewrite(options: {
   pathname: string;
   routes: Pick<GlobeCdnEdgeRoutes, 'legacy'>;
@@ -116,7 +119,16 @@ export function resolveGlobeCdnMiddlewareRewrite(options: {
   legacy?: GlobeCdnEdgeRoutes['legacy'];
 }): GlobeCdnMiddlewareRewrite | null {
   const legacy = options.legacy ?? GLOBE_CDN_LEGACY_REWRITES;
-  let path = normalizeGlobeCdnPathname(options.pathname);
+  const requestPath = normalizeGlobeCdnPathname(options.pathname);
+
+  if (options.prefersHtml && GLOBE_CDN_DEPRECATED_CITIES_INDEX_RE.test(requestPath)) {
+    return {
+      kind: 'redirect',
+      targetPath: requestPath.replace(/\/cities-index$/, '/city'),
+    };
+  }
+
+  let path = requestPath;
 
   const shortAlias = resolveGlobeCdnShortAliasPath(path);
   if (shortAlias) path = shortAlias;

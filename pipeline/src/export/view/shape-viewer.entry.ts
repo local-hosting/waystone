@@ -2,26 +2,93 @@
  * Browser map preview for a single county shape (/us/county/{fips}).
  */
 
-import { configure, MapElement } from '@doppler-group/geokit/ui/core';
+import { configure, MapElement, parseUrlHashState } from '@doppler-group/geokit/ui/core';
 import { mapTilerProviderConfig } from '@doppler-group/geokit/ui/dev-proxy/maptiler';
 import {
-  isGlobeCdnSingleShapePath,
-  isGlobeCdnVenueH3AtomPath,
-  resolveGlobeCdnShapeSrc,
-} from '../../../../host/edge/index.js';
+  isStateCitiesCatalogPath,
+  isSingleShapePath,
+  isVenueH3AtomPath,
+  resolveShapeSrc,
+} from './globe-paths.js';
 import {
+  browseHrefWithMapCamera,
   collectBrowseLinks,
   fetchBrowseDocument,
-  parentBrowsePath,
+  isClientNavPath,
+  normalizeBrowseTrail,
+  renderBrowseColumnStack,
   renderBrowseLinks,
   resolveBrowseJsonPath,
+  resolveBrowseOutlineGeometryPath,
+  resolveDefaultBrowseTrail,
 } from './globe-browse-panel.js';
+import { setZipStateLookup } from '../../census/zip-state-lookup.js';
 import {
   formatHighlightedJson,
   normalizeShapePath,
   rawJsonHref,
 } from './shape-json-panel.js';
 import '@globe/polygon/register';
+
+const VIEW_LOG_PREFIX = '[globe-view]';
+
+function isViewDebugEnabled(): boolean {
+  if (typeof window === 'undefined') return false;
+  if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+    return true;
+  }
+  try {
+    if (window.localStorage.getItem('globe-view-debug') === '1') return true;
+  } catch {
+    // ignore storage errors
+  }
+  return new URLSearchParams(window.location.search).has('globeDebug');
+}
+
+function viewDebug(step: string, detail?: Record<string, unknown>): void {
+  if (!isViewDebugEnabled()) return;
+  if (detail) {
+    console.log(VIEW_LOG_PREFIX, step, detail);
+    return;
+  }
+  console.log(VIEW_LOG_PREFIX, step);
+}
+
+function viewWarn(step: string, detail?: unknown): void {
+  console.warn(VIEW_LOG_PREFIX, step, detail ?? '');
+}
+
+function readMapCameraAngles(map: MapElement): { pitch: number; bearing: number } {
+  const internal = map.getMap() as {
+    getPitch?: () => number;
+    getBearing?: () => number;
+  } | null;
+  const fromMap = {
+    pitch: internal?.getPitch?.(),
+    bearing: internal?.getBearing?.(),
+  };
+  const fromUrl = parseUrlHashState();
+  return {
+    pitch: Number.isFinite(fromMap.pitch) ? (fromMap.pitch as number) : (fromUrl?.pitch ?? 0),
+    bearing: Number.isFinite(fromMap.bearing) ? (fromMap.bearing as number) : (fromUrl?.bearing ?? 0),
+  };
+}
+
+function readMapViewport(map: MapElement): Record<string, unknown> | null {
+  const internal = map.getMap() as {
+    getCenter?: () => { lng: number; lat: number };
+    getZoom?: () => number;
+    isStyleLoaded?: () => boolean;
+  } | null;
+  if (!internal) return null;
+  const center = internal.getCenter?.();
+  return {
+    center: center ? { lng: center.lng, lat: center.lat } : null,
+    zoom: internal.getZoom?.(),
+    styleLoaded: internal.isStyleLoaded?.(),
+  };
+}
+
 
 type GlobeViewConfig = {
   maptilerKey?: string;
@@ -80,7 +147,7 @@ function resolvePageSrc(): string {
     return srcParam ? normalizeShapePath(srcParam) : '/';
   }
 
-  const shape = resolveGlobeCdnShapeSrc({
+  const shape = resolveShapeSrc({
     pathname: path,
     srcParam: null,
   });
@@ -89,12 +156,62 @@ function resolvePageSrc(): string {
 
 function isRenderableShapePath(src: string): boolean {
   const path = normalizeShapePath(src);
-  return isGlobeCdnSingleShapePath(path) || isGlobeCdnVenueH3AtomPath(path);
+  return isSingleShapePath(path) || isVenueH3AtomPath(path);
+}
+
+/** Per-state county catalog (`/us/state/ca`) — boundary shard at `{path}.json`. */
+function isStateCountyCatalogPath(src: string): boolean {
+  return /^\/us\/state\/[a-z]{2}$/.test(normalizeShapePath(src));
+}
+
+function resolveStateCodeFromBrowsePath(src: string): string | null {
+  const match = /^\/us\/state\/([a-z]{2})(?:\/|$)/.exec(normalizeShapePath(src));
+  return match?.[1] ?? null;
+}
+
+async function loadStateBoundaryOutline(stateCode: string): Promise<GeoJSON.Feature[] | null> {
+  try {
+    const { features } = await loadShape(`/us/state/${stateCode}.json`);
+    if (features.length > 0) {
+      viewDebug('browseOutline:state-boundary', { stateCode, featureCount: features.length });
+      return features;
+    }
+  } catch (error) {
+    viewWarn('browseOutline:state-boundary-failed', { stateCode, error });
+  }
+  return null;
 }
 
 
+type DefaultMapView = { lat: string; lng: string; zoom: string };
+
+const DEFAULT_MAP_VIEWS: Record<string, DefaultMapView> = {
+  us: { lat: '39.8283', lng: '-98.5795', zoom: '4' },
+  ca: { lat: '56.0', lng: '-96.0', zoom: '4' },
+};
+
+function resolveCountryFromBrowsePath(src: string): 'us' | 'ca' | null {
+  const segments = normalizeShapePath(src).split('/').filter(Boolean);
+  const first = segments[0]?.toLowerCase();
+  if (first === 'us' || first === 'ca') return first;
+  return null;
+}
+
+function resolveDefaultMapView(src: string): DefaultMapView {
+  const fromPath = resolveCountryFromBrowsePath(src);
+  if (fromPath) return DEFAULT_MAP_VIEWS[fromPath] ?? DEFAULT_MAP_VIEWS.us;
+
+  const boot = readEmbeddedBoot();
+  const country =
+    boot && typeof boot === 'object' && 'defaultCountry' in boot
+      ? String((boot as { defaultCountry?: string }).defaultCountry ?? 'us').toLowerCase()
+      : 'us';
+  return DEFAULT_MAP_VIEWS[country] ?? DEFAULT_MAP_VIEWS.us;
+}
+
 const SEGMENT_LABELS: Record<string, string> = {
   us: 'United States',
+  ca: 'Canada',
   county: 'Counties',
   state: 'States',
   city: 'Cities',
@@ -183,6 +300,82 @@ type ShapeNeighbors = { prev: ShapeNeighbor | null; next: ShapeNeighbor | null }
 const catalogCache = new Map<string, CatalogEntry[]>();
 let zipNavKeyHandler: ((event: KeyboardEvent) => void) | null = null;
 
+type NavigateOptions = {
+  pushState?: boolean;
+  replaceState?: boolean;
+  /** Ease the map to the next shape instead of jumping. */
+  animate?: boolean;
+  browseTrail?: string[] | null;
+};
+
+type ClientNavigateFn = (src: string, options?: NavigateOptions) => Promise<void>;
+
+let clientNavigate: ClientNavigateFn | null = null;
+let navigateGeneration = 0;
+
+function resolveClientNavSrc(url: URL): string | null {
+  if (url.origin !== window.location.origin) return null;
+  return isClientNavPath(url.pathname) ? normalizeShapePath(url.pathname) : null;
+}
+
+type GlobeHistoryState = {
+  globeSrc?: string;
+  browseTrail?: string[];
+};
+
+function readHistoryState(): GlobeHistoryState | null {
+  return history.state as GlobeHistoryState | null;
+}
+
+function updateBrowserUrl(src: string, options: NavigateOptions, browseTrail?: string[]): void {
+  const path = src;
+  const state: GlobeHistoryState = {
+    globeSrc: src,
+    browseTrail: browseTrail ?? readHistoryState()?.browseTrail,
+  };
+  if (options.replaceState) {
+    history.replaceState(state, '', path);
+    return;
+  }
+  if (options.pushState) {
+    history.pushState(state, '', path);
+  }
+}
+
+function shouldInterceptLinkClick(event: MouseEvent, anchor: HTMLAnchorElement): boolean {
+  if (event.defaultPrevented) return false;
+  if (event.button !== 0) return false;
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return false;
+  if (anchor.target === '_blank') return false;
+  if (anchor.hasAttribute('download')) return false;
+  if (anchor.id === 'json-raw-link') return false;
+  if (anchor.closest('#browse-columns')) return false;
+
+  const href = anchor.getAttribute('href');
+  if (!href || href.startsWith('#')) return false;
+
+  try {
+    return resolveClientNavSrc(new URL(href, window.location.origin)) !== null;
+  } catch {
+    return false;
+  }
+}
+
+function onAppLinkClick(event: MouseEvent): void {
+  const target = event.target;
+  if (!(target instanceof Element)) return;
+
+  const anchor = target.closest('a');
+  if (!(anchor instanceof HTMLAnchorElement)) return;
+  if (!shouldInterceptLinkClick(event, anchor)) return;
+
+  const src = resolveClientNavSrc(new URL(anchor.href, window.location.origin));
+  if (!src || !clientNavigate) return;
+
+  event.preventDefault();
+  void clientNavigate(src, { pushState: true, animate: true });
+}
+
 function findCatalogIndex(entries: CatalogEntry[], slug: string): number {
   let lo = 0;
   let hi = entries.length - 1;
@@ -234,7 +427,7 @@ async function resolveZipNeighbors(src: string): Promise<ShapeNeighbors | null> 
 
 function shapeNavLink(neighbor: ShapeNeighbor, direction: 'prev' | 'next'): HTMLAnchorElement {
   const link = document.createElement('a');
-  link.href = neighbor.url;
+  link.href = browseHrefWithMapCamera(neighbor.url);
   link.textContent = direction === 'prev' ? `← ${neighbor.slug}` : `${neighbor.slug} →`;
   link.rel = 'prev';
   if (direction === 'next') link.rel = 'next';
@@ -276,10 +469,18 @@ function bindZipKeyboardNav(neighbors: ShapeNeighbors | null): void {
 
     if (event.key === 'ArrowLeft' && neighbors.prev) {
       event.preventDefault();
-      window.location.assign(neighbors.prev.url);
+      if (clientNavigate && isClientNavPath(neighbors.prev.url)) {
+        void clientNavigate(neighbors.prev.url, { pushState: true, animate: true });
+      } else {
+        window.location.assign(browseHrefWithMapCamera(neighbors.prev.url));
+      }
     } else if (event.key === 'ArrowRight' && neighbors.next) {
       event.preventDefault();
-      window.location.assign(neighbors.next.url);
+      if (clientNavigate && isClientNavPath(neighbors.next.url)) {
+        void clientNavigate(neighbors.next.url, { pushState: true, animate: true });
+      } else {
+        window.location.assign(browseHrefWithMapCamera(neighbors.next.url));
+      }
     }
   };
 
@@ -298,33 +499,9 @@ async function renderZipNeighbors(src: string): Promise<void> {
   }
 }
 
-function renderShapeBreadcrumb(src: string, leafLabel?: string): void {
+function renderShapeBreadcrumb(_src: string, _leafLabel?: string): void {
   const crumb = document.getElementById('crumb');
-  if (!crumb) return;
-
-  crumb.replaceChildren();
-  for (const [index, item] of buildShapeBreadcrumbItems(src, leafLabel).entries()) {
-    if (index > 0) {
-      const sep = document.createElement('span');
-      sep.className = 'crumb-sep';
-      sep.setAttribute('aria-hidden', 'true');
-      sep.textContent = '/';
-      crumb.appendChild(sep);
-    }
-
-    if (item.href) {
-      const link = document.createElement('a');
-      link.href = item.href;
-      link.textContent = item.label;
-      crumb.appendChild(link);
-      continue;
-    }
-
-    const current = document.createElement('span');
-    current.textContent = item.label;
-    current.setAttribute('aria-current', 'page');
-    crumb.appendChild(current);
-  }
+  if (crumb) crumb.replaceChildren();
 }
 
 function toFeatures(raw: unknown): GeoJSON.Feature[] {
@@ -473,25 +650,35 @@ async function loadShape(src: string): Promise<{
   raw: unknown;
 }> {
   const jsonPath = rawJsonHref(src);
+  viewDebug('loadShape:start', { src, jsonPath });
   const response = await fetch(new URL(jsonPath, window.location.origin).toString(), {
     headers: { Accept: 'application/json' },
   });
   if (!response.ok) {
+    viewWarn('loadShape:http-error', { jsonPath, status: response.status });
     throw new Error(`Failed to load shape (${response.status})`);
   }
 
   const contentType = response.headers.get('content-type') ?? '';
-  if (!contentType.includes('application/json')) {
+  let raw: unknown;
+  try {
+    raw = (await response.json()) as unknown;
+  } catch {
     throw new Error(`Expected GeoJSON from ${jsonPath}, got ${contentType || 'unknown'}`);
   }
-
-  const raw = (await response.json()) as unknown;
   const features = toFeatures(raw);
   if (features.length === 0) {
     throw new Error('Shape has no features');
   }
 
   const label = shapeDisplayLabel(src, raw, features);
+  viewDebug('loadShape:ok', {
+    src,
+    jsonPath,
+    contentType,
+    featureCount: features.length,
+    geometryTypes: [...new Set(features.map((f) => f.geometry?.type).filter(Boolean))],
+  });
 
   return { features, label, raw };
 }
@@ -533,53 +720,65 @@ async function delay(ms: number): Promise<void> {
   });
 }
 
+const MAP_IDLE_TIMEOUT_MS = 3_000;
+
 async function waitForInternalMapLoad(map: MapElement): Promise<void> {
   const internal = map.getMap() as {
     loaded?: () => boolean;
+    isStyleLoaded?: () => boolean;
     once?: (event: string, handler: () => void) => void;
-    onLoadAsync?: () => Promise<unknown>;
   } | null;
   if (!internal) return;
 
-  if (typeof internal.onLoadAsync === 'function') {
-    await internal.onLoadAsync();
-    return;
-  }
-
-  if (typeof internal.loaded === 'function' && internal.loaded()) return;
+  if (internal.isStyleLoaded?.() && internal.loaded?.()) return;
 
   await new Promise<void>((resolve) => {
     const done = () => resolve();
+    internal.once?.('idle', done);
     internal.once?.('load', done);
-    window.setTimeout(done, MAP_BOOT_TIMEOUT_MS);
+    window.setTimeout(done, MAP_IDLE_TIMEOUT_MS);
   });
 }
 
 async function waitForMapBoot(map: MapElement, container: HTMLElement): Promise<void> {
+  viewDebug('mapBoot:start');
   await waitForElementSize(container);
 
-  await new Promise<void>((resolve, reject) => {
-    const timeout = window.setTimeout(() => {
-      reject(new Error('Map failed to initialize before layers could be added'));
-    }, MAP_BOOT_TIMEOUT_MS);
-    map.addEventListener(
-      'gk-map-ready',
-      () => {
-        window.clearTimeout(timeout);
-        resolve();
-      },
-      { once: true }
-    );
-  });
+  if (map.getMap()) {
+    viewDebug('mapBoot:already-ready');
+  } else {
+    await new Promise<void>((resolve, reject) => {
+      const timeout = window.setTimeout(() => {
+        reject(new Error('Map failed to initialize before layers could be added'));
+      }, MAP_BOOT_TIMEOUT_MS);
+      map.addEventListener(
+        'gk-map-ready',
+        () => {
+          window.clearTimeout(timeout);
+          resolve();
+        },
+        { once: true }
+      );
+    });
+  }
 
   await map.whenStyleReady(MAP_BOOT_TIMEOUT_MS);
   await waitForInternalMapLoad(map);
 
   const deadline = Date.now() + MAP_STYLE_GRACE_MS;
   while (Date.now() < deadline) {
-    if (isMapStyleReady(map)) return;
+    if (isMapStyleReady(map)) {
+      disableMapWorldCopies(map);
+      viewDebug('mapBoot:ready', { viewport: readMapViewport(map) });
+      return;
+    }
     await delay(250);
   }
+  disableMapWorldCopies(map);
+  viewWarn('mapBoot:style-not-ready', {
+    viewport: readMapViewport(map),
+    styleReady: isMapStyleReady(map),
+  });
 }
 
 async function waitForElementSize(element: HTMLElement, timeoutMs = 8000): Promise<void> {
@@ -594,7 +793,36 @@ async function waitForElementSize(element: HTMLElement, timeoutMs = 8000): Promi
   throw new Error('Map container never received layout height');
 }
 
-const SHAPE_LAYER_SOURCE_ID = 'globe-cdn-shape';
+const SHAPE_LAYER_SOURCE_ID = 'globe-shape';
+
+type DrawFeaturesOptions = {
+  animate?: boolean;
+};
+
+const MAP_TRANSITION_MS_NEAR = 650;
+const MAP_TRANSITION_MS_LOCAL = 850;
+const MAP_TRANSITION_MS_REGION = 1050;
+const MAP_TRANSITION_MS_COUNTRY = 1400;
+
+function resolveMapTransitionMs(
+  map: MapElement,
+  bounds: [number, number, number, number]
+): number {
+  const internal = map.getMap() as { getCenter?: () => { lng: number; lat: number } } | null;
+  const from = internal?.getCenter?.();
+  const toLng = (bounds[0] + bounds[2]) / 2;
+  const toLat = (bounds[1] + bounds[3]) / 2;
+  if (!from) return MAP_TRANSITION_MS_LOCAL;
+
+  const dx = Math.abs(from.lng - toLng);
+  const dy = Math.abs(from.lat - toLat);
+  const dist = Math.sqrt(dx * dx + dy * dy);
+  if (dist > 25) return MAP_TRANSITION_MS_COUNTRY;
+  if (dist > 5) return MAP_TRANSITION_MS_REGION;
+  if (dist > 1) return MAP_TRANSITION_MS_LOCAL;
+  return MAP_TRANSITION_MS_NEAR;
+}
+
 
 type ShapeLayerStyle = {
   fillColor: string;
@@ -638,58 +866,69 @@ function addShapeSourceLayers(
   });
 }
 
-async function renderBrowsePanel(pageSrc: string): Promise<void> {
-  const browsePath = parentBrowsePath(pageSrc) ?? pageSrc;
-  const linksHost = document.getElementById('browse-links');
-  const meta = document.getElementById('browse-meta');
-  if (!linksHost) return;
+async function tryLoadBrowseCatalog(catalogPath: string): Promise<Record<string, unknown>> {
+  if (catalogPath === '/') {
+    const boot = readEmbeddedBoot();
+    if (boot && typeof boot === 'object') {
+      return boot as Record<string, unknown>;
+    }
+  }
+  try {
+    return await fetchBrowseDocument(catalogPath);
+  } catch (error) {
+    viewWarn('browseCatalog:fetch-failed', { catalogPath, error });
+    return {};
+  }
+}
+
+async function loadBrowsePanelDocument(browsePath: string): Promise<Record<string, unknown>> {
+  return tryLoadBrowseCatalog(browsePath);
+}
+
+async function renderBrowsePanel(pageSrc: string, browseTrail?: string[] | null): Promise<void> {
+  const columnsHost = document.getElementById('browse-columns');
+  const pagePath = normalizeShapePath(pageSrc);
+  const legacyHost = document.getElementById('browse-links');
+
+  if (!columnsHost) {
+    if (!legacyHost) return;
+    try {
+      const data = await loadBrowsePanelDocument(pagePath);
+      renderBrowseLinks(legacyHost, collectBrowseLinks(data, pagePath), null);
+    } catch (error) {
+      legacyHost.textContent = error instanceof Error ? error.message : String(error);
+    }
+    return;
+  }
 
   try {
-    let data: Record<string, unknown>;
-    if (browsePath === '/') {
-      const boot = readEmbeddedBoot();
-      data =
-        boot && typeof boot === 'object'
-          ? (boot as Record<string, unknown>)
-          : await fetchBrowseDocument('/');
-    } else {
-      data = await fetchBrowseDocument(browsePath);
-    }
-    const links = collectBrowseLinks(data, browsePath);
-    renderBrowseLinks(
-      linksHost,
-      links,
-      isRenderableShapePath(pageSrc) ? pageSrc : null
-    );
-    if (meta) {
-      const count =
-        data.count ??
-        data.cellCount ??
-        (Array.isArray(data.entries) ? data.entries.length : null) ??
-        links.length;
-      meta.textContent = [browsePath, count != null ? `${count} entries` : null]
-        .filter(Boolean)
-        .join('  ');
-    }
+    const result = await renderBrowseColumnStack(columnsHost, {
+      pageSrc,
+      trail: browseTrail,
+      loadDocument: loadBrowsePanelDocument,
+      onSelect: (selectedHref, _columnIndex, nextTrail) => {
+        if (!clientNavigate) return;
+        void clientNavigate(selectedHref, {
+          pushState: true,
+          animate: true,
+          browseTrail: nextTrail,
+        });
+      },
+    });
+    updateBrowserUrl(pagePath, { replaceState: true }, result.trail);
   } catch (error) {
-    linksHost.textContent = error instanceof Error ? error.message : String(error);
+    columnsHost.textContent = error instanceof Error ? error.message : String(error);
   }
 }
 
 async function loadCatalogJsonPanel(pageSrc: string): Promise<void> {
-  const browsePath = parentBrowsePath(pageSrc) ?? pageSrc;
+  const browsePath = normalizeShapePath(pageSrc);
   const jsonPath = resolveBrowseJsonPath(browsePath);
   setJsonPanelLoading(jsonPath);
   try {
-    let data: Record<string, unknown>;
-    if (browsePath === '/') {
-      const boot = readEmbeddedBoot();
-      data =
-        boot && typeof boot === 'object'
-          ? (boot as Record<string, unknown>)
-          : await fetchBrowseDocument('/');
-    } else {
-      data = await fetchBrowseDocument(browsePath);
+    const data = await tryLoadBrowseCatalog(browsePath);
+    if (Object.keys(data).length === 0 && browsePath !== '/') {
+      throw new Error(`Browse catalog unavailable (${jsonPath})`);
     }
     renderJsonPanel(jsonPath, data);
   } catch (error) {
@@ -698,10 +937,87 @@ async function loadCatalogJsonPanel(pageSrc: string): Promise<void> {
   }
 }
 
+
+async function loadBrowseOutlineFeatures(pageSrc: string): Promise<GeoJSON.Feature[] | null> {
+  const catalogPath = normalizeShapePath(pageSrc);
+  viewDebug('browseOutline:start', { pageSrc, catalogPath });
+
+  if (isStateCountyCatalogPath(catalogPath) || isStateCitiesCatalogPath(catalogPath)) {
+    const stateCode = resolveStateCodeFromBrowsePath(catalogPath);
+    if (stateCode) {
+      const boundary = await loadStateBoundaryOutline(stateCode);
+      if (boundary) return boundary;
+    }
+  }
+
+  const data = await tryLoadBrowseCatalog(catalogPath);
+  const geometryPath = resolveBrowseOutlineGeometryPath(catalogPath, data);
+  if (!geometryPath) {
+    viewWarn('browseOutline:no-geometry', { catalogPath, keys: Object.keys(data) });
+    const stateCode = resolveStateCodeFromBrowsePath(catalogPath);
+    return stateCode ? loadStateBoundaryOutline(stateCode) : null;
+  }
+
+  try {
+    const { features } = await loadShape(geometryPath);
+    viewDebug('browseOutline:ok', { geometryPath, featureCount: features.length });
+    return features.length > 0 ? features : null;
+  } catch (error) {
+    const stateCode = resolveStateCodeFromBrowsePath(catalogPath);
+    if (!stateCode) {
+      viewWarn('browseOutline:failed', { geometryPath, error });
+      return null;
+    }
+    viewWarn('browseOutline:geometry-fallback', { geometryPath, stateCode, error });
+    return loadStateBoundaryOutline(stateCode);
+  }
+}
+
+
+function disableMapWorldCopies(map: MapElement): void {
+  const internal = map.getMap() as { setRenderWorldCopies?: (value: boolean) => void } | null;
+  internal?.setRenderWorldCopies?.(false);
+}
+
+async function waitForMapIdle(map: MapElement, timeoutMs = 15_000): Promise<void> {
+  const internal = map.getMap() as {
+    loaded?: () => boolean;
+    isStyleLoaded?: () => boolean;
+    once?: (event: string, handler: () => void) => void;
+  } | null;
+  if (!internal) return;
+
+  if (internal.isStyleLoaded?.() && internal.loaded?.()) {
+    return;
+  }
+
+  await new Promise<void>((resolve) => {
+    const timeout = window.setTimeout(resolve, timeoutMs);
+    const done = () => {
+      window.clearTimeout(timeout);
+      resolve();
+    };
+    internal.once?.('idle', done);
+    internal.once?.('load', done);
+  });
+}
+
+function hasShapeLayers(map: MapElement): boolean {
+  const internal = map.getMap() as { getStyle?: () => { layers?: { id: string }[] } } | null;
+  const layers = internal?.getStyle?.().layers ?? [];
+  return layers.some((layer) => layer.id.startsWith(`${SHAPE_LAYER_SOURCE_ID}-`));
+}
+
 async function drawFeaturesOnMap(
   map: MapElement,
-  features: GeoJSON.Feature[]
+  features: GeoJSON.Feature[],
+  options: DrawFeaturesOptions = {}
 ): Promise<void> {
+  viewDebug('draw:start', {
+    featureCount: features.length,
+    viewportBefore: readMapViewport(map),
+    styleReady: isMapStyleReady(map),
+  });
   const allPoints = features.every((feature) => feature.geometry?.type === 'Point');
   const isLargeCollection = features.length > 50;
   const layerStyle: ShapeLayerStyle = {
@@ -721,20 +1037,173 @@ async function drawFeaturesOnMap(
   }
 
   const bounds = mergeBounds(features);
-  if (bounds) {
-    await map.setBounds(bounds, {
-      padding: 48,
-      maxZoom: allPoints ? 14 : isLargeCollection ? 8 : 12,
+  if (!bounds) {
+    viewWarn('draw:no-bounds', { featureCount: features.length });
+    return;
+  }
+  const { pitch, bearing } = readMapCameraAngles(map);
+  const duration = options.animate ? resolveMapTransitionMs(map, bounds) : 0;
+  viewDebug('draw:setBounds', { bounds, allPoints, isLargeCollection, pitch, bearing, duration });
+  await map.setBounds(bounds, {
+    padding: 48,
+    maxZoom: allPoints ? 14 : isLargeCollection ? 8 : 12,
+    pitch,
+    bearing,
+    duration,
+  });
+  viewDebug('draw:done', { viewportAfter: readMapViewport(map) });
+}
+
+async function drawFeaturesWhenMapReady(
+  map: MapElement,
+  features: GeoJSON.Feature[],
+  options: DrawFeaturesOptions = {}
+): Promise<void> {
+  await waitForMapIdle(map);
+  disableMapWorldCopies(map);
+  await drawFeaturesOnMap(map, features, options);
+  if (hasShapeLayers(map)) return;
+
+  viewWarn('draw:retry-after-idle', { featureCount: features.length });
+  await waitForMapIdle(map);
+  disableMapWorldCopies(map);
+  await drawFeaturesOnMap(map, features, options);
+}
+
+function isNavigateStale(generation: number): boolean {
+  return generation !== navigateGeneration;
+}
+
+async function navigateTo(
+  map: MapElement,
+  src: string,
+  options: NavigateOptions = {}
+): Promise<void> {
+  const normalized = normalizeShapePath(src);
+  const generation = ++navigateGeneration;
+
+  if (options.pushState || options.replaceState) {
+    updateBrowserUrl(normalized, options, options.browseTrail ?? readHistoryState()?.browseTrail);
+  }
+
+  const animate = options.animate ?? false;
+
+  viewDebug('navigate:start', {
+    src: normalized,
+    pushState: options.pushState ?? false,
+    replaceState: options.replaceState ?? false,
+    animate,
+  });
+
+  renderShapeBreadcrumb(normalized);
+  void renderBrowsePanel(normalized, options.browseTrail ?? readHistoryState()?.browseTrail);
+
+  try {
+    if (isRenderableShapePath(normalized)) {
+      setJsonPanelLoading(normalized);
+      setStatus('Loading…');
+
+      const { features, label, raw } = await loadShape(normalized);
+      if (isNavigateStale(generation)) return;
+
+      renderJsonPanel(normalized, raw);
+      renderShapeBreadcrumb(normalized, label);
+      await renderZipNeighbors(normalized);
+      if (isNavigateStale(generation)) return;
+
+      await drawFeaturesWhenMapReady(map, features, { animate });
+      if (isNavigateStale(generation)) return;
+
+      setStatus(null);
+      viewDebug('navigate:shape-complete', {
+        src: normalized,
+        viewport: readMapViewport(map),
+      });
+      return;
+    }
+
+    renderShapeNav(null);
+    bindZipKeyboardNav(null);
+    await loadCatalogJsonPanel(normalized);
+    if (isNavigateStale(generation)) return;
+
+    const outlineFeatures = await loadBrowseOutlineFeatures(normalized);
+    if (isNavigateStale(generation)) return;
+
+    viewDebug('navigate:browse-loaded', {
+      src: normalized,
+      outlineFeatureCount: outlineFeatures?.length ?? 0,
     });
+
+    if (outlineFeatures?.length) {
+      await drawFeaturesWhenMapReady(map, outlineFeatures, { animate });
+    } else {
+      viewWarn('navigate:skip-draw', { src: normalized, reason: 'no outline features' });
+    }
+
+    if (isNavigateStale(generation)) return;
+    setStatus(null);
+    viewDebug('navigate:browse-complete', { viewport: readMapViewport(map) });
+  } catch (error) {
+    if (isNavigateStale(generation)) return;
+    const message = error instanceof Error ? error.message : String(error);
+    setStatus(message, true);
+    renderJsonPanelError(message);
+    viewWarn('navigate:error', { src: normalized, message });
+  }
+}
+
+function setupClientNavigation(map: MapElement, initialSrc: string): void {
+  const normalizedInitial = normalizeShapePath(initialSrc);
+
+  clientNavigate = (src, options) => navigateTo(map, src, options ?? {});
+
+  history.replaceState(
+    {
+      globeSrc: normalizedInitial,
+      browseTrail: resolveDefaultBrowseTrail(normalizedInitial),
+    },
+    '',
+    normalizedInitial + window.location.hash
+  );
+
+  window.addEventListener('popstate', () => {
+    const fromState = readHistoryState();
+    const src =
+      typeof fromState?.globeSrc === 'string'
+        ? fromState.globeSrc
+        : resolvePageSrc();
+    void navigateTo(map, src, {
+      animate: true,
+      browseTrail: fromState?.browseTrail ?? resolveDefaultBrowseTrail(src),
+    });
+  });
+
+  document.getElementById('app')?.addEventListener('click', onAppLinkClick);
+}
+
+async function loadZipStateLookup(): Promise<void> {
+  try {
+    const response = await fetch('/us/indexes/zip-state.json');
+    if (!response.ok) return;
+    const map = (await response.json()) as Record<string, string>;
+    if (map && typeof map === 'object') setZipStateLookup(map);
+  } catch {
+    /* optional lookup for ZIP parent browse */
   }
 }
 
 async function main(): Promise<void> {
   const src = resolvePageSrc();
-  renderShapeBreadcrumb(src);
-  void renderBrowsePanel(src);
+  viewDebug('boot', {
+    src,
+    href: window.location.href,
+    renderable: isRenderableShapePath(src),
+    debug: isViewDebugEnabled(),
+  });
 
   const config = await loadConfig();
+  await loadZipStateLookup();
   if (!config.maptilerKey?.trim()) {
     throw new Error(
       'MapTiler API key missing — set MAPTILER_KEY on the Vercel globe project, add it to packages/geokit/.env and re-run yarn cdn:export for local static preview, or use yarn --cwd .. dev'
@@ -744,13 +1213,19 @@ async function main(): Promise<void> {
     maptiler: mapTilerProviderConfig(config.maptilerKey, { enabled: true }),
   });
 
+  const mapView = resolveDefaultMapView(src);
+  viewDebug('map:create', { mapView, src });
+  const urlCamera = parseUrlHashState();
   const map = MapElement.create({
     provider: 'maptiler',
     apiKey: config.maptilerKey,
     mapStyle: 'streets',
-    lat: '39.8283',
-    lng: '-98.5795',
-    zoom: '4',
+    lat: urlCamera?.lat ?? mapView.lat,
+    lng: urlCamera?.lng ?? mapView.lng,
+    zoom: urlCamera?.zoom ?? mapView.zoom,
+    pitch: urlCamera?.pitch,
+    bearing: urlCamera?.bearing,
+    attributes: { 'sync-url': '' },
   });
   map.id = 'map';
 
@@ -758,45 +1233,15 @@ async function main(): Promise<void> {
   if (!container) throw new Error('Missing #map-host');
   container.replaceChildren(map);
 
-  if (isRenderableShapePath(src)) {
-    setJsonPanelLoading(src);
-    void renderZipNeighbors(src);
-
-    const shapePromise = loadShape(src).then(
-      ({ features, label, raw }) => {
-        renderJsonPanel(src, raw);
-        renderShapeBreadcrumb(src, label);
-        return { features, label, raw };
-      },
-      (error: unknown) => {
-        const message = error instanceof Error ? error.message : String(error);
-        renderJsonPanelError(message);
-        throw error;
-      }
-    );
-
-    const [{ features }] = await Promise.all([shapePromise, waitForMapBoot(map, container)]);
-    await renderZipNeighbors(src);
-    setStatus(null);
-
-    if (!isMapStyleReady(map)) {
-      const host = window.location.origin;
-      throw new Error(
-        `Map style failed to load on ${host} — add ${host} to the MapTiler key referrer allowlist, confirm MAPTILER_KEY on the Vercel globe project, and check for blocked requests to api.maptiler.com (ad blockers)`
-      );
-    }
-
-    await drawFeaturesOnMap(map, features);
-    return;
-  }
-
-  await Promise.all([waitForMapBoot(map, container), loadCatalogJsonPanel(src)]);
-  setStatus(null);
+  await waitForMapBoot(map, container);
+  setupClientNavigation(map, src);
+  await navigateTo(map, src);
 }
 
 main().catch((error: unknown) => {
   const message = error instanceof Error ? error.message : String(error);
+  viewWarn('fatal', { message, error });
   setStatus(message, true);
   renderJsonPanelError(message);
-  console.error('[globe-cdn-view]', error);
+  console.error(VIEW_LOG_PREFIX, error);
 });

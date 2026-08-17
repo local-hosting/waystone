@@ -196,7 +196,12 @@ export default async function middleware(request: Request) {
   }
 
   if (url.pathname === VIEW_CONFIG_PATH) {
-    return viewConfigResponse();
+    const maptilerKey =
+      process.env.MAPTILER_KEY ?? process.env.VITE_MAPTILER_KEY ?? '';
+    if (maptilerKey) {
+      return viewConfigResponse();
+    }
+    return next();
   }
 
   if (url.pathname.startsWith(MAPTILER_API_PREFIX)) {

@@ -34,7 +34,19 @@ describe('globe cdn edge routes', () => {
     expect(resolveGlobeCdnPath('/us/county.json', routes)).toBe('/us/county/index.json');
     expect(resolveGlobeCdnPath('/us/state/ca', routes)).toBe('/us/state/ca/index.json');
     expect(resolveGlobeCdnPath('/us/city', routes)).toBe('/us/city/index.json');
-    expect(resolveGlobeCdnPath('/us/state/tx/cities-index', routes)).toBe('/us/state/tx/cities-index.json');
+    expect(resolveGlobeCdnPath('/us/state/tx/cities-index', routes)).toBe('/us/state/tx/city/index.json');
+    expect(resolveGlobeCdnPath('/us/state/tx/city', routes)).toBe('/us/state/tx/city/index.json');
+    expect(resolveGlobeCdnPath('/us/state/tx/county', routes)).toBe('/us/state/tx/county/index.json');
+    expect(resolveGlobeCdnPath('/us/state/tx/zip', routes)).toBe('/us/state/tx/zip/index.json');
+    expect(resolveGlobeCdnPath('/us/city/ma', routes)).toBe('/us/state/ma/city/index.json');
+    expect(resolveGlobeCdnPath('/ca/province', routes)).toBe('/ca/province/index.json');
+    expect(resolveGlobeCdnPath('/ca/province.json', routes)).toBe('/ca/province/index.json');
+    expect(resolveGlobeCdnPath('/ca/territory', routes)).toBe('/ca/territory/index.json');
+    expect(resolveGlobeCdnPath('/ca/city', routes)).toBe('/ca/city/index.json');
+    expect(resolveGlobeCdnPath('/ca/province/qc/cities-index', routes)).toBe(
+      '/ca/province/qc/city/index.json'
+    );
+    expect(resolveGlobeCdnPath('/ca/city/qc', routes)).toBe('/ca/province/qc/city/index.json');
     expect(resolveGlobeCdnPath('/markets/dma/regions', routes)).toBeNull();
   });
 

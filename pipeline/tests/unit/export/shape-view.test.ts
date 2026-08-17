@@ -199,6 +199,42 @@ describe('globe cdn shape view', () => {
     expect(GLOBE_CDN_VIEW_SHAPE_PATH).toBe('/_view/shape.html');
   });
 
+  it('rewrites html canada subdivision browse requests to the geokit viewer', () => {
+    const rewrite = resolveGlobeCdnMiddlewareRewrite({
+      pathname: '/ca/city',
+      routes: { legacy: [] },
+      prefersHtml: true,
+    });
+    expect(rewrite).toEqual({
+      kind: 'view',
+      canonicalShapePath: '/ca/city',
+    });
+  });
+
+  it('redirects deprecated cities-index browse paths to canonical city catalogs', () => {
+    expect(
+      resolveGlobeCdnMiddlewareRewrite({
+        pathname: '/ca/province/qc/cities-index',
+        routes: { legacy: [] },
+        prefersHtml: true,
+      })
+    ).toEqual({ kind: 'redirect', targetPath: '/ca/province/qc/city' });
+    expect(
+      resolveGlobeCdnMiddlewareRewrite({
+        pathname: '/us/state/ca/cities-index',
+        routes: { legacy: [] },
+        prefersHtml: true,
+      })
+    ).toEqual({ kind: 'redirect', targetPath: '/us/state/ca/city' });
+    expect(
+      resolveGlobeCdnMiddlewareRewrite({
+        pathname: '/ca/province/qc/cities-index',
+        routes: { legacy: [] },
+        prefersHtml: false,
+      })
+    ).toEqual({ kind: 'json', canonicalShapePath: '/ca/province/qc/city/index.json' });
+  });
+
   it('serves venue h3 atoms as shape HTML when browser prefers HTML', () => {
     expect(
       resolveGlobeCdnMiddlewareRewrite({

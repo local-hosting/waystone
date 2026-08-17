@@ -4,9 +4,13 @@
 
 import {
   GLOBE_CDN_CATALOG_INDEX_PATHS,
+  isGlobeCdnCellTierCatalogPath,
+  isGlobeCdnLegacyCaCityProvinceCatalogPath,
   isGlobeCdnStateCatalogPath,
   isGlobeCdnLegacyCityStateCatalogPath,
   isGlobeCdnStateCitiesCatalogPath,
+  isGlobeCdnStateCountyCatalogPath,
+  isGlobeCdnStateZipCatalogPath,
   isGlobeCdnVenueTypeCatalogPath,
   normalizeGlobeCdnPathname,
   resolveGlobeCdnIndexPath,
@@ -23,8 +27,12 @@ export function isGlobeCdnBrowsePath(pathname: string): boolean {
   if (GLOBE_CDN_CATALOG_INDEX_PATHS.has(normalized)) return true;
   if (isGlobeCdnStateCatalogPath(normalized)) return true;
   if (isGlobeCdnStateCitiesCatalogPath(normalized)) return true;
+  if (isGlobeCdnStateCountyCatalogPath(normalized)) return true;
+  if (isGlobeCdnStateZipCatalogPath(normalized)) return true;
   if (isGlobeCdnLegacyCityStateCatalogPath(normalized)) return true;
+  if (isGlobeCdnLegacyCaCityProvinceCatalogPath(normalized)) return true;
   if (isGlobeCdnVenueTypeCatalogPath(normalized)) return true;
+  if (isGlobeCdnCellTierCatalogPath(normalized)) return true;
   if (normalized.endsWith('/index')) return true;
 
   const segments = normalized.split('/').filter(Boolean);

@@ -3,6 +3,8 @@
  * Middleware imports `./edge/index.js` — keep rules in shape-routes.ts / shape-view.ts.
  */
 
+import { globeCanadaAdminDivisionCityBrowseUrl } from '../paths.js';
+
 export type EdgePatternRewrite = {
   source: string;
   destination: string;
@@ -91,6 +93,9 @@ export const GLOBE_CDN_CATALOG_INDEX_PATHS = new Set([
   '/us/state',
   '/us/city',
   '/us/zip',
+  '/ca/province',
+  '/ca/territory',
+  '/ca/city',
   '/cell',
   '/us/venues',
   '/markets',
@@ -111,26 +116,66 @@ export function isGlobeCdnCellTierCatalogPath(pathname: string): boolean {
 }
 
 
-/** Per-state county catalogs: `/us/state/ca` → `/us/state/ca/index.json`. */
+/** Per-US-state catalogs: `/us/state/{code}` → `…/index.json`. */
 export const GLOBE_CDN_STATE_CATALOG_RE = /^\/us\/state\/[a-z]{2}$/;
+
+/** Per-Canada province or territory catalogs. */
+export const GLOBE_CDN_CA_ADMIN_CATALOG_RE = /^\/ca\/(?:province|territory)\/[a-z]{2}$/;
 
 
 /** Legacy city state list: `/us/city/ca` (national index links to /us/state). */
 export const GLOBE_CDN_LEGACY_CITY_STATE_CATALOG_RE = /^\/us\/city\/[a-z]{2}$/;
 
+/** Legacy province subdivision list: `/ca/city/qc` → `/ca/province/qc/city/index.json`. */
+export const GLOBE_CDN_LEGACY_CA_CITY_PROVINCE_CATALOG_RE = /^\/ca\/city\/[a-z]{2}$/;
+
 export function isGlobeCdnLegacyCityStateCatalogPath(pathname: string): boolean {
   return GLOBE_CDN_LEGACY_CITY_STATE_CATALOG_RE.test(pathname);
 }
 
-/** State place catalog: `/us/state/tx/cities-index` → `…/cities-index.json`. */
-export const GLOBE_CDN_STATE_CITIES_INDEX_RE = /^\/us\/state\/[a-z]{2}\/cities-index$/;
+export function isGlobeCdnLegacyCaCityProvinceCatalogPath(pathname: string): boolean {
+  return GLOBE_CDN_LEGACY_CA_CITY_PROVINCE_CATALOG_RE.test(pathname);
+}
+
+/** State or Canada admin place catalog. */
+export const GLOBE_CDN_STATE_CITY_CATALOG_RE =
+  /^\/(?:us\/state|ca\/(?:province|territory))\/[a-z]{2}\/city$/;
+
+/** State county catalog: `/us/state/{st}/county` → `…/county/index.json`. */
+export const GLOBE_CDN_STATE_COUNTY_CATALOG_RE = /^\/us\/state\/[a-z]{2}\/county$/;
+
+/** State ZIP catalog: `/{cc}/state/{st}/zip` → `…/zip/index.json`. */
+export const GLOBE_CDN_STATE_ZIP_CATALOG_RE = /^\/us\/state\/[a-z]{2}\/zip$/;
+
+/** @deprecated Prefer `/{cc}/state/{st}/city` or `/ca/{province|territory}/{code}/city` */
+export const GLOBE_CDN_STATE_CITIES_INDEX_RE =
+  /^\/(?:us\/state\/[a-z]{2}|ca\/(?:province|territory)\/[a-z]{2})\/cities-index$/;
+
+export function isGlobeCdnStateCityCatalogPath(pathname: string): boolean {
+  return GLOBE_CDN_STATE_CITY_CATALOG_RE.test(pathname);
+}
+
+export function isGlobeCdnStateCountyCatalogPath(pathname: string): boolean {
+  return GLOBE_CDN_STATE_COUNTY_CATALOG_RE.test(pathname);
+}
+
+export function isGlobeCdnStateZipCatalogPath(pathname: string): boolean {
+  return GLOBE_CDN_STATE_ZIP_CATALOG_RE.test(pathname);
+}
 
 export function isGlobeCdnStateCitiesCatalogPath(pathname: string): boolean {
-  return GLOBE_CDN_STATE_CITIES_INDEX_RE.test(pathname);
+  return (
+    isGlobeCdnStateCityCatalogPath(pathname) ||
+    GLOBE_CDN_STATE_CITIES_INDEX_RE.test(pathname)
+  );
 }
 
 export function isGlobeCdnStateCatalogPath(pathname: string): boolean {
-  return GLOBE_CDN_STATE_CATALOG_RE.test(pathname);
+  return GLOBE_CDN_STATE_CATALOG_RE.test(pathname) || GLOBE_CDN_CA_ADMIN_CATALOG_RE.test(pathname);
+}
+
+export function isGlobeCdnCaAdminCatalogPath(pathname: string): boolean {
+  return GLOBE_CDN_CA_ADMIN_CATALOG_RE.test(pathname);
 }
 
 /** Singular catalog `.json` aliases → `index.json`. */
@@ -140,6 +185,10 @@ export const GLOBE_CDN_CATALOG_JSON_ALIASES: Record<string, string> = {
   '/us/state.json': '/us/state/index.json',
   '/us/city.json': '/us/city/index.json',
   '/us/zip.json': '/us/zip/index.json',
+  '/ca.json': '/ca/index.json',
+  '/ca/province.json': '/ca/province/index.json',
+  '/ca/territory.json': '/ca/territory/index.json',
+  '/ca/city.json': '/ca/city/index.json',
   '/cell.json': '/cell/index.json',
   '/us/venues.json': '/us/venues/index.json',
   '/markets.json': '/markets/index.json',
@@ -165,11 +214,31 @@ export function resolveGlobeCdnIndexPath(pathname: string): string | null {
     return `${pathname}/index.json`;
   }
 
-  if (isGlobeCdnStateCitiesCatalogPath(pathname)) {
-    return `${pathname}.json`;
+  if (isGlobeCdnStateCityCatalogPath(pathname)) {
+    return `${pathname}/index.json`;
+  }
+
+  if (GLOBE_CDN_STATE_CITIES_INDEX_RE.test(pathname)) {
+    return pathname.replace(/\/cities-index$/, '/city/index.json');
   }
 
   if (isGlobeCdnLegacyCityStateCatalogPath(pathname)) {
+    const state = pathname.split('/')[3];
+    if (state) return `/us/state/${state}/city/index.json`;
+    return `${pathname}/index.json`;
+  }
+
+  if (isGlobeCdnLegacyCaCityProvinceCatalogPath(pathname)) {
+    const province = pathname.split('/')[3];
+    if (province) return resolveGlobeCdnIndexPath(globeCanadaAdminDivisionCityBrowseUrl(province));
+    return `${pathname}/index.json`;
+  }
+
+  if (isGlobeCdnStateCountyCatalogPath(pathname)) {
+    return `${pathname}/index.json`;
+  }
+
+  if (isGlobeCdnStateZipCatalogPath(pathname)) {
     return `${pathname}/index.json`;
   }
 

@@ -5,7 +5,13 @@
 
 import { normalizeGlobeCdnPathname } from './edge-routes.js';
 
-export type GlobeCdnShapeRouteKind = 'county' | 'zip' | 'place' | 'state-cities' | 'dma-market';
+export type GlobeCdnShapeRouteKind =
+  | 'county'
+  | 'zip'
+  | 'place'
+  | 'state-cities'
+  | 'dma-market'
+  | 'cell-crosswalk';
 
 export type GlobeCdnShapeRoute = {
   kind: GlobeCdnShapeRouteKind;
@@ -44,12 +50,20 @@ export const GLOBE_CDN_SHAPE_ROUTES: readonly GlobeCdnShapeRoute[] = [
     match: /^\/markets\/dma\/(?!index$)([a-z0-9][a-z0-9-]*)$/,
     canonical: (m) => `/markets/dma/${m[1]}`,
   },
+  {
+    kind: 'cell-crosswalk',
+    match: /^\/cell\/(r\d+)\/([0-9a-f]+)$/,
+    canonical: (m) => `/cell/${m[1]}/${m[2]}`,
+  },
 ] as const;
 
 export const GLOBE_CDN_STATE_COUNTY_FIPS_RE = /^\/us\/state\/[a-z]{2}\/(\d{5})$/;
 
-/** Per-state dissolved boundary shard: `/us/state/{code}.json`. */
+/** Per-US-state dissolved boundary shard: `/us/state/{code}.json`. */
 export const GLOBE_CDN_STATE_BOUNDARY_JSON_RE = /^\/us\/state\/[a-z]{2}\.json$/;
+
+/** Per-Canada province or territory dissolved boundary shard. */
+export const GLOBE_CDN_CA_ADMIN_BOUNDARY_JSON_RE = /^\/ca\/(?:province|territory)\/[a-z]{2}\.json$/;
 
 /** @deprecated Use GLOBE_CDN_SHAPE_ROUTES */
 export const GLOBE_CDN_COUNTY_FIPS_RE = GLOBE_CDN_SHAPE_ROUTES[0]!.match;
@@ -87,7 +101,9 @@ export function isGlobeCdnSingleShapePath(pathname: string): boolean {
 
 export function resolveGlobeCdnStateBoundaryJsonPath(pathname: string): string | null {
   const normalized = normalizeGlobeCdnPathname(pathname);
-  return GLOBE_CDN_STATE_BOUNDARY_JSON_RE.test(normalized) ? normalized : null;
+  if (GLOBE_CDN_STATE_BOUNDARY_JSON_RE.test(normalized)) return normalized;
+  if (GLOBE_CDN_CA_ADMIN_BOUNDARY_JSON_RE.test(normalized)) return normalized;
+  return null;
 }
 
 export function isGlobeCdnStateBoundaryShapePath(pathname: string): boolean {
