@@ -5,7 +5,7 @@ import {
   resolveGlobeCdnVenueH3AtomPath,
 } from '../../../../host/edge/index.js';
 
-describe('globe cdn venue h3 atom routes', () => {
+describe('globe dist venue h3 atom routes', () => {
   const canonical = '/us/venues/h3/850c5557';
 
   it('canonicalizes full and compact ids to the same on-disk path', () => {

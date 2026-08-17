@@ -20,7 +20,7 @@ const closedRing = [
   [-97.0, 30.0],
 ];
 
-describe('globe cdn geojson gate', () => {
+describe('globe dist geojson gate', () => {
   it('accepts county FeatureCollection polygons', () => {
     expect(
       validateGlobeCdnCountiesDocument({

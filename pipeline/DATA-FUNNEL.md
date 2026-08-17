@@ -2,13 +2,13 @@
 
 Platform sync, lockers, and Vortex pairing use **H3 resolution 5**. Ingest stays source-native; compile **crosswalks → shards → publishes** onto that cell grid.
 
-**Public shapes** (counties, states index, browse UI) go to the **Globe CDN** (`yarn cdn`). **Lockers** hold crosswalks, catalogs, and per-cell demographics — not GeoJSON shapes.
+**Public shapes** (counties, states index, browse UI) go to the **Globe CDN** (`yarn dist`). **Lockers** hold crosswalks, catalogs, and per-cell demographics — not GeoJSON shapes.
 
 ## CDN vs lockers
 
 | Artifact | Surface | Command / path |
 | --- | --- | --- |
-| County shapes (+ per-FIPS shards) | CDN | `yarn cdn` → `adapters/census/deliver/dist/us/county/` |
+| County shapes (+ per-FIPS shards) | CDN | `yarn dist` → `adapters/census/deliver/dist/us/county/` |
 | States index, ZIP catalog, browse/shape UI | CDN | same |
 | Nielsen DMA shapes (optional) | CDN | `exportGlobeCdn({ includeMarkets: true })` |
 | `georef.catalog.v1` | Locker (`geo-catalog`) | `yarn lockers` |
@@ -29,7 +29,7 @@ census/zips.json            ├──► crosswalk (zip↔h3-r5)  ──► geo-
   one row per ZIP (ACS)     │         │                         census-{dma} lockers (default)
                             │         │                         census-{cell} (legacy --cells)
                             │         └── georef catalog        Vortex place = H3 r5
-census/counties/            ├──► derive (shapes copy)    ──► CDN only (yarn cdn)
+census/counties/            ├──► derive (shapes copy)    ──► CDN only (yarn dist)
 nielsen/{dma}.json          │         dma crosswalks      ──► lockers (metadata)
 fcc/… by ZIP  ──► shard (DMA rollup)  ──► coverage-{dma} lockers
                             ┘
@@ -64,15 +64,15 @@ yarn lockers --push             # Rally gateway
 
 ```bash
 yarn build
-yarn cdn                        # adapters/census/deliver/dist
-yarn cdn:publish                # export + Vercel
+yarn dist                        # adapters/census/deliver/dist
+yarn publish                # export + Vercel
 ```
 
 ### Full platform refresh
 
 ```bash
 yarn pipeline 10 --fetch --push   # compile + lockers + pack
-yarn cdn:publish                  # public shapes (separate deploy)
+yarn publish                  # public shapes (separate deploy)
 ```
 
 Legacy `platform-geo` / `platform-h3` compile stacks are **deprecated** — they built local locker-shaped GeoJSON that was never wired to Trustbase publish. Use CDN for shapes.

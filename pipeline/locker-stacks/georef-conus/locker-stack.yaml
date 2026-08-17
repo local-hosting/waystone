@@ -1,5 +1,5 @@
 # Trustbase locker stack — georef-conus (crosswalks + catalog)
-# County shapes: Globe CDN (`yarn cdn`) — not locker items
+# County shapes: Globe CDN (`yarn dist`) — not locker items
 # Apply after: yarn build
 # Publish: yarn lockers
 

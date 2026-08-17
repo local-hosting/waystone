@@ -58,7 +58,7 @@ export function assertGlobeCdnBrowseIndexesExist(
   }
   if (missing.length > 0) {
     throw new Error(
-      `globe cdn browse gate failed — missing indexes: ${missing.join(', ')}`
+      `globe dist browse gate failed — missing indexes: ${missing.join(', ')}`
     );
   }
 }

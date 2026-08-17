@@ -1,5 +1,5 @@
 /**
- * Re-export capped `/us/indexes/states.json` + per-state shards without full globe cdn run.
+ * Re-export capped `/us/indexes/states.json` + per-state shards without full globe dist run.
  */
 import fs from 'fs';
 import path from 'path';

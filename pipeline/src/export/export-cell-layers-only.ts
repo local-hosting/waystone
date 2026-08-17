@@ -1,5 +1,5 @@
 /**
- * Re-export unified cell layer bundles without full globe cdn run.
+ * Re-export unified cell layer bundles without full globe dist run.
  */
 import fs from 'fs';
 import path from 'path';

@@ -7,7 +7,7 @@ import {
   GLOBE_CDN_REQUIRED_BROWSE_INDEXES,
 } from '../../../src/export/validate-browse-indexes.js';
 
-describe('globe cdn browse index gate', () => {
+describe('globe dist browse index gate', () => {
   it('lists required catalog indexes', () => {
     expect(GLOBE_CDN_REQUIRED_BROWSE_INDEXES).toContain('/us/county/index.json');
     expect(GLOBE_CDN_REQUIRED_BROWSE_INDEXES).toContain('/us/state/index.json');

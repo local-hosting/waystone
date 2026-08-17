@@ -10,7 +10,7 @@ function writeJson(filePath: string, data: unknown): void {
   fs.writeFileSync(filePath, `${JSON.stringify(data)}\n`, 'utf8');
 }
 
-describe('globe cdn counties source', () => {
+describe('globe dist counties source', () => {
   it('prefers compiled georef shapes', () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cdn-counties-'));
     const georefBuild = path.join(tmp, 'georef');

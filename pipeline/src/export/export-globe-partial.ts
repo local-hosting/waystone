@@ -79,5 +79,5 @@ export async function runGlobeCdnPartial(options: {
 
   printGlobeAssetSummary(destRoot);
 
-  printSuccess(`globe cdn partial export done (${step}) → ${path.relative(process.cwd(), destRoot)}`);
+  printSuccess(`globe dist partial export done (${step}) → ${path.relative(process.cwd(), destRoot)}`);
 }

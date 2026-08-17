@@ -1,5 +1,5 @@
 /**
- * Legacy — copy census demographics indexes into Globe CDN (deprecated; not run by yarn cdn).
+ * Legacy — copy census demographics indexes into Globe CDN (deprecated; not run by yarn dist).
  */
 
 import * as fs from 'fs';

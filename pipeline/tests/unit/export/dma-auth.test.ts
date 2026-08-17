@@ -8,7 +8,7 @@ import {
   verifyGlobeCdnIdentityJwt,
 } from '../../../../host/edge/index.js';
 
-describe('globe cdn dma auth', () => {
+describe('globe dist dma auth', () => {
   const secret = 'test-globe-cdn-secret';
 
   it('detects dma protected paths', () => {

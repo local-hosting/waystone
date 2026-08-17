@@ -4,7 +4,7 @@ vi.mock('node:child_process', () => ({
   spawnSync: vi.fn(),
 }));
 
-describe('globe cdn deploy', () => {
+describe('globe dist deploy', () => {
   it('runs vercel --prod from cdn root by default', async () => {
     const { spawnSync } = await import('node:child_process');
     vi.mocked(spawnSync).mockReturnValue({ status: 0 } as ReturnType<typeof spawnSync>);
@@ -15,7 +15,7 @@ describe('globe cdn deploy', () => {
     expect(spawnSync).toHaveBeenCalledWith(
       'vercel',
       ['--prod', '--archive=tgz'],
-      expect.objectContaining({ cwd: expect.stringMatching(/packages\/cdn\/host$/), stdio: 'inherit' })
+      expect.objectContaining({ cwd: expect.stringMatching(/globe-static$/), stdio: 'inherit' })
     );
   });
 

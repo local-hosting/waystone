@@ -754,6 +754,7 @@ html, body {
   overflow: auto;
   font-family: var(--font-mono);
   font-size: 12px;
+  text-transform: uppercase;
 }
 
 .browse-row {
@@ -957,7 +958,7 @@ function resolveGeokitThemeCss(): string {
       return fs.readFileSync(candidate, 'utf8');
     }
   }
-  throw new Error('globe cdn view: missing geokit theme.css');
+  throw new Error('globe dist view: missing geokit theme.css');
 }
 
 function bundleShapeViewer(outFile: string): void {

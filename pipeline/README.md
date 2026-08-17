@@ -11,7 +11,7 @@ adapters/           ingest sources — each adapter owns data + staging + API
     data/             clean JSON (gitignored)
     staging/          raw TIGER zips (gitignored)
     build/            compile output — georef + demographics (gitignored)
-    globe-static/    Vercel host — build/ from yarn cdn (gitignored)
+    globe-static/    Vercel host — build/ from yarn dist (gitignored)
   nielsen/data/
   fcc/data/ + staging/
 src/
@@ -28,7 +28,7 @@ locker-stacks/      Trustbase manifests (georef + demographics only)
 
 | Surface | What | Command |
 | --- | --- | --- |
-| **Globe CDN** | County shapes, states index, DMA regions, browse UI | `yarn build:globe` / `yarn cdn:publish` |
+| **Globe CDN** | County shapes, states index, DMA regions, browse UI | `yarn build:globe` / `yarn publish` |
 | **Trustbase lockers** | Crosswalks, catalogs, `census-{dma}` demographics | `yarn lockers` / `yarn lockers --push` |
 
 Details: [`DATA-FUNNEL.md`](DATA-FUNNEL.md).
@@ -57,7 +57,7 @@ const client = createGlobeCdnClient(GLOBE_CDN_URL);
 await loadGeorefCrosswalkFromCdn(client);
 ```
 
-**Deploy reminder:** run `yarn build:globe` (or doppler root `yarn cdn:export`) then `yarn cdn:deploy` for geo shapes. Publish platform lockers (`yarn geo lockers --push`) for census attributes.
+**Deploy reminder:** run `yarn build:globe` (or doppler root `yarn dist`) then `yarn deploy` for geo shapes. Publish platform lockers (`yarn geo lockers --push`) for census attributes.
 
 
 
@@ -87,7 +87,7 @@ yarn geo adapter build census --fetch  # staging → data/ (same as ingest)
 yarn geo adapter export nielsen         # dma → adapters/nielsen/deliver/dist/dma/
 yarn geo adapter export census          # counties only (or --publish for full globe)
 yarn build:globe                    # georef-conus compile → Globe CDN export
-yarn cdn:publish                    # export + Vercel deploy
+yarn publish                    # export + Vercel deploy
 ```
 
 ## Data lifecycle
@@ -112,7 +112,7 @@ yarn clean:all          # adapters + optional stacks + full build/
 ```bash
 yarn build                      # compile through validate (georef + demographics)
 yarn build:globe                # georef-conus compile → globe-static/dist
-yarn cdn:publish                # export + deploy Vercel globe
+yarn publish                # export + deploy Vercel globe
 yarn download:tiger-zcta          # → adapters/census/staging/tiger (optional)
 yarn sync:tiger-zcta              # alias → yarn geo sync tiger-zcta
 yarn lockers                    # DMA bundles + catalogs → Trustbase (~/.trustbase)
@@ -125,7 +125,7 @@ yarn lockers --push
 | --- | --- | --- |
 | 1 | `yarn ingest` | verifies/writes `adapters/*/data/` |
 | 2–7 | `yarn build` | `adapters/census/build/{georef,demographics}-conus/` |
-| CDN | `yarn cdn:publish` | `globe-static/dist/` → Vercel |
+| CDN | `yarn publish` | `globe-static/dist/` → Vercel |
 | 8–10 | `yarn lockers` | Trustbase publish (DMA + catalogs), announce, pack |
 
 ## Doppler imports

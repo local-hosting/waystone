@@ -4,7 +4,7 @@ import * as os from 'os';
 import * as path from 'path';
 import { writeGeoJsonFeatureShards } from '../../../src/export/export-shards.js';
 
-describe('globe cdn export shards', () => {
+describe('globe dist export shards', () => {
   it('writes extensionless feature shards by key', () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'globe-shards-'));
     const count = writeGeoJsonFeatureShards(
@@ -19,7 +19,7 @@ describe('globe cdn export shards', () => {
       (properties) => (typeof properties?.zip === 'string' ? properties.zip : undefined)
     );
 
-    expect(count).toBe(1);
+    expect(count).toEqual({ written: 1, skipped: 0 });
     expect(fs.existsSync(path.join(tmp, '01009'))).toBe(true);
     const raw = JSON.parse(fs.readFileSync(path.join(tmp, '01009'), 'utf8')) as {
       type: string;

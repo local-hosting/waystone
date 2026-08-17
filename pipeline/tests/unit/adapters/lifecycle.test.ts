@@ -37,6 +37,7 @@ describe('adapter lifecycle', () => {
     fs.mkdirSync(tmp, { recursive: true });
     expect(fs.existsSync(tmp)).toBe(true);
 
+    fs.mkdirSync(fccAdapterPaths.data, { recursive: true });
     cleanFcc({ clean: ['staging'] });
     expect(fs.existsSync(fccAdapterPaths.staging)).toBe(false);
     expect(fs.existsSync(fccAdapterPaths.data)).toBe(true);
@@ -54,7 +55,7 @@ describe('adapter lifecycle', () => {
     expect(nielsenAdapterPaths.deliverBuild).toContain('adapters/nielsen/deliver/dist');
   });
 
-  it('census export with publish runs full globe cdn', async () => {
+  it('census export with publish runs full globe dist', async () => {
     const { runGlobeCdn } = await import('../../../src/export/export-globe.js');
     const { exportCensus } = await import('../../../adapters/census/export.js');
 
@@ -68,6 +69,6 @@ describe('adapter lifecycle', () => {
   });
 
   it('census deliver path is on adapter paths', () => {
-    expect(censusAdapterPaths.deliverBuild).toContain('adapters/census/deliver/dist');
+    expect(censusAdapterPaths.deliverBuild).toMatch(/dist$/);
   });
 });

@@ -12,6 +12,7 @@ import {
 } from './globe-paths.js';
 import {
   browseHrefWithMapCamera,
+  canonicalizeBrowsePath,
   collectBrowseLinks,
   fetchBrowseDocument,
   isClientNavPath,
@@ -1079,7 +1080,7 @@ async function navigateTo(
   src: string,
   options: NavigateOptions = {}
 ): Promise<void> {
-  const normalized = normalizeShapePath(src);
+  const normalized = canonicalizeBrowsePath(src);
   const generation = ++navigateGeneration;
 
   if (options.pushState || options.replaceState) {
@@ -1154,7 +1155,7 @@ async function navigateTo(
 }
 
 function setupClientNavigation(map: MapElement, initialSrc: string): void {
-  const normalizedInitial = normalizeShapePath(initialSrc);
+  const normalizedInitial = canonicalizeBrowsePath(initialSrc);
 
   clientNavigate = (src, options) => navigateTo(map, src, options ?? {});
 
@@ -1206,7 +1207,7 @@ async function main(): Promise<void> {
   await loadZipStateLookup();
   if (!config.maptilerKey?.trim()) {
     throw new Error(
-      'MapTiler API key missing — set MAPTILER_KEY on the Vercel globe project, add it to packages/geokit/.env and re-run yarn cdn:export for local static preview, or use yarn --cwd .. dev'
+      'MapTiler API key missing — set MAPTILER_KEY on the Vercel globe project, add it to packages/geokit/.env and re-run yarn dist for local static preview, or use yarn --cwd .. dev'
     );
   }
   configure({

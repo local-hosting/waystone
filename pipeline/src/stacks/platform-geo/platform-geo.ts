@@ -1,7 +1,7 @@
 /**
  * Build platform-geo lockers from local GeoJSON (no publish / no remote fetch).
  *
- * @deprecated Never wired to Trustbase publish — use Globe CDN (`yarn cdn`) for public shapes.
+ * @deprecated Never wired to Trustbase publish — use Globe CDN (`yarn dist`) for public shapes.
  *
  * Output: `build/platform-geo/{manifest,dma,zcta,tract}/`
  * Locker names have no prefix — e.g. `augusta`, `ga`, `13245`.

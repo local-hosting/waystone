@@ -16,17 +16,17 @@ function printJson(data: Record<string, unknown>, json?: boolean): void {
   }
 }
 
-/** Parent `cdn` options apply when a subcommand runs (Commander does not merge them into subcommand opts). */
-function cdnParentOpt(command: Command, key: string): unknown {
+/** Parent `dist` options apply when a subcommand runs (Commander does not merge them into subcommand opts). */
+function distParentOpt(command: Command, key: string): unknown {
   return command.parent?.opts()?.[key];
 }
 
-function resolveCdnMarkets(
+function resolveDistMarkets(
   options: { markets?: boolean; noMarkets?: boolean },
   command: Command
 ): boolean {
-  const parentMarkets = cdnParentOpt(command, 'markets');
-  const parentNoMarkets = cdnParentOpt(command, 'noMarkets');
+  const parentMarkets = distParentOpt(command, 'markets');
+  const parentNoMarkets = distParentOpt(command, 'noMarkets');
   if (options.noMarkets === true || parentNoMarkets === true) return false;
   if (options.markets === false || parentMarkets === false) return false;
   return true;
@@ -210,7 +210,6 @@ export function buildProgram(): Command {
 
   const dist = program
     .command('dist')
-    .alias('cdn')
     .description('Build globe-static dist/ (GeoJSON shards, indexes, viewer) for Vercel');
 
   dist
@@ -256,7 +255,7 @@ export function buildProgram(): Command {
         } else {
           await runGlobeCdn({
             dryRun: true,
-            includeMarkets: resolveCdnMarkets(options, command),
+            includeMarkets: resolveDistMarkets(options, command),
             skipUs: options.canadaOnly || options.skipUs,
             canadaOnly: options.canadaOnly,
             skipMaptilerVerify: true,
@@ -266,7 +265,7 @@ export function buildProgram(): Command {
       }
       const { runGlobeCdn } = await import('../export/export-globe.js');
       await runGlobeCdn({
-        includeMarkets: resolveCdnMarkets(options, command),
+        includeMarkets: resolveDistMarkets(options, command),
         skipGeorefEnsure: options.canadaOnly || options.skipGeoref,
         skipUs: options.canadaOnly || options.skipUs,
         canadaOnly: options.canadaOnly,
@@ -368,28 +367,12 @@ export function buildProgram(): Command {
       await runGlobeCdn({
         publish: true,
         preview: options.preview,
-        includeMarkets: resolveCdnMarkets(options, command),
+        includeMarkets: resolveDistMarkets(options, command),
         skipGeorefEnsure: options.canadaOnly || options.skipGeoref,
         canadaOnly: options.canadaOnly,
       });
     });
 
-  // deprecated alias: globe cdn publish
-  dist
-    .command('publish')
-    .description('Deprecated — use: yarn publish or globe deploy')
-    .option('--preview', 'preview deploy instead of production')
-    .option('--markets', 'export Nielsen DMA shapes (default: on)')
-    .option('--no-markets', 'skip Nielsen DMA / cell bundle dma layers')
-    .action(async (options: { preview?: boolean; markets?: boolean; noMarkets?: boolean }, command: Command) => {
-      console.warn('  deprecated: use `yarn publish` or `globe deploy` instead of `cdn publish`');
-      const { runGlobeCdn } = await import('../export/export-globe.js');
-      await runGlobeCdn({
-        publish: true,
-        preview: options.preview,
-        includeMarkets: resolveCdnMarkets(options, command),
-      });
-    });
 
   const adapterPhases: AdapterPhase[] = ['clean', 'stage', 'build', 'export'];
   const adapter = program
@@ -406,7 +389,7 @@ export function buildProgram(): Command {
             ? 'Download raw assets into adapters/*/staging'
             : phase === 'build'
               ? 'Transform staging → adapters/*/data (alias: ingest)'
-              : 'Publish deliverables (census: counties; nielsen: dma; yarn cdn merges both)'
+              : 'Publish deliverables (census: counties; nielsen: dma; yarn dist merges both)'
       )
       .option('--fetch', 'build: download / regenerate from APIs')
       .option('--download', 'alias for --fetch')
@@ -669,11 +652,6 @@ export function normalizeArgv(args: string[]): string[] {
   // geo → globe (program was renamed; yarn script may still forward `geo`)
   if (head === 'geo') head = 'globe';
 
-  // cdn → dist, cdn publish → deploy
-  if (head === 'cdn') {
-    if (rest[0] === 'publish') return ['deploy', ...rest.slice(1)];
-    return ['dist', ...rest];
-  }
 
   if (head !== 'pipeline') {
     return head === args[0] ? args : [head, ...rest];
