@@ -81,11 +81,6 @@ export function splitGlobeKvPairs(pathname: string): GlobeKvPair[] | null {
   return pairs;
 }
 
-function _adminKindForCountry(country: GlobeCountryCode, adminCode: string): GlobeAdminKind {
-  if (country === 'us') return US_ADMIN_KIND;
-  return canadaAdminDivisionKind(adminCode);
-}
-
 function isAdminKind(country: GlobeCountryCode, key: string): boolean {
   if (country === 'us') return key === 'state';
   return key === 'province' || key === 'territory';
