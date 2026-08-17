@@ -17,11 +17,10 @@
 import type { Polygon, MultiPolygon } from 'geojson';
 import { latLngToCell } from 'h3-js';
 import { haversineMeters } from '../distance/haversine';
-import { pointInGeometry } from '../containment/point-in-geometry';
+import { pointInGeometry, getBounds } from '@doppler-group/geokit';
 import { getProviderForCapability } from '../../api/providers/registry';
 import { ensureGeocodingRouterReady } from '../../api/providers/setup-capability-routers';
 import { polygonToH3 } from '../h3';
-import { getBounds } from '../bounds';
 
 /**
  * H3-to-ZIP index for instant lookups

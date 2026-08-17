@@ -1,13 +1,11 @@
 /** Seed geokit demographics + H3 zip index for provider unit tests. */
 
 import {
-  clearZipCache,
   loadDemographicsData,
   loadH3ZipIndex,
-} from '../../lib/demographics/index.js';
+} from '@doppler-group/geokit/demographics';
 
 export function seedPlatformDemographicsFixtures(): void {
-  clearZipCache();
   loadDemographicsData({
     '10001': {
       totalPopulation: 1000,

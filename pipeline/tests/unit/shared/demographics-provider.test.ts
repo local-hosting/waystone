@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { PlatformDemographicsProvider } from '../../../host/demographics/provider/platform-demographics-provider.js';
+import { PlatformDemographicsProvider } from '../../../src/demographics/provider/platform-demographics-provider.js';
 import { seedPlatformDemographicsFixtures } from '../../mocks/geokit-demographics.js';
 
 describe('shared demographics provider', () => {

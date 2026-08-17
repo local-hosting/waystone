@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   decodeStateDemographicsEnvelope,
   encodeStateDemographicsEnvelope,
-} from '../../../host/lockers/demographics-codec.js';
+} from '../../../src/lockers/demographics-codec.js';
 
 describe('demographics-codec', () => {
   it('round-trips state zips through protobuf+gzip envelope', () => {
