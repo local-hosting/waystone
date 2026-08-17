@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildStateIndexesFromCounties } from '../../../src/export/states-index.js';
-import type { CountyFeature } from '../../../host/types/county-feature.js';
+import type { CountyFeature } from '../../../src/types/county-feature.js';
 
 describe('globe states index', () => {
   it('groups counties by state fips', () => {
@@ -22,8 +22,8 @@ describe('globe states index', () => {
     expect(statesIndex.states[0]?.code).toBe('tx');
     expect(stateDetails[0]?.counties.map((c) => c.name)).toEqual(['Dallas', 'Travis']);
     expect(stateDetails[0]?.counties.map((c) => c.url)).toEqual([
-      '/us/county/48113',
-      '/us/county/48453',
+      '/country/us/county/48113',
+      '/country/us/county/48453',
     ]);
   });
 });

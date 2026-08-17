@@ -52,7 +52,7 @@ describe('exportCanadaPlaces', () => {
 
     const result = exportCensusPlaces({ placesSrc, destRoot, country: 'ca' });
     expect(result.totalPlaces).toBe(1);
-    expect(globePlaceShapeUrl('qc', 'montreal', 'ca')).toBe('/ca/place/qc/montreal');
+    expect(globePlaceShapeUrl('qc', 'montreal', 'ca')).toBe('/country/ca/province/qc/city/montreal');
 
     const shardPath = path.join(destRoot, 'ca/place/qc/montreal');
     const catalogPath = path.join(destRoot, 'ca/province/qc/city/index.json');
@@ -64,7 +64,7 @@ describe('exportCanadaPlaces', () => {
       entries: { slug: string; url: string }[];
     };
     expect(catalog.country).toBe('ca');
-    expect(catalog.entries[0]?.url).toBe('/ca/place/qc/montreal');
+    expect(catalog.entries[0]?.url).toBe('/country/ca/province/qc/city/montreal');
   });
   it('slugifies accented names (Montréal → montreal)', () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'globe-ca-accent-'));

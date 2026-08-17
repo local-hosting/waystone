@@ -179,7 +179,7 @@ export function exportCensusPlaces(options: {
         version: 2,
         country,
         state: stateCode,
-        label: `${stateCode.toUpperCase()} places`,
+        label: `${stateCode.toUpperCase()} cities`,
         count: entries.length,
         shardPattern: `/${country}/place/{state}/{slug}`,
         index: globeStateCityCatalogUrl(stateCode, country),

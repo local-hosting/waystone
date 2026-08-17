@@ -3,7 +3,7 @@ import {
   countyDisplayName,
   toCdnCountyFeature,
 } from '../../../src/export/county-cdn-feature.js';
-import type { CountyFeature } from '../../../host/types/county-feature.js';
+import type { CountyFeature } from '../../../src/types/county-feature.js';
 
 describe('county cdn feature', () => {
   it('includes dmaSlug and region when provided', () => {

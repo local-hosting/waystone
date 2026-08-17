@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   hasCanadaPlaceData,
   resolveDistBuildScope,
@@ -57,8 +57,11 @@ describe('resolveDistBuildScope', () => {
 
   it.skipIf(!hasCanadaPlaceData())(
     'auto-selects Canada when US counties are missing but adapter QC places exist',
-    () => {
+    async () => {
+      const countiesModule = await import('../../../src/export/counties-source.js');
+      vi.spyOn(countiesModule, 'tryResolveGlobeCdnCountiesSrc').mockReturnValue(null);
       const scope = resolveDistBuildScope({ georefBuild: path.join(os.tmpdir(), 'missing-georef') });
+      vi.restoreAllMocks();
       expect(scope.includeUs).toBe(false);
       expect(scope.includeCanada).toBe(true);
       expect(scope.autoSkippedUs).toBe(true);

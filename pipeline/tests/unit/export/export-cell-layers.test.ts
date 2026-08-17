@@ -9,7 +9,7 @@ import {
   groupCountyFeaturesByH3Cell,
   groupDmaFeaturesByH3Cell,
 } from '../../../src/export/export-cell-layers.js';
-import type { CountyFeature } from '../../../host/types/county-feature.js';
+import type { CountyFeature } from '../../../src/types/county-feature.js';
 import type { Geometry } from 'geojson';
 
 describe('exportCellLayerBundles', () => {

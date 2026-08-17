@@ -3,7 +3,7 @@ import * as os from 'os';
 import * as path from 'path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { exportH3Crosswalk } from '../../../src/export/export-h3-crosswalk.js';
-import { PLATFORM_H3_CROSSWALK_TIERS } from '../../../host/h3-resolution.js';
+import { PLATFORM_H3_CROSSWALK_TIERS } from '../../../src/h3-resolution.js';
 
 describe('exportH3Crosswalk', () => {
   const tmpRoots: string[] = [];

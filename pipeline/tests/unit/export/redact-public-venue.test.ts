@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { PLATFORM_H3_RESOLUTION } from '../../../src/h3-resolution.js';
 import { latLngToCell } from 'h3-js';
 import {
   dedupePublicVenueFeatures,
@@ -23,7 +24,7 @@ describe('redact public venue features', () => {
       type: 'Feature',
       geometry: { type: 'Point', coordinates: [-85.75, 38.25] },
       properties: {
-        h3: latLngToCell(38.25, -85.75, 5),
+        h3: latLngToCell(38.25, -85.75, PLATFORM_H3_RESOLUTION),
         type: 'electronics_store',
       },
     });

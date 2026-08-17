@@ -66,7 +66,7 @@ describe('exportCensusPlaces', () => {
     expect(result.totalPlaces).toBe(1);
     expect(result.shardCount).toBe(1);
     expect(result.stateCatalogs[0]?.state).toBe('tx');
-    expect(globePlaceShapeUrl('tx', 'austin')).toBe('/us/place/tx/austin');
+    expect(globePlaceShapeUrl('tx', 'austin')).toBe('/country/us/state/tx/city/austin');
     expect(globeStateCityCatalogUrl('tx')).toBe('/us/state/tx/city/index.json');
 
     const shardPath = path.join(destRoot, globeCountryRelPath('us', 'place', 'tx', 'austin'));
@@ -99,7 +99,7 @@ describe('exportCensusPlaces', () => {
     expect(catalog.version).toBe(2);
     expect(catalog.count).toBe(1);
     expect(catalog.entries[0]?.slug).toBe('austin');
-    expect(catalog.entries[0]?.url).toBe('/us/place/tx/austin');
+    expect(catalog.entries[0]?.url).toBe('/country/us/state/tx/city/austin');
     expect(catalog.entries[0]?.bbox).toHaveLength(4);
   });
 
