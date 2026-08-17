@@ -2,7 +2,7 @@
   "name": "@doppler-group/globe-static",
   "version": "0.1.0",
   "private": true,
-  "description": "Doppler Globe static host \u2014 Vercel host, paths, edge routing, types",
+  "description": "Doppler Globe static host — Vercel host, paths, edge routing, types",
   "license": "UNLICENSED",
   "packageManager": "yarn@4.14.1",
   "type": "module",
@@ -36,9 +36,9 @@
       "default": "./host/edge/dma-auth.ts"
     },
     "./types": {
-      "types": "./host/types/globe-cdn.ts",
-      "import": "./host/types/globe-cdn.ts",
-      "default": "./host/types/globe-cdn.ts"
+      "types": "./host/types/globe.ts",
+      "import": "./host/types/globe.ts",
+      "default": "./host/types/globe.ts"
     },
     "./types/globe-cdn-gate": {
       "types": "./host/types/globe-cdn-gate.ts",
@@ -99,10 +99,21 @@
       "types": "./host/client/node.ts",
       "import": "./host/client/node.ts",
       "default": "./host/client/node.ts"
+    },
+    "./types/globe-cdn": {
+      "types": "./host/types/globe-cdn.ts",
+      "import": "./host/types/globe-cdn.ts",
+      "default": "./host/types/globe-cdn.ts"
+    },
+    "./types/globe-gate": {
+      "types": "./host/types/globe-gate.ts",
+      "import": "./host/types/globe-gate.ts",
+      "default": "./host/types/globe-gate.ts"
     }
   },
   "scripts": {
-    "dev": "VERCEL_SCOPE=doppler-group node host/scripts/run-local.mjs",
+    "dev": "tsx host/scripts/serve-local.ts",
+    "dev:static": "PORT=${CDN_DEV_PORT:-3333} node host/scripts/dev-command.mjs",
     "build": "yarn workspace @doppler-group/geo dist --no-markets",
     "build:all": "yarn workspace @doppler-group/geo dist",
     "build:dry": "yarn workspace @doppler-group/geo dist --dry-run --no-markets",
@@ -111,7 +122,9 @@
     "publish:preview": "yarn workspace @doppler-group/geo deploy:globe --preview --no-markets",
     "deploy": "vercel --prod --archive=tgz",
     "deploy:preview": "vercel --archive=tgz",
-    "ingest:canada": "yarn workspace @doppler-group/geo sync:canada-csd",
+    "ingest:canada:provinces": "yarn workspace @doppler-group/geo sync:canada-pr",
+    "ingest:canada:places": "yarn workspace @doppler-group/geo sync:canada-csd",
+    "ingest:canada": "yarn workspace @doppler-group/geo sync:canada-pr && yarn workspace @doppler-group/geo sync:canada-csd",
     "ingest:canada:qc": "yarn workspace @doppler-group/geo sync:canada-csd:qc",
     "ingest:us:zcta": "yarn workspace @doppler-group/geo sync:tiger-zcta",
     "ingest:us:places": "yarn workspace @doppler-group/geo sync:tiger-place:all",
@@ -128,7 +141,8 @@
     "release": "yarn lockers:publish",
     "test:host": "yarn workspace @doppler-group/geo test:host",
     "demo": "vite --config demo/config/vite.config.js",
-    "test:demo": "tsx tests/integration/demo-smoke.ts"
+    "test:demo": "tsx tests/integration/demo-smoke.ts",
+    "dev:vercel": "VERCEL_SCOPE=doppler-group node host/scripts/run-local.mjs"
   },
   "dependencies": {
     "@doppler-group/geokit": "portal:../../packages/geokit",
@@ -143,6 +157,7 @@
     "playwright": "^1.52.0",
     "tsx": "^4.19.4",
     "typescript": "^5.8.3",
+    "vercel": "^59.1.3",
     "vite": "^6.3.5"
   },
   "peerDependencies": {

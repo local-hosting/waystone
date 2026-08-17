@@ -20,7 +20,9 @@ yarn publish            # build dist/ + Vercel production deploy
 yarn deploy             # Vercel only (dist/ must already exist)
 yarn dev                # local static host + viewer
 
-yarn ingest:canada:qc   # StatCan municipal boundaries (Quebec)
+yarn ingest:canada:provinces  # province/territory boundaries (all 13)
+yarn ingest:canada:places     # census subdivisions (all provinces)
+yarn ingest:canada:qc         # Quebec CSD only (dev shortcut)
 yarn compile              # georef crosswalk + county shapes (pipeline step 7)
 yarn lockers:publish      # demographics → Trustbase platform lockers
 ```
