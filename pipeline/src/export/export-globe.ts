@@ -505,7 +505,7 @@ export async function exportGlobeCdn(
           destRoot,
           placesSrc: canadaPlacesSrc,
           country: 'ca',
-          writeBulk: false,
+          writeBulk: true,
         });
         canadaProvinceCatalogs = canadaExport.stateCatalogs;
         if (canadaExport.totalPlaces > 0) {

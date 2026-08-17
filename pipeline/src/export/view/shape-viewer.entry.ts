@@ -160,25 +160,61 @@ function isRenderableShapePath(src: string): boolean {
   return isSingleShapePath(path) || isVenueH3AtomPath(path);
 }
 
+type AdminBoundaryRef = {
+  country: 'us' | 'ca';
+  code: string;
+  kind?: 'province' | 'territory';
+};
+
 /** Per-state county catalog (`/us/state/ca`) — boundary shard at `{path}.json`. */
 function isStateCountyCatalogPath(src: string): boolean {
   return /^\/us\/state\/[a-z]{2}$/.test(normalizeShapePath(src));
 }
 
-function resolveStateCodeFromBrowsePath(src: string): string | null {
-  const match = /^\/us\/state\/([a-z]{2})(?:\/|$)/.exec(normalizeShapePath(src));
-  return match?.[1] ?? null;
+function isAdminCitiesCatalogPath(src: string): boolean {
+  const path = normalizeShapePath(src);
+  if (isStateCitiesCatalogPath(path)) return true;
+  return /^\/(?:country\/ca\/(?:province|territory)|ca\/(?:province|territory))\/[a-z]{2}\/city$/.test(
+    path
+  );
 }
 
-async function loadStateBoundaryOutline(stateCode: string): Promise<GeoJSON.Feature[] | null> {
+function resolveAdminBoundaryFromBrowsePath(src: string): AdminBoundaryRef | null {
+  const path = normalizeShapePath(src);
+  const us = /^\/(?:country\/us\/state|us\/state)\/([a-z]{2})(?:\/|$)/.exec(path);
+  if (us?.[1]) return { country: 'us', code: us[1] };
+  const ca = /^\/(?:country\/ca\/(province|territory)|ca\/(province|territory))\/([a-z]{2})(?:\/|$)/.exec(
+    path
+  );
+  if (ca?.[2]) {
+    return {
+      country: 'ca',
+      code: ca[2],
+      kind: (ca[1] as 'province' | 'territory' | undefined) ?? 'province',
+    };
+  }
+  return null;
+}
+
+async function loadAdminBoundaryOutline(
+  admin: AdminBoundaryRef
+): Promise<GeoJSON.Feature[] | null> {
+  const jsonPath =
+    admin.country === 'us'
+      ? `/us/state/${admin.code}.json`
+      : `/ca/${admin.kind ?? 'province'}/${admin.code}.json`;
   try {
-    const { features } = await loadShape(`/us/state/${stateCode}.json`);
+    const { features } = await loadShape(jsonPath);
     if (features.length > 0) {
-      viewDebug('browseOutline:state-boundary', { stateCode, featureCount: features.length });
+      viewDebug('browseOutline:admin-boundary', {
+        country: admin.country,
+        code: admin.code,
+        featureCount: features.length,
+      });
       return features;
     }
   } catch (error) {
-    viewWarn('browseOutline:state-boundary-failed', { stateCode, error });
+    viewWarn('browseOutline:admin-boundary-failed', { admin, error });
   }
   return null;
 }
@@ -943,10 +979,10 @@ async function loadBrowseOutlineFeatures(pageSrc: string): Promise<GeoJSON.Featu
   const catalogPath = normalizeShapePath(pageSrc);
   viewDebug('browseOutline:start', { pageSrc, catalogPath });
 
-  if (isStateCountyCatalogPath(catalogPath) || isStateCitiesCatalogPath(catalogPath)) {
-    const stateCode = resolveStateCodeFromBrowsePath(catalogPath);
-    if (stateCode) {
-      const boundary = await loadStateBoundaryOutline(stateCode);
+  if (isStateCountyCatalogPath(catalogPath) || isAdminCitiesCatalogPath(catalogPath)) {
+    const admin = resolveAdminBoundaryFromBrowsePath(catalogPath);
+    if (admin) {
+      const boundary = await loadAdminBoundaryOutline(admin);
       if (boundary) return boundary;
     }
   }
@@ -955,8 +991,8 @@ async function loadBrowseOutlineFeatures(pageSrc: string): Promise<GeoJSON.Featu
   const geometryPath = resolveBrowseOutlineGeometryPath(catalogPath, data);
   if (!geometryPath) {
     viewWarn('browseOutline:no-geometry', { catalogPath, keys: Object.keys(data) });
-    const stateCode = resolveStateCodeFromBrowsePath(catalogPath);
-    return stateCode ? loadStateBoundaryOutline(stateCode) : null;
+    const admin = resolveAdminBoundaryFromBrowsePath(catalogPath);
+    return admin ? loadAdminBoundaryOutline(admin) : null;
   }
 
   try {
@@ -964,13 +1000,13 @@ async function loadBrowseOutlineFeatures(pageSrc: string): Promise<GeoJSON.Featu
     viewDebug('browseOutline:ok', { geometryPath, featureCount: features.length });
     return features.length > 0 ? features : null;
   } catch (error) {
-    const stateCode = resolveStateCodeFromBrowsePath(catalogPath);
-    if (!stateCode) {
+    const admin = resolveAdminBoundaryFromBrowsePath(catalogPath);
+    if (!admin) {
       viewWarn('browseOutline:failed', { geometryPath, error });
       return null;
     }
-    viewWarn('browseOutline:geometry-fallback', { geometryPath, stateCode, error });
-    return loadStateBoundaryOutline(stateCode);
+    viewWarn('browseOutline:geometry-fallback', { geometryPath, admin, error });
+    return loadAdminBoundaryOutline(admin);
   }
 }
 
