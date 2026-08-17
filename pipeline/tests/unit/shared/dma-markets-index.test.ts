@@ -1,8 +1,15 @@
+import * as fs from 'fs';
+import * as path from 'path';
 import { describe, expect, it } from 'vitest';
-import { buildDmaMarketsIndex } from '../../../host/georef/dma-markets-index.js';
+import { GEO_PIPELINE_ROOT } from '../../../src/repo-paths.js';
+
+function hasNielsenDmaIndex(): boolean {
+  return fs.existsSync(path.join(GEO_PIPELINE_ROOT, 'adapters/nielsen/data/index.json'));
+}
+import { buildDmaMarketsIndex } from '../../../src/georef/dma-markets-index.js';
 
 describe('buildDmaMarketsIndex', () => {
-  it('canonicalizes legacy slugs and preserves Nielsen rank', () => {
+  it.skipIf(!hasNielsenDmaIndex())('canonicalizes legacy slugs and preserves Nielsen rank', () => {
     const index = buildDmaMarketsIndex();
     const bySlug = new Map(index.items.map(item => [item.slug, item]));
     expect(bySlug.get('new-york')?.rank).toBe(1);

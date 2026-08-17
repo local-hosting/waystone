@@ -8,8 +8,8 @@ import {
   buildDmaShapesFromCounties,
   countInteriorRings,
   roundCountyGeometry,
-} from '../../../host/georef/dma-shapes.js';
-import type { CountyFeature } from '../../../host/types/county-feature.js';
+} from '../../../src/georef/dma-shapes.js';
+import type { CountyFeature } from '../../../src/types/county-feature.js';
 
 const outerRing = [
   [-106.0, 39.5],

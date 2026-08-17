@@ -115,6 +115,18 @@ export function pruneMarketCellOutliers(
   return refined;
 }
 
+
+export function buildCellToDmaMap(marketCells: Record<string, string[]>): Map<string, string> {
+  const map = new Map<string, string>();
+  for (const [slug, cells] of Object.entries(marketCells)) {
+    for (const cell of cells) {
+      const compact = compactH3CellId(cell) ?? cell;
+      map.set(compact, slug);
+    }
+  }
+  return map;
+}
+
 export function assertEveryDmaHasMarketCell(
   marketCells: Record<string, string[]>,
   dmaSlugs: readonly string[]

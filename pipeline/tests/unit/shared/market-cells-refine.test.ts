@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { gridDisk, latLngToCell } from 'h3-js';
-import { buildCellToDmaMap, compactH3CellId } from '@doppler-group/geokit/h3';
+import { compactH3CellId } from '@doppler-group/geokit/h3';
 import {
   assertEveryDmaHasMarketCell,
   createCellZipCounts,
   largestConnectedComponent,
   pruneMarketCellOutliers,
   recordCellZipCount,
-} from '../../../host/census/market-cells-refine.js';
+  buildCellToDmaMap,
+} from '../../../src/census/market-cells-refine.js';
 
 function adjacentR2Cells(): { anchor: string; neighbor: string; outlier: string } {
   const anchorFull = latLngToCell(38.25, -85.75, 2);
@@ -93,10 +94,10 @@ describe('market-cells-refine', () => {
 describe('market-cells-refine integration', () => {
   it('denver no longer wins the eastern Nevada orphan cell', async () => {
     const { readFileSync, existsSync } = await import('fs');
-    const { buildDmaCatalog } = await import('../../../host/census/market-catalog.js');
+    const { buildDmaCatalog } = await import('../../../src/census/market-catalog.js');
     const { censusAdapterPaths } = await import('../../../adapters/census/paths.js');
     const zipToH3Path = `${censusAdapterPaths.georefBuild}/crosswalks/zip-to-h3-r5.json`;
-    if (!existsSync(zipToH3Path)) return;
+    if (!existsSync(zipToH3Path) || !existsSync(censusAdapterPaths.zips)) return;
 
     const zipRows = JSON.parse(readFileSync(censusAdapterPaths.zips, 'utf8')) as Record<
       string,
