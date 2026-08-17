@@ -95,9 +95,9 @@ function pushUsUrlPreviewGroups(
     id: 'county-catalog',
     label: 'County catalogs',
     urls: uniqueSorted([
-      globeCountryUrl('us', 'county'),
-      globeCountryUrl('us', 'county', 'index'),
-      globeCountryUrl('us', 'county', 'index.json'),
+      globeCountryUrl('us', 'layer', 'county'),
+      globeCountryUrl('us', 'layer', 'county', 'index'),
+      globeCountryUrl('us', 'layer', 'county', 'index.json'),
       globeCountiesBulkUrl(),
       globeStatesBulkUrl(),
       globeCountiesMigrationUrl(),
@@ -131,7 +131,7 @@ function pushUsUrlPreviewGroups(
     id: 'state-catalog',
     label: 'State catalogs',
     urls: uniqueSorted([
-      globeCountryUrl('us', 'state'),
+      globeAdminStatesIndexUrl(),
       globeAdminStatesIndexUrl(),
       `${globeAdminStatesIndexUrl()}.json`,
       ...stateCodes.flatMap((code) => [
@@ -146,11 +146,11 @@ function pushUsUrlPreviewGroups(
     id: 'city-catalog',
     label: 'City catalogs',
     urls: uniqueSorted([
-      globeCountryUrl('us', 'city'),
+      globeAdminCitiesIndexUrl(),
       globeAdminCitiesIndexUrl(),
       `${globeAdminCitiesIndexUrl()}.json`,
       ...stateCodes.flatMap((code) => [
-        globeCountryUrl('us', 'city', code),
+        globeStateCitiesCatalogUrl(code),
         globeStateCitiesBulkUrl(code),
         globeStateCitiesCatalogUrl(code),
       ]),
@@ -161,7 +161,7 @@ function pushUsUrlPreviewGroups(
     id: 'zip-catalog',
     label: 'ZIP catalog',
     urls: uniqueSorted([
-      globeCountryUrl('us', 'zip'),
+      globeAdminZipIndexUrl(),
       globeAdminZipIndexUrl(),
       `${globeAdminZipIndexUrl()}.json`,
     ]),
@@ -197,10 +197,10 @@ function pushCanadaUrlPreviewGroups(
 
   groups.push({
     id: 'city-catalog',
-    label: 'Census subdivisions',
+    label: 'Cities',
     urls: uniqueSorted([
-      globeCountryUrl('ca', 'city'),
       globeAdminCitiesIndexUrl('ca'),
+      `${globeAdminCitiesIndexUrl('ca')}/index.json`,
       `${globeAdminCitiesIndexUrl('ca')}.json`,
       ...canadaProvinceCodes.flatMap((code) => [
         globeStateCitiesCatalogUrl(code, 'ca'),
@@ -213,7 +213,7 @@ function pushCanadaUrlPreviewGroups(
       shapeGroup(
         'place-shapes',
         'CSD shapes',
-        '/ca/place/{province}/{slug}',
+        '/ca/{province|territory}/{code}/city/{slug}',
         canadaProvinceCodes.map((code) => globePlaceShapeUrl(code, 'sample', 'ca'))
       )
     );

@@ -73,3 +73,23 @@ export {
   resolveGlobeCdnJwtSecret,
   verifyGlobeCdnIdentityJwt,
 } from './dma-auth.js';
+export {
+  buildGlobeKvPath,
+  buildGlobeLogicalBrowsePath,
+  isGlobeLogicalAdminLayerCatalogPath,
+  isGlobeLogicalCityShapePath,
+  isGlobeLogicalPlaceShapePath,
+  parseGlobeLogicalRoute,
+  resolveGlobeLogicalBrowseTrail,
+  canonicalizeGlobeBrowsePath,
+  resolveGlobeLogicalCanonicalPath,
+  resolveGlobeLogicalParentBrowsePath,
+  resolveGlobeLogicalDistPath,
+  isGlobeLogicalBrowsePath,
+  resolveGlobeLogicalStoragePath,
+  normalizeGlobeKvSegments,
+  splitGlobeKvPairs,
+  type GlobeKvPair,
+  type GlobeLogicalRoute,
+} from './logical-routes.js';
+// logical-routes exports used by middleware

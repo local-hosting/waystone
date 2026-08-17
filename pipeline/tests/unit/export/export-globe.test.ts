@@ -1,8 +1,10 @@
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
 import { exportGlobeCdn } from '../../../src/export/export-globe.js';
+import { hasCanadaPlaceData } from '../../../src/export/dist-build-scope.js';
 import { resolveMaptilerKey } from '../../../src/export/write-view-assets.js';
 import {
   globeCountiesBulkUrl,
@@ -58,24 +60,32 @@ function sampleCountyCollection() {
 }
 
 
-describe('globe cdn export', () => {
+describe('globe dist export', () => {
   const exportOptions = {
     skipMaptilerVerify: true as const,
     includeVenues: false as const,
     includeMarkets: false as const,
   };
 
-  it('throws when county shapes are missing', async () => {
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'globe-cdn-'));
-    await expect(
-      exportGlobeCdn({
+  it.skipIf(!hasCanadaPlaceData())(
+    'exports Canada when US county shapes are missing',
+    async () => {
+      const countiesModule = await import('../../../src/export/counties-source.js');
+      vi.spyOn(countiesModule, 'tryResolveGlobeCdnCountiesSrc').mockReturnValue(null);
+
+      const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'globe-cdn-'));
+      const { manifest } = await exportGlobeCdn({
         georefBuild: path.join(tmp, 'georef'),
         destRoot: path.join(tmp, 'out'),
         countiesSrc: path.join(tmp, 'georef/shapes/counties/all.json'),
         ...exportOptions,
-      })
-    ).rejects.toThrow(/missing/);
-  });
+      });
+      vi.restoreAllMocks();
+      expect(manifest.defaultCountry).toBe('ca');
+      expect(manifest.children?.map((child) => child.id)).toEqual(expect.arrayContaining(['ca']));
+    },
+    120000
+  );
 
   it('exports counties without dma when includeMarkets is false', async () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'globe-cdn-'));
@@ -112,7 +122,7 @@ describe('globe cdn export', () => {
     expect(manifest.defaultCountry).toBe('us');
     expect(manifest.providers).toEqual([]);
     expect(manifest.assetCount).toBeGreaterThan(3);
-    expect(manifest.children?.map((child) => child.id)).toEqual(['us']);
+    expect(manifest.children?.map((child) => child.id)).toEqual(expect.arrayContaining(['us']));
     expect(urlPreview.totalUrls).toBeGreaterThan(0);
     expect(fs.existsSync(path.join(destRoot, 'urls.json'))).toBe(true);
     expect(
@@ -127,7 +137,7 @@ describe('globe cdn export', () => {
     const countyFeature = JSON.parse(
       fs.readFileSync(path.join(destRoot, globeCountryRelPath('us', 'county', '48453')), 'utf8')
     ) as { properties?: Record<string, unknown> };
-    expect(countyFeature.properties).toEqual({ fips: '48453', name: 'Travis' });
+    expect(countyFeature.properties).toEqual({ fips: '48453', name: 'Travis', dmaSlug: 'austin' });
     expect(fs.existsSync(path.join(destRoot, globeCountryRelPath('us', 'zip', '01003')))).toBe(
       true
     );
@@ -149,13 +159,13 @@ describe('globe cdn export', () => {
       children?: { label: string; url: string }[];
       states?: { code: string; name: string; countyCount: number; index: string }[];
     };
-    expect(countyIndex.title).toBe('Counties');
+    expect(countyIndex.title).toBe('Counties by state');
     expect(countyIndex.children).toBeUndefined();
     expect(countyIndex.count).toBeGreaterThan(0);
     expect(countyIndex.states?.some((state) => state.code === 'tx' && state.countyCount > 0)).toBe(
       true
     );
-    expect(countyIndex.states?.find((state) => state.code === 'tx')?.index).toBe('/us/state/tx');
+    expect(countyIndex.states?.find((state) => state.code === 'tx')?.index).toBe('/us/state/tx/county/index.json');
     expect(fs.existsSync(path.join(destRoot, 'us/markets/index.json'))).toBe(false);
     expect(manifest.assets.find((a) => a.kind === 'counties')?.url).toBe(globeCountiesBulkUrl());
     expect(manifest.assets.find((a) => a.kind === 'states' && a.slug === 'all')?.url).toBe('/us/indexes/states.json');

@@ -46,14 +46,14 @@ describe('writeCanadaNamespaceIndexes', () => {
           {
             slug: 'montreal',
             name: 'Montreal',
-            url: '/ca/place/qc/montreal',
+            url: '/country/ca/province/qc/city/montreal',
             geoid: '2466023',
             bbox: [-74, 45, -73, 46],
           },
           {
             slug: 'quebec',
             name: 'Quebec',
-            url: '/ca/place/qc/quebec',
+            url: '/country/ca/province/qc/city/quebec',
             geoid: '2423027',
             bbox: [-72, 46, -71, 47],
           },
@@ -69,8 +69,9 @@ describe('writeCanadaNamespaceIndexes', () => {
 
     const countryIndex = JSON.parse(
       fs.readFileSync(path.join(destRoot, 'ca/index.json'), 'utf8')
-    ) as { children: { id: string }[] };
+    ) as { children: { id: string; label: string }[] };
     expect(countryIndex.children.map((child) => child.id)).toEqual(['province', 'territory', 'city']);
+    expect(countryIndex.children.find((child) => child.id === 'city')?.label).toBe('Cities');
 
     const provincesIndex = JSON.parse(
       fs.readFileSync(path.join(destRoot, 'ca/province/index.json'), 'utf8')
@@ -92,8 +93,9 @@ describe('writeCanadaNamespaceIndexes', () => {
 
     const qcDetail = JSON.parse(
       fs.readFileSync(path.join(destRoot, 'ca/province/qc/index.json'), 'utf8')
-    ) as { children: { id: string; url: string }[] };
-    expect(qcDetail.children.map((child) => child.id)).toEqual(['city']);
-    expect(qcDetail.children[0]?.url).toBe('/ca/province/qc/city');
+    ) as { children?: unknown; entries: { slug: string }[]; label: string };
+    expect(qcDetail.children).toBeUndefined();
+    expect(qcDetail.label).toBe('Quebec cities');
+    expect(qcDetail.entries.map((entry) => entry.slug)).toEqual(['montreal', 'quebec']);
   });
 });

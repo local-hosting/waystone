@@ -10,7 +10,7 @@ import {
   emptyGlobeCdnEdgeRoutes,
 } from '../../../../host/edge/index.js';
 
-describe('globe cdn shape view', () => {
+describe('globe dist shape view', () => {
   const routes = emptyGlobeCdnEdgeRoutes();
 
   it('detects single-county shape paths by FIPS', () => {
@@ -74,21 +74,21 @@ describe('globe cdn shape view', () => {
         routes,
         prefersHtml: true,
       })
-    ).toEqual({ kind: 'view', canonicalShapePath: '/us/county' });
+    ).toEqual({ kind: 'redirect', targetPath: '/country/us/layer/county' });
     expect(
       resolveGlobeCdnMiddlewareRewrite({
         pathname: '/us/county',
         routes,
         prefersHtml: false,
       })
-    ).toEqual({ kind: 'json', canonicalShapePath: '/us/county/index.json' });
+    ).toEqual({ kind: 'json', canonicalShapePath: '/country/us/layer/county/index.json' });
     expect(
       resolveGlobeCdnMiddlewareRewrite({
         pathname: '/us/state/tx',
         routes,
         prefersHtml: false,
       })
-    ).toEqual({ kind: 'json', canonicalShapePath: '/us/state/tx/index.json' });
+    ).toEqual({ kind: 'json', canonicalShapePath: '/country/us/state/tx/index.json' });
   });
 
   it('rewrites html county shape requests to the geokit viewer', () => {
@@ -98,8 +98,8 @@ describe('globe cdn shape view', () => {
       prefersHtml: true,
     });
     expect(rewrite).toEqual({
-      kind: 'view',
-      canonicalShapePath: '/us/county/48453',
+      kind: 'redirect',
+      targetPath: '/country/us/county/48453',
     });
   });
 
@@ -111,7 +111,7 @@ describe('globe cdn shape view', () => {
     });
     expect(rewrite).toEqual({
       kind: 'json',
-      canonicalShapePath: '/us/county/48453',
+      canonicalShapePath: '/country/us/county/48453',
     });
   });
 
@@ -124,7 +124,7 @@ describe('globe cdn shape view', () => {
       routes,
       prefersHtml: false,
     });
-    expect(rewrite).toEqual({ kind: 'json', canonicalShapePath: '/us/county/48453' });
+    expect(rewrite).toEqual({ kind: 'json', canonicalShapePath: '/country/us/county/48453' });
   });
 
   it('rewrites html zip shape requests to the geokit viewer', () => {
@@ -135,8 +135,8 @@ describe('globe cdn shape view', () => {
       prefersHtml: true,
     });
     expect(rewrite).toEqual({
-      kind: 'view',
-      canonicalShapePath: '/us/zip/01003',
+      kind: 'redirect',
+      targetPath: '/country/us/zip/01003',
     });
   });
 
@@ -148,7 +148,7 @@ describe('globe cdn shape view', () => {
     });
     expect(rewrite).toEqual({
       kind: 'json',
-      canonicalShapePath: '/us/zip/01003',
+      canonicalShapePath: '/country/us/zip/01003',
     });
   });
 
@@ -189,8 +189,8 @@ describe('globe cdn shape view', () => {
       prefersHtml: true,
     });
     expect(rewrite).toEqual({
-      kind: 'view',
-      canonicalShapePath: '/us/county/23009',
+      kind: 'redirect',
+      targetPath: '/country/us/county/23009',
     });
     expect(resolveGlobeCdnJsonShapePath('/us/state/me/23009.json')).toBe('/us/county/23009');
   });
@@ -206,8 +206,8 @@ describe('globe cdn shape view', () => {
       prefersHtml: true,
     });
     expect(rewrite).toEqual({
-      kind: 'view',
-      canonicalShapePath: '/ca/city',
+      kind: 'redirect',
+      targetPath: '/country/ca/layer/city',
     });
   });
 
@@ -218,21 +218,21 @@ describe('globe cdn shape view', () => {
         routes: { legacy: [] },
         prefersHtml: true,
       })
-    ).toEqual({ kind: 'redirect', targetPath: '/ca/province/qc/city' });
+    ).toEqual({ kind: 'redirect', targetPath: '/country/ca/province/qc/city' });
     expect(
       resolveGlobeCdnMiddlewareRewrite({
         pathname: '/us/state/ca/cities-index',
         routes: { legacy: [] },
         prefersHtml: true,
       })
-    ).toEqual({ kind: 'redirect', targetPath: '/us/state/ca/city' });
+    ).toEqual({ kind: 'redirect', targetPath: '/country/us/state/ca/city' });
     expect(
       resolveGlobeCdnMiddlewareRewrite({
         pathname: '/ca/province/qc/cities-index',
         routes: { legacy: [] },
         prefersHtml: false,
       })
-    ).toEqual({ kind: 'json', canonicalShapePath: '/ca/province/qc/city/index.json' });
+    ).toEqual({ kind: 'json', canonicalShapePath: '/country/ca/province/qc/city/index.json' });
   });
 
   it('serves venue h3 atoms as shape HTML when browser prefers HTML', () => {

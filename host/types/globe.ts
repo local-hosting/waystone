@@ -125,6 +125,6 @@ export type GlobeStateDetailIndex = {
   fips: string;
   geometry?: string;
   counties: { fips: string; name: string; url: string }[];
-  /** Child layer catalogs (e.g. census subdivisions for Canadian provinces). */
+  /** Child layer catalogs (e.g. city list for a US state). */
   children?: GlobeNavNode[];
 };

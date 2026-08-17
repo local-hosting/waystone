@@ -25,7 +25,7 @@ function sampleManifest(): GlobeManifestV2 {
   };
 }
 
-describe('globe cdn url preview', () => {
+describe('globe dist url preview', () => {
   it('lists catalogs and shape urls', () => {
     const preview = buildGlobeCdnUrlPreview({
       manifest: sampleManifest(),
@@ -36,8 +36,8 @@ describe('globe cdn url preview', () => {
 
     expect(preview.totalUrls).toBeGreaterThan(10);
     expect(preview.groups.find((group) => group.id === 'county-shapes')?.urls).toEqual([
-      '/us/county/48113',
-      '/us/county/48453',
+      '/country/us/county/48113',
+      '/country/us/county/48453',
     ]);
     expect(preview.groups.find((group) => group.id === 'zip-shapes')?.pattern).toBe('/us/zip/{zip}');
     expect(preview.shortcuts.some((rule) => rule.source === '/zip/:zip')).toBe(true);
@@ -60,7 +60,7 @@ describe('globe cdn url preview', () => {
     });
 
     expect(preview.groups.find((group) => group.id === 'county-catalog')).toBeUndefined();
-    expect(preview.groups.find((group) => group.id === 'country')?.urls).toContain('/ca');
-    expect(preview.groups.find((group) => group.id === 'city-catalog')?.urls).toContain('/ca/city/index.json');
+    expect(preview.groups.find((group) => group.id === 'country')?.urls).toContain('/country/ca');
+    expect(preview.groups.find((group) => group.id === 'city-catalog')?.urls).toContain('/country/ca/layer/city/index.json');
     expect(preview.shortcuts).toEqual([]);
   });

@@ -10,7 +10,7 @@ describe('globe-static paths', () => {
 
   it('builds county and state URLs', () => {
     expect(resolveGlobeCdnUrl(base, globeCountyShapeUrl('36047'))).toBe(
-      'https://mapto.link/us/county/36047'
+      'https://mapto.link/country/us/county/36047'
     );
     expect(resolveGlobeCdnUrl(base, globeStatesBulkUrl())).toBe(
       'https://mapto.link/us/indexes/states.json'

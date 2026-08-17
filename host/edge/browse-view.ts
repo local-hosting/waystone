@@ -2,6 +2,7 @@
  * Globe CDN browse paths and content negotiation for index/catalog JSON.
  */
 
+import { isGlobeLogicalBrowsePath } from './logical-routes.js';
 import {
   GLOBE_CDN_CATALOG_INDEX_PATHS,
   isGlobeCdnCellTierCatalogPath,
@@ -24,6 +25,7 @@ export function isGlobeCdnBrowsePath(pathname: string): boolean {
   if (normalized.endsWith('.json')) return false;
   if (normalized === '/_view/browse.html') return false;
   if (normalized === '/') return true;
+  if (isGlobeLogicalBrowsePath(normalized)) return true;
   if (GLOBE_CDN_CATALOG_INDEX_PATHS.has(normalized)) return true;
   if (isGlobeCdnStateCatalogPath(normalized)) return true;
   if (isGlobeCdnStateCitiesCatalogPath(normalized)) return true;

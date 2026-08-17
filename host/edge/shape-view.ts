@@ -19,6 +19,7 @@ import {
   isGlobeCdnShapeRouteKind,
   isGlobeCdnSingleShapePath,
   resolveGlobeCdnJsonShapePath,
+  resolveGlobeCdnShapeStoragePath,
   resolveGlobeCdnShapeCanonicalPath,
   resolveGlobeCdnStateCountyPath,
   resolveGlobeCdnStateBoundaryJsonPath,
@@ -29,6 +30,8 @@ import {
   isGlobeCdnVenueH3AtomPath,
   resolveGlobeCdnVenueH3AtomPath,
 } from './venue-atom-routes.js';
+import { resolveGlobeLogicalCanonicalPath } from './logical-routes.js';
+import { isGlobeLogicalBrowsePath } from './logical-routes.js';
 
 export const GLOBE_CDN_VIEW_SHAPE_PATH = '/_view/shape.html';
 
@@ -38,6 +41,7 @@ export {
   GLOBE_CDN_STATE_COUNTY_FIPS_RE,
   GLOBE_CDN_ZIP_CODE_RE,
   resolveGlobeCdnJsonShapePath,
+  resolveGlobeCdnShapeStoragePath,
   resolveGlobeCdnStateCountyPath,
   resolveGlobeCdnStateBoundaryJsonPath,
   isGlobeCdnStateBoundaryShapePath,
@@ -59,18 +63,22 @@ export function resolveGlobeCdnShapeSrc(options: {
   pathname: string;
   srcParam: string | null;
 }): string | null {
+  const toStorage = (shapePath: string): string => resolveGlobeCdnShapeStoragePath(shapePath);
+
   const fromQuery = options.srcParam?.trim();
   if (fromQuery) {
     const normalized = normalizeGlobeCdnPathname(fromQuery);
     const stateCounty = resolveGlobeCdnStateCountyPath(normalized);
-    if (stateCounty) return stateCounty;
-    return resolveGlobeCdnShapeCanonicalPath(normalized) ?? (normalized.startsWith('/') ? normalized : null);
+    if (stateCounty) return toStorage(stateCounty);
+    const canonical = resolveGlobeCdnShapeCanonicalPath(normalized);
+    if (canonical) return toStorage(canonical);
+    return normalized.startsWith('/') ? normalized : null;
   }
 
   const path = normalizeGlobeCdnPathname(options.pathname);
   if (path === GLOBE_CDN_VIEW_SHAPE_PATH) return null;
   const stateCountyPath = resolveGlobeCdnStateCountyPath(path);
-  if (stateCountyPath) return stateCountyPath;
+  if (stateCountyPath) return toStorage(stateCountyPath);
 
   const jsonVenueH3 = resolveGlobeCdnJsonVenueH3AtomPath(path);
   if (jsonVenueH3) return jsonVenueH3;
@@ -81,7 +89,8 @@ export function resolveGlobeCdnShapeSrc(options: {
   const venueH3 = resolveGlobeCdnVenueH3AtomPath(path);
   if (venueH3) return venueH3;
 
-  return resolveGlobeCdnShapeCanonicalPath(path);
+  const canonical = resolveGlobeCdnShapeCanonicalPath(path);
+  return canonical ? toStorage(canonical) : null;
 }
 
 export function prefersHtmlResponse(acceptHeader: string | null, pathname = '/'): boolean {
@@ -122,13 +131,21 @@ export function resolveGlobeCdnMiddlewareRewrite(options: {
   const requestPath = normalizeGlobeCdnPathname(options.pathname);
 
   if (options.prefersHtml && GLOBE_CDN_DEPRECATED_CITIES_INDEX_RE.test(requestPath)) {
-    return {
-      kind: 'redirect',
-      targetPath: requestPath.replace(/\/cities-index$/, '/city'),
-    };
+    const cityCatalog = requestPath.replace(/\/cities-index$/, '/city');
+    const targetPath = resolveGlobeLogicalCanonicalPath(cityCatalog) ?? cityCatalog;
+    return { kind: 'redirect', targetPath };
   }
 
   let path = requestPath;
+
+  const logicalCanonical = resolveGlobeLogicalCanonicalPath(path);
+  if (
+    options.prefersHtml &&
+    logicalCanonical &&
+    logicalCanonical !== path
+  ) {
+    return { kind: 'redirect', targetPath: logicalCanonical };
+  }
 
   const shortAlias = resolveGlobeCdnShortAliasPath(path);
   if (shortAlias) path = shortAlias;
@@ -154,21 +171,28 @@ export function resolveGlobeCdnMiddlewareRewrite(options: {
   }
 
   if (isGlobeCdnSingleShapePath(canonical)) {
-    if (options.prefersHtml) {
-      return { kind: 'view', canonicalShapePath: canonical };
+    const publicCanonical = resolveGlobeLogicalCanonicalPath(canonical) ?? canonical;
+    if (options.prefersHtml && publicCanonical !== canonical) {
+      return { kind: 'redirect', targetPath: publicCanonical };
     }
-    return { kind: 'json', canonicalShapePath: canonical };
+    if (options.prefersHtml) {
+      return { kind: 'view', canonicalShapePath: publicCanonical };
+    }
+    return { kind: 'json', canonicalShapePath: publicCanonical };
   }
 
+  const publicPath = normalizeGlobeCdnPathname(options.pathname);
   const indexTarget = resolveGlobeCdnIndexPath(path);
-  if (indexTarget && indexTarget !== normalizeGlobeCdnPathname(options.pathname)) {
-    if (options.prefersHtml && isGlobeCdnBrowsePath(normalizeGlobeCdnPathname(options.pathname))) {
-      return {
-        kind: 'view',
-        canonicalShapePath: normalizeGlobeCdnPathname(options.pathname),
-      };
+  if (indexTarget && indexTarget !== publicPath) {
+    const logicalBrowse = resolveGlobeLogicalCanonicalPath(publicPath);
+    const jsonCanonical =
+      logicalBrowse && isGlobeLogicalBrowsePath(publicPath)
+        ? `${logicalBrowse}/index.json`
+        : indexTarget;
+    if (options.prefersHtml && isGlobeCdnBrowsePath(publicPath)) {
+      return { kind: 'view', canonicalShapePath: publicPath };
     }
-    return { kind: 'json', canonicalShapePath: indexTarget };
+    return { kind: 'json', canonicalShapePath: jsonCanonical };
   }
 
   if (

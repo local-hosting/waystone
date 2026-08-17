@@ -91,6 +91,7 @@ import {
   assertGlobeCdnBrowseIndexesExist,
   resolveRequiredBrowseIndexes,
 } from './validate-browse-indexes.js';
+import { assertCanonicalBrowseUrlsInDist } from './validate-canonical-browse-urls.js';
 
 export type ExportGlobeCdnOptions = {
   georefBuild?: string;
@@ -592,6 +593,8 @@ export async function exportGlobeCdn(
           includeCities: cityStateCatalogs.length > 0,
         }),
       });
+      assertCanonicalBrowseUrlsInDist(destRoot);
+      console.log(`  ${c.dim('gate')}      canonical browse URLs verified`);
     }
 
 

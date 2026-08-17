@@ -4,6 +4,7 @@
  */
 
 import { globeCanadaAdminDivisionCityBrowseUrl } from '../paths.js';
+import { resolveGlobeLogicalDistPath } from './logical-routes.js';
 
 export type EdgePatternRewrite = {
   source: string;
@@ -20,11 +21,11 @@ export const GLOBE_CDN_LEGACY_REWRITES: EdgePatternRewrite[] = [];
 
 /** Singular shortcuts → canonical /us/… paths (entity + nested city browse). */
 export const GLOBE_CDN_SHORT_ALIAS_REWRITES: EdgePatternRewrite[] = [
-  { source: '/state/:code', destination: '/us/state/:code' },
-  { source: '/county/:state/:city', destination: '/us/city/:state/:city' },
-  { source: '/city/:state/:slug', destination: '/us/city/:state/:slug' },
-  { source: '/zip/:zip', destination: '/us/zip/:zip' },
-  { source: '/zipcode/:zip', destination: '/us/zip/:zip' },
+  { source: '/state/:code', destination: '/country/us/state/:code' },
+  { source: '/county/:state/:city', destination: '/country/us/layer/city' },
+  { source: '/city/:state/:slug', destination: '/country/us/state/:state/city/:slug' },
+  { source: '/zip/:zip', destination: '/country/us/zip/:zip' },
+  { source: '/zipcode/:zip', destination: '/country/us/zip/:zip' },
 ];
 
 /** `/county/{fips}` when fips is five digits (distinct from `/county/{state}/{city}`). */
@@ -33,7 +34,7 @@ export const GLOBE_CDN_COUNTY_FIPS_ALIAS_RE = /^\/county\/(\d{5})$/;
 export function resolveGlobeCdnShortAliasPath(pathname: string): string | null {
   const normalized = normalizeGlobeCdnPathname(pathname);
   const countyFips = GLOBE_CDN_COUNTY_FIPS_ALIAS_RE.exec(normalized);
-  if (countyFips?.[1]) return `/us/county/${countyFips[1]}`;
+  if (countyFips?.[1]) return `/country/us/county/${countyFips[1]}`;
 
   for (const rule of GLOBE_CDN_SHORT_ALIAS_REWRITES) {
     const target = matchPatternRewrite(normalized, [rule]);
@@ -198,6 +199,20 @@ export const GLOBE_CDN_CATALOG_JSON_ALIASES: Record<string, string> = {
 /** Extensionless browse paths → on-disk `.json` indexes. */
 export function resolveGlobeCdnIndexPath(pathname: string): string | null {
   if (pathname === '/') return '/index.json';
+
+  const adminBoundaryJson =
+    /^\/country\/(us|ca)\/(state|province|territory)\/[a-z]{2}\.json$/.test(pathname);
+  if (adminBoundaryJson) {
+    const boundaryDist = resolveGlobeLogicalDistPath(pathname);
+    if (boundaryDist) return boundaryDist;
+  }
+
+  const browsePath = pathname.endsWith('.json') ? pathname.slice(0, -5) : pathname;
+  const logicalDist = resolveGlobeLogicalDistPath(browsePath);
+  if (logicalDist) {
+    if (logicalDist.endsWith('.json')) return logicalDist;
+    return `${logicalDist}/index.json`;
+  }
 
   const alias = GLOBE_CDN_CATALOG_JSON_ALIASES[pathname];
   if (alias) return alias;

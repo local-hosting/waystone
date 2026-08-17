@@ -51,6 +51,7 @@ export function buildCanadaProvinceIndexes(
     version: 1,
     country,
     state: state.code,
+    name: state.name,
     fips: state.fips,
     geometry: state.geometry,
     counties: [],

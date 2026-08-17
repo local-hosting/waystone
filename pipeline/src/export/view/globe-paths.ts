@@ -7,3 +7,10 @@ export {
   resolveGlobeCdnBrowseJsonPath as resolveBrowseJsonPath,
   resolveGlobeCdnShapeSrc as resolveShapeSrc,
 } from '../../../../host/edge/index.js';
+
+export {
+  canonicalizeGlobeBrowsePath,
+  resolveGlobeLogicalBrowseTrail,
+  resolveGlobeLogicalCanonicalPath,
+  resolveGlobeLogicalParentBrowsePath,
+} from '../../../../host/edge/logical-routes.js';

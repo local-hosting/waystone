@@ -5,7 +5,7 @@ import {
   resolveGlobeCdnBrowseJsonPath,
 } from '../../../../host/edge/index.js';
 
-describe('globe cdn browse view', () => {
+describe('globe dist browse view', () => {
   it('detects browseable index paths', () => {
     expect(isGlobeCdnBrowsePath('/')).toBe(true);
     expect(isGlobeCdnBrowsePath('/us')).toBe(true);

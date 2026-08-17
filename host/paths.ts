@@ -5,6 +5,7 @@
 import type { GlobeCountry, GlobeProvider } from './types/globe-cdn.js';
 import { canadaAdminDivisionKind } from './client/canada-provinces.js';
 import { compactH3CellId, expandH3CellId } from './h3-cell-id.js';
+import { buildGlobeKvPath } from './edge/logical-routes.js';
 
 export {
   canonicalVenueH3CellId,
@@ -40,14 +41,17 @@ export function globeCountryUrl(
   country: GlobeCountry = GLOBE_DEFAULT_COUNTRY,
   ...segments: string[]
 ): string {
-  return cdnUrl(country, ...segments);
+  return buildGlobeKvPath('country', country, ...segments);
 }
+
+/** @deprecated Use globeCountryUrl — country is the first KV pair (`country/{cc}`). */
+export { buildGlobeKvPath };
 
 /** Bulk county FeatureCollection — indexes layer, not a county shape shard. */
 export function globeCountiesBulkUrl(
   country: GlobeCountry = GLOBE_DEFAULT_COUNTRY
 ): string {
-  return globeCountryUrl(country, 'indexes', 'counties.json');
+  return cdnUrl(country, 'indexes', 'counties.json');
 }
 
 /** @deprecated Use globeCountiesBulkUrl */
@@ -67,7 +71,7 @@ export function globeStateCitiesBulkUrl(
   country: GlobeCountry = GLOBE_DEFAULT_COUNTRY
 ): string {
   if (country === 'ca') return globeCanadaAdminDivisionCitiesBulkUrl(state);
-  return globeCountryUrl(country, 'state', state.toLowerCase(), 'cities');
+  return cdnUrl(country, 'state', state.toLowerCase(), 'cities');
 }
 
 /** State-scoped city browse page (`/us/state/{st}/city`). */
@@ -84,7 +88,7 @@ export function globeStateCityCatalogUrl(
   country: GlobeCountry = GLOBE_DEFAULT_COUNTRY
 ): string {
   if (country === 'ca') return globeCanadaAdminDivisionCityCatalogUrl(state);
-  return globeCountryUrl(country, 'state', state.toLowerCase(), 'city', 'index.json');
+  return cdnUrl(country, 'state', state.toLowerCase(), 'city', 'index.json');
 }
 
 /** @deprecated Use globeStateCityCatalogUrl */
@@ -108,7 +112,7 @@ export function globeStateCountyCatalogUrl(
   state: string,
   country: GlobeCountry = GLOBE_DEFAULT_COUNTRY
 ): string {
-  return globeCountryUrl(country, 'state', state.toLowerCase(), 'county', 'index.json');
+  return cdnUrl(country, 'state', state.toLowerCase(), 'county', 'index.json');
 }
 
 /** State-scoped ZIP browse page (`/us/state/{st}/zip`). */
@@ -124,13 +128,13 @@ export function globeStateZipCatalogUrl(
   state: string,
   country: GlobeCountry = GLOBE_DEFAULT_COUNTRY
 ): string {
-  return globeCountryUrl(country, 'state', state.toLowerCase(), 'zip', 'index.json');
+  return cdnUrl(country, 'state', state.toLowerCase(), 'zip', 'index.json');
 }
 
 export function globeStatesBulkUrl(
   country: GlobeCountry = GLOBE_DEFAULT_COUNTRY
 ): string {
-  return globeCountryUrl(country, 'indexes', 'states.json');
+  return cdnUrl(country, 'indexes', 'states.json');
 }
 
 /** Per-state dissolved boundary (`/us/state/{code}.json`). */
@@ -147,7 +151,7 @@ export function globeStateCountiesShardUrl(
   state: string,
   country: GlobeCountry = GLOBE_DEFAULT_COUNTRY
 ): string {
-  return globeCountryUrl(country, 'state', state.toLowerCase(), 'counties.json');
+  return cdnUrl(country, 'state', state.toLowerCase(), 'counties.json');
 }
 
 /** H3 county cluster index for one resolution tier. */
@@ -155,7 +159,7 @@ export function globeCountyClusterIndexUrl(
   resolution: number,
   country: GlobeCountry = GLOBE_DEFAULT_COUNTRY
 ): string {
-  return globeCountryUrl(country, 'county', 'clusters', `r${resolution}`, 'index.json');
+  return cdnUrl(country, 'county', 'clusters', `r${resolution}`, 'index.json');
 }
 
 /** H3 county FeatureCollection shard (`/us/county/clusters/r{res}/{cell}.json`). */
@@ -165,12 +169,12 @@ export function globeCountyClusterShardUrl(
   country: GlobeCountry = GLOBE_DEFAULT_COUNTRY
 ): string {
   const cell = cellId.trim().toLowerCase();
-  return globeCountryUrl(country, 'county', 'clusters', `r${resolution}`, `${cell}.json`);
+  return cdnUrl(country, 'county', 'clusters', `r${resolution}`, `${cell}.json`);
 }
 export function globeCountiesMigrationUrl(
   country: GlobeCountry = GLOBE_DEFAULT_COUNTRY
 ): string {
-  return globeCountryUrl(country, 'county', 'migration.json');
+  return cdnUrl(country, 'county', 'migration.json');
 }
 
 export function globeCountyShapeUrl(
@@ -188,11 +192,11 @@ export function globeZipShapeUrl(
 }
 
 export function globeCanadaProvinceIndexUrl(): string {
-  return globeCountryUrl('ca', 'province');
+  return globeCountryUrl('ca', 'layer', 'province');
 }
 
 export function globeCanadaTerritoryIndexUrl(): string {
-  return globeCountryUrl('ca', 'territory');
+  return globeCountryUrl('ca', 'layer', 'territory');
 }
 
 /** Canada admin division browse page (`/ca/province/{code}` or `/ca/territory/{code}`). */
@@ -216,19 +220,19 @@ export function globeCanadaAdminDivisionCityBrowseUrl(code: string): string {
 /** Canada subdivision catalog JSON for one province or territory. */
 export function globeCanadaAdminDivisionCityCatalogUrl(code: string): string {
   const kind = canadaAdminDivisionKind(code);
-  return globeCountryUrl('ca', kind, code.toLowerCase(), 'city', 'index.json');
+  return cdnUrl('ca', kind, code.toLowerCase(), 'city', 'index.json');
 }
 
 /** Bulk subdivision FeatureCollection for one province or territory. */
 export function globeCanadaAdminDivisionCitiesBulkUrl(code: string): string {
   const kind = canadaAdminDivisionKind(code);
-  return globeCountryUrl('ca', kind, code.toLowerCase(), 'cities');
+  return cdnUrl('ca', kind, code.toLowerCase(), 'cities');
 }
 
 export function globeAdminStatesIndexUrl(
   country: GlobeCountry = GLOBE_DEFAULT_COUNTRY
 ): string {
-  return globeCountryUrl(country, 'state');
+  return globeCountryUrl(country, 'layer', 'state');
 }
 
 export function globeAdminStateIndexUrl(
@@ -242,13 +246,13 @@ export function globeAdminStateIndexUrl(
 export function globeAdminZipIndexUrl(
   country: GlobeCountry = GLOBE_DEFAULT_COUNTRY
 ): string {
-  return globeCountryUrl(country, 'zip');
+  return globeCountryUrl(country, 'layer', 'zip');
 }
 
 export function globeAdminCitiesIndexUrl(
   country: GlobeCountry = GLOBE_DEFAULT_COUNTRY
 ): string {
-  return globeCountryUrl(country, 'city');
+  return globeCountryUrl(country, 'layer', 'city');
 }
 
 /** @deprecated Use globeStateCitiesCatalogUrl */
@@ -259,13 +263,28 @@ export function globeAdminStateCitiesIndexUrl(
   return globeStateCityBrowseUrl(state, country);
 }
 
-/** Per-place boundary shard (`/us/place/{st}/{slug}`). */
+/** Canonical place browse/shape path (`/country/us/state/{st}/city/{slug}`). */
 export function globePlaceShapeUrl(
   state: string,
   placeSlug: string,
   country: GlobeCountry = GLOBE_DEFAULT_COUNTRY
 ): string {
-  return globeCountryUrl(country, 'place', state.toLowerCase(), placeSlug.toLowerCase());
+  const code = state.trim().toLowerCase();
+  const slug = placeSlug.trim().toLowerCase();
+  if (country === 'ca') {
+    const kind = canadaAdminDivisionKind(code);
+    return globeCountryUrl(country, kind, code, 'city', slug);
+  }
+  return globeCountryUrl(country, 'state', code, 'city', slug);
+}
+
+/** On-disk place shard (`/us/place/{st}/{slug}`). */
+export function globePlaceStorageUrl(
+  state: string,
+  placeSlug: string,
+  country: GlobeCountry = GLOBE_DEFAULT_COUNTRY
+): string {
+  return cdnUrl(country, 'place', state.toLowerCase(), placeSlug.toLowerCase());
 }
 
 /** Logical place id — loads per-place shard geometry. */

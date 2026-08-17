@@ -1,0 +1,120 @@
+import { describe, expect, it } from 'vitest';
+import {
+  buildGlobeKvPath,
+  buildGlobeLogicalBrowsePath,
+  parseGlobeLogicalRoute,
+  resolveGlobeLogicalBrowseTrail,
+  canonicalizeGlobeBrowsePath,
+  resolveGlobeLogicalCanonicalPath,
+  resolveGlobeLogicalParentBrowsePath,
+  resolveGlobeLogicalStoragePath,
+  resolveGlobeLogicalDistPath,
+  splitGlobeKvPairs,
+} from '../../../../host/edge/logical-routes.js';
+import { resolveGlobeCdnShapeStoragePath } from '../../../../host/edge/shape-routes.js';
+
+describe('globe logical routes', () => {
+  it('treats country as the first KV pair', () => {
+    expect(splitGlobeKvPairs('/country/us')).toEqual([{ key: 'country', value: 'us' }]);
+    expect(buildGlobeKvPath('country', 'us', 'layer', 'city')).toBe('/country/us/layer/city');
+  });
+
+  it('parses strict KV city shapes as admin-layer-shape', () => {
+    expect(parseGlobeLogicalRoute('/country/us/state/ar/city/alexander')).toEqual({
+      kind: 'admin-layer-shape',
+      country: 'us',
+      adminKind: 'state',
+      adminCode: 'ar',
+      layer: 'city',
+      slug: 'alexander',
+    });
+    expect(parseGlobeLogicalRoute('/country/ca/province/nl/city/admirals-beach')).toMatchObject({
+      kind: 'admin-layer-shape',
+      country: 'ca',
+      adminKind: 'province',
+      adminCode: 'nl',
+      layer: 'city',
+      slug: 'admirals-beach',
+    });
+  });
+
+  it('parses national layer shapes by layer key', () => {
+    expect(parseGlobeLogicalRoute('/country/us/county/01001')).toEqual({
+      kind: 'layer-shape',
+      country: 'us',
+      layer: 'county',
+      id: '01001',
+    });
+    expect(parseGlobeLogicalRoute('/country/us/zip/06001')).toEqual({
+      kind: 'layer-shape',
+      country: 'us',
+      layer: 'zip',
+      id: '06001',
+    });
+  });
+
+  it('canonicalizes legacy and malformed browse paths', () => {
+    expect(canonicalizeGlobeBrowsePath('/us')).toBe('/country/us');
+    expect(canonicalizeGlobeBrowsePath('/country/ca/province/qc/montreal')).toBe(
+      '/country/ca/province/qc/city/montreal'
+    );
+  });
+
+  it('normalizes legacy paths to strict KV canonical paths', () => {
+    expect(resolveGlobeLogicalCanonicalPath('/us/place/ar/alexander')).toBe(
+      '/country/us/state/ar/city/alexander'
+    );
+    expect(resolveGlobeLogicalCanonicalPath('/us/state/ar/city/alexander')).toBe(
+      '/country/us/state/ar/city/alexander'
+    );
+    expect(resolveGlobeLogicalCanonicalPath('/ca/place/nl/admirals-beach')).toBe(
+      '/country/ca/province/nl/city/admirals-beach'
+    );
+  });
+
+  it('maps canonical city paths to on-disk storage shards', () => {
+    expect(resolveGlobeLogicalStoragePath('/country/us/state/ar/city/alexander')).toBe(
+      '/us/place/ar/alexander'
+    );
+    expect(resolveGlobeCdnShapeStoragePath('/country/us/state/ar/city/alexander')).toBe(
+      '/us/place/ar/alexander'
+    );
+  });
+
+  it('maps strict KV browse paths to dist catalog paths', () => {
+    expect(resolveGlobeLogicalDistPath('/country/us')).toBe('/us/index.json');
+    expect(resolveGlobeLogicalDistPath('/country/us/layer/city')).toBe('/us/city/index.json');
+    expect(resolveGlobeLogicalDistPath('/country/us/state/ar/city')).toBe(
+      '/us/state/ar/city/index.json'
+    );
+  });
+
+  it('builds browse trails aligned with column drill-down', () => {
+    expect(resolveGlobeLogicalBrowseTrail('/country/us/state/ar/city/alexander')).toEqual([
+      '/',
+      '/country/us',
+      '/country/us/layer/city',
+      '/country/us/state/ar/city',
+    ]);
+    expect(resolveGlobeLogicalBrowseTrail('/country/ca/province/nl/city')).toEqual([
+      '/',
+      '/country/ca',
+      '/country/ca/layer/city',
+      '/country/ca/province/nl/city',
+    ]);
+  });
+
+  it('resolves parent browse paths for city shapes and catalogs', () => {
+    expect(resolveGlobeLogicalParentBrowsePath('/country/us/state/ar/city/alexander')).toBe(
+      '/country/us/state/ar/city'
+    );
+    expect(resolveGlobeLogicalParentBrowsePath('/country/ca/province/nl/city')).toBe(
+      '/country/ca/layer/city'
+    );
+  });
+
+  it('round-trips browse paths from logical routes', () => {
+    const route = parseGlobeLogicalRoute('/country/us/state/ma/city/boston')!;
+    expect(buildGlobeLogicalBrowsePath(route)).toBe('/country/us/state/ma/city/boston');
+  });
+});

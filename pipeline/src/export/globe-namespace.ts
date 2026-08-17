@@ -19,7 +19,6 @@ import {
   GLOBE_DEFAULT_COUNTRY,
   globeCanadaProvinceIndexUrl,
   globeCanadaTerritoryIndexUrl,
-  globeCanadaAdminDivisionCityBrowseUrl,
   globeAdminCitiesIndexUrl,
   globeAdminStateCitiesIndexUrl,
   globeStateCitiesBulkUrl,
@@ -121,28 +120,28 @@ export function writeGlobeNamespaceIndexes(options: {
     {
       id: 'county',
       label: 'Counties',
-      url: globeCountryUrl(country, 'county'),
-      index: globeCountryUrl(country, 'county'),
+      url: globeCountryUrl(country, 'layer', 'county'),
+      index: globeCountryUrl(country, 'layer', 'county'),
       description: 'FIPS county shapes by state',
     },
     {
       id: 'state',
       label: 'States',
-      url: globeCountryUrl(country, 'state'),
+      url: globeCountryUrl(country, 'layer', 'state'),
       index: globeAdminStatesIndexUrl(country),
       description: 'State list at /us/state/{code}',
     },
     {
       id: 'city',
       label: 'Cities',
-      url: globeCountryUrl(country, 'city'),
+      url: globeCountryUrl(country, 'layer', 'city'),
       index: globeAdminCitiesIndexUrl(country),
-      description: 'Places by state at /us/place/{state}/{slug} shards',
+      description: 'Cities by state at /us/place/{state}/{slug}',
     },
     {
       id: 'zip',
       label: 'ZIP codes',
-      url: globeCountryUrl(country, 'zip'),
+      url: globeCountryUrl(country, 'layer', 'zip'),
       index: globeAdminZipIndexUrl(country),
       description: zipCodes.length ? 'ZIP ZCTA shapes' : 'Catalog pending ingest',
     },
@@ -195,7 +194,7 @@ export function writeGlobeNamespaceIndexes(options: {
   writeJson(path.join(destRoot, globeCountryRelPath(country, 'county', 'index.json')), {
     version: 1,
     title: 'Counties by state',
-    url: globeCountryUrl(country, 'county'),
+    url: globeCountryUrl(country, 'layer', 'county'),
     count: statesIndex.count,
     states: statesIndex.states.map((state) => ({
       ...state,
@@ -263,7 +262,7 @@ export function writeGlobeNamespaceIndexes(options: {
         version: 1,
         country,
         state: state.code,
-        label: `${state.name} places`,
+        label: `${state.name} cities`,
         count: 0,
         geometry: globeStateCitiesBulkUrl(state.code, country),
         index: globeStateCityCatalogUrl(state.code, country),
@@ -400,10 +399,10 @@ export function writeCanadaNamespaceIndexes(options: {
       },
       {
         id: 'city',
-        label: 'Census subdivisions',
-        url: globeCountryUrl(country, 'city'),
+        label: 'Cities',
+        url: globeAdminCitiesIndexUrl(country),
         index: globeAdminCitiesIndexUrl(country),
-        description: 'Municipal boundaries at /ca/place/{province}/{slug}',
+        description: 'City boundaries at /country/ca/province/{code}/city/{slug}',
       },
     ],
   };
@@ -432,7 +431,10 @@ export function writeCanadaNamespaceIndexes(options: {
   for (const detail of provinceDetails) {
     const kind = canadaAdminDivisionKind(detail.state);
     const catalog = placeCatalogByCode.get(detail.state);
-    const placeCount = catalog?.featureCount ?? 0;
+    const stateName =
+      'name' in detail && typeof detail.name === 'string' && detail.name.trim()
+        ? detail.name
+        : provinceNameFromCode(detail.state);
     writeJson(
       path.join(
         destRoot,
@@ -440,26 +442,17 @@ export function writeCanadaNamespaceIndexes(options: {
       ),
       {
         ...detail,
-        children: [
-          {
-            id: 'city',
-            label: 'Census subdivisions',
-            url: globeCanadaAdminDivisionCityBrowseUrl(detail.state),
-            index: globeStateCityCatalogUrl(detail.state, country),
-            placeCount,
-            description:
-              placeCount > 0
-                ? `${placeCount.toLocaleString()} census subdivisions`
-                : 'No subdivisions ingested for this region',
-          },
-        ],
+        label: `${stateName} cities`,
+        count: catalog?.featureCount ?? 0,
+        index: globeStateCityCatalogUrl(detail.state, country),
+        entries: catalog?.entries ?? [],
       }
     );
   }
 
   writeJson(path.join(destRoot, globeCountryRelPath(country, 'city', 'index.json')), {
     version: 1,
-    label: 'Census subdivisions by province or territory',
+    label: 'Cities by province or territory',
     count: totalCount,
     states: cityStates,
   });
@@ -476,7 +469,7 @@ export function writeCanadaNamespaceIndexes(options: {
         version: 1,
         country,
         state: state.code,
-        label: `${state.name} places`,
+        label: `${state.name} cities`,
         count: catalog?.featureCount ?? 0,
         geometry: globeStateCitiesBulkUrl(state.code, country),
         index: globeStateCityCatalogUrl(state.code, country),
@@ -527,7 +520,7 @@ export function buildGlobeRootManifest(
       label: 'Canada',
       url: globeCountryUrl('ca'),
       index: globeCountryUrl('ca'),
-      description: 'Provinces, territories, and census subdivisions',
+      description: 'Provinces, territories, and cities',
     });
   }
 

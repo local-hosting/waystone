@@ -4,11 +4,17 @@
  */
 
 import { normalizeGlobeCdnPathname } from './edge-routes.js';
+import {
+  isGlobeLogicalCityShapePath,
+  resolveGlobeLogicalCanonicalPath,
+  resolveGlobeLogicalDistPath,
+  resolveGlobeLogicalStoragePath,
+} from './logical-routes.js';
 
 export type GlobeCdnShapeRouteKind =
   | 'county'
   | 'zip'
-  | 'place'
+  | 'city-shape'
   | 'state-cities'
   | 'dma-market'
   | 'cell-crosswalk';
@@ -22,23 +28,27 @@ export type GlobeCdnShapeRoute = {
 export const GLOBE_CDN_SHAPE_ROUTES: readonly GlobeCdnShapeRoute[] = [
   {
     kind: 'county',
-    match: /^\/us\/county\/(\d{5})$/,
-    canonical: (m) => `/us/county/${m[1]}`,
+    match: /^\/(?:country\/us\/county|us\/county)\/(\d{5})$/,
+    canonical: (m) => `/country/us/county/${m[1]}`,
   },
   {
     kind: 'zip',
-    match: /^\/us\/zip\/(\d{5})$/,
-    canonical: (m) => `/us/zip/${m[1]}`,
+    match: /^\/(?:country\/us\/zip|us\/zip)\/(\d{5})$/,
+    canonical: (m) => `/country/us/zip/${m[1]}`,
   },
   {
-    kind: 'place',
+    kind: 'city-shape',
     match: /^\/us\/place\/([a-z]{2})\/([a-z0-9][a-z0-9-]*)$/,
-    canonical: (m) => `/us/place/${m[1]}/${m[2]}`,
+    canonical: (m) =>
+      resolveGlobeLogicalCanonicalPath(`/us/place/${m[1]}/${m[2]}`) ??
+      `/us/place/${m[1]}/${m[2]}`,
   },
   {
-    kind: 'place',
+    kind: 'city-shape',
     match: /^\/ca\/place\/([a-z]{2})\/([a-z0-9][a-z0-9-]*)$/,
-    canonical: (m) => `/ca/place/${m[1]}/${m[2]}`,
+    canonical: (m) =>
+      resolveGlobeLogicalCanonicalPath(`/ca/place/${m[1]}/${m[2]}`) ??
+      `/ca/place/${m[1]}/${m[2]}`,
   },
   {
     kind: 'state-cities',
@@ -57,13 +67,16 @@ export const GLOBE_CDN_SHAPE_ROUTES: readonly GlobeCdnShapeRoute[] = [
   },
 ] as const;
 
-export const GLOBE_CDN_STATE_COUNTY_FIPS_RE = /^\/us\/state\/[a-z]{2}\/(\d{5})$/;
+export const GLOBE_CDN_STATE_COUNTY_FIPS_RE =
+  /^\/(?:country\/us\/state|us\/state)\/[a-z]{2}\/(\d{5})$/;
 
 /** Per-US-state dissolved boundary shard: `/us/state/{code}.json`. */
-export const GLOBE_CDN_STATE_BOUNDARY_JSON_RE = /^\/us\/state\/[a-z]{2}\.json$/;
+export const GLOBE_CDN_STATE_BOUNDARY_JSON_RE =
+  /^\/(?:country\/us\/state|us\/state)\/[a-z]{2}\.json$/;
 
 /** Per-Canada province or territory dissolved boundary shard. */
-export const GLOBE_CDN_CA_ADMIN_BOUNDARY_JSON_RE = /^\/ca\/(?:province|territory)\/[a-z]{2}\.json$/;
+export const GLOBE_CDN_CA_ADMIN_BOUNDARY_JSON_RE =
+  /^\/(?:country\/ca\/(?:province|territory)|ca\/(?:province|territory))\/[a-z]{2}\.json$/;
 
 /** @deprecated Use GLOBE_CDN_SHAPE_ROUTES */
 export const GLOBE_CDN_COUNTY_FIPS_RE = GLOBE_CDN_SHAPE_ROUTES[0]!.match;
@@ -81,6 +94,8 @@ export function matchGlobeCdnShapeRoute(pathname: string): GlobeCdnShapeRoute | 
 
 export function resolveGlobeCdnShapeCanonicalPath(pathname: string): string | null {
   const normalized = normalizeGlobeCdnPathname(pathname);
+  const logical = resolveGlobeLogicalCanonicalPath(normalized);
+  if (logical) return logical;
   const route = matchGlobeCdnShapeRoute(normalized);
   if (!route) return null;
   const match = route.match.exec(normalized);
@@ -96,6 +111,7 @@ export function isGlobeCdnShapeRouteKind(
 
 export function isGlobeCdnSingleShapePath(pathname: string): boolean {
   if (isGlobeCdnStateBoundaryShapePath(pathname)) return true;
+  if (isGlobeLogicalCityShapePath(pathname)) return true;
   return matchGlobeCdnShapeRoute(pathname) !== null;
 }
 
@@ -114,13 +130,14 @@ export function resolveGlobeCdnStateCountyPath(pathname: string): string | null 
   const normalized = normalizeGlobeCdnPathname(pathname);
   const match = GLOBE_CDN_STATE_COUNTY_FIPS_RE.exec(normalized);
   if (!match?.[1]) return null;
-  return `/us/county/${match[1]}`;
+  return `/country/us/county/${match[1]}`;
 }
 
 export function resolveGlobeCdnShapeStoragePath(canonicalShapePath: string): string {
-  if (isGlobeCdnStateBoundaryShapePath(canonicalShapePath)) {
-    return canonicalShapePath;
-  }
+  const logicalDist = resolveGlobeLogicalDistPath(canonicalShapePath);
+  if (logicalDist) return logicalDist;
+  const logicalStorage = resolveGlobeLogicalStoragePath(canonicalShapePath);
+  if (logicalStorage) return logicalStorage;
   const route = matchGlobeCdnShapeRoute(canonicalShapePath);
   if (route?.kind === 'dma-market') {
     return `${canonicalShapePath}.json`;
@@ -134,6 +151,10 @@ export function resolveGlobeCdnJsonShapePath(pathname: string): string | null {
   if (stateBoundary) return stateBoundary;
   const withoutJson = pathname.slice(0, -'.json'.length);
   const stateCountyPath = resolveGlobeCdnStateCountyPath(withoutJson);
-  if (stateCountyPath) return stateCountyPath;
-  return resolveGlobeCdnShapeCanonicalPath(withoutJson);
+  if (stateCountyPath) return resolveGlobeCdnShapeStoragePath(stateCountyPath);
+  const canonical = resolveGlobeCdnShapeCanonicalPath(withoutJson);
+  if (!canonical) return null;
+  const route = matchGlobeCdnShapeRoute(canonical);
+  if (route?.kind === 'dma-market') return canonical;
+  return resolveGlobeCdnShapeStoragePath(canonical);
 }

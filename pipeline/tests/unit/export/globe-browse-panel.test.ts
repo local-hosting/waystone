@@ -7,6 +7,7 @@ import {
   parentBrowsePath,
   resolveBrowseColumnStack,
   resolveBrowseOutlineGeometryPath,
+  resolveBrowseColumnLabel,
   resolveDefaultBrowseTrail,
   updateBrowseTrailOnSelect,
 } from '../../../src/export/view/globe-browse-panel.js';
@@ -40,13 +41,13 @@ describe('globe-browse-panel cell crosswalk', () => {
     expect(links).toHaveLength(2);
     expect(links[0]).toMatchObject({
       href: '/cell/r2',
-      label: 'r2',
+      label: 'R2',
       path: '/cell/r2/index.json',
       count: 165,
     });
     expect(links[1]).toMatchObject({
       href: '/cell/r5',
-      label: 'r5',
+      label: 'R5',
       count: 16945,
     });
   });
@@ -68,12 +69,12 @@ describe('globe-browse-panel cell crosswalk', () => {
     expect(links).toHaveLength(2);
     expect(links[0]).toMatchObject({
       href: '/cell/r2/820c0',
-      label: '820c0',
+      label: '820C0',
       count: 7,
     });
     expect(links[1]).toMatchObject({
       href: '/cell/r2/820c07',
-      label: '820c07',
+      label: '820C07',
       count: 8,
     });
   });
@@ -83,7 +84,7 @@ describe('globe-browse-panel cell crosswalk', () => {
     const links = collectBrowseLinks(
       {
         version: 1,
-        label: 'Census subdivisions by province',
+        label: 'Cities by province or territory',
         states: [
           {
             code: 'qc',
@@ -95,12 +96,12 @@ describe('globe-browse-panel cell crosswalk', () => {
           },
         ],
       },
-      '/ca/city'
+      '/country/ca/layer/city'
     );
 
     expect(links).toHaveLength(1);
     expect(links[0]).toMatchObject({
-      href: '/ca/province/qc/city',
+      href: '/country/ca/province/qc/city',
       label: 'QUEBEC',
       path: '/ca/province/qc/city/index.json',
       count: 1282,
@@ -123,12 +124,12 @@ describe('globe-browse-panel cell crosswalk', () => {
           },
         ],
       },
-      '/us/city'
+      '/country/us/layer/city'
     );
 
     expect(links).toHaveLength(1);
     expect(links[0]).toMatchObject({
-      href: '/us/state/ct/city',
+      href: '/country/us/state/ct/city',
       label: 'CONNECTICUT',
       path: '/us/state/ct/city/index.json',
       count: 12,
@@ -142,9 +143,9 @@ describe('globe-browse-panel cell crosswalk', () => {
         title: 'Counties',
         states: [{ code: 'ct', name: 'Connecticut', url: '/us/state/ct', countyCount: 9 }],
       },
-      '/us/county'
+      '/country/us/layer/county'
     );
-    expect(countyLinks[0]).toMatchObject({ href: '/us/state/ct/county', count: 9 });
+    expect(countyLinks[0]).toMatchObject({ href: '/country/us/state/ct/county', count: 9 });
 
     const zipLinks = collectBrowseLinks(
       {
@@ -152,33 +153,34 @@ describe('globe-browse-panel cell crosswalk', () => {
         label: 'ZIP codes',
         states: [{ code: 'ct', name: 'Connecticut', url: '/us/state/ct', zipCount: 280 }],
       },
-      '/us/zip'
+      '/country/us/layer/zip'
     );
-    expect(zipLinks[0]).toMatchObject({ href: '/us/state/ct/zip', count: 280 });
+    expect(zipLinks[0]).toMatchObject({ href: '/country/us/state/ct/zip', count: 280 });
   });
 
   it('highlights state layer catalog rows for child county and zip shapes', () => {
-    expect(browseSelectionMatches('/us/state/ct/county', '/us/county/09110')).toBe(true);
+    expect(browseSelectionMatches('/country/us/state/ct/county', '/country/us/county/09110')).toBe(true);
     setZipStateLookup({ '06001': 'ct' });
-    expect(browseSelectionMatches('/us/state/ct/zip', '/us/zip/06001')).toBe(true);
+    expect(browseSelectionMatches('/country/us/state/ct/zip', '/country/us/zip/06001')).toBe(true);
   });
 
   it('highlights state rows when active trail is a child catalog or shape', () => {
-    expect(browseSelectionMatches('/us/state/ma', '/us/state/ma/city')).toBe(true);
-    expect(browseSelectionMatches('/us/state/ma', '/us/city/ma/boston')).toBe(true);
-    expect(browseSelectionMatches('/ca/province/qc', '/ca/province/qc/cities-index')).toBe(true);
-    expect(browseSelectionMatches('/ca/province/qc', '/ca/place/qc/aguanish')).toBe(true);
-    expect(browseSelectionMatches('/ca/province/qc/city', '/ca/province/qc/cities-index')).toBe(true);
-    expect(browseSelectionMatches('/us/state/ct', '/us/state/ma/city')).toBe(false);
+    expect(browseSelectionMatches('/country/us/state/ma', '/country/us/state/ma/city')).toBe(true);
+    expect(browseSelectionMatches('/country/us/state/ma', '/country/us/city/ma/boston')).toBe(true);
+    expect(browseSelectionMatches('/country/us/state/ar', '/country/us/state/ar/city/alexander')).toBe(true);
+    expect(browseSelectionMatches('/country/ca/province/qc', '/country/ca/province/qc/cities-index')).toBe(true);
+    expect(browseSelectionMatches('/country/ca/province/qc', '/country/ca/place/qc/aguanish')).toBe(true);
+    expect(browseSelectionMatches('/country/ca/province/qc/city', '/country/ca/province/qc/cities-index')).toBe(true);
+    expect(browseSelectionMatches('/country/us/state/ct', '/country/us/state/ma/city')).toBe(false);
   });
 
   it('truncates browse trail when selecting a parent column row', () => {
-    const trail = ['/', '/us', '/us/state', '/us/state/ma', '/us/state/ma/city'];
-    expect(updateBrowseTrailOnSelect(trail, 2, '/us/state/ma')).toEqual([
+    const trail = ['/', '/country/us', '/country/us/layer/state', '/country/us/state/ma', '/country/us/state/ma/city'];
+    expect(updateBrowseTrailOnSelect(trail, 2, '/country/us/state/ma')).toEqual([
       '/',
-      '/us',
-      '/us/state',
-      '/us/state/ma',
+      '/country/us',
+      '/country/us/layer/state',
+      '/country/us/state/ma',
     ]);
   });
 
@@ -186,36 +188,38 @@ describe('globe-browse-panel cell crosswalk', () => {
     expect(parentBrowsePath('/cell/r2')).toBe('/cell');
     expect(parentBrowsePath('/cell/r2/820c0')).toBe('/cell/r2');
     expect(parentBrowsePath('/cell')).toBeNull();
-    expect(parentBrowsePath('/us/county/02013')).toBe('/us/state/ak/county');
-    expect(parentBrowsePath('/us/state/ma/city')).toBe('/us/city');
-    expect(parentBrowsePath('/us/city/ma/boston')).toBe('/us/state/ma/city');
-    expect(parentBrowsePath('/us/state/ma/county')).toBe('/us/county');
-    expect(parentBrowsePath('/us/state/ma/zip')).toBe('/us/zip');
-    expect(parentBrowsePath('/us/state/me/23009')).toBe('/us/state/me/county');
+    expect(parentBrowsePath('/country/us/county/02013')).toBe('/country/us/state/ak/county');
+    expect(parentBrowsePath('/us/state/ma/city')).toBe('/country/us/layer/city');
+    expect(parentBrowsePath('/country/us/city/ma/boston')).toBe('/country/us/state/ma/city');
+    expect(parentBrowsePath('/country/us/state/ar/city/alexander')).toBe('/country/us/state/ar/city');
+    expect(parentBrowsePath('/country/us/state/ar/city/alexander')).toBe('/country/us/state/ar/city');
+    expect(parentBrowsePath('/us/state/ma/county')).toBe('/country/us/layer/county');
+    expect(parentBrowsePath('/us/state/ma/zip')).toBe('/country/us/layer/zip');
+    expect(parentBrowsePath('/country/us/state/me/23009')).toBe('/country/us/state/me/county');
   });
 
   it('appends map camera hash to browse hrefs when present', () => {
     vi.stubGlobal('window', {
       location: { hash: '#map=8/38.5/-98.2/45/-12' },
     });
-    expect(browseHrefWithMapCamera('/us/county/02013')).toBe(
-      '/us/county/02013#map=8/38.5/-98.2/45/-12'
+    expect(browseHrefWithMapCamera('/country/us/county/02013')).toBe(
+      '/country/us/county/02013#map=8/38.5/-98.2/45/-12'
     );
 
     vi.stubGlobal('window', { location: { hash: '' } });
-    expect(browseHrefWithMapCamera('/us/county/02013')).toBe('/us/county/02013');
+    expect(browseHrefWithMapCamera('/country/us/county/02013')).toBe('/country/us/county/02013');
   });
 
   it('does not list manifest providers as root countries', () => {
     const links = collectBrowseLinks(
       {
-        children: [{ id: 'us', label: 'United States', url: '/us', index: '/us' }],
+        children: [{ id: 'us', label: 'United States', url: '/country/us', index: '/country/us' }],
         providers: [{ id: 'dma', label: 'DMA', indexUrl: '/markets/dma' }],
       },
       '/'
     );
 
-    expect(links.map((link) => link.label)).toEqual(['United States']);
+    expect(links.map((link) => link.label)).toEqual(['UNITED STATES']);
   });
 
   it('strips .json from catalog entry urls for browse hrefs', () => {
@@ -235,31 +239,31 @@ describe('globe-browse-panel cell crosswalk', () => {
   });
 
   it('routes DMA browse under United States', () => {
-    expect(resolveDefaultBrowseTrail('/markets/dma')).toEqual(['/', '/us', '/markets/dma']);
+    expect(resolveDefaultBrowseTrail('/markets/dma')).toEqual(['/', '/country/us', '/markets/dma']);
     expect(resolveDefaultBrowseTrail('/markets/dma/austin')).toEqual([
       '/',
-      '/us',
+      '/country/us',
       '/markets/dma',
     ]);
     expect(resolveBrowseColumnStack('/markets/dma')).toEqual([
-      { catalogPath: '/', activeHref: '/us' },
-      { catalogPath: '/us', activeHref: '/markets/dma' },
+      { catalogPath: '/', activeHref: '/country/us' },
+      { catalogPath: '/country/us', activeHref: '/markets/dma' },
       { catalogPath: '/markets/dma', activeHref: null },
     ]);
   });
 
   it('classifies client-nav paths for in-app routing', () => {
     expect(isClientNavPath('/')).toBe(true);
-    expect(isClientNavPath('/us/county')).toBe(true);
-    expect(isClientNavPath('/us/county/02013')).toBe(true);
-    expect(isClientNavPath('/us/state/ak')).toBe(true);
-    expect(isClientNavPath('/us/county/index.json')).toBe(false);
+    expect(isClientNavPath('/country/us/layer/county')).toBe(true);
+    expect(isClientNavPath('/country/us/county/02013')).toBe(true);
+    expect(isClientNavPath('/country/us/state/ak')).toBe(true);
+    expect(isClientNavPath('/country/us/layer/county/index.json')).toBe(false);
     expect(isClientNavPath('/_view/shape.js')).toBe(false);
   });
 
   it('drops stale country prefixes from cell shard browse trails', () => {
     expect(
-      resolveBrowseColumnStack('/cell/r1/810c', ['/', '/us', '/cell', '/cell/r1'])
+      resolveBrowseColumnStack('/cell/r1/810c', ['/', '/country/us', '/cell', '/cell/r1'])
     ).toEqual([
       { catalogPath: '/', activeHref: '/cell' },
       { catalogPath: '/cell', activeHref: '/cell/r1' },
@@ -286,25 +290,96 @@ describe('globe-browse-panel cell crosswalk', () => {
   });
 
   it('builds finder-style column stacks from browse trails', () => {
-    expect(resolveDefaultBrowseTrail('/us')).toEqual(['/', '/us']);
-    expect(resolveDefaultBrowseTrail('/us/state/ar/county')).toEqual([
+    expect(resolveDefaultBrowseTrail('/country/us')).toEqual(['/', '/country/us']);
+    expect(resolveDefaultBrowseTrail('/country/us/state/ar/county')).toEqual([
       '/',
-      '/us',
-      '/us/county',
-      '/us/state/ar/county',
+      '/country/us',
+      '/country/us/layer/county',
+      '/country/us/state/ar/county',
     ]);
-    expect(resolveBrowseColumnStack('/us/state/ar/county')).toEqual([
-      { catalogPath: '/', activeHref: '/us' },
-      { catalogPath: '/us', activeHref: '/us/county' },
-      { catalogPath: '/us/county', activeHref: '/us/state/ar/county' },
-      { catalogPath: '/us/state/ar/county', activeHref: null },
+    expect(resolveBrowseColumnStack('/country/us/state/ar/county')).toEqual([
+      { catalogPath: '/', activeHref: '/country/us' },
+      { catalogPath: '/country/us', activeHref: '/country/us/layer/county' },
+      { catalogPath: '/country/us/layer/county', activeHref: '/country/us/state/ar/county' },
+      { catalogPath: '/country/us/state/ar/county', activeHref: null },
     ]);
-    expect(resolveBrowseColumnStack('/us/county/01001')).toEqual([
-      { catalogPath: '/', activeHref: '/us' },
-      { catalogPath: '/us', activeHref: '/us/county' },
-      { catalogPath: '/us/county', activeHref: '/us/state/al/county' },
-      { catalogPath: '/us/state/al/county', activeHref: '/us/county/01001' },
+    expect(resolveDefaultBrowseTrail('/country/ca/province/nl/city')).toEqual([
+      '/',
+      '/country/ca',
+      '/country/ca/layer/city',
+      '/country/ca/province/nl/city',
     ]);
+    expect(resolveBrowseColumnStack('/country/us/county/01001')).toEqual([
+      { catalogPath: '/', activeHref: '/country/us' },
+      { catalogPath: '/country/us', activeHref: '/country/us/layer/county' },
+      { catalogPath: '/country/us/layer/county', activeHref: '/country/us/state/al/county' },
+      { catalogPath: '/country/us/state/al/county', activeHref: '/country/us/county/01001' },
+    ]);
+    expect(resolveDefaultBrowseTrail('/country/us/state/ar/city/alexander')).toEqual([
+      '/',
+      '/country/us',
+      '/country/us/layer/city',
+      '/country/us/state/ar/city',
+    ]);
+    expect(resolveBrowseColumnStack('/country/us/state/ar/city/alexander')).toEqual([
+      { catalogPath: '/', activeHref: '/country/us' },
+      { catalogPath: '/country/us', activeHref: '/country/us/layer/city' },
+      { catalogPath: '/country/us/layer/city', activeHref: '/country/us/state/ar/city' },
+      { catalogPath: '/country/us/state/ar/city', activeHref: '/country/us/state/ar/city/alexander' },
+    ]);
+  });
+});
+
+
+
+  it('canonicalizes legacy country hrefs from root manifest', () => {
+    const links = collectBrowseLinks(
+      {
+        children: [
+          {
+            id: 'us',
+            label: 'United States',
+            url: '/us',
+            index: '/us',
+          },
+        ],
+      },
+      '/'
+    );
+    expect(links[0]).toMatchObject({
+      href: '/country/us',
+      label: 'UNITED STATES',
+    });
+  });
+
+describe('browse label formatting', () => {
+  it('lists city entries on canada province admin pages', () => {
+    const links = collectBrowseLinks(
+      {
+        label: 'Saskatchewan cities',
+        entries: [
+          {
+            slug: 'saskatoon',
+            name: 'Saskatoon',
+            url: '/ca/place/sk/saskatoon',
+          },
+        ],
+      },
+      '/ca/province/sk'
+    );
+    expect(links[0]).toMatchObject({
+      href: '/country/ca/province/sk/city/saskatoon',
+      label: 'SASKATOON',
+    });
+  });
+
+  it('uses province name for canada admin detail column headers', () => {
+    expect(
+      resolveBrowseColumnLabel('/ca/province/sk', {
+        state: 'sk',
+        name: 'Saskatchewan',
+      })
+    ).toBe('SASKATCHEWAN');
   });
 });
 
@@ -322,11 +397,11 @@ describe('resolveBrowseOutlineGeometryPath', () => {
     expect(resolveBrowseOutlineGeometryPath('/', { defaultCountry: 'ca' })).toBe(
       '/ca/indexes/states.json'
     );
-    expect(resolveBrowseOutlineGeometryPath('/us', {})).toBe('/us/indexes/states.json');
-    expect(resolveBrowseOutlineGeometryPath('/ca', {})).toBe('/ca/indexes/states.json');
-    expect(resolveBrowseOutlineGeometryPath('/us/state', {})).toBe('/us/indexes/states.json');
-    expect(resolveBrowseOutlineGeometryPath('/us/county', {})).toBe('/us/indexes/states.json');
-    expect(resolveBrowseOutlineGeometryPath('/ca/city', {})).toBe('/ca/indexes/states.json');
+    expect(resolveBrowseOutlineGeometryPath('/country/us', {})).toBe('/us/indexes/states.json');
+    expect(resolveBrowseOutlineGeometryPath('/country/ca', {})).toBe('/ca/indexes/states.json');
+    expect(resolveBrowseOutlineGeometryPath('/country/us/layer/state', {})).toBe('/us/indexes/states.json');
+    expect(resolveBrowseOutlineGeometryPath('/country/us/layer/county', {})).toBe('/us/indexes/states.json');
+    expect(resolveBrowseOutlineGeometryPath('/country/ca/layer/city', {})).toBe('/ca/indexes/states.json');
   });
 
   it('returns null when no outline can be inferred', () => {
