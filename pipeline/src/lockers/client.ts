@@ -5,7 +5,7 @@
 export * from './constants.js';
 export * from '../h3-resolution.js';
 export { platformSeedEntropy } from './platform-seed-entropy.js';
-export * from './h3-cell-id.js';
+export { compactH3CellId, expandH3CellId } from '@doppler-group/geokit/h3';
 export * from './types/catalog.js';
 
 export * from '../types/georef-regions.js';

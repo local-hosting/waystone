@@ -5,7 +5,7 @@
  */
 
 import { canonicalDmaSlug } from '../georef/county-dma-index.js';
-import { compactH3CellId } from './h3-cell-id.js';
+import { compactH3CellId } from '@doppler-group/geokit/h3';
 
 /** Default platform locker generation — bump to rotate all platform locker DIDs (new gateway ownership). */
 export const PLATFORM_PUBLISH_OWNER_SEED = 'corio-platform-owner-v2';

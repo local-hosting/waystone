@@ -2,7 +2,7 @@
   "name": "@doppler-group/globe-static",
   "version": "0.1.0",
   "private": true,
-  "description": "Doppler Globe static host — Vercel host, paths, edge routing, types",
+  "description": "Doppler Globe static host \u2014 Vercel host, paths, edge routing, types",
   "license": "UNLICENSED",
   "packageManager": "yarn@4.14.1",
   "type": "module",
@@ -86,16 +86,6 @@
       "default": "./host/map/index.ts"
     },
     "./client/node": {
-      "types": "./host/client/node.ts",
-      "import": "./host/client/node.ts",
-      "default": "./host/client/node.ts"
-    },
-    "./geokit": {
-      "types": "./host/map/index.ts",
-      "import": "./host/map/index.ts",
-      "default": "./host/map/index.ts"
-    },
-    "./geokit/node": {
       "types": "./host/client/node.ts",
       "import": "./host/client/node.ts",
       "default": "./host/client/node.ts"

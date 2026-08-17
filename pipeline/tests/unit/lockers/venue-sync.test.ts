@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { censusCellLockerName } from '../../../src/lockers/constants.js';
-import { compactH3CellId } from '../../../src/lockers/h3-cell-id.js';
+import { compactH3CellId } from '@doppler-group/geokit/h3';
 import {
   censusLockerFromLatLng,
   DOPPLER_VORTEX_CODES,

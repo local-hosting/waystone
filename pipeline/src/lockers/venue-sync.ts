@@ -8,7 +8,7 @@ import {
   DOPPLER_VORTEX_CODES,
   PLATFORM_SYNC_RES,
 } from './constants.js';
-import { compactH3CellId } from './h3-cell-id.js';
+import { compactH3CellId } from '@doppler-group/geokit/h3';
 
 export { DOPPLER_VORTEX_CODES, PLATFORM_SYNC_RES };
 

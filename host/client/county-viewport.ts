@@ -2,15 +2,12 @@
  * County outline helpers — viewport loads via `/cell/{cellId}.json` (`layers.county`).
  */
 
-import type { ViewportBounds } from '../types/viewport.js';
+import type { ViewportBounds } from '@doppler-group/geokit/h3';
+import { featuresMapToCollection, mergeFeaturesById } from '@doppler-group/geokit/geojson-loader';
 import { boundsFromFeature } from './bounds';
 import { fetchStatesBulkGeoJson } from './bulk';
 import { createCellLayerLoader } from './cell-layers';
 import type { GlobeCdnFetchOptions } from './fetch';
-import {
-  featuresMapToCollection,
-  mergeFeaturesById,
-} from './geojson-merge.js';
 
 export type CountyViewportLoaderOptions = GlobeCdnFetchOptions & {
   getRequestInit?: () => RequestInit;

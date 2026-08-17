@@ -31,12 +31,6 @@ export {
 export { boundsFromFeature, boundsFromFeatures } from './bounds';
 
 export {
-  h3CellIdsForViewportLoad,
-  loadFeatureCollectionShardsForH3Cells,
-  normalizeLoadedCellId,
-  type ViewportH3LoadOptions,
-} from './geojson-merge.js';
-export {
   fetchGlobeCdnDmaColorCatalog,
   type DmaColorCatalogRequest,
 } from './dma-color-catalog.js';

@@ -2,7 +2,7 @@
  * H3 r5 compact cell → Nielsen DMA slug (attribute layer shard key).
  */
 
-import { compactH3CellId } from '../lockers/h3-cell-id.js';
+import { compactH3CellId } from '@doppler-group/geokit/h3';
 import { normalizeDmaSlug } from '../lockers/constants.js';
 
 export function buildH3ToDmaMap(

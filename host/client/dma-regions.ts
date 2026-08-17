@@ -11,8 +11,7 @@ import type {
   ViewportBounds,
   ViewportRegionResolveOptions,
 } from '../types/dma.js';
-import { compactH3CellId } from '../h3-cell-id.js';
-import type { CellLayerViewport } from '../types/viewport.js';
+import { compactH3CellId, type CellLayerViewport } from '@doppler-group/geokit/h3';
 import { resolveGlobeCdnBaseUrl } from './config';
 import type { GlobeCdnFetchOptions } from './fetch';
 import { fetchDmaMarketShapeFeature } from './dma.js';

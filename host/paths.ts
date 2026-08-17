@@ -4,14 +4,11 @@
 
 import type { GlobeCountry, GlobeProvider } from './types/globe-cdn.js';
 import { canadaAdminDivisionKind } from './client/canada-provinces.js';
-import { compactH3CellId, expandH3CellId } from './h3-cell-id.js';
+import { compactH3CellId, expandH3CellId } from '@doppler-group/geokit/h3';
 import { buildGlobeKvPath } from './edge/logical-routes.js';
 
-export {
-  canonicalVenueH3CellId,
-  compactH3CellId,
-  expandH3CellId,
-} from './h3-cell-id.js';
+export { canonicalVenueH3CellId } from './h3-cell-id.js';
+export { compactH3CellId, expandH3CellId } from '@doppler-group/geokit/h3';
 
 export const CDN_NAMESPACE = '/' as const;
 export const GLOBE_DEFAULT_COUNTRY: GlobeCountry = 'us';

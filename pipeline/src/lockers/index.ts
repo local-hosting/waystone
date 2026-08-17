@@ -1,6 +1,6 @@
 export * from './constants.js';
 export { platformSeedEntropy } from './platform-seed-entropy.js';
-export * from './h3-cell-id.js';
+export { compactH3CellId, expandH3CellId } from '@doppler-group/geokit/h3';
 export * from './shard-bucket.js';
 export * from './venue-sync.js';
 export * from './types/catalog.js';

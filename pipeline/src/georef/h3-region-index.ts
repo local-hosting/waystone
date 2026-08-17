@@ -6,7 +6,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { readJson } from '../fs/io.js';
 import { DEMOGRAPHICS_BUILD, GEOREF_BUILD } from '../repo-paths.js';
-import { compactH3CellId } from '../lockers/h3-cell-id.js';
+import { compactH3CellId } from '@doppler-group/geokit/h3';
 import type { DemographicsCatalogV1 } from '../lockers/types/catalog.js';
 import { PLATFORM_LOCKER_KEYS } from '../lockers/constants.js';
 import type { GeorefUsRegionId } from '../types/georef-regions.js';

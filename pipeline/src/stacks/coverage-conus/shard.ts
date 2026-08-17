@@ -6,7 +6,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { fccAdapterPaths } from '../../../adapters/fcc/paths.js';
 import { readJson, writeJson, ensureDir } from '../../fs/io.js';
-import { compactH3CellId } from '../../lockers/h3-cell-id.js';
+import { compactH3CellId } from '@doppler-group/geokit/h3';
 import type { CoverageCatalogV1, CoverageDmaPayloadV1 } from '../../lockers/types/coverage-catalog.js';
 import type { DemographicsCatalogV1 } from '../../lockers/types/catalog.js';
 import { DEMOGRAPHICS_BUILD, COVERAGE_BUILD, H3_RES_SYNC } from '../../repo-paths.js';
