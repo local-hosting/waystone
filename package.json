@@ -2,7 +2,7 @@
   "name": "@doppler-group/globe-static",
   "version": "0.1.0",
   "private": true,
-  "description": "Doppler Globe static host \u2014 Vercel host, paths, edge routing, types",
+  "description": "Doppler Globe static host — Vercel host, paths, edge routing, types",
   "license": "UNLICENSED",
   "packageManager": "yarn@4.14.1",
   "type": "module",
@@ -10,20 +10,15 @@
     "pipeline"
   ],
   "exports": {
-    "./paths": {
-      "types": "./host/paths.ts",
-      "import": "./host/paths.ts",
-      "default": "./host/paths.ts"
-    },
-    "./paths/node": {
-      "types": "./host/paths-node.ts",
-      "import": "./host/paths-node.ts",
-      "default": "./host/paths-node.ts"
-    },
     "./client": {
       "types": "./host/client/index.ts",
       "import": "./host/client/index.ts",
       "default": "./host/client/index.ts"
+    },
+    "./client/node": {
+      "types": "./host/client/node.ts",
+      "import": "./host/client/node.ts",
+      "default": "./host/client/node.ts"
     },
     "./edge": {
       "types": "./host/edge/index.ts",
@@ -35,15 +30,25 @@
       "import": "./host/edge/dma-auth.ts",
       "default": "./host/edge/dma-auth.ts"
     },
+    "./map": {
+      "types": "./host/map/index.ts",
+      "import": "./host/map/index.ts",
+      "default": "./host/map/index.ts"
+    },
+    "./paths": {
+      "types": "./host/paths.ts",
+      "import": "./host/paths.ts",
+      "default": "./host/paths.ts"
+    },
+    "./paths/node": {
+      "types": "./host/paths-node.ts",
+      "import": "./host/paths-node.ts",
+      "default": "./host/paths-node.ts"
+    },
     "./types": {
       "types": "./host/types/globe.ts",
       "import": "./host/types/globe.ts",
       "default": "./host/types/globe.ts"
-    },
-    "./types/globe-cdn-gate": {
-      "types": "./host/types/globe-cdn-gate.ts",
-      "import": "./host/types/globe-cdn-gate.ts",
-      "default": "./host/types/globe-cdn-gate.ts"
     },
     "./types/cell-layers": {
       "types": "./host/types/cell-layers.ts",
@@ -55,84 +60,53 @@
       "import": "./host/types/dma.ts",
       "default": "./host/types/dma.ts"
     },
-    "./lockers/client": {
-      "types": "./pipeline/src/lockers/client.ts",
-      "import": "./pipeline/src/lockers/client.ts",
-      "default": "./pipeline/src/lockers/client.ts"
-    },
-    "./lockers": {
-      "types": "./pipeline/src/lockers/index.ts",
-      "import": "./pipeline/src/lockers/index.ts",
-      "default": "./pipeline/src/lockers/index.ts"
-    },
-    "./tenant": {
-      "types": "./pipeline/src/tenant/doppler.ts",
-      "import": "./pipeline/src/tenant/doppler.ts",
-      "default": "./pipeline/src/tenant/doppler.ts"
-    },
-    "./h3-resolution": {
-      "types": "./pipeline/src/h3-resolution.ts",
-      "import": "./pipeline/src/h3-resolution.ts",
-      "default": "./pipeline/src/h3-resolution.ts"
-    },
-    "./demographics": {
-      "types": "./pipeline/src/demographics/index.ts",
-      "import": "./pipeline/src/demographics/index.ts",
-      "default": "./pipeline/src/demographics/index.ts"
-    },
-    "./map": {
-      "types": "./host/map/index.ts",
-      "import": "./host/map/index.ts",
-      "default": "./host/map/index.ts"
-    },
-    "./client/node": {
-      "types": "./host/client/node.ts",
-      "import": "./host/client/node.ts",
-      "default": "./host/client/node.ts"
-    },
     "./types/globe-cdn": {
       "types": "./host/types/globe-cdn.ts",
       "import": "./host/types/globe-cdn.ts",
       "default": "./host/types/globe-cdn.ts"
     },
+    "./types/globe-cdn-gate": {
+      "types": "./host/types/globe-cdn-gate.ts",
+      "import": "./host/types/globe-cdn-gate.ts",
+      "default": "./host/types/globe-cdn-gate.ts"
+    },
     "./types/globe-gate": {
       "types": "./host/types/globe-gate.ts",
       "import": "./host/types/globe-gate.ts",
       "default": "./host/types/globe-gate.ts"
+    },
+    "./types/place-properties": {
+      "types": "./host/types/place-properties.ts",
+      "import": "./host/types/place-properties.ts",
+      "default": "./host/types/place-properties.ts"
     }
   },
   "scripts": {
     "dev": "tsx host/scripts/serve-local.ts",
     "dev:static": "PORT=${CDN_DEV_PORT:-3333} node host/scripts/dev-command.mjs",
-    "build": "yarn workspace @doppler-group/geo dist --no-markets",
-    "build:all": "yarn workspace @doppler-group/geo dist",
-    "build:dry": "yarn workspace @doppler-group/geo dist --dry-run --no-markets",
-    "publish": "yarn workspace @doppler-group/geo deploy:globe --no-markets",
-    "publish:all": "yarn workspace @doppler-group/geo deploy:globe",
-    "publish:preview": "yarn workspace @doppler-group/geo deploy:globe --preview --no-markets",
+    "build": "yarn workspace @doppler-group/globe-shapes-build dist --no-markets",
+    "build:all": "yarn workspace @doppler-group/globe-shapes-build dist",
+    "build:dry": "yarn workspace @doppler-group/globe-shapes-build dist --dry-run --no-markets",
+    "publish": "yarn workspace @doppler-group/globe-shapes-build deploy:globe --no-markets",
+    "publish:all": "yarn workspace @doppler-group/globe-shapes-build deploy:globe",
+    "publish:preview": "yarn workspace @doppler-group/globe-shapes-build deploy:globe --preview --no-markets",
     "deploy": "vercel --prod --archive=tgz",
     "deploy:preview": "vercel --archive=tgz",
-    "ingest:canada:provinces": "yarn workspace @doppler-group/geo sync:canada-pr",
-    "ingest:canada:places": "yarn workspace @doppler-group/geo sync:canada-csd",
-    "ingest:canada": "yarn workspace @doppler-group/geo sync:canada-pr && yarn workspace @doppler-group/geo sync:canada-csd",
-    "ingest:canada:qc": "yarn workspace @doppler-group/geo sync:canada-csd:qc",
-    "ingest:us:zcta": "yarn workspace @doppler-group/geo sync:tiger-zcta",
-    "ingest:us:places": "yarn workspace @doppler-group/geo sync:tiger-place:all",
-    "ingest:us:counties": "yarn workspace @doppler-group/geo sync:tiger-county",
-    "ingest:us:states": "yarn workspace @doppler-group/geo sync:tiger-state",
-    "compile": "yarn workspace @doppler-group/geo pipeline 7",
-    "pipeline": "yarn workspace @doppler-group/geo pipeline",
-    "lockers": "yarn workspace @doppler-group/geo lockers",
-    "lockers:publish": "yarn workspace @doppler-group/geo release",
-    "globe": "yarn workspace @doppler-group/geo globe",
-    "export": "yarn build",
-    "export:markets": "yarn build:all",
-    "geo": "yarn globe",
-    "release": "yarn lockers:publish",
-    "test:host": "yarn workspace @doppler-group/geo test:host",
+    "ingest:canada:provinces": "yarn workspace @doppler-group/globe-shapes-build sync:canada-pr",
+    "ingest:canada:places": "yarn workspace @doppler-group/globe-shapes-build sync:canada-csd",
+    "ingest:canada": "yarn workspace @doppler-group/globe-shapes-build sync:canada-pr && yarn workspace @doppler-group/globe-shapes-build sync:canada-csd",
+    "ingest:canada:qc": "yarn workspace @doppler-group/globe-shapes-build sync:canada-csd:qc",
+    "ingest:us:zcta": "yarn workspace @doppler-group/globe-shapes-build sync:tiger-zcta",
+    "ingest:us:places": "yarn workspace @doppler-group/globe-shapes-build sync:tiger-place:all",
+    "ingest:us:counties": "yarn workspace @doppler-group/globe-shapes-build sync:tiger-county",
+    "ingest:us:states": "yarn workspace @doppler-group/globe-shapes-build sync:tiger-state",
+    "shapes": "yarn workspace @doppler-group/globe-shapes-build globe",
+    "test:host": "yarn workspace @doppler-group/globe-shapes-build test:host",
     "demo": "vite --config demo/config/vite.config.js",
     "test:demo": "tsx tests/integration/demo-smoke.ts",
-    "dev:vercel": "VERCEL_SCOPE=doppler-group node host/scripts/run-local.mjs"
+    "dev:vercel": "VERCEL_SCOPE=doppler-group node host/scripts/run-local.mjs",
+    "export": "yarn build",
+    "export:markets": "yarn build:all"
   },
   "dependencies": {
     "@doppler-group/geokit": "portal:../../packages/geokit",
@@ -154,17 +128,7 @@
     "@doppler-group/geokit": ">=0.2.33"
   },
   "resolutions": {
-    "@trustbase/artifact": "portal:../../../accord/packages/trustbase-ts/packages/artifact",
-    "@trustbase/core": "portal:../../../accord/packages/trustbase-ts/packages/core",
-    "@trustbase/discovery": "portal:../../../accord/packages/trustbase-ts/packages/discovery",
-    "@trustbase/host": "portal:../../../accord/packages/trustbase-ts/packages/host",
-    "@trustbase/ledger": "portal:../../../accord/packages/trustbase-ts/packages/ledger",
-    "@trustbase/locker": "portal:../../../accord/packages/trustbase-ts/packages/locker",
-    "@trustbase/sdk": "portal:../../../accord/packages/trustbase-ts/packages/sdk",
-    "@trustbase/series": "portal:../../../accord/packages/trustbase-ts/packages/series",
-    "@trustbase/view": "portal:../../../accord/packages/trustbase-ts/packages/view",
     "@doppler-group/geokit": "portal:../../packages/geokit",
-    "@doppler-group/geotypes": "portal:../../packages/geotypes",
-    "@noble/hashes": "2.2.0"
+    "@doppler-group/geotypes": "portal:../../packages/geotypes"
   }
 }

@@ -78,7 +78,6 @@ const PIPELINE_HELP = `
 Examples:
   yarn pipeline --to 7            ingest → validate (compile)
   yarn pipeline 7                 same (positional max)
-  yarn pipeline 10 --fetch --push full refresh + lockers push
   yarn pipeline 1 --fetch         ingest only, download
   yarn pipeline list              show step registry
 
@@ -94,7 +93,7 @@ export function buildProgram(): Command {
 
   program
     .name('globe')
-    .description('Globe static site — ingest shapes, build dist/, publish lockers')
+    .description('Globe shapes — ingest sources, build dist/ for Vercel CDN')
     .version('0.1.0')
     .showHelpAfterError();
 
@@ -182,30 +181,6 @@ export function buildProgram(): Command {
         const result = await runCompileStepForStacks(stepId as CompileStepId, resolveStackIds(stack));
         printJson(result as unknown as Record<string, unknown>, options.json);
       });
-  }
-
-  const lockers = program
-    .command('lockers')
-    .description('Deliver crosswalks + H3 cells to Trustbase lockers');
-
-  for (const stepId of ['publish', 'announce', 'pack'] as const) {
-    const description =
-      stepId === 'publish'
-        ? 'Write build/ artifacts to platform Trustbase lockers'
-        : stepId === 'announce'
-          ? 'Vortex place rules and pairing announcements'
-          : 'Offline / edge bundle manifest over build/ artifacts';
-
-    addDeliverOptions(
-      lockers
-        .command(stepId, stepId === 'publish' ? { isDefault: true } : undefined)
-        .description(description)
-        .option('--json', 'JSON output')
-    ).action(async (options: DeliverCliOptions & JsonCapable) => {
-      const { deliverSteps } = await import('../pipeline/run.js');
-      const deliver = await deliverSteps([stepId], deliverContextFromOptions(options));
-      printJson(deliver as unknown as Record<string, unknown>, options.json);
-    });
   }
 
   const dist = program

@@ -14,7 +14,7 @@ import {
   type RegistryPackageBuildInput,
 } from './registry-packages.js';
 import type { RegistryIngestBody, RegistryPackageV1 } from './registry-types.js';
-import { resolveDopplerPlatformRegistryDid } from '@doppler-group/geo/tenant';
+import { resolveDopplerPlatformRegistryDid } from '@doppler-group/globe-shapes-build/tenant';
 import { requireActiveOperator } from './sdk-session.js';
 
 export type RegistryIngestOptions = RegistryPackageBuildInput;

@@ -5,7 +5,7 @@ import {
   shouldIngestRegistryAfterPublish,
 } from '../../../src/publish/registry-packages.js';
 import { buildBulkRegistryIngestBody } from '../../../src/publish/registry-packages.js';
-import { DOPPLER_PLATFORM_REGISTRY_DID } from '@doppler-group/geo/tenant';
+import { DOPPLER_PLATFORM_REGISTRY_DID } from '@doppler-group/globe-shapes-build/tenant';
 
 describe('registry-ingest', () => {
   it('censusRegistryPackageId defaults to demographics-acs-2024', () => {

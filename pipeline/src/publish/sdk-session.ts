@@ -9,7 +9,7 @@ import {
   buildCorioTrustbaseManagers,
   resolveDopplerTrustbaseNamespace,
   resolveDopplerTrustbaseSdkEnvironment,
-} from '@doppler-group/geo/tenant';
+} from '@doppler-group/globe-shapes-build/tenant';
 import { ensureTrustbaseDataHome } from './data-home.js';
 import { publishVerbose } from './publish-progress.js';
 

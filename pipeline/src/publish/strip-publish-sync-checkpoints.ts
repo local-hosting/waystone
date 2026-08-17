@@ -15,7 +15,7 @@ import { readActiveUserAlias, readActiveUserDid } from '@trustbase/core/storage'
 import {
   resolveDopplerTrustbaseEnvSlug,
   resolveDopplerTrustbaseNamespace,
-} from '@doppler-group/geo/tenant';
+} from '@doppler-group/globe-shapes-build/tenant';
 import { ensureTrustbaseDataHome } from './data-home.js';
 
 export function resolvePublishUserLockerSliceRoot(): string {
