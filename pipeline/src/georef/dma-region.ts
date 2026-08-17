@@ -139,6 +139,9 @@ export function loadDmaToCounties(
   if (fs.existsSync(crosswalkPath)) {
     return readJson<Record<string, string[]>>(crosswalkPath);
   }
+  if (!fs.existsSync(countiesIndexPath)) {
+    return {};
+  }
   return buildDmaToCountiesFromIndex(countiesIndexPath);
 }
 

@@ -7,19 +7,27 @@ import * as path from 'path';
 import { writeJson } from '../fs/io.js';
 import type { CountyFeature } from '../types/county-feature.js';
 import type {
-  GlobeCdnAssetEntry,
-  GlobeCdnCatalogIndex,
-  GlobeCdnIndex,
-  GlobeCdnManifestV2,
-  GlobeCdnMarketMeta,
-  GlobeCdnNavNode,
-} from '../../../host/types/globe-cdn.js';
+  GlobeAssetEntry,
+  GlobeCatalogIndex,
+  GlobeIndex,
+  GlobeManifestV2,
+  GlobeMarketMeta,
+  GlobeNavNode,
+} from '../../../host/types/globe.js';
 import {
   CDN_NAMESPACE,
   GLOBE_DEFAULT_COUNTRY,
+  globeCanadaProvinceIndexUrl,
+  globeCanadaTerritoryIndexUrl,
+  globeCanadaAdminDivisionCityBrowseUrl,
   globeAdminCitiesIndexUrl,
   globeAdminStateCitiesIndexUrl,
   globeStateCitiesBulkUrl,
+  globeStateCityCatalogUrl,
+  globeStateCountyCatalogUrl,
+  globeStateZipCatalogUrl,
+  globeStateZipBrowseUrl,
+  globeZipShapeUrl,
   globeStateCitiesCatalogUrl,
   globeAdminStateIndexUrl,
   globeAdminStatesIndexUrl,
@@ -34,17 +42,24 @@ import {
   globeMarketRelPath,
   globeProviderRelPath,
   globeCellIndexUrl,
+  globeStatesBulkUrl,
   globeVenuesIndexUrl,
   NIELSEN_DMA_PROVIDER,
 } from '../../../host/paths-node.js';
 import { readDmaRegionMap } from '../georef/dma-region.js';
 import { buildStateIndexesFromCounties } from './states-index.js';
 import type { StatePlaceCatalog } from './export-census-places.js';
-import { provinceNameFromCode } from '../../adapters/canada/provinces.js';
+import { provinceNameFromCode, canadaAdminDivisionKind } from '../../adapters/canada/provinces.js';
+import {
+  buildCanadaProvinceIndexes,
+  canadaCityIndexStates,
+} from './canada-provinces-index.js';
+import type { Feature, MultiPolygon, Polygon } from 'geojson';
+import { groupZipCodesByStateFromZcta } from '../census/zip-catalog.js';
 
 export const GLOBE_CDN_NAMESPACE = CDN_NAMESPACE;
 
-export function readGlobeMarketMeta(sourceDir: string): GlobeCdnMarketMeta[] {
+export function readGlobeMarketMeta(sourceDir: string): GlobeMarketMeta[] {
   return fs
     .readdirSync(sourceDir)
     .filter((name) => name.endsWith('.json') && name !== 'index.json')
@@ -64,9 +79,9 @@ function writeCatalogIndex(
   destRoot: string,
   relPath: string,
   label: string,
-  entries: GlobeCdnCatalogIndex['entries']
+  entries: GlobeCatalogIndex['entries']
 ): void {
-  const index: GlobeCdnCatalogIndex = {
+  const index: GlobeCatalogIndex = {
     version: 1,
     label,
     count: entries.length,
@@ -77,28 +92,32 @@ function writeCatalogIndex(
 
 export function writeGlobeNamespaceIndexes(options: {
   destRoot: string;
-  assets: GlobeCdnAssetEntry[];
+  assets: GlobeAssetEntry[];
   countiesFeatures: CountyFeature[];
   zipCodes?: string[];
+  zctaSrc?: string;
   venueBrandSlugs?: string[];
   includeH3?: boolean;
   cityStateCatalogs?: StatePlaceCatalog[];
   includeMarkets?: boolean;
   dmaMarketSlugs?: string[];
+  statesSrc?: string;
 }): void {
   const {
     destRoot,
     assets,
     countiesFeatures,
     zipCodes = [],
+    zctaSrc,
     venueBrandSlugs = [],
     includeH3 = false,
     cityStateCatalogs = [],
     includeMarkets = false,
     dmaMarketSlugs = [],
+    statesSrc,
   } = options;
   const country = GLOBE_DEFAULT_COUNTRY;
-  const countryChildren: GlobeCdnIndex['children'] = [
+  const countryChildren: GlobeIndex['children'] = [
     {
       id: 'county',
       label: 'Counties',
@@ -151,18 +170,19 @@ export function writeGlobeNamespaceIndexes(options: {
 
   if (includeMarkets && dmaMarketSlugs.length > 0) {
     countryChildren.push({
-      id: 'markets',
-      label: 'Markets',
-      url: globeMarketsIndexUrl(country),
-      index: globeMarketsIndexUrl(country),
+      id: 'dma',
+      label: 'DMA',
+      url: globeMarketIndexUrl(NIELSEN_DMA_PROVIDER, country),
+      index: globeMarketIndexUrl(NIELSEN_DMA_PROVIDER, country),
       description: 'Nielsen DMA boundaries by market slug',
     });
   }
 
-  const countryIndex: GlobeCdnIndex = {
+  const countryIndex: GlobeIndex = {
     version: 1,
     title: 'United States',
     url: globeCountryUrl(country),
+    geometry: globeStatesBulkUrl(country),
     children: countryChildren,
   };
   writeJson(
@@ -174,11 +194,14 @@ export function writeGlobeNamespaceIndexes(options: {
 
   writeJson(path.join(destRoot, globeCountryRelPath(country, 'county', 'index.json')), {
     version: 1,
-    title: 'Counties',
+    title: 'Counties by state',
     url: globeCountryUrl(country, 'county'),
     count: statesIndex.count,
-    states: statesIndex.states,
-  } satisfies GlobeCdnIndex & { count: number; states: typeof statesIndex.states });
+    states: statesIndex.states.map((state) => ({
+      ...state,
+      index: globeStateCountyCatalogUrl(state.code, country),
+    })),
+  } satisfies GlobeIndex & { count: number; states: typeof statesIndex.states });
   writeJson(
     path.join(destRoot, globeCountryRelPath(country, 'state', 'index.json')),
     statesIndex
@@ -191,6 +214,21 @@ export function writeGlobeNamespaceIndexes(options: {
       ),
       detail
     );
+    writeJson(
+      path.join(
+        destRoot,
+        globeCountryRelPath(country, 'state', detail.state, 'county', 'index.json')
+      ),
+      {
+        version: 1,
+        country,
+        state: detail.state,
+        label: `${detail.state.toUpperCase()} counties`,
+        count: detail.counties.length,
+        index: globeStateCountyCatalogUrl(detail.state, country),
+        counties: detail.counties,
+      }
+    );
   }
 
   const cityCatalogByState = new Map(
@@ -200,7 +238,7 @@ export function writeGlobeNamespaceIndexes(options: {
 
   writeJson(path.join(destRoot, globeCountryRelPath(country, 'city', 'index.json')), {
     version: 1,
-    label: 'Cities',
+    label: 'Cities by state',
     count: totalCityCount,
     states: statesIndex.states.map((state) => {
       const catalog = cityCatalogByState.get(state.code);
@@ -208,7 +246,7 @@ export function writeGlobeNamespaceIndexes(options: {
         code: state.code,
         name: state.name,
         url: globeAdminStateIndexUrl(state.code, country),
-        index: globeStateCitiesCatalogUrl(state.code, country),
+        index: globeStateCityCatalogUrl(state.code, country),
         geometry: globeStateCitiesBulkUrl(state.code, country),
         placeCount: catalog?.featureCount ?? 0,
       };
@@ -219,7 +257,7 @@ export function writeGlobeNamespaceIndexes(options: {
     writeJson(
       path.join(
         destRoot,
-        globeCountryRelPath(country, 'state', state.code, 'cities-index.json')
+        globeCountryRelPath(country, 'state', state.code, 'city', 'index.json')
       ),
       {
         version: 1,
@@ -228,22 +266,61 @@ export function writeGlobeNamespaceIndexes(options: {
         label: `${state.name} places`,
         count: 0,
         geometry: globeStateCitiesBulkUrl(state.code, country),
-        index: globeStateCitiesCatalogUrl(state.code, country),
+        index: globeStateCityCatalogUrl(state.code, country),
         entries: [],
       }
     );
   }
 
   if (zipCodes.length > 0) {
-    writeCatalogIndex(
-      destRoot,
-      globeCountryRelPath(country, 'zip', 'index'),
-      'ZIP codes',
-      zipCodes.map((zip) => ({
-        slug: zip,
-        url: globeCountryUrl(country, 'zip', zip),
-      }))
-    );
+    const { byState: zipsByState, zipState } = zctaSrc
+      ? groupZipCodesByStateFromZcta(zctaSrc, zipCodes, { statesSrc: options.statesSrc })
+      : { byState: new Map<string, string[]>(), zipState: {} as Record<string, string> };
+
+    if (Object.keys(zipState).length > 0) {
+      writeJson(
+        path.join(destRoot, globeCountryRelPath(country, 'indexes', 'zip-state.json')),
+        zipState
+      );
+    }
+
+    writeJson(path.join(destRoot, globeCountryRelPath(country, 'zip', 'index.json')), {
+      version: 1,
+      label: 'ZIP codes',
+      count: zipCodes.length,
+      states: statesIndex.states.map((state) => {
+        const stateZips = zipsByState.get(state.code) ?? [];
+        return {
+          code: state.code,
+          name: state.name,
+          url: globeAdminStateIndexUrl(state.code, country),
+          index: globeStateZipCatalogUrl(state.code, country),
+          zipCount: stateZips.length,
+        };
+      }),
+    });
+
+    for (const state of statesIndex.states) {
+      const stateZips = zipsByState.get(state.code) ?? [];
+      writeJson(
+        path.join(
+          destRoot,
+          globeCountryRelPath(country, 'state', state.code, 'zip', 'index.json')
+        ),
+        {
+          version: 1,
+          country,
+          state: state.code,
+          label: `${state.name} ZIP codes`,
+          count: stateZips.length,
+          index: globeStateZipCatalogUrl(state.code, country),
+          entries: stateZips.map((zip) => ({
+            slug: zip,
+            url: globeZipShapeUrl(zip, country),
+          })),
+        }
+      );
+    }
   }
 
   if (includeMarkets && dmaMarketSlugs.length > 0) {
@@ -259,7 +336,7 @@ export function writeGlobeNamespaceIndexes(options: {
           index: `${globeMarketIndexUrl(NIELSEN_DMA_PROVIDER, country)}.json`,
         },
       ],
-    } satisfies GlobeCdnIndex & {
+    } satisfies GlobeIndex & {
       providers: { id: string; label: string; url: string; index: string }[];
     });
     let dmaRegionMap: Record<string, string> = {};
@@ -286,16 +363,41 @@ export function writeGlobeNamespaceIndexes(options: {
 export function writeCanadaNamespaceIndexes(options: {
   destRoot: string;
   provinceCatalogs: StatePlaceCatalog[];
+  provinceFeatures: Feature<Polygon | MultiPolygon>[];
 }): void {
-  const { destRoot, provinceCatalogs } = options;
+  const { destRoot, provinceCatalogs, provinceFeatures } = options;
   const country = 'ca' as const;
+  const { provincesIndex, provinceDetails } = buildCanadaProvinceIndexes(
+    provinceFeatures,
+    provinceCatalogs,
+    country
+  );
   const totalCount = provinceCatalogs.reduce((sum, catalog) => sum + catalog.featureCount, 0);
+  const cityStates = canadaCityIndexStates(provincesIndex, provinceCatalogs, country);
+  const placeCatalogByCode = new Map(
+    provinceCatalogs.map((catalog) => [catalog.state.toLowerCase(), catalog])
+  );
 
-  const countryIndex: GlobeCdnIndex = {
+  const countryIndex: GlobeIndex = {
     version: 1,
     title: 'Canada',
     url: globeCountryUrl(country),
+    geometry: globeStatesBulkUrl(country),
     children: [
+      {
+        id: 'province',
+        label: 'Provinces',
+        url: globeCanadaProvinceIndexUrl(),
+        index: globeCanadaProvinceIndexUrl(),
+        description: 'Province list at /ca/province/{code}',
+      },
+      {
+        id: 'territory',
+        label: 'Territories',
+        url: globeCanadaTerritoryIndexUrl(),
+        index: globeCanadaTerritoryIndexUrl(),
+        description: 'Territory list at /ca/territory/{code}',
+      },
       {
         id: 'city',
         label: 'Census subdivisions',
@@ -307,32 +409,95 @@ export function writeCanadaNamespaceIndexes(options: {
   };
   writeJson(path.join(destRoot, globeCountryRelPath(country, 'index.json')), countryIndex);
 
+  const provinceStates = provincesIndex.states.filter(
+    (state) => canadaAdminDivisionKind(state.code) === 'province'
+  );
+  const territoryStates = provincesIndex.states.filter(
+    (state) => canadaAdminDivisionKind(state.code) === 'territory'
+  );
+
+  writeJson(path.join(destRoot, globeCountryRelPath(country, 'province', 'index.json')), {
+    version: 1,
+    country,
+    count: provinceStates.length,
+    states: provinceStates,
+  });
+  writeJson(path.join(destRoot, globeCountryRelPath(country, 'territory', 'index.json')), {
+    version: 1,
+    country,
+    count: territoryStates.length,
+    states: territoryStates,
+  });
+
+  for (const detail of provinceDetails) {
+    const kind = canadaAdminDivisionKind(detail.state);
+    const catalog = placeCatalogByCode.get(detail.state);
+    const placeCount = catalog?.featureCount ?? 0;
+    writeJson(
+      path.join(
+        destRoot,
+        globeCountryRelPath(country, kind, detail.state, 'index.json')
+      ),
+      {
+        ...detail,
+        children: [
+          {
+            id: 'city',
+            label: 'Census subdivisions',
+            url: globeCanadaAdminDivisionCityBrowseUrl(detail.state),
+            index: globeStateCityCatalogUrl(detail.state, country),
+            placeCount,
+            description:
+              placeCount > 0
+                ? `${placeCount.toLocaleString()} census subdivisions`
+                : 'No subdivisions ingested for this region',
+          },
+        ],
+      }
+    );
+  }
+
   writeJson(path.join(destRoot, globeCountryRelPath(country, 'city', 'index.json')), {
     version: 1,
-    label: 'Census subdivisions',
+    label: 'Census subdivisions by province or territory',
     count: totalCount,
-    states: provinceCatalogs.map((catalog) => ({
-      code: catalog.state,
-      name: provinceNameFromCode(catalog.state),
-      url: globeAdminStateIndexUrl(catalog.state, country),
-      index: globeStateCitiesCatalogUrl(catalog.state, country),
-      placeCount: catalog.featureCount,
-    })),
+    states: cityStates,
   });
+
+  for (const state of provincesIndex.states) {
+    const catalog = placeCatalogByCode.get(state.code);
+    const kind = canadaAdminDivisionKind(state.code);
+    writeJson(
+      path.join(
+        destRoot,
+        globeCountryRelPath(country, kind, state.code, 'city', 'index.json')
+      ),
+      {
+        version: 1,
+        country,
+        state: state.code,
+        label: `${state.name} places`,
+        count: catalog?.featureCount ?? 0,
+        geometry: globeStateCitiesBulkUrl(state.code, country),
+        index: globeStateCityCatalogUrl(state.code, country),
+        entries: catalog?.entries ?? [],
+      }
+    );
+  }
 }
 
 
 export function buildGlobeRootManifest(
-  assets: GlobeCdnAssetEntry[],
+  assets: GlobeAssetEntry[],
   builtAt: string,
-  providers: GlobeCdnManifestV2['providers'] = [],
+  providers: GlobeManifestV2['providers'] = [],
   options: {
     includeVenues?: boolean;
     includeMarkets?: boolean;
     includeUs?: boolean;
     includeCanada?: boolean;
   } = {}
-): GlobeCdnManifestV2 {
+): GlobeManifestV2 {
   const includeUs = options.includeUs ?? true;
   const includeCanada = options.includeCanada ?? false;
   const includeMarkets = (options.includeMarkets ?? false) && includeUs;
@@ -342,7 +507,7 @@ export function buildGlobeRootManifest(
       : includeMarkets
         ? [NIELSEN_DMA_PROVIDER]
         : [];
-  const children: GlobeCdnNavNode[] = [];
+  const children: GlobeNavNode[] = [];
 
   if (includeUs) {
     children.push({
@@ -362,7 +527,7 @@ export function buildGlobeRootManifest(
       label: 'Canada',
       url: globeCountryUrl('ca'),
       index: globeCountryUrl('ca'),
-      description: 'Census subdivisions at /ca/place/{province}/{slug}',
+      description: 'Provinces, territories, and census subdivisions',
     });
   }
 
@@ -375,6 +540,7 @@ export function buildGlobeRootManifest(
     namespace: CDN_NAMESPACE,
     browseIndex: globeCountryUrl(defaultCountry),
     defaultCountry,
+    geometry: globeStatesBulkUrl(defaultCountry),
     providers: manifestProviders,
     children,
     assetCount: assets.length,

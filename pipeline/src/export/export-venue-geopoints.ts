@@ -14,7 +14,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { validateGeoJSON } from '@doppler-group/geokit/geojson';
-import type { GlobeCdnAssetEntry, GlobeCdnCatalogIndex } from '../../../host/types/globe-cdn.js';
+import type { GlobeAssetEntry, GlobeCatalogIndex } from '../../../host/types/globe.js';
 import {
   globeCountryRelPath,
   globeVenueTypeBrowseUrl,
@@ -60,7 +60,7 @@ export type VenueGeopointsCatalogV4 = {
   version: 4;
   label: string;
   count: number;
-  entries: GlobeCdnCatalogIndex['entries'];
+  entries: GlobeCatalogIndex['entries'];
 };
 
 type VenueFeature = RawVenuePointFeature;
@@ -154,7 +154,7 @@ export function listVenueBrandDirs(sourceDir: string): string[] {
 }
 
 export function exportVenueGeopoints(options: ExportVenueGeopointsOptions): {
-  assets: GlobeCdnAssetEntry[];
+  assets: GlobeAssetEntry[];
   brands: VenueBrandMeta[];
   geotypes: VenueGeotypeMeta[];
 } {
@@ -170,7 +170,7 @@ export function exportVenueGeopoints(options: ExportVenueGeopointsOptions): {
     throw new Error(`cdn export: no venue brand indexes in ${sourceDir}`);
   }
 
-  const assets: GlobeCdnAssetEntry[] = [];
+  const assets: GlobeAssetEntry[] = [];
   const brandMeta: VenueBrandMeta[] = [];
   const typeFeatures = new Map<string, PublicVenuePointFeature[]>();
   const typeBrands = new Map<string, Set<string>>();
@@ -201,7 +201,7 @@ export function exportVenueGeopoints(options: ExportVenueGeopointsOptions): {
     brandMeta.push({ slug: brand, featureCount: features.length, geotypes: geotypeSlugs });
   }
 
-  const typeCatalogEntries: GlobeCdnCatalogIndex['entries'] = [];
+  const typeCatalogEntries: GlobeCatalogIndex['entries'] = [];
   const geotypeMeta: VenueGeotypeMeta[] = [];
 
   for (const geotype of [...typeFeatures.keys()].sort()) {

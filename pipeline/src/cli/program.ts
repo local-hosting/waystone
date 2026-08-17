@@ -85,7 +85,8 @@ Examples:
 Globe static site:
   yarn build                      build dist/ (shapes for Vercel)
   yarn publish                    build dist/ + deploy to Vercel
-  yarn ingest:canada:qc           Canada municipal boundaries
+  yarn ingest:canada:provinces    Canada province/territory boundaries
+  yarn ingest:canada:places       Canada census subdivisions (all provinces)
 `;
 
 export function buildProgram(): Command {
@@ -220,6 +221,7 @@ export function buildProgram(): Command {
     .option('--skip-georef', 'skip georef crosswalk/derive ensure before export')
     .option('--skip-us', 'skip US census/georef layers')
     .option('--canada-only', 'export Canada CSD places only (implies --skip-us --skip-georef)')
+    .option('--clean', 'wipe dist/ before export (default: preserve existing output)')
     .option(
       '--only <step>',
       're-export one layer into existing build: states, cell-layers'
@@ -233,6 +235,7 @@ export function buildProgram(): Command {
         skipGeoref?: boolean;
         skipUs?: boolean;
         canadaOnly?: boolean;
+        clean?: boolean;
       },
       command: Command
     ) => {
@@ -267,6 +270,7 @@ export function buildProgram(): Command {
         skipGeorefEnsure: options.canadaOnly || options.skipGeoref,
         skipUs: options.canadaOnly || options.skipUs,
         canadaOnly: options.canadaOnly,
+        cleanDist: options.clean === true,
       });
     });
 
@@ -356,6 +360,7 @@ export function buildProgram(): Command {
         skipGeoref?: boolean;
         skipUs?: boolean;
         canadaOnly?: boolean;
+        clean?: boolean;
       },
       command: Command
     ) => {
@@ -501,8 +506,18 @@ export function buildProgram(): Command {
     .option('--url <url>', 'override CANADA_CSD_DOWNLOAD_URL')
     .action(async (options: { force?: boolean; url?: string }) => {
       const { downloadCanadaCsd } = await import('../../adapters/canada/download.js');
-      await downloadCanadaCsd({ force: options.force, url: options.url, province: options.province });
+      await downloadCanadaCsd({ force: options.force, url: options.url });
       printSuccess('canada-csd download done', 'yarn sync:canada-csd');
+    });
+
+  download
+    .command('canada-pr')
+    .description('Download Statistics Canada 2021 province/territory (PR) boundaries')
+    .option('--force', 're-download even if zip exists')
+    .action(async (options: { force?: boolean }) => {
+      const { downloadCanadaProvinces } = await import('../../adapters/canada/download-provinces.js');
+      await downloadCanadaProvinces({ force: options.force });
+      printSuccess('canada-pr download done', 'yarn sync:canada-pr');
     });
 
   const sync = program
@@ -593,9 +608,21 @@ export function buildProgram(): Command {
     .action(async (options: { force?: boolean; province?: string; url?: string }) => {
       const { downloadCanadaCsd } = await import('../../adapters/canada/download.js');
       const { ingestCanadaPlaces } = await import('../../adapters/canada/ingest-places.js');
-      await downloadCanadaCsd({ force: options.force, url: options.url, province: options.province });
+      await downloadCanadaCsd({ force: options.force, url: options.url });
       const count = await ingestCanadaPlaces({ province: options.province });
       printSuccess('canada-csd sync done', `${count.toLocaleString()} places ingested`);
+    });
+
+  sync
+    .command('canada-pr')
+    .description('Download and ingest Statistics Canada province/territory boundaries')
+    .option('--force', 're-download even if zip exists')
+    .action(async (options: { force?: boolean }) => {
+      const { downloadCanadaProvinces } = await import('../../adapters/canada/download-provinces.js');
+      const { ingestCanadaProvinces } = await import('../../adapters/canada/ingest-provinces.js');
+      await downloadCanadaProvinces({ force: options.force });
+      const count = await ingestCanadaProvinces();
+      printSuccess('canada-pr sync done', `${count.toLocaleString()} provinces ingested`);
     });
 
   addDeliverOptions(

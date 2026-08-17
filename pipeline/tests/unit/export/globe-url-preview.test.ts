@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { buildGlobeCdnUrlPreview } from '../../../src/export/globe-url-preview.js';
-import type { GlobeCdnManifestV2 } from '../../../../host/types/globe-cdn.js';
+import type { GlobeManifestV2 } from '../../../../host/types/globe.js';
 
-function sampleManifest(): GlobeCdnManifestV2 {
+function sampleManifest(): GlobeManifestV2 {
   return {
     version: 2,
     packageId: 'globe',

@@ -1,5 +1,5 @@
 import { GLOBE_DEFAULT_COUNTRY, placeShapeUrl, stateCitiesBulkUrl, stateCitiesCatalogUrl } from '../paths.js';
-import type { GlobeCdnCountry } from '../types/globe-cdn.js';
+import type { GlobeCountry } from '../types/globe.js';
 import type { GlobeCdnFetchOptions } from './fetch-options.js';
 import { fetchGlobeCdnJson } from './fetch';
 import { resolveGlobeCdnBaseUrl } from './config';
@@ -20,7 +20,7 @@ type StatePlaceCatalog = {
 const catalogCache = new Map<string, StatePlaceCatalogEntry[]>();
 const citiesBulkCache = new Map<string, GeoJSON.FeatureCollection>();
 
-function resolveCountry(options?: GlobeCdnFetchOptions): GlobeCdnCountry {
+function resolveCountry(options?: GlobeCdnFetchOptions): GlobeCountry {
   return options?.country ?? GLOBE_DEFAULT_COUNTRY;
 }
 
@@ -32,7 +32,7 @@ function normalizePlaceSlug(slug: string): string {
   return slug.trim().toLowerCase();
 }
 
-function catalogCacheKey(country: GlobeCdnCountry, state: string): string {
+function catalogCacheKey(country: GlobeCountry, state: string): string {
   return `${country}:${state}`;
 }
 

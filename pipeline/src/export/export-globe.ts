@@ -11,6 +11,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { exportCensusCounties, exportCensusPlaces, exportCensusZips } from '../../adapters/census/export.js';
 import { canadaAdapterPaths } from '../../adapters/canada/paths.js';
+import { canadaAdminDivisionKind } from '../../adapters/canada/provinces.js';
 import { censusAdapterPaths } from '../../adapters/census/paths.js';
 import { formatBytes, printSuccess, shortPath } from '../pipeline/log.js';
 import {
@@ -25,7 +26,7 @@ import { deployGlobeCdn } from './deploy.js';
 import { resolveDistBuildScope } from './dist-build-scope.js';
 import { resolveGlobeCdnCountiesSrc } from './counties-source.js';
 import type { CountyFeature } from '../types/county-feature.js';
-import type { GlobeCdnAssetEntry, GlobeCdnManifestV2 } from '../../../host/types/globe-cdn.js';
+import type { GlobeAssetEntry, GlobeManifestV2 } from '../../../host/types/globe.js';
 import {
   buildGlobeRootManifest,
   writeGlobeNamespaceIndexes,
@@ -38,6 +39,7 @@ import { readDmaRegionMap } from '../georef/dma-region.js';
 import { buildCdnStatesCollection } from './state-cdn-feature.js';
 import { readStateFeatures, resolveGlobeCdnStatesSrc } from './states-source.js';
 import { exportStateBoundaries } from './export-state-boundaries.js';
+import { buildCanadaProvinceCdnCollection } from './canada-province-cdn-feature.js';
 import { exportCellLayerBundles } from './export-cell-layers.js';
 import {
   buildGlobeCdnUrlPreview,
@@ -55,9 +57,9 @@ import { exportH3Crosswalk } from './export-h3-crosswalk.js';
 import { writeGlobeCdnViewAssets, resolveMaptilerKey } from './write-view-assets.js';
 import { verifyMaptilerAllowlist } from './verify-maptiler-key.js';
 import {
-  assertGlobeCdnGeoJsonGate,
-  runGlobeCdnGeoJsonGateForBuild,
-  runGlobeCdnGeoJsonGateForSources,
+  assertGlobeGeoJsonGate,
+  runGlobeGeoJsonGateForBuild,
+  runGlobeGeoJsonGateForSources,
 } from './validate-globe-shapes.js';
 import { exportNielsenDma, listNielsenDmaShapes } from '../../adapters/nielsen/export.js';
 import { exportDmaRegionClusters } from './export-dma-region-clusters.js';
@@ -73,21 +75,22 @@ import {
   logZipExport,
 } from './export-globe-log.js';
 import {
-  buildGlobeCdnBuildPlan,
-  printGlobeCdnBuildPlan,
-} from './globe-cdn-build-plan.js';
-import { printGlobeCdnAssetSummary } from './globe-cdn-asset-summary.js';
-import {
-  globeDmaMarketShapeUrl,
-  globeProviderRelPath,
-  NIELSEN_DMA_PROVIDER,
-} from '../../../host/paths-node.js';
-import { assertGlobeCdnBrowseIndexesExist } from './validate-browse-indexes.js';
+  buildGlobeBuildPlan,
+  printGlobeBuildPlan,
+} from './globe-build-plan.js';
+import { printGlobeAssetSummary } from './globe-asset-summary.js';
 import {
   globeCountiesBulkUrl,
   globeCountryRelPath,
+  globeDmaMarketShapeUrl,
+  globeProviderRelPath,
   globeVenueGeopointsUrl,
+  NIELSEN_DMA_PROVIDER,
 } from '../../../host/paths-node.js';
+import {
+  assertGlobeCdnBrowseIndexesExist,
+  resolveRequiredBrowseIndexes,
+} from './validate-browse-indexes.js';
 
 export type ExportGlobeCdnOptions = {
   georefBuild?: string;
@@ -115,10 +118,12 @@ export type ExportGlobeCdnOptions = {
   canadaOnly?: boolean;
   /** Override Canada places root (default adapters/canada/data/places). */
   canadaPlacesSrc?: string;
+  /** Wipe dist/ before export (default: preserve existing output). */
+  cleanDist?: boolean;
 };
 
 export type ExportGlobeCdnResult = {
-  manifest: GlobeCdnManifestV2;
+  manifest: GlobeManifestV2;
   urlPreview: GlobeCdnUrlPreview;
 };
 
@@ -167,7 +172,7 @@ function collectStateCodes(features: CountyFeature[]): string[] {
 }
 
 function buildExportUrlPreview(
-  manifest: GlobeCdnManifestV2,
+  manifest: GlobeManifestV2,
   countyFeatures: CountyFeature[],
   zipCodes: string[],
   scope: import('./dist-build-scope.js').DistBuildScope,
@@ -189,9 +194,9 @@ function buildExportUrlPreview(
 function collectDmaMarketAssets(
   destRoot: string,
   dryRun: boolean
-): { assets: GlobeCdnAssetEntry[]; slugs: string[] } {
+): { assets: GlobeAssetEntry[]; slugs: string[] } {
   const shapes = listNielsenDmaShapes(nielsenAdapterPaths.data);
-  const assets: GlobeCdnAssetEntry[] = [];
+  const assets: GlobeAssetEntry[] = [];
   const slugs: string[] = [];
   const dmaDir = path.join(destRoot, globeProviderRelPath(NIELSEN_DMA_PROVIDER));
 
@@ -247,13 +252,13 @@ export async function exportGlobeCdn(
 
   const skipGeoJsonGate = options.skipGeoJsonGate ?? false;
   if (!skipGeoJsonGate && includeUs && countiesSrc) {
-    const sourceGate = runGlobeCdnGeoJsonGateForSources({
+    const sourceGate = runGlobeGeoJsonGateForSources({
       countiesFile: countiesSrc,
     });
-    assertGlobeCdnGeoJsonGate(sourceGate);
+    assertGlobeGeoJsonGate(sourceGate);
   }
 
-  const buildPlan = buildGlobeCdnBuildPlan({
+  const buildPlan = buildGlobeBuildPlan({
     includeUs: scope.includeUs,
     includeCanada: scope.includeCanada,
     includeMarkets,
@@ -261,7 +266,7 @@ export async function exportGlobeCdn(
     dryRun,
     publish: options.publish,
   });
-  printGlobeCdnBuildPlan(buildPlan);
+  printGlobeBuildPlan(buildPlan);
 
   const countyFeatures = includeUs && countiesSrc ? readCountyFeatures(countiesSrc) : [];
   const dmaRegionBySlug = includeUs
@@ -269,9 +274,10 @@ export async function exportGlobeCdn(
     : {};
   const cdnCountyFeatures = toCdnCountyCollection(countyFeatures, { dmaRegionBySlug }).features;
   let zipCodes: string[] = [];
+  let zctaSrcPath: string | undefined;
   let dmaMarketSlugs: string[] = [];
   let canadaProvinceCatalogs: import('./export-census-places.js').StatePlaceCatalog[] = [];
-  const assets: GlobeCdnAssetEntry[] = [];
+  const assets: GlobeAssetEntry[] = [];
   const builtAt = new Date().toISOString();
 
   const countiesUrl = globeCountiesBulkUrl();
@@ -306,7 +312,12 @@ export async function exportGlobeCdn(
   }
 
   if (!dryRun) {
-    clearDir(destRoot);
+    if (options.cleanDist) {
+      clearDir(destRoot);
+      console.log(`  ${c.dim('dist')}     clean wipe → ${shortPath(destRoot)}`);
+    } else if (fs.existsSync(destRoot)) {
+      console.log(`  ${c.dim('dist')}     preserving existing output (yarn build --clean to wipe)`);
+    }
     ensureDir(destRoot);
 
     let cityStateCatalogs: import('./export-census-places.js').StatePlaceCatalog[] = [];
@@ -321,8 +332,13 @@ export async function exportGlobeCdn(
     ensureDir(indexesDir);
     writeJson(path.join(indexesDir, 'counties.json'), toCdnCountyCollection(countyFeatures, { dmaRegionBySlug }));
     const statesSrc = resolveGlobeCdnStatesSrc(georefBuild);
+    const statesSourceMtimeMs = fs.statSync(statesSrc).mtimeMs;
     const statesCollection = buildCdnStatesCollection(readStateFeatures(statesSrc));
-    const stateExport = exportStateBoundaries({ destRoot, statesCollection });
+    const stateExport = exportStateBoundaries({
+      destRoot,
+      statesCollection,
+      sourceMtimeMs: statesSourceMtimeMs,
+    });
     exportCensusCounties({
       georefBuild,
       destDir: countiesDir,
@@ -374,10 +390,10 @@ export async function exportGlobeCdn(
     logCountyExport(cdnCountyFeatures.length, countiesUrl);
     logStatesExport(statesCollection.features.length, stateExport);
 
-    const zctaSrc = options.zctaSrc ?? censusAdapterPaths.zctaAll;
-    if (fs.existsSync(zctaSrc)) {
+    zctaSrcPath = options.zctaSrc ?? censusAdapterPaths.zctaAll;
+    if (fs.existsSync(zctaSrcPath)) {
       const zipExport = exportCensusZips({
-        zctaSrc,
+        zctaSrc: zctaSrcPath,
         destDir: path.join(destRoot, globeCountryRelPath('us', 'zip')),
       });
       zipCodes = zipExport.zipCodes;
@@ -436,20 +452,69 @@ export async function exportGlobeCdn(
       console.log(`  ${c.dim('cell')}    skipped — Canada-only build`);
     }
 
-    const canadaPlacesSrc = options.canadaPlacesSrc ?? canadaAdapterPaths.places;
-    if (scope.includeCanada && fs.existsSync(canadaPlacesSrc)) {
-      const canadaExport = exportCensusPlaces({
-        destRoot,
-        placesSrc: canadaPlacesSrc,
-        country: 'ca',
-        writeBulk: false,
-      });
-      canadaProvinceCatalogs = canadaExport.stateCatalogs;
-      if (canadaExport.totalPlaces > 0) {
-        logCityExport(canadaExport.totalPlaces, canadaExport.stateCatalogs, 'ca');
+    let canadaProvinceFeatures: import('geojson').Feature<
+      import('geojson').Polygon | import('geojson').MultiPolygon
+    >[] = [];
+
+    if (scope.includeCanada) {
+      if (fs.existsSync(canadaAdapterPaths.statesAll)) {
+        const canadaStatesCollection = buildCanadaProvinceCdnCollection(
+          readStateFeatures(canadaAdapterPaths.statesAll)
+        );
+        const canadaStatesSourceMtimeMs = fs.statSync(canadaAdapterPaths.statesAll).mtimeMs;
+        const canadaStateExport = exportStateBoundaries({
+          destRoot,
+          statesCollection: canadaStatesCollection,
+          country: 'ca',
+          sourceMtimeMs: canadaStatesSourceMtimeMs,
+        });
+        canadaProvinceFeatures = canadaStatesCollection.features;
+        assets.push({
+          kind: 'states',
+          country: 'ca',
+          slug: 'all',
+          url: canadaStateExport.bulkUrl,
+          bytes: canadaStateExport.bulkBytes,
+        });
+        for (const shardUrl of canadaStateExport.shardUrls) {
+          const code = shardUrl.split('/').pop()?.replace('.json', '') ?? '';
+          const kind = canadaAdminDivisionKind(code);
+          const shardPath = path.join(
+            destRoot,
+            globeCountryRelPath('ca', kind, `${code}.json`)
+          );
+          assets.push({
+            kind: 'states',
+            country: 'ca',
+            slug: code,
+            url: shardUrl,
+            bytes: fs.existsSync(shardPath) ? fs.statSync(shardPath).size : 0,
+          });
+        }
+        logStatesExport(canadaStatesCollection.features.length, canadaStateExport);
+      } else {
+        console.warn(
+          `  ${c.dim('ca')}      provinces skipped — ingest Canada PR (yarn ingest:canada:provinces)`
+        );
       }
-    } else if (!scope.includeCanada) {
-      console.warn(`  ${c.dim('ca')}      skipped — ingest Canada CSD (yarn ingest:canada:qc)`);
+
+      const canadaPlacesSrc = options.canadaPlacesSrc ?? canadaAdapterPaths.places;
+      if (fs.existsSync(canadaPlacesSrc)) {
+        const canadaExport = exportCensusPlaces({
+          destRoot,
+          placesSrc: canadaPlacesSrc,
+          country: 'ca',
+          writeBulk: false,
+        });
+        canadaProvinceCatalogs = canadaExport.stateCatalogs;
+        if (canadaExport.totalPlaces > 0) {
+          logCityExport(canadaExport.totalPlaces, canadaExport.stateCatalogs, 'ca');
+        }
+      } else {
+        console.warn(
+          `  ${c.dim('ca')}      places skipped — ingest Canada CSD (yarn ingest:canada:places)`
+        );
+      }
     }
 
     if (includeUs && venuesSrc) {
@@ -461,8 +526,12 @@ export async function exportGlobeCdn(
       );
     }
 
-    if (canadaProvinceCatalogs.length > 0) {
-      writeCanadaNamespaceIndexes({ destRoot, provinceCatalogs: canadaProvinceCatalogs });
+    if (scope.includeCanada && canadaProvinceFeatures.length > 0) {
+      writeCanadaNamespaceIndexes({
+        destRoot,
+        provinceCatalogs: canadaProvinceCatalogs,
+        provinceFeatures: canadaProvinceFeatures,
+      });
     }
 
     if (includeUs) {
@@ -471,6 +540,8 @@ export async function exportGlobeCdn(
         assets,
         countiesFeatures: cdnCountyFeatures,
         zipCodes,
+        zctaSrc: zctaSrcPath && fs.existsSync(zctaSrcPath) ? zctaSrcPath : undefined,
+        statesSrc: resolveGlobeCdnStatesSrc(georefBuild),
         venueBrandSlugs,
         includeH3: !h3Export.skipped,
         cityStateCatalogs,
@@ -485,8 +556,8 @@ export async function exportGlobeCdn(
     writeJson(edgeRoutesPath, edgeRoutes);
 
     if (!skipGeoJsonGate && includeUs) {
-      const buildGate = runGlobeCdnGeoJsonGateForBuild(destRoot);
-      assertGlobeCdnGeoJsonGate(buildGate);
+      const buildGate = runGlobeGeoJsonGateForBuild(destRoot);
+      assertGlobeGeoJsonGate(buildGate);
       console.log(`  ${c.dim('gate')}      ${buildGate.checked} shapes verified GeoJSON`);
     }
 
@@ -514,7 +585,12 @@ export async function exportGlobeCdn(
           : []),
       ];
       assertGlobeCdnBrowseIndexesExist(destRoot, extraBrowseIndexes, {
-        country: includeUs ? 'us' : 'ca',
+        requiredIndexes: resolveRequiredBrowseIndexes({
+          includeUs,
+          includeCanada: scope.includeCanada,
+          includeZips: zipCodes.length > 0,
+          includeCities: cityStateCatalogs.length > 0,
+        }),
       });
     }
 
@@ -591,6 +667,8 @@ export type RunGlobeCdnOptions = {
   canadaOnly?: boolean;
   /** Override Canada places root (default adapters/canada/data/places). */
   canadaPlacesSrc?: string;
+  /** Wipe dist/ before export (default: preserve existing output). */
+  cleanDist?: boolean;
 };
 
 export async function runGlobeCdn(options: RunGlobeCdnOptions = {}): Promise<void> {
@@ -617,6 +695,7 @@ export async function runGlobeCdn(options: RunGlobeCdnOptions = {}): Promise<voi
   if (scope.includeUs) {
     printAdapterSection('census', 'counties', 'georef compile');
   } else {
+    printAdapterSection('canada', 'provinces', 'PR province/territory boundaries');
     printAdapterSection('canada', 'places', 'CSD municipal boundaries');
   }
 
@@ -626,6 +705,8 @@ export async function runGlobeCdn(options: RunGlobeCdnOptions = {}): Promise<voi
     publish,
     skipUs: options.skipUs,
     canadaOnly: options.canadaOnly,
+    canadaPlacesSrc: options.canadaPlacesSrc,
+    cleanDist: options.cleanDist,
     skipMaptilerVerify: options.skipMaptilerVerify,
     requireMaptilerAllowlist: options.requireMaptilerAllowlist ?? publish,
   });
@@ -637,7 +718,7 @@ export async function runGlobeCdn(options: RunGlobeCdnOptions = {}): Promise<voi
   );
 
   if (!options.dryRun) {
-    printGlobeCdnAssetSummary(CDN_BUILD);
+    printGlobeAssetSummary(CDN_BUILD);
   }
 
   if (options.dryRun) {

@@ -17,15 +17,38 @@ export const GLOBE_CDN_CANADA_BROWSE_INDEXES = [
   '/ca/city/index.json',
 ] as const;
 
+
+export function resolveRequiredBrowseIndexes(options: {
+  includeUs?: boolean;
+  includeCanada?: boolean;
+  includeZips?: boolean;
+  includeCities?: boolean;
+}): string[] {
+  const indexes: string[] = ['/index.json'];
+  if (options.includeUs) {
+    indexes.push('/us/index.json', '/us/county/index.json', '/us/state/index.json');
+    if (options.includeZips) indexes.push('/us/zip/index.json');
+    if (options.includeCities) indexes.push('/us/city/index.json');
+  }
+  if (options.includeCanada) {
+    indexes.push('/ca/index.json', '/ca/city/index.json');
+  }
+  return indexes;
+}
+
 export function assertGlobeCdnBrowseIndexesExist(
   destRoot: string,
   extraIndexes: readonly string[] = [],
-  options: { country?: 'us' | 'ca' } = {}
+  options: {
+    country?: 'us' | 'ca';
+    requiredIndexes?: readonly string[];
+  } = {}
 ): void {
   const required =
-    options.country === 'ca'
+    options.requiredIndexes ??
+    (options.country === 'ca'
       ? GLOBE_CDN_CANADA_BROWSE_INDEXES
-      : GLOBE_CDN_REQUIRED_BROWSE_INDEXES;
+      : GLOBE_CDN_REQUIRED_BROWSE_INDEXES);
   const missing: string[] = [];
   for (const rel of [...required, ...extraIndexes]) {
     const filePath = path.join(destRoot, rel.replace(/^\//, ''));

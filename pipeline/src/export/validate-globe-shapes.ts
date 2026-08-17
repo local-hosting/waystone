@@ -6,10 +6,10 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { validateGeoJSON } from '@doppler-group/geokit/geojson';
 import type {
-  GlobeCdnGeoJsonGateError,
-  GlobeCdnGeoJsonGateResult,
-  GlobeCdnShapeKind,
-} from '../../../host/types/globe-cdn-gate.js';
+  GlobeGeoJsonGateError,
+  GlobeGeoJsonGateResult,
+  GlobeShapeKind,
+} from '../../../host/types/globe-gate.js';
 import {
   assertRingVertexBudget,
   MAPLIBRE_RING_VERTEX_BUDGET,
@@ -250,15 +250,15 @@ function readJsonFile(filePath: string): unknown {
     return JSON.parse(text) as unknown;
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    throw new Error(`globe cdn geojson gate: invalid JSON in ${filePath} — ${message}`);
+    throw new Error(`globe geojson gate: invalid JSON in ${filePath} — ${message}`);
   }
 }
 
 function validateShapeFile(
   filePath: string,
-  kind: GlobeCdnShapeKind,
+  kind: GlobeShapeKind,
   options: ValidateGlobeCdnShapeOptions = {}
-): GlobeCdnGeoJsonGateError | null {
+): GlobeGeoJsonGateError | null {
   const raw = readJsonFile(filePath);
   const message =
     kind === 'market'
@@ -345,13 +345,13 @@ function listDmaRegionShardFiles(destRoot: string): string[] {
     .map((name) => path.join(regionsDir, name));
 }
 
-export function runGlobeCdnGeoJsonGate(options: {
+export function runGlobeGeoJsonGate(options: {
   countiesFile: string;
   statesFile?: string;
   marketFiles: string[];
   maxErrors?: number;
-}): GlobeCdnGeoJsonGateResult {
-  const errors: GlobeCdnGeoJsonGateError[] = [];
+}): GlobeGeoJsonGateResult {
+  const errors: GlobeGeoJsonGateError[] = [];
   let checked = 0;
   const maxErrors = options.maxErrors ?? 20;
 
@@ -375,19 +375,19 @@ export function runGlobeCdnGeoJsonGate(options: {
   return { ok: errors.length === 0, checked, errors };
 }
 
-export function runGlobeCdnGeoJsonGateForBuild(
+export function runGlobeGeoJsonGateForBuild(
   destRoot: string,
   options: { maxErrors?: number } = {}
-): GlobeCdnGeoJsonGateResult {
+): GlobeGeoJsonGateResult {
   const countiesFile = path.join(destRoot, globeCountryRelPath('us', 'indexes', 'counties.json'));
   const statesFile = path.join(destRoot, globeCountryRelPath('us', 'indexes', 'states.json'));
   const cellCrosswalkFiles = listCellCrosswalkFiles(destRoot);
   const dmaMarketFiles = listDmaMarketShapeFiles(destRoot);
-  const errors: GlobeCdnGeoJsonGateError[] = [];
+  const errors: GlobeGeoJsonGateError[] = [];
   let checked = 0;
   const maxErrors = options.maxErrors ?? 20;
 
-  const baseGate = runGlobeCdnGeoJsonGate({
+  const baseGate = runGlobeGeoJsonGate({
     countiesFile,
     statesFile,
     marketFiles: [],
@@ -435,24 +435,33 @@ export function runGlobeCdnGeoJsonGateForBuild(
   return { ok: errors.length === 0, checked, errors };
 }
 
-export function runGlobeCdnGeoJsonGateForSources(options: {
+export function runGlobeGeoJsonGateForSources(options: {
   countiesFile: string;
   maxErrors?: number;
-}): GlobeCdnGeoJsonGateResult {
-  return runGlobeCdnGeoJsonGate({
+}): GlobeGeoJsonGateResult {
+  return runGlobeGeoJsonGate({
     countiesFile: options.countiesFile,
     marketFiles: [],
     maxErrors: options.maxErrors,
   });
 }
 
-export function assertGlobeCdnGeoJsonGate(result: GlobeCdnGeoJsonGateResult): void {
+export function assertGlobeGeoJsonGate(result: GlobeGeoJsonGateResult): void {
   if (result.ok) return;
 
   const lines = result.errors.map((error) => `  - ${error.path}: ${error.message}`);
   throw new Error(
-    `globe cdn geojson gate failed (${result.errors.length} invalid of ${result.checked} checked)\n${lines.join('\n')}`
+    `globe geojson gate failed (${result.errors.length} invalid of ${result.checked} checked)\n${lines.join('\n')}`
   );
 }
 
 export { MAPLIBRE_RING_VERTEX_BUDGET, maxRingVertexCount } from './globe-shape-vertex-budget.js';
+
+/** @deprecated Use assertGlobeGeoJsonGate */
+export const assertGlobeCdnGeoJsonGate = assertGlobeGeoJsonGate;
+/** @deprecated Use runGlobeGeoJsonGate */
+export const runGlobeCdnGeoJsonGate = runGlobeGeoJsonGate;
+/** @deprecated Use runGlobeGeoJsonGateForBuild */
+export const runGlobeCdnGeoJsonGateForBuild = runGlobeGeoJsonGateForBuild;
+/** @deprecated Use runGlobeGeoJsonGateForSources */
+export const runGlobeCdnGeoJsonGateForSources = runGlobeGeoJsonGateForSources;

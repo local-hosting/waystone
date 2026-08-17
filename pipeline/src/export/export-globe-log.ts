@@ -4,7 +4,7 @@
 
 import { c } from '../pipeline/terminal-color.js';
 import type { ExportH3CrosswalkResult } from './export-h3-crosswalk.js';
-import type { GlobeCdnCountry } from '../../../host/types/globe-cdn.js';
+import type { GlobeCountry } from '../../../host/types/globe.js';
 import type { StatePlaceCatalog } from './export-census-places.js';
 import type { ExportStateBoundariesResult } from './export-state-boundaries.js';
 
@@ -37,7 +37,7 @@ export function logZipExport(zipCount: number): void {
 export function logCityExport(
   totalPlaces: number,
   stateCatalogs: readonly StatePlaceCatalog[],
-  country: GlobeCdnCountry = 'us'
+  country: GlobeCountry = 'us'
 ): void {
   const stateCount = stateCatalogs.length;
   const counts = stateCatalogs.map((s) => s.featureCount).filter((n) => n > 0);

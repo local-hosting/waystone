@@ -5,14 +5,18 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson';
-import type { GlobeCdnCountry } from '../../../host/types/globe-cdn.js';
+import type { GlobeCountry } from '../../../host/types/globe.js';
+import {
+  canadaAdminDivisionKind,
+} from '../../adapters/canada/provinces.js';
 import {
   globeCountryRelPath,
+  globeCanadaAdminDivisionShapeUrl,
   globeStateShapeUrl,
   globeStatesBulkUrl,
   GLOBE_DEFAULT_COUNTRY,
 } from '../../../host/paths-node.js';
-import { ensureDir, writeJson } from '../fs/io.js';
+import { ensureDir, isDestOlderThan, writeJson } from '../fs/io.js';
 
 export type ExportStateBoundariesResult = {
   bulkUrl: string;
@@ -24,24 +28,41 @@ export type ExportStateBoundariesResult = {
 export function exportStateBoundaries(options: {
   destRoot: string;
   statesCollection: FeatureCollection<Polygon | MultiPolygon>;
-  country?: GlobeCdnCountry;
+  country?: GlobeCountry;
+  sourceMtimeMs?: number;
 }): ExportStateBoundariesResult {
   const country = options.country ?? GLOBE_DEFAULT_COUNTRY;
   const indexesDir = path.join(options.destRoot, globeCountryRelPath(country, 'indexes'));
-  const stateDir = path.join(options.destRoot, globeCountryRelPath(country, 'state'));
   ensureDir(indexesDir);
-  ensureDir(stateDir);
+  if (country === 'ca') {
+    ensureDir(path.join(options.destRoot, globeCountryRelPath(country, 'province')));
+    ensureDir(path.join(options.destRoot, globeCountryRelPath(country, 'territory')));
+  } else {
+    ensureDir(path.join(options.destRoot, globeCountryRelPath(country, 'state')));
+  }
 
   const bulkPath = path.join(indexesDir, 'states.json');
-  writeJson(bulkPath, options.statesCollection);
+  const sourceMtimeMs = options.sourceMtimeMs;
+  if (sourceMtimeMs == null || isDestOlderThan(bulkPath, sourceMtimeMs)) {
+    writeJson(bulkPath, options.statesCollection);
+  }
 
   const shardUrls: string[] = [];
   for (const feature of options.statesCollection.features) {
     const stateCode = String(feature.properties?.stateCode ?? '').toLowerCase();
     if (!stateCode) continue;
-    const shardPath = path.join(stateDir, `${stateCode}.json`);
+    const shardRel =
+      country === 'ca'
+        ? globeCountryRelPath(country, canadaAdminDivisionKind(stateCode), `${stateCode}.json`)
+        : globeCountryRelPath(country, 'state', `${stateCode}.json`);
+    const shardPath = path.join(options.destRoot, shardRel);
+    if (sourceMtimeMs != null && !isDestOlderThan(shardPath, sourceMtimeMs)) continue;
     writeJson(shardPath, feature satisfies Feature<Polygon | MultiPolygon>);
-    shardUrls.push(globeStateShapeUrl(stateCode, country));
+    shardUrls.push(
+      country === 'ca'
+        ? globeCanadaAdminDivisionShapeUrl(stateCode)
+        : globeStateShapeUrl(stateCode, country)
+    );
   }
 
   shardUrls.sort((a, b) => a.localeCompare(b));

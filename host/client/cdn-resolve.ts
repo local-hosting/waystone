@@ -5,7 +5,7 @@ import {
   isGlobeCdnJwtConfigured,
   readRuntimeEnv,
   type GlobeRuntimeEnv,
-} from '../client/globe-cdn-env.js';
+} from '../client/globe-env.js';
 
 export function resolveGlobeCdnFetchOptions(
   env: GlobeRuntimeEnv = readRuntimeEnv(),

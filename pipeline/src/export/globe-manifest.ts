@@ -1,21 +1,24 @@
 /**
- * Globe CDN manifest — re-exports types and path helpers.
+ * Globe manifest — re-exports types and path helpers.
  */
+import type { GlobeManifestV2 } from '../../../host/types/globe.js';
 
 export type {
-  GlobeCdnAssetEntry,
-  GlobeCdnCatalogIndex,
-  GlobeCdnIndex,
-  GlobeCdnManifestV2,
-  GlobeCdnMarketMeta,
-  GlobeCdnNavNode,
-  GlobeCdnProvider,
-  GlobeCdnStateDetailIndex,
-  GlobeCdnStatesIndex,
-} from '../../../host/types/globe-cdn.js';
+  GlobeAssetEntry,
+  GlobeCatalogIndex,
+  GlobeIndex,
+  GlobeManifestV2,
+  GlobeMarketMeta,
+  GlobeNavNode,
+  GlobeProvider,
+  GlobeStateDetailIndex,
+  GlobeStatesIndex,
+} from '../../../host/types/globe.js';
 
-/** @deprecated Use GlobeCdnManifestV2 */
-export type GlobeCdnManifestV1 = import('../../../host/types/globe-cdn.js').GlobeCdnManifestV2;
+/** @deprecated Use GlobeManifestV2 */
+export type GlobeCdnManifestV2 = GlobeManifestV2;
+/** @deprecated Use GlobeManifestV2 */
+export type GlobeCdnManifestV1 = GlobeManifestV2;
 
 export {
   GLOBE_CDN_NAMESPACE,

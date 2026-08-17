@@ -3,8 +3,8 @@ import * as os from 'os';
 import * as path from 'path';
 import { describe, expect, it } from 'vitest';
 import {
-  assertGlobeCdnGeoJsonGate,
-  runGlobeCdnGeoJsonGate,
+  assertGlobeGeoJsonGate,
+  runGlobeGeoJsonGate,
   validateGlobeCdnCountiesDocument,
   validateGlobeCdnMarketDocument,
   validateGlobeCdnStatesDocument,
@@ -84,7 +84,7 @@ describe('globe cdn geojson gate', () => {
       })
     );
 
-    const gate = runGlobeCdnGeoJsonGate({ countiesFile, marketFiles: [] });
+    const gate = runGlobeGeoJsonGate({ countiesFile, marketFiles: [] });
     expect(gate.ok).toBe(true);
     expect(gate.checked).toBe(1);
   });
@@ -117,7 +117,7 @@ describe('globe cdn geojson gate', () => {
 
   it('throws aggregate gate errors', () => {
     expect(() =>
-      assertGlobeCdnGeoJsonGate({
+      assertGlobeGeoJsonGate({
         ok: false,
         checked: 1,
         errors: [{ path: '/tmp/a', kind: 'market', message: 'bad geometry' }],

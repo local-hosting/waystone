@@ -23,6 +23,10 @@ export type ResolveDistBuildScopeOptions = {
   canadaOnly?: boolean;
 };
 
+export function hasCanadaProvinceData(): boolean {
+  return fs.existsSync(canadaAdapterPaths.statesAll);
+}
+
 export function hasCanadaPlaceData(): boolean {
   const root = canadaAdapterPaths.places;
   if (!fs.existsSync(root)) return false;
@@ -38,9 +42,9 @@ export function resolveDistBuildScope(
   const georefBuild = options.georefBuild ?? GEOREF_BUILD;
 
   if (options.canadaOnly || options.skipUs) {
-    if (!hasCanadaPlaceData()) {
+    if (!hasCanadaProvinceData()) {
       throw new Error(
-        'dist build: Canada ingest required — run: yarn ingest:canada:qc (or yarn ingest:canada)'
+        'dist build: Canada ingest required — run: yarn ingest:canada:provinces (and yarn ingest:canada:places for CSD shards)'
       );
     }
     return { includeUs: false, includeCanada: true, countiesSrc: null };
@@ -69,6 +73,6 @@ export function resolveDistBuildScope(
   }
 
   throw new Error(
-    'dist build: no shapes to export — run yarn ingest:us:counties or yarn ingest:canada:qc'
+    'dist build: no shapes to export — run yarn ingest:us:counties or yarn ingest:canada:provinces'
   );
 }

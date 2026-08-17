@@ -20,14 +20,14 @@ import {
   logStatesExport,
 } from './export-globe-log.js';
 import {
-  buildGlobeCdnBuildPlan,
-  parseGlobeCdnPartialStep,
-  printGlobeCdnBuildPlan,
-  type GlobeCdnBuildStepId,
-} from './globe-cdn-build-plan.js';
-import { printGlobeCdnAssetSummary } from './globe-cdn-asset-summary.js';
+  buildGlobeBuildPlan,
+  parseGlobePartialStep,
+  printGlobeBuildPlan,
+  type GlobeBuildStepId,
+} from './globe-build-plan.js';
+import { printGlobeAssetSummary } from './globe-asset-summary.js';
 
-export { parseGlobeCdnPartialStep };
+export { parseGlobePartialStep };
 
 function readCountyFeaturesForExport(georefBuild: string, countiesSrc?: string): CountyFeature[] {
   const src = countiesSrc ?? resolveGlobeCdnCountiesSrc(georefBuild);
@@ -40,7 +40,7 @@ function readCountyFeaturesForExport(georefBuild: string, countiesSrc?: string):
 }
 
 export async function runGlobeCdnPartial(options: {
-  step: GlobeCdnBuildStepId;
+  step: GlobeBuildStepId;
   destRoot?: string;
   georefBuild?: string;
   countiesSrc?: string;
@@ -49,9 +49,9 @@ export async function runGlobeCdnPartial(options: {
   const destRoot = options.destRoot ?? CDN_BUILD;
   const georefBuild = options.georefBuild ?? GEOREF_BUILD;
 
-  const plan = buildGlobeCdnBuildPlan({ partialStep: step, includeMarkets: true });
+  const plan = buildGlobeBuildPlan({ partialStep: step, includeMarkets: true });
   printSectionBox('Globe CDN', `partial · ${step}`);
-  printGlobeCdnBuildPlan(plan);
+  printGlobeBuildPlan(plan);
 
   fs.mkdirSync(destRoot, { recursive: true });
 
@@ -77,7 +77,7 @@ export async function runGlobeCdnPartial(options: {
       throw new Error(`cdn partial export: step "${step}" is not available for --only`);
   }
 
-  printGlobeCdnAssetSummary(destRoot);
+  printGlobeAssetSummary(destRoot);
 
   printSuccess(`globe cdn partial export done (${step}) → ${path.relative(process.cwd(), destRoot)}`);
 }

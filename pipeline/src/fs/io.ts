@@ -5,6 +5,21 @@ export function ensureDir(dir: string): void {
   fs.mkdirSync(dir, { recursive: true });
 }
 
+export function isDestOlderThan(destPath: string, sourceMtimeMs: number): boolean {
+  if (!fs.existsSync(destPath)) return true;
+  return fs.statSync(destPath).mtimeMs < sourceMtimeMs;
+}
+
+export function writeJsonIfStale(
+  filePath: string,
+  data: unknown,
+  sourceMtimeMs: number
+): boolean {
+  if (!isDestOlderThan(filePath, sourceMtimeMs)) return false;
+  writeJson(filePath, data);
+  return true;
+}
+
 export function writeJson(filePath: string, data: unknown): void {
   ensureDir(path.dirname(filePath));
   fs.writeFileSync(filePath, `${JSON.stringify(data)}\n`, 'utf8');

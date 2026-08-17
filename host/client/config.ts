@@ -1,6 +1,6 @@
-import { isGeoCdnConfiguredFromEnv, resolveGeoCdnBaseUrlFromEnv } from './globe-cdn-env.js';
-import type { GlobeRuntimeEnv } from './globe-cdn-env.js';
-import { readRuntimeEnv } from './globe-cdn-env.js';
+import { isGeoCdnConfiguredFromEnv, resolveGeoCdnBaseUrlFromEnv } from './globe-env.js';
+import type { GlobeRuntimeEnv } from './globe-env.js';
+import { readRuntimeEnv } from './globe-env.js';
 
 /**
  * Geo boundary CDN base (county/DMA/zip shapes — not basemap tiles).

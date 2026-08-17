@@ -1,6 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import type { GlobeCdnCatalogIndex } from '../../../host/types/globe-cdn.js';
+import type { GlobeCatalogIndex } from '../../../host/types/globe.js';
 import {
   canonicalVenueH3CellId,
   globeVenueH3CellUrl,
@@ -43,9 +43,9 @@ export function writeCatalogIndex(
   destRoot: string,
   relPath: string,
   label: string,
-  entries: GlobeCdnCatalogIndex['entries']
+  entries: GlobeCatalogIndex['entries']
 ): number {
-  const index: GlobeCdnCatalogIndex = {
+  const index: GlobeCatalogIndex = {
     version: 1,
     label,
     count: entries.length,
@@ -87,7 +87,7 @@ export function writeVenueH3Atom(destRoot: string, h3: string, types: string[]):
 export function buildTypeCellCatalogEntries(
   type: string,
   cells: string[]
-): GlobeCdnCatalogIndex['entries'] {
+): GlobeCatalogIndex['entries'] {
   return cells.map((h3) => ({
     slug: h3,
     name: h3,
@@ -100,7 +100,7 @@ export function buildTypeCatalogEntry(
   type: string,
   cellCount: number,
   bytes: number
-): GlobeCdnCatalogIndex['entries'][number] {
+): GlobeCatalogIndex['entries'][number] {
   const browse = globeVenueTypeBrowseUrl(type);
   return {
     slug: type,

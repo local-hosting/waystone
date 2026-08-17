@@ -13,7 +13,7 @@ export type {
   RunGlobeCdnOptions,
 } from './export-globe.js';
 export { deployGlobeCdn } from './deploy.js';
-export type { GlobeCdnManifestV2, GlobeCdnManifestV1, GlobeCdnAssetEntry, GlobeCdnProvider } from './globe-manifest.js';
+export type { GlobeManifestV2, GlobeCdnManifestV1, GlobeAssetEntry, GlobeProvider } from './globe-manifest.js';
 export {
   globeCdnAssetRelPath,
   CDN_NAMESPACE,
@@ -28,9 +28,9 @@ export {
   type GlobeCdnEdgeRoutes,
 } from '../../../host/edge/index.js';
 export {
-  assertGlobeCdnGeoJsonGate,
-  runGlobeCdnGeoJsonGateForBuild,
-  runGlobeCdnGeoJsonGateForSources,
+  assertGlobeGeoJsonGate,
+  runGlobeGeoJsonGateForBuild,
+  runGlobeGeoJsonGateForSources,
 } from './validate-globe-shapes.js';
 export {
   GLOBE_CDN_VIEW_SHAPE_PATH,
@@ -41,10 +41,10 @@ export {
 export { writeGlobeCdnViewAssets } from './write-view-assets.js';
 
 export {
-  classifyGlobeCdnAssetPath,
-  printGlobeCdnAssetSummary,
+  classifyGlobeAssetPath,
+  printGlobeAssetSummary,
   summarizeGlobeCdnBuild,
   type GlobeCdnAssetGroupId,
   type GlobeCdnAssetGroupSummary,
   type GlobeCdnBuildSummary,
-} from './globe-cdn-asset-summary.js';
+} from './globe-asset-summary.js';

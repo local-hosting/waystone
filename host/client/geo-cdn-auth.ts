@@ -9,7 +9,7 @@ import {
   resolveGlobeCdnJwtFromEnv,
   resolveGlobeCdnJwtSecretFromEnv,
   type GlobeRuntimeEnv,
-} from '../client/globe-cdn-env.js';
+} from '../client/globe-env.js';
 
 const JWT_KEYS = [
   'GEOKIT_GEO_CDN_JWT',

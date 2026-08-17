@@ -4,7 +4,7 @@
  */
 
 import * as path from 'path';
-import type { GlobeCdnCountry, GlobeCdnProvider } from './types/globe-cdn.js';
+import type { GlobeCountry, GlobeProvider } from './types/globe-cdn.js';
 
 export {
   CDN_NAMESPACE,
@@ -17,6 +17,12 @@ export {
   globeAdminCountiesAllUrl,
   globeCountiesBulkUrl,
   globeStateCitiesBulkUrl,
+  globeStateCityBrowseUrl,
+  globeStateCityCatalogUrl,
+  globeStateCountyBrowseUrl,
+  globeStateCountyCatalogUrl,
+  globeStateZipBrowseUrl,
+  globeStateZipCatalogUrl,
   globeStateCitiesCatalogUrl,
   globePlaceShapeUrl,
   globeStatesBulkUrl,
@@ -27,6 +33,13 @@ export {
   globeCountiesMigrationUrl,
   globeCountyShapeUrl,
   globeZipShapeUrl,
+  globeCanadaAdminDivisionCityBrowseUrl,
+  globeCanadaAdminDivisionCityCatalogUrl,
+  globeCanadaAdminDivisionCitiesBulkUrl,
+  globeCanadaAdminDivisionIndexUrl,
+  globeCanadaAdminDivisionShapeUrl,
+  globeCanadaProvinceIndexUrl,
+  globeCanadaTerritoryIndexUrl,
   globeAdminStatesIndexUrl,
   globeAdminStateIndexUrl,
   globeAdminZipIndexUrl,
@@ -61,7 +74,7 @@ export {
 } from './paths.js';
 
 export function globeCountryRelPath(
-  country: GlobeCdnCountry = 'us',
+  country: GlobeCountry = 'us',
   ...segments: string[]
 ): string {
   return path.join(country, ...segments.filter(Boolean));
@@ -72,15 +85,15 @@ export function globeMarketsRelPath(...segments: string[]): string {
 }
 
 export function globeMarketRelPath(
-  provider: GlobeCdnProvider,
+  provider: GlobeProvider,
   slug: string,
-  _country?: GlobeCdnCountry
+  _country?: GlobeCountry
 ): string {
   return globeProviderRelPath(provider, slug);
 }
 
 export function globeProviderRelPath(
-  provider: GlobeCdnProvider,
+  provider: GlobeProvider,
   ...segments: string[]
 ): string {
   return path.join(...provider.basePath.split('/'), ...segments.filter(Boolean));

@@ -2,7 +2,7 @@
  * Globe CDN URL preview — catalogs, shapes, edge routes for export output.
  */
 
-import type { GlobeCdnManifestV2 } from '../../../host/types/globe-cdn.js';
+import type { GlobeManifestV2 } from '../../../host/types/globe.js';
 import {
   GLOBE_CDN_SHORT_ALIAS_REWRITES,
   type EdgePatternRewrite,
@@ -74,7 +74,7 @@ function shapeGroup(
 
 function pushUsUrlPreviewGroups(
   groups: GlobeCdnUrlPreviewGroup[],
-  manifest: GlobeCdnManifestV2,
+  manifest: GlobeManifestV2,
   countyFips: string[],
   stateCodes: string[],
   zipCodes: string[]
@@ -221,7 +221,7 @@ function pushCanadaUrlPreviewGroups(
 }
 
 export function buildGlobeCdnUrlPreview(options: {
-  manifest: GlobeCdnManifestV2;
+  manifest: GlobeManifestV2;
   countyFips?: string[];
   stateCodes?: string[];
   zipCodes?: string[];
