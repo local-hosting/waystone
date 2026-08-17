@@ -34,7 +34,6 @@ export {
   fetchGlobeCdnDmaColorCatalog,
   type DmaColorCatalogRequest,
 } from './dma-color-catalog.js';
-export { ensureGlobeCdnJwt, isGlobeCdnAuthConfigured } from './geo-cdn-auth.js';
 export { geoCdnStartupNote, resolveGlobeCdnFetchOptions } from './cdn-resolve.js';
 
 export {

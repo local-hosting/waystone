@@ -127,7 +127,9 @@ export async function mountDmaDataset(
         }))
       : [];
 
-  if (catalog.length === 0 && mode === 'viewport') {
+  // Cell viewport bundles ship DMA polygons under /cell/{id}.json — skip legacy
+  // /markets/dma/regions/index.json when cell layers are published (common local dev).
+  if (catalog.length === 0 && mode === 'viewport' && !useCellLayers) {
     catalog = await fetchGlobeCdnDmaColorCatalog({
       cdnBase: datasetFetchBaseUrl(options),
       init: options.getRequestInit?.() ?? options.init,

@@ -77,7 +77,7 @@ export type CellLayerLoaderOptions = GlobeCdnFetchOptions & {
   onCellBundleRequest?: CellLayerBundleRequestHook;
 };
 
-/** Platform grid resolution — keep in sync with @doppler-group/geo PLATFORM_H3_RESOLUTION. */
+/** Platform grid resolution — keep in sync with @doppler-group/globe-shapes-build PLATFORM_H3_RESOLUTION. */
 export const DMA_CELL_LAYER_RESOLUTION = 1;
 
 /** DMA always uses {@link DMA_CELL_LAYER_RESOLUTION}; zoom does not step up resolution. */

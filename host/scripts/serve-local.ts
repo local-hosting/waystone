@@ -38,6 +38,12 @@ const VIEW_CONFIG_PATH = '/_view/config.json';
 const MAPTILER_API_PREFIX = '/__maptiler-api/';
 const MAPTILER_CDN_PREFIX = '/__maptiler-cdn/';
 
+const GLOBE_DEV_CORS_HEADERS: Record<string, string> = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+  'Access-Control-Allow-Headers': 'Authorization, Accept, Content-Type',
+};
+
 const GLOBE_SHAPE_SRC_TAG = '<script type="application/json" id="globe-shape-src"></script>';
 const GLOBE_VIEW_CONFIG_TAG = '<script type="application/json" id="globe-view-config"></script>';
 
@@ -165,7 +171,7 @@ function sendText(
   headers: Record<string, string>
 ): void {
   res.statusCode = status;
-  for (const [key, value] of Object.entries(headers)) {
+  for (const [key, value] of Object.entries({ ...GLOBE_DEV_CORS_HEADERS, ...headers })) {
     res.setHeader(key, value);
   }
   res.end(body);
@@ -178,7 +184,7 @@ function sendBuffer(
   headers: Record<string, string>
 ): void {
   res.statusCode = status;
-  for (const [key, value] of Object.entries(headers)) {
+  for (const [key, value] of Object.entries({ ...GLOBE_DEV_CORS_HEADERS, ...headers })) {
     res.setHeader(key, value);
   }
   res.end(body);

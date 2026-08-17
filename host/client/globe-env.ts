@@ -27,14 +27,23 @@ const JWT_SECRET_KEYS = [
 const TOKEN_SUB_KEYS = ['CDN_TOKEN_SUB', 'FW_CDN_TOKEN_SUB'] as const;
 
 function readRuntimeEnv(): GlobeRuntimeEnv {
-  if (typeof process !== 'undefined' && process.env) {
-    return process.env as GlobeRuntimeEnv;
-  }
+  let viteEnv: GlobeRuntimeEnv | undefined;
   try {
-    return (import.meta as { env?: GlobeRuntimeEnv }).env ?? {};
+    viteEnv = (import.meta as { env?: GlobeRuntimeEnv }).env;
   } catch {
-    return {};
+    viteEnv = undefined;
   }
+
+  const nodeEnv =
+    typeof process !== 'undefined' && process.env
+      ? (process.env as GlobeRuntimeEnv)
+      : undefined;
+
+  // Vite FW_* / TR_* keys live on import.meta.env; process shim must not shadow them.
+  if (viteEnv && nodeEnv) {
+    return { ...nodeEnv, ...viteEnv };
+  }
+  return viteEnv ?? nodeEnv ?? {};
 }
 
 function firstEnv(env: GlobeRuntimeEnv, keys: readonly string[]): string | undefined {

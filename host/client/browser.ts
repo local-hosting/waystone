@@ -3,6 +3,7 @@ import { resolveGlobeCdnBaseUrl } from './config';
 export function globeCdnOriginFromBaseUrl(baseUrl?: string): string | null {
   const resolved = resolveGlobeCdnBaseUrl(baseUrl);
   if (!resolved) return null;
+  if (resolved.startsWith('/')) return null;
   return new URL(resolved).origin;
 }
 
