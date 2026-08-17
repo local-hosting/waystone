@@ -1,23 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { IngestSourceAdapter } from '../../../host/ingest/ingest-adapter.js';
+import { IngestSourceAdapter } from '../../../src/ingest/ingest-adapter.js';
 import {
   getIngestAdapter,
   IngestAdapterRegistry,
   INGEST_SOURCES,
   listIngestSources,
   runIngestForSources,
-} from '../../../host/ingest/registry.js';
+} from '../../../src/ingest/registry.js';
 import { censusAdapter } from '../../../adapters/census/index.js';
-import { INGEST_SOURCE_ORDER } from '../../../host/types/ingest-adapter.js';
+import { INGEST_SOURCE_ORDER } from '../../../src/types/ingest-adapter.js';
 
 describe('ingest adapter registry', () => {
   it('registers census → nielsen → fcc in order', () => {
-    expect(INGEST_SOURCE_ORDER).toEqual(['census', 'nielsen', 'fcc']);
-    expect(listIngestSources()).toEqual(['census', 'nielsen', 'fcc']);
+    expect(INGEST_SOURCE_ORDER).toEqual(['census', 'nielsen', 'fcc', 'enrichment']);
+    expect(listIngestSources()).toEqual(['census', 'nielsen', 'fcc', 'enrichment']);
   });
 
   it('exposes adapter metadata for each source', () => {
-    expect(INGEST_SOURCES.map((s) => s.id)).toEqual(['census', 'nielsen', 'fcc']);
+    expect(INGEST_SOURCES.map((s) => s.id)).toEqual(['census', 'nielsen', 'fcc', 'enrichment']);
     for (const adapter of INGEST_SOURCES) {
       expect(adapter).toBeInstanceOf(IngestSourceAdapter);
       expect(adapter.id).toBeTruthy();
