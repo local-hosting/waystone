@@ -3,7 +3,7 @@
  */
 
 import type { Feature, MultiPolygon, Polygon } from 'geojson';
-import type { CdnPlaceProperties } from '../../adapters/census/tiger/ingest-place.js';
+import type { CdnPlaceProperties } from '../../../host/types/place-properties.js';
 import type { GeorefUsRegionId } from '../types/georef-regions.js';
 import type { PlaceDmaAssignment } from '../georef/place-dma-index.js';
 import {
@@ -85,7 +85,9 @@ export function toCdnPlaceFeature(
       name: feature.properties.name,
       geoid: feature.properties.geoid,
       placefp: feature.properties.placefp,
-      state: feature.properties.state,
+      ...(feature.properties.state ? { state: feature.properties.state } : {}),
+      ...(feature.properties.province ? { province: feature.properties.province } : {}),
+      ...(feature.properties.territory ? { territory: feature.properties.territory } : {}),
       ...(feature.properties.lsad ? { lsad: feature.properties.lsad } : {}),
       ...(dma?.dmaSlug ? { dmaSlug: dma.dmaSlug } : {}),
       ...(dma?.region ? { region: dma.region as GeorefUsRegionId } : {}),

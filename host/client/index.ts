@@ -94,6 +94,15 @@ export {
   type StatePlaceCatalogEntry,
 } from './place';
 export {
+  cdnPlaceAdminCode,
+  cdnPlaceAdminKind,
+  normalizeCdnPlaceProperties,
+  withCanadaPlaceAdminCode,
+  withUsPlaceStateCode,
+  type CdnPlaceAdminKind,
+  type CdnPlaceProperties,
+} from './place-properties.js';
+export {
   clearZipCatalogCache,
   fetchZipCatalog,
   fetchZipFeature,

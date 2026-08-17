@@ -31,7 +31,7 @@ describe('exportCanadaPlaces', () => {
               name: 'Montreal',
               geoid: '2466023',
               placefp: '66023',
-              state: 'qc',
+              province: 'qc',
             },
             geometry: {
               type: 'Polygon',
@@ -79,7 +79,7 @@ describe('exportCanadaPlaces', () => {
         features: [
           {
             type: 'Feature',
-            properties: { name: 'Montréal', geoid: '2466023', placefp: '66023', state: 'qc' },
+            properties: { name: 'Montréal', geoid: '2466023', placefp: '66023', province: 'qc' },
             geometry: {
               type: 'Polygon',
               coordinates: [[[-73.9, 45.4], [-73.5, 45.4], [-73.5, 45.7], [-73.9, 45.7], [-73.9, 45.4]]],

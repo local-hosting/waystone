@@ -17,7 +17,7 @@ import { canadaAdminDivisionKind } from '../../adapters/canada/provinces.js';
 import { censusAdapterPaths } from '../../adapters/census/paths.js';
 import { assignPlaceSlugs } from './place-slug.js';
 import { ensureDir, isDestOlderThan, writeJson, writeJsonIfStale } from '../fs/io.js';
-import type { CdnPlaceProperties } from '../../adapters/census/tiger/ingest-place.js';
+import type { CdnPlaceProperties } from '../../../host/types/place-properties.js';
 import { writeGeoJsonFeatureShards } from './export-shards.js';
 import { placeGeometryBbox, toCdnPlaceFeature, type CdnPlaceFeature } from './place-cdn-feature.js';
 import { buildPlaceToDmaIndex, placeDmaKey } from '../georef/place-dma-index.js';

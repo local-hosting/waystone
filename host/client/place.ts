@@ -2,6 +2,7 @@ import { GLOBE_DEFAULT_COUNTRY, placeShapeUrl, stateCitiesBulkUrl, stateCitiesCa
 import type { GlobeCountry } from '../types/globe.js';
 import type { GlobeCdnFetchOptions } from './fetch-options.js';
 import { fetchGlobeCdnJson } from './fetch';
+import { normalizeCdnPlaceProperties } from './place-properties.js';
 import { resolveGlobeCdnBaseUrl } from './config';
 
 export type StatePlaceCatalogEntry = {
@@ -116,12 +117,25 @@ function bboxIntersectsViewport(
   return bbox[0] <= east && bbox[2] >= west && bbox[1] <= north && bbox[3] >= south;
 }
 
+function withNormalizedPlaceProperties(
+  feature: GeoJSON.Feature,
+  options?: GlobeCdnFetchOptions
+): GeoJSON.Feature {
+  const normalized = normalizeCdnPlaceProperties(
+    feature.properties as Record<string, unknown> | null | undefined,
+    { country: options?.country }
+  );
+  if (!normalized) return feature;
+  return { ...feature, properties: normalized };
+}
+
 export async function fetchStatePlaceFeatureFromUrl(
   placeUrl: string,
   options?: GlobeCdnFetchOptions
 ): Promise<GeoJSON.Feature | null> {
   const feature = await fetchGlobeCdnJson<GeoJSON.Feature>(placeUrl, options);
-  return feature?.geometry ? feature : null;
+  if (!feature?.geometry) return null;
+  return withNormalizedPlaceProperties(feature, options);
 }
 
 export async function fetchStatePlacesForViewport(

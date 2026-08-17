@@ -33,14 +33,8 @@ const simplifyPlace = simplifyGeometryMeters(PLACE_SIMPLIFY_TOLERANCE_M);
 
 type PolyFeature = Feature<Polygon | MultiPolygon>;
 
-export type CdnPlaceProperties = {
-  slug?: string;
-  name: string;
-  geoid: string;
-  placefp: string;
-  state: string;
-  lsad?: string;
-};
+export type { CdnPlaceProperties } from '../../../../host/types/place-properties.js';
+import { withUsPlaceStateCode } from '../../../../host/types/place-properties.js';
 
 function pickString(props: Record<string, unknown>, ...keys: string[]): string | undefined {
   for (const key of keys) {
@@ -60,15 +54,13 @@ function slimPlaceProperties(
   const placefp = pickString(raw, 'PLACEFP20', 'PLACEFP');
   if (!name || !geoid || !placefp) return null;
 
-  const out: CdnPlaceProperties = {
+  const lsad = pickString(raw, 'LSAD20', 'LSAD');
+  return withUsPlaceStateCode(stateCode, {
     name,
     geoid,
     placefp: placefp.padStart(5, '0'),
-    state: stateCode,
-  };
-  const lsad = pickString(raw, 'LSAD20', 'LSAD');
-  if (lsad) out.lsad = lsad;
-  return out;
+    ...(lsad ? { lsad } : {}),
+  });
 }
 
 function optimizeGeometry(geometry: Polygon | MultiPolygon): Polygon | MultiPolygon {

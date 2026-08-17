@@ -26,7 +26,8 @@ import { provinceCodeFromPruid } from './provinces.js';
 import { ensureDir, writeJson } from '../../src/fs/io.js';
 import { printSectionBox, printSuccess } from '../../src/pipeline/section-box.js';
 import { c } from '../../src/pipeline/terminal-color.js';
-import type { CdnPlaceProperties } from '../census/tiger/ingest-place.js';
+import type { CdnPlaceProperties } from '../../../host/types/place-properties.js';
+import { withCanadaPlaceAdminCode } from '../../../host/types/place-properties.js';
 
 const GEO_PRECISION = 5;
 export const CANADA_PLACE_SIMPLIFY_TOLERANCE_M = 75;
@@ -54,12 +55,11 @@ function slimPlaceProperties(
   const digits = geoid.replace(/\D/g, '');
   const placefp = digits.slice(-5).padStart(5, '0');
 
-  return {
+  return withCanadaPlaceAdminCode(provinceCode, {
     name,
     geoid: digits || geoid,
     placefp,
-    state: provinceCode,
-  };
+  });
 }
 
 function optimizeGeometry(geometry: Polygon | MultiPolygon): Polygon | MultiPolygon {
