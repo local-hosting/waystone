@@ -81,7 +81,7 @@ export function splitGlobeKvPairs(pathname: string): GlobeKvPair[] | null {
   return pairs;
 }
 
-function adminKindForCountry(country: GlobeCountryCode, adminCode: string): GlobeAdminKind {
+function _adminKindForCountry(country: GlobeCountryCode, adminCode: string): GlobeAdminKind {
   if (country === 'us') return US_ADMIN_KIND;
   return canadaAdminDivisionKind(adminCode);
 }
@@ -161,7 +161,7 @@ export function normalizeGlobeKvSegments(pathname: string): string[] | null {
     return [...out, 'county', rest[2]!];
   }
 
-  return path;
+  return null;
 }
 
 function parseCountryKvSegments(segments: string[]): GlobeLogicalRoute | null {

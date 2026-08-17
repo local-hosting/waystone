@@ -2,7 +2,7 @@
  * Globe CDN URL schema (./host/paths).
  */
 
-import type { GlobeCountry, GlobeProvider } from './types/globe-cdn.js';
+import type { GlobeCdnCountry as GlobeCountry, GlobeCdnProvider as GlobeProvider } from './types/globe-cdn.js';
 import { canadaAdminDivisionKind } from './client/canada-provinces.js';
 import { compactH3CellId, expandH3CellId } from '@doppler-group/geokit/h3';
 import { buildGlobeKvPath } from './edge/logical-routes.js';

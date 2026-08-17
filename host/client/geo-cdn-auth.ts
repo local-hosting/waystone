@@ -6,8 +6,8 @@ import { mintGlobeCdnIdentityJwt } from '../edge/dma-auth.js';
 import {
   readRuntimeEnv,
   resolveCdnTokenSubFromEnv,
-  resolveGlobeCdnJwtFromEnv,
-  resolveGlobeCdnJwtSecretFromEnv,
+  resolveGlobeJwtFromEnv,
+  resolveGlobeJwtSecretFromEnv,
   type GlobeRuntimeEnv,
 } from '../client/globe-env.js';
 
@@ -53,7 +53,7 @@ function readSecretFromDotenv(path: string): string | undefined {
 }
 
 function resolveJwtSecret(env: GlobeRuntimeEnv = readRuntimeEnv()): string | undefined {
-  const fromEnv = resolveGlobeCdnJwtSecretFromEnv(env);
+  const fromEnv = resolveGlobeJwtSecretFromEnv(env);
   if (fromEnv) return fromEnv;
 
   const root = packageRoot();
@@ -69,13 +69,13 @@ function storeJwt(env: GlobeRuntimeEnv, token: string): void {
 }
 
 export function isGlobeCdnAuthConfigured(env: GlobeRuntimeEnv = readRuntimeEnv()): boolean {
-  return Boolean(resolveGlobeCdnJwtFromEnv(env) || resolveJwtSecret(env));
+  return Boolean(resolveGlobeJwtFromEnv(env) || resolveJwtSecret(env));
 }
 
 export async function ensureGlobeCdnJwt(
   env: GlobeRuntimeEnv = readRuntimeEnv()
 ): Promise<string | undefined> {
-  const configured = resolveGlobeCdnJwtFromEnv(env);
+  const configured = resolveGlobeJwtFromEnv(env);
   if (configured) {
     storeJwt(env, configured);
     return configured;

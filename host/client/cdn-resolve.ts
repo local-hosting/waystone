@@ -1,8 +1,8 @@
 import type { GlobeCdnFetchOptions } from '../client/fetch-options.js';
 import {
-  globeCdnAuthHeaderFromEnv,
+  globeAuthHeaderFromEnv,
   isGeoCdnConfiguredFromEnv,
-  isGlobeCdnJwtConfigured,
+  isGlobeJwtConfigured,
   readRuntimeEnv,
   type GlobeRuntimeEnv,
 } from '../client/globe-env.js';
@@ -11,7 +11,7 @@ export function resolveGlobeCdnFetchOptions(
   env: GlobeRuntimeEnv = readRuntimeEnv(),
   options?: { cdnBaseUrl?: string }
 ): GlobeCdnFetchOptions {
-  const auth = globeCdnAuthHeaderFromEnv(env);
+  const auth = globeAuthHeaderFromEnv(env);
   if (!auth) {
     return { baseUrl: options?.cdnBaseUrl };
   }
@@ -23,6 +23,6 @@ export function resolveGlobeCdnFetchOptions(
 
 export function geoCdnStartupNote(env: GlobeRuntimeEnv = readRuntimeEnv()): string | undefined {
   if (!isGeoCdnConfiguredFromEnv(env)) return undefined;
-  if (isGlobeCdnJwtConfigured(env)) return undefined;
+  if (isGlobeJwtConfigured(env)) return undefined;
   return 'GLOBE_CDN_URL is set but no globe CDN JWT — set GLOBE_CDN_JWT_SECRET when auth is required.';
 }

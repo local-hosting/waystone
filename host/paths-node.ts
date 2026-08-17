@@ -4,7 +4,7 @@
  */
 
 import * as path from 'path';
-import type { GlobeCountry, GlobeProvider } from './types/globe-cdn.js';
+import type { GlobeCdnCountry as GlobeCountry, GlobeCdnProvider as GlobeProvider } from './types/globe-cdn.js';
 
 export {
   CDN_NAMESPACE,
