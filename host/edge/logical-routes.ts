@@ -52,7 +52,6 @@ export type GlobeLogicalRoute =
       id: string;
     };
 
-const US_ADMIN_KIND: GlobeAdminKind = 'state';
 const ADMIN_LAYER_KEYS: GlobeLayerKind[] = ['city', 'county', 'zip'];
 const NATIONAL_LAYER_KEYS = new Set<string>([
   'city',
