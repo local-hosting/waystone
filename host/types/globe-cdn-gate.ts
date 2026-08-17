@@ -1,20 +1,6 @@
-/** Globe CDN GeoJSON verification gate results. */
-
-export type GlobeCdnShapeKind =
-  | 'counties'
-  | 'states'
-  | 'state-shard'
-  | 'market'
-  | 'cell-crosswalk';
-
-export type GlobeCdnGeoJsonGateError = {
-  path: string;
-  kind: GlobeCdnShapeKind;
-  message: string;
-};
-
-export type GlobeCdnGeoJsonGateResult = {
-  ok: boolean;
-  checked: number;
-  errors: GlobeCdnGeoJsonGateError[];
-};
+/** @deprecated Import from `./globe-gate.js` */
+export type {
+  GlobeShapeKind as GlobeCdnShapeKind,
+  GlobeGeoJsonGateError as GlobeCdnGeoJsonGateError,
+  GlobeGeoJsonGateResult as GlobeCdnGeoJsonGateResult,
+} from './globe-gate.js';
