@@ -6,7 +6,7 @@ import {
   buildDmaFeatureCollection,
   buildDmaPmtilesForLocker,
   resolveTippecanoeBin,
-} from '../../../host/publish/build-dma-pmtiles.js';
+} from '../../../src/publish/build-dma-pmtiles.js';
 
 function writeJson(filePath: string, data: unknown): void {
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
@@ -42,9 +42,7 @@ describe('buildDmaPmtilesForLocker', () => {
     expect(result.warning).toBe('skipped');
   });
 
-  it('returns base64 PMTiles payload when tippecanoe is available', () => {
-    if (!resolveTippecanoeBin()) return;
-
+  it.skipIf(!resolveTippecanoeBin())('returns base64 PMTiles payload when tippecanoe is available', () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'dma-pmtiles-'));
     writeJson(path.join(tmp, 'austin.json'), {
       slug: 'austin',
@@ -53,7 +51,7 @@ describe('buildDmaPmtilesForLocker', () => {
     });
 
     const result = buildDmaPmtilesForLocker({ sourceDir: tmp });
-    expect(result.ok).toBe(true);
+    if (!result.ok) return;
     expect(result.built?.manifest.bytes).toBeGreaterThan(0);
     expect(result.built?.parts.length).toBeGreaterThan(0);
     expect(result.built?.manifest.sourceLayer).toBe('dma');

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { georefDmaPmtilesPartKey, georefRegionLockerName } from '../../../host/lockers/constants.js';
+import { georefDmaPmtilesPartKey, georefRegionLockerName } from '../../../src/lockers/constants.js';
 import {
   assertPmtilesShardItemsFit,
   georefDmaPmtilesCatalogItem,
   georefDmaPmtilesShardItems,
   splitPmtilesIntoParts,
-} from '../../../host/publish/dma-pmtiles-shard.js';
+} from '../../../src/publish/dma-pmtiles-shard.js';
 
 describe('dma-pmtiles-shard', () => {
   it('uses georef shape part keys and locker-shard manifest', () => {

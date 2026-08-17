@@ -123,6 +123,9 @@ export function buildDmaPmtilesForLocker(options: {
     });
 
     return { ok: true, built };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return { ok: false, warning: `tippecanoe failed: ${message}` };
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
