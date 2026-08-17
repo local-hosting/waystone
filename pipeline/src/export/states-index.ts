@@ -5,11 +5,11 @@
 import { countyDisplayName } from './county-cdn-feature.js';
 import type { CountyFeature } from '../types/county-feature.js';
 import type {
-  GlobeCdnCountry,
-  GlobeCdnStateDetailIndex,
-  GlobeCdnStateEntry,
-  GlobeCdnStatesIndex,
-} from '../../../host/types/globe-cdn.js';
+  GlobeCountry,
+  GlobeStateDetailIndex,
+  GlobeStateEntry,
+  GlobeStatesIndex,
+} from '../../../host/types/globe.js';
 import { FIPS_TO_STATE } from '../stacks/platform-geo/platform-geo-shard.js';
 import {
   globeAdminStateIndexUrl,
@@ -77,13 +77,13 @@ const STATE_NAMES: Record<string, string> = {
 type StateBucket = {
   code: string;
   fips: string;
-  counties: GlobeCdnStateDetailIndex['counties'];
+  counties: GlobeStateDetailIndex['counties'];
 };
 
 export function buildStateIndexesFromCounties(
   features: CountyFeature[],
-  country: GlobeCdnCountry = GLOBE_DEFAULT_COUNTRY
-): { statesIndex: GlobeCdnStatesIndex; stateDetails: GlobeCdnStateDetailIndex[] } {
+  country: GlobeCountry = GLOBE_DEFAULT_COUNTRY
+): { statesIndex: GlobeStatesIndex; stateDetails: GlobeStateDetailIndex[] } {
   const buckets = new Map<string, StateBucket>();
 
   for (const feat of features) {
@@ -106,7 +106,7 @@ export function buildStateIndexesFromCounties(
     });
   }
 
-  const states: GlobeCdnStateEntry[] = [...buckets.values()]
+  const states: GlobeStateEntry[] = [...buckets.values()]
     .map((b) => ({
       code: b.code,
       fips: b.fips,
@@ -118,7 +118,7 @@ export function buildStateIndexesFromCounties(
     }))
     .sort((a, b) => a.code.localeCompare(b.code));
 
-  const stateDetails: GlobeCdnStateDetailIndex[] = [...buckets.values()]
+  const stateDetails: GlobeStateDetailIndex[] = [...buckets.values()]
     .map((b) => ({
       version: 1 as const,
       country,

@@ -6,7 +6,7 @@ import { exportCensusPlaces } from '../../../src/export/export-census-places.js'
 import {
   globeCountryRelPath,
   globePlaceShapeUrl,
-  globeStateCitiesCatalogUrl,
+  globeStateCityCatalogUrl,
 } from '../../../../host/paths-node.js';
 
 const tempDirs: string[] = [];
@@ -67,17 +67,22 @@ describe('exportCensusPlaces', () => {
     expect(result.shardCount).toBe(1);
     expect(result.stateCatalogs[0]?.state).toBe('tx');
     expect(globePlaceShapeUrl('tx', 'austin')).toBe('/us/place/tx/austin');
-    expect(globeStateCitiesCatalogUrl('tx')).toBe('/us/state/tx/cities-index.json');
+    expect(globeStateCityCatalogUrl('tx')).toBe('/us/state/tx/city/index.json');
 
     const shardPath = path.join(destRoot, globeCountryRelPath('us', 'place', 'tx', 'austin'));
     const catalogPath = path.join(
       destRoot,
-      globeCountryRelPath('us', 'state', 'tx', 'cities-index.json')
+      globeCountryRelPath('us', 'state', 'tx', 'city', 'index.json')
     );
     const bulkPath = path.join(destRoot, globeCountryRelPath('us', 'state', 'tx', 'cities'));
 
     expect(fs.existsSync(shardPath)).toBe(true);
     expect(fs.existsSync(catalogPath)).toBe(true);
+    const legacyCatalogPath = path.join(
+      destRoot,
+      globeCountryRelPath('us', 'state', 'tx', 'cities-index.json')
+    );
+    expect(fs.existsSync(legacyCatalogPath)).toBe(true);
     expect(fs.existsSync(bulkPath)).toBe(false);
 
     const shard = JSON.parse(fs.readFileSync(shardPath, 'utf8')) as {

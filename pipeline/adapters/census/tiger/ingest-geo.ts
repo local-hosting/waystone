@@ -21,10 +21,10 @@ import {
   type MultiPolygon,
   type Polygon,
 } from '@doppler-group/geokit';
-import { convertToGeoJSON } from '../../../src/formats/index.js';
+import { convertToGeoJSONStream } from '../../../src/formats/index.js';
 import { relFromRoot } from '../../../src/adapters/root.js';
 import { censusAdapterPaths } from '../paths.js';
-import { ensureDir, writeJson } from '../../../src/fs/io.js';
+import { ensureDir } from '../../../src/fs/io.js';
 import { printSectionBox, printSuccess } from '../../../src/pipeline/section-box.js';
 import { c } from '../../../src/pipeline/terminal-color.js';
 
@@ -83,33 +83,66 @@ function slimProperties(
   return out;
 }
 
-function optimizeFeatureCollection(
-  fc: FeatureCollection,
+
+async function* optimizeFeatureStream(
+  raw: AsyncIterable<Feature>,
   layer: 'zcta' | 'tract'
-): FeatureCollection<Polygon | MultiPolygon> {
-  const features: PolyFeature[] = [];
-  for (const f of fc.features) {
-    const geom = f.geometry;
+): AsyncGenerator<PolyFeature> {
+  for await (const feature of raw) {
+    const geom = feature.geometry;
     if (!geom || (geom.type !== 'Polygon' && geom.type !== 'MultiPolygon')) continue;
-    features.push({
+    yield {
       type: 'Feature',
       geometry: optimizeGeometry(geom, layer),
-      properties: slimProperties(f.properties as Record<string, unknown> | null, layer),
-    });
+      properties: slimProperties(feature.properties as Record<string, unknown> | null, layer),
+    };
   }
-  return { type: 'FeatureCollection', features };
 }
 
-async function convertZip(zipPath: string, layer: 'zcta' | 'tract'): Promise<FeatureCollection> {
+async function writeFeatureCollectionStream(
+  outPath: string,
+  features: AsyncIterable<PolyFeature>
+): Promise<number> {
+  let count = 0;
+  await new Promise<void>((resolve, reject) => {
+    const stream = fs.createWriteStream(outPath, { encoding: 'utf8' });
+    stream.on('error', reject);
+    stream.on('finish', () => resolve());
+
+    void (async () => {
+      try {
+        stream.write('{"type":"FeatureCollection","features":[');
+        for await (const feature of features) {
+          if (count > 0) stream.write(',');
+          stream.write(JSON.stringify(feature));
+          count += 1;
+          if (count % 2000 === 0) {
+            console.log(`  … ${count.toLocaleString()} features`);
+          }
+        }
+        stream.write(']}');
+        stream.end();
+      } catch (error) {
+        stream.destroy(error instanceof Error ? error : new Error(String(error)));
+      }
+    })();
+  });
+  return count;
+}
+
+async function convertZip(zipPath: string, layer: 'zcta' | 'tract'): Promise<number> {
   console.log(`  converting ${path.basename(zipPath)}…`);
-  const raw = await convertToGeoJSON(
+  const raw = convertToGeoJSONStream(
     zipPath,
     { zip: { tempDir: path.join(censusAdapterPaths.tiger, '.tmp', layer) } },
     { openShapefile, yauzl }
   );
-  const optimized = optimizeFeatureCollection(raw, layer);
-  console.log(`  → ${optimized.features.length} features`);
-  return optimized;
+  const optimized = optimizeFeatureStream(raw, layer);
+  ensureDir(path.dirname(layer === 'zcta' ? censusAdapterPaths.zctaAll : censusAdapterPaths.tractAll));
+  const outPath = layer === 'zcta' ? censusAdapterPaths.zctaAll : censusAdapterPaths.tractAll;
+  const count = await writeFeatureCollectionStream(outPath, optimized);
+  console.log(`  → ${count.toLocaleString()} features`);
+  return count;
 }
 
 function findTigerZip(layer: 'zcta' | 'tract'): string | null {
@@ -147,9 +180,7 @@ export async function ingestTigerGeo(options: IngestTigerGeoOptions = {}): Promi
       console.warn('  ⚠️  skip zcta: no *zcta*.zip in adapters/census/staging/tiger/');
       console.warn('      Download: https://www2.census.gov/geo/tiger/TIGER2024/ZCTA520/');
     } else {
-      const fc = await convertZip(zctaZip, 'zcta');
-      ensureDir(path.dirname(censusAdapterPaths.zctaAll));
-      writeJson(censusAdapterPaths.zctaAll, fc);
+      await convertZip(zctaZip, 'zcta');
       const mb = (fs.statSync(censusAdapterPaths.zctaAll).size / 1024 / 1024).toFixed(1);
       printSuccess(`${relFromRoot(censusAdapterPaths.zctaAll)} (${mb} MB)`);
     }
@@ -161,9 +192,7 @@ export async function ingestTigerGeo(options: IngestTigerGeoOptions = {}): Promi
       console.warn('  ⚠️  skip tract: no *tract*.zip in adapters/census/staging/tiger/');
       console.warn('      Download: https://www2.census.gov/geo/tiger/TIGER2024/TRACT/');
     } else {
-      const fc = await convertZip(tractZip, 'tract');
-      ensureDir(path.dirname(censusAdapterPaths.tractAll));
-      writeJson(censusAdapterPaths.tractAll, fc);
+      await convertZip(tractZip, 'tract');
       const mb = (fs.statSync(censusAdapterPaths.tractAll).size / 1024 / 1024).toFixed(1);
       printSuccess(`${relFromRoot(censusAdapterPaths.tractAll)} (${mb} MB)`);
     }

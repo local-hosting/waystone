@@ -2,20 +2,21 @@
  * Export Census place (city/CDP) GeoJSON to Globe CDN.
  *
  * Per-place shards at `/us/place/{state}/{slug}`; state catalogs at
- * `/us/state/{st}/cities-index.json`. Bulk `/us/state/{st}/cities` is opt-in.
+ * `/us/state/{st}/city/index.json` (legacy `cities-index.json` copy). Bulk `/us/state/{st}/cities` is opt-in.
  */
 
 import * as fs from 'fs';
 import * as path from 'path';
-import type { GlobeCdnCountry } from '../../../host/types/globe-cdn.js';
+import type { GlobeCountry } from '../../../host/types/globe.js';
 import {
   globeCountryRelPath,
   globePlaceShapeUrl,
-  globeStateCitiesCatalogUrl,
+  globeStateCityCatalogUrl,
 } from '../../../host/paths-node.js';
+import { canadaAdminDivisionKind } from '../../adapters/canada/provinces.js';
 import { censusAdapterPaths } from '../../adapters/census/paths.js';
 import { assignPlaceSlugs } from './place-slug.js';
-import { ensureDir, writeJson } from '../fs/io.js';
+import { ensureDir, isDestOlderThan, writeJson, writeJsonIfStale } from '../fs/io.js';
 import type { CdnPlaceProperties } from '../../adapters/census/tiger/ingest-place.js';
 import { writeGeoJsonFeatureShards } from './export-shards.js';
 import { placeGeometryBbox, toCdnPlaceFeature, type CdnPlaceFeature } from './place-cdn-feature.js';
@@ -89,7 +90,7 @@ function bboxIntersectsViewport(
 export function exportCensusPlaces(options: {
   placesSrc?: string;
   destRoot: string;
-  country?: GlobeCdnCountry;
+  country?: GlobeCountry;
   dryRun?: boolean;
   /** Write per-state bulk FeatureCollection (legacy map layers). Default false. */
   writeBulk?: boolean;
@@ -104,10 +105,13 @@ export function exportCensusPlaces(options: {
   const stateCatalogs: StatePlaceCatalog[] = [];
   let totalPlaces = 0;
   let shardCount = 0;
+  let shardSkipped = 0;
 
   for (const stateCode of listStateCodes(placesSrc)) {
+    const sourcePath = path.join(placesSrc, stateCode, 'all.json');
     const collection = readStatePlaceCollection(stateCode, placesSrc);
     if (!collection || collection.features.length === 0) continue;
+    const sourceMtimeMs = fs.statSync(sourcePath).mtimeMs;
 
     const annotated = annotateSlugs(collection.features);
     const placeToDma =
@@ -143,37 +147,58 @@ export function exportCensusPlaces(options: {
     entries.sort((a, b) => a.slug.localeCompare(b.slug));
 
     if (!dryRun) {
-      const stateDir = path.join(destRoot, globeCountryRelPath(country, 'state', stateCode));
+      const adminRelSegments =
+        country === 'ca'
+          ? [canadaAdminDivisionKind(stateCode), stateCode]
+          : ['state', stateCode];
+      const adminDir = path.join(destRoot, globeCountryRelPath(country, ...adminRelSegments));
       const placeShardDir = path.join(destRoot, globeCountryRelPath(country, 'place', stateCode));
-      ensureDir(stateDir);
+      ensureDir(adminDir);
       ensureDir(placeShardDir);
 
-      shardCount += writeGeoJsonFeatureShards(placeShardDir, features, (properties) => {
-        const slug = properties?.slug;
-        return typeof slug === 'string' && slug.length > 0 ? slug : undefined;
-      });
+      const shardResult = writeGeoJsonFeatureShards(
+        placeShardDir,
+        features,
+        (properties) => {
+          const slug = properties?.slug;
+          return typeof slug === 'string' && slug.length > 0 ? slug : undefined;
+        },
+        { sourceMtimeMs }
+      );
+      shardCount += shardResult.written;
+      shardSkipped += shardResult.skipped;
 
-      if (writeBulk) {
-        writeJson(path.join(stateDir, 'cities'), {
+      if (writeBulk && isDestOlderThan(path.join(adminDir, 'cities'), sourceMtimeMs)) {
+        writeJson(path.join(adminDir, 'cities'), {
           type: 'FeatureCollection',
           features,
         });
       }
 
-      writeJson(path.join(stateDir, 'cities-index.json'), {
+      const catalogPayload = {
         version: 2,
         country,
         state: stateCode,
         label: `${stateCode.toUpperCase()} places`,
         count: entries.length,
         shardPattern: `/${country}/place/{state}/{slug}`,
-        index: globeStateCitiesCatalogUrl(stateCode, country),
+        index: globeStateCityCatalogUrl(stateCode, country),
         entries,
-      });
+      };
+      const cityCatalogDir = path.join(adminDir, 'city');
+      ensureDir(cityCatalogDir);
+      writeJsonIfStale(path.join(cityCatalogDir, 'index.json'), catalogPayload, sourceMtimeMs);
+      if (country !== 'ca') {
+        writeJsonIfStale(path.join(adminDir, 'cities-index.json'), catalogPayload, sourceMtimeMs);
+      }
     }
 
     stateCatalogs.push({ state: stateCode, entries, featureCount: entries.length });
     totalPlaces += entries.length;
+  }
+
+  if (shardSkipped > 0) {
+    console.log(`  ${shardSkipped.toLocaleString()} place shards preserved (source unchanged)`);
   }
 
   return { stateCatalogs, totalPlaces, shardCount };
