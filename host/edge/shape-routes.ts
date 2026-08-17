@@ -5,6 +5,7 @@
 
 import { normalizeGlobeCdnPathname } from './edge-routes.js';
 import {
+  isGlobeLogicalAdminLayerCatalogPath,
   isGlobeLogicalCityShapePath,
   resolveGlobeLogicalCanonicalPath,
   resolveGlobeLogicalDistPath,
@@ -150,6 +151,10 @@ export function resolveGlobeCdnJsonShapePath(pathname: string): string | null {
   const stateBoundary = resolveGlobeCdnStateBoundaryJsonPath(pathname);
   if (stateBoundary) return stateBoundary;
   const withoutJson = pathname.slice(0, -'.json'.length);
+  if (withoutJson.endsWith('/index')) {
+    const catalogPath = withoutJson.slice(0, -'/index'.length);
+    if (isGlobeLogicalAdminLayerCatalogPath(catalogPath)) return null;
+  }
   const stateCountyPath = resolveGlobeCdnStateCountyPath(withoutJson);
   if (stateCountyPath) return resolveGlobeCdnShapeStoragePath(stateCountyPath);
   const canonical = resolveGlobeCdnShapeCanonicalPath(withoutJson);

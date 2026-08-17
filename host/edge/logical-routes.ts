@@ -91,6 +91,10 @@ function isAdminKind(country: GlobeCountryCode, key: string): boolean {
   return key === 'province' || key === 'territory';
 }
 
+function isCatalogIndexValue(value: string): boolean {
+  return value.toLowerCase().replace(/\.json$/, '') === 'index';
+}
+
 /** Normalize legacy `/us/...` paths into KV segment lists starting with `country`. */
 export function normalizeGlobeKvSegments(pathname: string): string[] | null {
   const path = normalizeGlobeCdnPathname(pathname);
@@ -143,9 +147,14 @@ export function normalizeGlobeKvSegments(pathname: string): string[] | null {
   if (
     rest.length === 4 &&
     isAdminKind(cc as GlobeCountryCode, rest[0]!) &&
-    rest[2] === 'city'
+    ADMIN_LAYER_KEYS.includes(rest[2] as GlobeLayerKind)
   ) {
-    return [...out, rest[0]!, rest[1]!.toLowerCase(), 'city', rest[3]!.toLowerCase()];
+    if (isCatalogIndexValue(rest[3]!)) {
+      return [...out, rest[0]!, rest[1]!.toLowerCase(), rest[2]!];
+    }
+    if (rest[2] === 'city') {
+      return [...out, rest[0]!, rest[1]!.toLowerCase(), 'city', rest[3]!.toLowerCase()];
+    }
   }
 
   if (rest.length === 3 && rest[0] === 'state' && /^\d{5}$/.test(rest[2]!)) {
@@ -212,16 +221,27 @@ function parseCountryKvSegments(segments: string[]): GlobeLogicalRoute | null {
   if (
     pairs.length === 2 &&
     isAdminKind(country, pairs[0]!.key) &&
-    pairs[1]!.key === 'city'
+    ADMIN_LAYER_KEYS.includes(pairs[1]!.key as GlobeLayerKind)
   ) {
-    return {
-      kind: 'admin-layer-shape',
-      country,
-      adminKind: pairs[0]!.key as GlobeAdminKind,
-      adminCode: pairs[0]!.value.toLowerCase(),
-      layer: 'city',
-      slug: pairs[1]!.value.toLowerCase(),
-    };
+    if (isCatalogIndexValue(pairs[1]!.value)) {
+      return {
+        kind: 'admin-layer-catalog',
+        country,
+        adminKind: pairs[0]!.key as GlobeAdminKind,
+        adminCode: pairs[0]!.value.toLowerCase(),
+        layer: pairs[1]!.key as GlobeLayerKind,
+      };
+    }
+    if (pairs[1]!.key === 'city') {
+      return {
+        kind: 'admin-layer-shape',
+        country,
+        adminKind: pairs[0]!.key as GlobeAdminKind,
+        adminCode: pairs[0]!.value.toLowerCase(),
+        layer: 'city',
+        slug: pairs[1]!.value.toLowerCase(),
+      };
+    }
   }
 
   return null;

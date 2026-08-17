@@ -87,6 +87,38 @@ describe('globe logical routes', () => {
     expect(resolveGlobeLogicalDistPath('/country/us/state/ar/city')).toBe(
       '/us/state/ar/city/index.json'
     );
+    expect(resolveGlobeLogicalDistPath('/country/ca/province/bc/city')).toBe(
+      '/ca/province/bc/city/index.json'
+    );
+    expect(resolveGlobeLogicalDistPath('/country/ca/province/bc/city/index.json')).toBe(
+      '/ca/province/bc/city/index.json'
+    );
+    expect(resolveGlobeLogicalDistPath('/ca/province/bc/city/index.json')).toBe(
+      '/ca/province/bc/city/index.json'
+    );
+  });
+
+  it('does not treat city catalog index shards as place shapes', () => {
+    expect(parseGlobeLogicalRoute('/country/ca/province/bc/city/index.json')).toEqual({
+      kind: 'admin-layer-catalog',
+      country: 'ca',
+      adminKind: 'province',
+      adminCode: 'bc',
+      layer: 'city',
+    });
+    expect(parseGlobeLogicalRoute('/country/us/state/ar/city/index.json')).toEqual({
+      kind: 'admin-layer-catalog',
+      country: 'us',
+      adminKind: 'state',
+      adminCode: 'ar',
+      layer: 'city',
+    });
+    expect(resolveGlobeLogicalCanonicalPath('/ca/province/bc/city/index')).toBe(
+      '/country/ca/province/bc/city'
+    );
+    expect(resolveGlobeCdnShapeStoragePath('/country/ca/province/bc/city/index.json')).toBe(
+      '/ca/province/bc/city/index.json'
+    );
   });
 
   it('builds browse trails aligned with column drill-down', () => {

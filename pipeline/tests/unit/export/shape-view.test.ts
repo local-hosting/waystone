@@ -233,6 +233,14 @@ describe('globe dist shape view', () => {
         prefersHtml: false,
       })
     ).toEqual({ kind: 'json', canonicalShapePath: '/country/ca/province/qc/city/index.json' });
+    expect(resolveGlobeCdnJsonShapePath('/ca/province/bc/city/index.json')).toBeNull();
+    expect(
+      resolveGlobeCdnMiddlewareRewrite({
+        pathname: '/country/ca/province/bc/city',
+        routes: { legacy: [] },
+        prefersHtml: false,
+      })
+    ).toEqual({ kind: 'json', canonicalShapePath: '/country/ca/province/bc/city/index.json' });
   });
 
   it('serves venue h3 atoms as shape HTML when browser prefers HTML', () => {
