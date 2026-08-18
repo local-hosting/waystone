@@ -6,7 +6,7 @@ import { normalizeGeorefConus } from './normalize.js';
 import { validateGeorefConus } from './validate.js';
 
 export const georefConusCompileAdapter: StackCompileAdapter = {
-  stackId: 'georef-conus',
+  stackId: 'us-geo-index',
   handlers: {
     extract: () => extractGeorefConus(),
     normalize: () => normalizeGeorefConus(),

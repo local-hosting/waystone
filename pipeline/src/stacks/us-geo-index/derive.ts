@@ -1,5 +1,5 @@
 /**
- * Derive georef-conus — county shapes + catalog.json (DMA shapes live in nielsen adapter).
+ * Derive us-geo-index — county shapes + catalog.json (DMA shapes live in nielsen adapter).
  */
 
 import * as fs from 'fs';
@@ -10,8 +10,8 @@ import { ensureDir, readJson, writeJson } from '../../fs/io.js';
 import { resolveCountiesPathForBuild } from '../../georef/paths.js';
 import type { CountyFeature } from '../../types/county-feature.js';
 import {
-  globeAdminCountiesAllUrl,
-  globeAdminStatesIndexUrl,
+  globeCountiesBulkUrl,
+  globeStateLayerIndexUrl,
   globeCountyShapeUrl,
 } from '../../../../host/paths-node.js';
 import type { GeorefCatalogMeta, GeorefCatalogV3 } from '../../lockers/types/catalog.js';
@@ -20,21 +20,21 @@ import { buildDmaRegionMap, writeDmaRegionMap } from '../../georef/dma-region.js
 import { GEOREF_US_REGIONS } from '../../types/georef-regions.js';
 
 export function buildGeorefShapes(): void {
-  const log = stepLog('derive', 'georef-conus');
+  const log = stepLog('derive', 'us-geo-index');
   const shapesDir = path.join(GEOREF_BUILD, 'shapes');
   log.line(`output: ${shortPath(shapesDir, GEO_PIPELINE_ROOT)}`);
 
   const crosswalkMetaPath = path.join(GEOREF_BUILD, 'crosswalks/meta.json');
   if (!fs.existsSync(crosswalkMetaPath)) {
     throw new Error(
-      `derive georef-conus: run crosswalk first — missing ${crosswalkMetaPath}`
+      `derive us-geo-index: run crosswalk first — missing ${crosswalkMetaPath}`
     );
   }
   const meta = readJson<GeorefCatalogMeta>(crosswalkMetaPath);
 
   const countiesPath = resolveCountiesPathForBuild();
   if (!fs.existsSync(countiesPath)) {
-    throw new Error(`derive georef-conus: missing counties at ${countiesPath}`);
+    throw new Error(`derive us-geo-index: missing counties at ${countiesPath}`);
   }
 
   ensureDir(shapesDir);
@@ -56,7 +56,7 @@ export function buildGeorefShapes(): void {
   writeDmaRegionMap(dmaRegion, path.join(GEOREF_BUILD, 'crosswalks/dma-region.json'));
 
   const catalog: GeorefCatalogV3 = {
-    packageId: 'georef-conus',
+    packageId: 'us-geo-index',
     version: 3,
     description:
       'CONUS georef: geo-catalog maps H3 r5 → region; geo payloads in geo-region-{id} lockers.',
@@ -71,9 +71,9 @@ export function buildGeorefShapes(): void {
       dmaPmtiles: 'georef.shape.dma.pmtiles',
     },
     cdn: {
-      countiesAll: globeAdminCountiesAllUrl(),
+      countiesAll: globeCountiesBulkUrl(),
       countyByFips: globeCountyShapeUrl('{fips}'),
-      statesIndex: globeAdminStatesIndexUrl(),
+      statesIndex: globeStateLayerIndexUrl(),
     },
     crosswalks: [
       'h3-r5-to-zips',

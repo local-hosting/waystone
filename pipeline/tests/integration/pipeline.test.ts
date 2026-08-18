@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { describe, expect, it } from 'vitest';
-import { DEMOGRAPHICS_BUILD, GEOREF_BUILD } from '@doppler-group/globe-shapes-build/paths';
+import { DEMOGRAPHICS_BUILD, GEOREF_BUILD } from '@doppler-group/fieldwise-shapes-build/paths';
 import {
   censusCatalogItem,
   censusDmaItem,
@@ -12,7 +12,7 @@ import {
   listCensusDmaSlugs,
   listGeorefCellIds,
 } from '../../src/publish/read-build.js';
-import { PLATFORM_LOCKER_KEYS } from '@doppler-group/globe-shapes-build/lockers';
+import { PLATFORM_LOCKER_KEYS } from '@doppler-group/fieldwise-shapes-build/lockers';
 import { getStack, resolveStackIds, resolveStackOrder } from '../../src/stacks/definitions.js';
 
 const builtGeoref = fs.existsSync(path.join(GEOREF_BUILD, 'catalog.json'));
@@ -20,12 +20,12 @@ const builtDemographics = fs.existsSync(path.join(DEMOGRAPHICS_BUILD, 'catalog.j
 
 describe('integration stack registry', () => {
   it('orders demographics after georef', () => {
-    const ordered = resolveStackOrder(['demographics-conus', 'georef-conus']);
-    expect(ordered.map((s) => s.id)).toEqual(['georef-conus', 'demographics-conus']);
+    const ordered = resolveStackOrder(['demographics-conus', 'us-geo-index']);
+    expect(ordered.map((s) => s.id)).toEqual(['us-geo-index', 'demographics-conus']);
   });
 
-  it('georef-conus runs extract through validate', () => {
-    expect(getStack('georef-conus').compile).toEqual([
+  it('us-geo-index runs extract through validate', () => {
+    expect(getStack('us-geo-index').compile).toEqual([
       'extract',
       'normalize',
       'crosswalk',
@@ -36,13 +36,13 @@ describe('integration stack registry', () => {
 
   it('demographics-conus depends on georef', () => {
     const stack = getStack('demographics-conus');
-    expect(stack.dependsOn).toEqual(['georef-conus']);
+    expect(stack.dependsOn).toEqual(['us-geo-index']);
     expect(stack.compile).toEqual(['extract', 'shard', 'validate']);
   });
 
   it('resolveStackIds maps short names', () => {
-    expect(resolveStackIds(undefined)).toEqual(['georef-conus', 'demographics-conus']);
-    expect(resolveStackIds('georef')).toEqual(['georef-conus']);
+    expect(resolveStackIds(undefined)).toEqual(['us-geo-index', 'demographics-conus']);
+    expect(resolveStackIds('georef')).toEqual(['us-geo-index']);
     expect(resolveStackIds('fcc')).toEqual(['coverage-conus']);
   });
 });

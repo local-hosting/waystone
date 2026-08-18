@@ -1,5 +1,5 @@
 /**
- * Crosswalk georef-conus — H3/ZIP/county/DMA relationship JSON (no shapes).
+ * Crosswalk us-geo-index — H3/ZIP/county/DMA relationship JSON (no shapes).
  */
 
 import * as fs from 'fs';
@@ -55,7 +55,7 @@ function logCrosswalkFiles(
 }
 
 export function buildGeorefCrosswalks(): void {
-  const log = stepLog('crosswalk', 'georef-conus');
+  const log = stepLog('crosswalk', 'us-geo-index');
   const crosswalksDir = path.join(GEOREF_BUILD, 'crosswalks');
   log.line(`output: ${shortPath(crosswalksDir, GEO_PIPELINE_ROOT)}`);
 
@@ -99,7 +99,7 @@ export function buildGeorefCrosswalks(): void {
   const countiesPath = resolveCountiesPathForBuild();
   if (!fs.existsSync(countiesPath)) {
     throw new Error(
-      `crosswalk georef-conus: missing counties — run extract/normalize first (${countiesPath})`
+      `crosswalk us-geo-index: missing counties — run extract/normalize first (${countiesPath})`
     );
   }
 

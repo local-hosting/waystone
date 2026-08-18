@@ -7,7 +7,7 @@ import {
   resolveNormalizedCountiesPath,
 } from '../../../src/georef/paths.js';
 
-describe('03-normalize georef-conus paths', () => {
+describe('03-normalize us-geo-index paths', () => {
   it('prefers normalized counties when present', () => {
     const normalized = resolveNormalizedCountiesPath();
     const hadNormalized = fs.existsSync(normalized);

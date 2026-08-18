@@ -3,7 +3,7 @@ import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-/** Doppler platform pipeline root (`packages/pipeline`; legacy folder names: geo-pipeline, doppler). */
+/** Fieldwise feeds pipeline root (`packages/pipeline`; legacy folder names: geo-pipeline, doppler). */
 export const GEO_PIPELINE_ROOT = path.resolve(__dirname, '../..');
 
 /** Adapter checkout root — code + colocated data/staging/deliver. */

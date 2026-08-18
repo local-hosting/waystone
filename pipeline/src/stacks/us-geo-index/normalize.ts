@@ -1,5 +1,5 @@
 /**
- * Normalize georef-conus — round county geometries for stable crosswalk/derive.
+ * Normalize us-geo-index — round county geometries for stable crosswalk/derive.
  */
 
 import * as fs from 'fs';
@@ -17,10 +17,10 @@ import { formatBytes, stepLog } from '../../pipeline/log.js';
 const GEO_PRECISION = 5;
 
 export function normalizeGeorefConus(): void {
-  const log = stepLog('normalize', 'georef-conus');
+  const log = stepLog('normalize', 'us-geo-index');
   const source = path.join(GEOREF_COUNTIES_DIR, 'all.json');
   if (!fs.existsSync(source)) {
-    throw new Error(`normalize georef-conus: run extract first — missing ${source}`);
+    throw new Error(`normalize us-geo-index: run extract first — missing ${source}`);
   }
 
   log.file('source', source);

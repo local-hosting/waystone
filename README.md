@@ -6,11 +6,11 @@
 
 ```text
 host/           CDN paths, client, edge middleware, types
-pipeline/       @doppler-group/globe-shapes-build — ingest TIGER/Nielsen/Canada → dist/
+pipeline/       @doppler-group/fieldwise-shapes-build — ingest TIGER/Nielsen/Canada → dist/
 dist/           built GeoJSON + indexes (gitignored output)
 ```
 
-**Platform lockers** (demographics, migration, weather) live in [`pipelines/globe-pipeline`](../../pipelines/globe-pipeline) — not here.
+**Platform lockers** (demographics, migration, weather) live in [`pipelines/fieldwise-feeds`](../../pipelines/fieldwise-feeds) — not here.
 
 ## Commands
 
@@ -23,8 +23,15 @@ yarn ingest:us:zcta   # download + stage TIGER ZCTA
 
 ## Package exports
 
-`@doppler-group/globe-static` exports only `host/` surfaces:
+`@doppler-group/fieldwise-shapes` exports only `host/` surfaces:
 
 - `./paths`, `./client`, `./edge`, `./types`, `./map`
 
 No lockers. No demographics. No `@doppler-group/geo`.
+
+
+Crosswalk indexes export to `/us/indexes/zip-h3-index.json` and `/us/indexes/crosswalks/*.json` during `yarn build`.
+## Data boundaries
+
+- **Shapes + US geo index** (`us-geo-index`) ship on CDN (`yarn build` → `dist/us/indexes/…`).
+- Crosswalks are never Trustbase lockers.

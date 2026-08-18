@@ -8,7 +8,7 @@ import {
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-/** Doppler platform pipeline root (`services/globe-static/pipeline`; legacy folder names: geo-pipeline, doppler). */
+/** Fieldwise feeds pipeline root (`services/fieldwise-shapes/pipeline`; legacy folder names: geo-pipeline, doppler). */
 export const GEO_PIPELINE_ROOT = path.resolve(__dirname, '..');
 
 /** Repo root — locker stack manifests live in `locker-stacks/`. */
@@ -66,7 +66,7 @@ export const CDN_ROOT = censusAdapterPaths.deliver;
 export const CDN_BUILD = censusAdapterPaths.deliverBuild;
 export const CDN_EDGE_ROUTES = path.join(CDN_BUILD, '_edge', 'routes.json');
 
-export const STACK_GEOREF = path.join(PLATFORM_COMPILE_ROOT, 'locker-stacks/georef-conus');
+export const STACK_GEOREF = path.join(PLATFORM_COMPILE_ROOT, 'locker-stacks/us-geo-index');
 export const STACK_DEMOGRAPHICS = path.join(PLATFORM_COMPILE_ROOT, 'locker-stacks/demographics-conus');
 
 import {

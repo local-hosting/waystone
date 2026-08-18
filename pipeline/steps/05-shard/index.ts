@@ -1,10 +1,9 @@
 /**
- * Shard — bucket rows/features into H3 cell lockers and stack manifests.
+ * Shard — bucket GeoJSON features into platform-geo layer manifests.
  */
 
 export {
   runShard,
-  buildDemographicsConus,
   buildPlatformGeo,
   buildPlatformH3,
   PLATFORM_GEO_MANIFEST_LOCKER,

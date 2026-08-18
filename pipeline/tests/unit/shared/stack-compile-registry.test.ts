@@ -10,7 +10,7 @@ import {
 describe('stack compile registry', () => {
   it('registers georef → demographics → platform-geo (platform-geo deprecated)', () => {
     expect(STACK_COMPILE_ADAPTER_ORDER).toEqual([
-      'georef-conus',
+      'us-geo-index',
       'demographics-conus',
       'coverage-conus',
       'migration-conus',
@@ -32,7 +32,7 @@ describe('stack compile registry', () => {
   });
 
   it('loads adapters by stack id', () => {
-    expect(getStackCompileAdapter('georef-conus').handlers.extract).toBeTypeOf('function');
+    expect(getStackCompileAdapter('us-geo-index').handlers.extract).toBeTypeOf('function');
     expect(getStackCompileAdapter('platform-geo').handlers.shard).toBeTypeOf('function');
     expect(getStackCompileAdapter('coverage-conus').stackId).toBe('coverage-conus');
   });

@@ -1,21 +1,11 @@
-import { coverageConusCompileAdapter } from './coverage-conus/adapter.js';
-import { migrationConusCompileAdapter } from './migration-conus/adapter.js';
-import { ratingsConusCompileAdapter } from './ratings-conus/adapter.js';
-import { weatherConusCompileAdapter } from './weather-conus/adapter.js';
-import { demographicsConusCompileAdapter } from './demographics-conus/adapter.js';
-import { georefConusCompileAdapter } from './georef-conus/adapter.js';
+import { georefConusCompileAdapter } from './us-geo-index/adapter.js';
 import { platformGeoCompileAdapter } from './platform-geo/adapter.js';
 import type { CompileStepId, StackContext } from '../pipeline/types.js';
 import type { StackCompileAdapter, StackStepRunner } from './types.js';
 
-/** Registered compile stacks — order matches default compile priority. */
+/** GeoJSON / CDN compile stacks only — attribute lockers: pipelines/fieldwise-feeds */
 export const STACK_COMPILE_ADAPTERS: StackCompileAdapter[] = [
   georefConusCompileAdapter,
-  demographicsConusCompileAdapter,
-  coverageConusCompileAdapter,
-  migrationConusCompileAdapter,
-  weatherConusCompileAdapter,
-  ratingsConusCompileAdapter,
   platformGeoCompileAdapter,
 ];
 
@@ -29,7 +19,7 @@ export function getStackCompileAdapter(stackId: string): StackCompileAdapter {
   const adapter = ADAPTER_BY_ID.get(stackId);
   if (!adapter) {
     throw new Error(
-      `compile: unknown stack "${stackId}". Known: ${STACK_COMPILE_ADAPTER_ORDER.join(', ')}`
+      `compile: unknown stack "${stackId}". Known: ${STACK_COMPILE_ADAPTER_ORDER.join(', ')}. Attribute lockers: pipelines/fieldwise-feeds`
     );
   }
   return adapter;
@@ -72,23 +62,18 @@ export {
   resolveDmaSourceDir,
   resolveGeoLayerSourceDir,
 } from './platform-geo/sources.js';
-export { buildCoverageConus } from './coverage-conus/shard.js';
-export { buildMigrationConus } from './migration-conus/shard.js';
-export { buildWeatherConus } from './weather-conus/shard.js';
-export { buildDemographicsConus } from './demographics-conus/shard.js';
 export {
   buildPlatformGeo,
   PLATFORM_GEO_MANIFEST_LOCKER,
   type PlatformGeoManifestV1,
 } from './platform-geo/platform-geo.js';
 export { buildPlatformH3 } from './platform-geo/platform-h3.js';
-export { buildGeorefCrosswalks } from './georef-conus/crosswalk.js';
-export { buildGeorefShapes } from './georef-conus/derive.js';
+export { buildGeorefCrosswalks } from './us-geo-index/crosswalk.js';
+export { buildGeorefShapes } from './us-geo-index/derive.js';
 export {
   buildDmaShapesFromCounties,
   type CountyFeature,
 } from '../georef/dma-shapes.js';
-export { extractGeorefConus } from './georef-conus/extract.js';
-export { extractDemographicsConus } from './demographics-conus/extract.js';
+export { extractGeorefConus } from './us-geo-index/extract.js';
 export { extractPlatformGeo } from './platform-geo/extract.js';
-export { normalizeGeorefConus } from './georef-conus/normalize.js';
+export { normalizeGeorefConus } from './us-geo-index/normalize.js';

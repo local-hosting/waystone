@@ -12,6 +12,5 @@ export {
 export {
   runExtract,
   extractGeorefConus,
-  extractDemographicsConus,
   extractPlatformGeo,
 } from '../../src/stacks/compile-registry.js';

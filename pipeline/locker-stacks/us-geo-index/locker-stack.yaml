@@ -1,10 +1,10 @@
-# Trustbase locker stack — georef-conus (crosswalks + catalog)
+# Trustbase locker stack — us-geo-index (crosswalks + catalog)
 # County shapes: Globe CDN (`yarn dist`) — not locker items
 # Apply after: yarn build
 # Publish: yarn lockers
 
-package: georef-conus
-buildDir: ../../../adapters/census/build/georef-conus
+package: us-geo-index
+buildDir: ../../../adapters/census/build/us-geo-index
 catalogKey: georef.catalog.v1
 
 lockers:

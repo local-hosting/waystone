@@ -1,12 +1,12 @@
 /**
- * Legacy georef-conus — crosswalk + derive in one call. Prefer per-step CLI for new flows.
+ * Legacy us-geo-index — crosswalk + derive in one call. Prefer per-step CLI for new flows.
  */
 
-import { buildGeorefCrosswalks } from '../stacks/georef-conus/crosswalk.js';
-import { buildGeorefShapes } from '../stacks/georef-conus/derive.js';
+import { buildGeorefCrosswalks } from '../stacks/us-geo-index/crosswalk.js';
+import { buildGeorefShapes } from '../stacks/us-geo-index/derive.js';
 
-export { buildGeorefCrosswalks } from '../stacks/georef-conus/crosswalk.js';
-export { buildGeorefShapes } from '../stacks/georef-conus/derive.js';
+export { buildGeorefCrosswalks } from '../stacks/us-geo-index/crosswalk.js';
+export { buildGeorefShapes } from '../stacks/us-geo-index/derive.js';
 
 export function buildGeorefConus(): void {
   buildGeorefCrosswalks();

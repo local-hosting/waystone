@@ -1,5 +1,5 @@
 /**
- * Extract georef-conus — verify canonical shape + ZIP↔H3 index exist.
+ * Extract us-geo-index — verify canonical shape + ZIP↔H3 index exist.
  */
 
 import * as fs from 'fs';
@@ -12,7 +12,7 @@ import { readJson } from '../../fs/io.js';
 import { stepLog } from '../../pipeline/log.js';
 
 export function extractGeorefConus(): void {
-  const log = stepLog('extract', 'georef-conus', {
+  const log = stepLog('extract', 'us-geo-index', {
     purpose:
       'Geography stack — verify committed shapes and ZIP↔H3 index before crosswalk build.',
   });
@@ -29,7 +29,7 @@ export function extractGeorefConus(): void {
 
   if (missing.length > 0) {
     throw new Error(
-      `extract georef-conus: missing inputs:\n${missing.map((p) => `  - ${p}`).join('\n')}`
+      `extract us-geo-index: missing inputs:\n${missing.map((p) => `  - ${p}`).join('\n')}`
     );
   }
 

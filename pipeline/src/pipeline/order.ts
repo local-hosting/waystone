@@ -1,5 +1,5 @@
 /**
- * Numbered geo-pipeline — 10 steps under repo-root `steps/`.
+ * Numbered shapes pipeline (GeoJSON CDN) — 10 steps under repo-root `steps/`.
  */
 
 import type { CompileStepId } from './types.js';
@@ -21,7 +21,7 @@ export const PIPELINE_STEPS: readonly PipelineStepDef[] = [
     id: 'ingest',
     folder: '01-ingest',
     label: 'ingest',
-    summary: 'External sources → adapters/*/data; compile crosswalks and shards to H3 r5 cells.',
+    summary: 'External geo sources → adapters/*/data; compile crosswalks and shapes for CDN export.',
   },
   {
     n: 2,
@@ -65,27 +65,6 @@ export const PIPELINE_STEPS: readonly PipelineStepDef[] = [
     label: 'validate',
     summary: 'Assert build/ artifacts match catalog contracts.',
   },
-  {
-    n: 8,
-    id: 'publish',
-    folder: '08-publish',
-    label: 'publish',
-    summary: 'Write build artifacts to platform Trustbase lockers (census-{dma} primary).',
-  },
-  {
-    n: 9,
-    id: 'announce',
-    folder: '09-announce',
-    label: 'announce',
-    summary: 'Vortex place rules and pairing announcements.',
-  },
-  {
-    n: 10,
-    id: 'pack',
-    folder: '10-pack',
-    label: 'pack',
-    summary: 'Offline / edge bundle manifest over build/ artifacts.',
-  },
 ] as const;
 
 export const INGEST_SOURCES: readonly {
@@ -96,17 +75,12 @@ export const INGEST_SOURCES: readonly {
   {
     id: 'census',
     label: 'census',
-    summary: 'Counties, ZIP↔H3 index, ZIP demographics; shard step → H3 r5 cells.',
+    summary: 'TIGER counties, ZCTA, places, states — GeoJSON inputs for CDN export.',
   },
   {
     id: 'nielsen',
     label: 'nielsen',
-    summary: 'DMA boundary polygons (reference — sync unit is H3 r5).',
-  },
-  {
-    id: 'fcc',
-    label: 'fcc',
-    summary: 'FCC/BDC JSON + staging CSVs.',
+    summary: 'DMA boundary polygons for map layers.',
   },
 ] as const;
 

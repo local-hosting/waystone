@@ -6,8 +6,8 @@ import type { StackContext } from '../../pipeline/types.js';
 import { assertCatalogExists } from '../validate-utils.js';
 
 export function validateGeorefConus(_ctx?: StackContext): void {
-  const log = stepLog('validate', 'georef-conus');
-  assertCatalogExists(GEOREF_BUILD, 'georef-conus');
+  const log = stepLog('validate', 'us-geo-index');
+  assertCatalogExists(GEOREF_BUILD, 'us-geo-index');
 
   const crosswalksDir = path.join(GEOREF_BUILD, 'crosswalks');
   const requiredCrosswalks = ['h3-r5-to-zips.json', 'zip-to-h3-r5.json'];

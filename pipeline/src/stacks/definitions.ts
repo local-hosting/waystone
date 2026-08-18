@@ -18,17 +18,8 @@ function toStackDefinition(domain: PlatformDomain): StackDefinition {
   });
 }
 
-/** CONUS georef: extract → normalize → crosswalk → derive → validate. */
 export const georefConusStack = toStackDefinition(PLATFORM_DOMAINS[0]);
-
-/** Toggleable GeoJSON layers (DMA, ZCTA, tract) for map viz. */
 export const platformGeoStack = toStackDefinition(PLATFORM_DOMAINS[1]);
-
-/** CONUS demographics: ACS by ZCTA sharded to H3 cells. */
-export const demographicsConusStack = toStackDefinition(PLATFORM_DOMAINS[2]);
-
-/** FCC/Census coverage — ingest-only today. */
-export const coverageConusStack = toStackDefinition(PLATFORM_DOMAINS[3]);
 
 export const ALL_STACKS: StackDefinition[] = PLATFORM_DOMAINS.map(toStackDefinition);
 
@@ -44,7 +35,6 @@ export function getStack(id: string): StackDefinition {
   return stack;
 }
 
-/** Topological order respecting `dependsOn`. */
 export function resolveStackOrder(stackIds: string[]): StackDefinition[] {
   const requested = new Set(stackIds);
   const ordered: StackDefinition[] = [];
