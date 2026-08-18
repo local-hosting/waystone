@@ -1,7 +1,7 @@
 /**
- * Admin boundary outlines — polygon fill (hit target) + line layer (visual).
+ * Boundary outlines — polygon fill (hit target) + line layer (visual).
  *
- * All gk-layer geo presets (state, county, place, zip) share this stack.
+ * All gk-layer geo presets (state, county, city, zip) share this stack.
  * Apps supply choropleth fill via mount options (fill color + optional line).
  */
 
@@ -10,30 +10,30 @@ import {
   polygonsToBoundaryLines,
 } from '@doppler-group/geokit/geojson';
 import {
-  ADMIN_COUNTY_GEOJSON_SOURCE_OPTIONS,
-  ADMIN_STATE_GEOJSON_SOURCE_OPTIONS,
-  ADMIN_ZIP_GEOJSON_SOURCE_OPTIONS,
+  COUNTY_BOUNDARY_GEOJSON_SOURCE_OPTIONS,
+  STATE_BOUNDARY_GEOJSON_SOURCE_OPTIONS,
+  ZIP_BOUNDARY_GEOJSON_SOURCE_OPTIONS,
   BOUNDARY_LINE_GEOJSON_SOURCE_OPTIONS,
 } from '@doppler-group/geokit/ui/geojson-source-options';
 import {
-  hasAdminOutlineLineLayers,
-  restoreBasemapAdminBorders,
+  hasBoundaryOutlineLineLayers,
+  restoreBasemapBorders,
   suppressBasemapBorders,
   type BoundaryMapLike,
 } from '@doppler-group/geokit/ui/boundary-map';
 
 /** Nearly invisible fill so interactive layers remain queryable. */
-export const ADMIN_OUTLINE_HIT_FILL_OPACITY = 0.01;
+export const BOUNDARY_OUTLINE_HIT_FILL_OPACITY = 0.01;
 
-export const ADMIN_OUTLINE_LINE_MIN_ZOOM = 7;
+export const BOUNDARY_OUTLINE_LINE_MIN_ZOOM = 7;
 
-export type AdminOutlineSourceOptions = {
+export type BoundaryOutlineSourceOptions = {
   tolerance: number;
   buffer: number;
   maxzoom: number;
 };
 
-export type AdminOutlineLayerConfig = {
+export type BoundaryOutlineLayerConfig = {
   polygonSourceId: string;
   lineSourceId: string;
   fillLayerId: string;
@@ -45,26 +45,26 @@ export type AdminOutlineLayerConfig = {
   lineMinzoom?: number;
   fillColor?: string | unknown[];
   fillOpacity?: number;
-  polygonSourceOptions?: AdminOutlineSourceOptions;
-  lineSourceOptions?: AdminOutlineSourceOptions;
+  polygonSourceOptions?: BoundaryOutlineSourceOptions;
+  lineSourceOptions?: BoundaryOutlineSourceOptions;
 };
 
-function lineSourceId(config: Pick<AdminOutlineLayerConfig, 'polygonSourceId' | 'lineSourceId'>) {
+function lineSourceId(config: Pick<BoundaryOutlineLayerConfig, 'polygonSourceId' | 'lineSourceId'>) {
   return config.lineSourceId;
 }
 
-function resolveLineMinzoom(config: Pick<AdminOutlineLayerConfig, 'lineMinzoom' | 'minzoom'>) {
-  return config.lineMinzoom ?? config.minzoom ?? ADMIN_OUTLINE_LINE_MIN_ZOOM;
+function resolveLineMinzoom(config: Pick<BoundaryOutlineLayerConfig, 'lineMinzoom' | 'minzoom'>) {
+  return config.lineMinzoom ?? config.minzoom ?? BOUNDARY_OUTLINE_LINE_MIN_ZOOM;
 }
 
 function lineOpacityExpression(minZoom: number): unknown[] {
   return ['step', ['zoom'], 0, minZoom, 1];
 }
 
-export function removeAdminOutlineLayer(
+export function removeBoundaryOutlineLayer(
   map: BoundaryMapLike | null | undefined,
   config: Pick<
-    AdminOutlineLayerConfig,
+    BoundaryOutlineLayerConfig,
     'polygonSourceId' | 'lineSourceId' | 'fillLayerId' | 'lineLayerId'
   >
 ): void {
@@ -74,18 +74,18 @@ export function removeAdminOutlineLayer(
     if (map.getLayer?.(config.fillLayerId)) map.removeLayer?.(config.fillLayerId);
     if (map.getSource?.(config.lineSourceId)) map.removeSource?.(config.lineSourceId);
     if (map.getSource?.(config.polygonSourceId)) map.removeSource?.(config.polygonSourceId);
-    if (!hasAdminOutlineLineLayers(map)) {
-      restoreBasemapAdminBorders(map);
+    if (!hasBoundaryOutlineLineLayers(map)) {
+      restoreBasemapBorders(map);
     }
   } catch {
     /* map torn down */
   }
 }
 
-export function applyAdminOutlineLinePaint(
+export function applyBoundaryOutlineLinePaint(
   map: BoundaryMapLike | null | undefined,
   config: Pick<
-    AdminOutlineLayerConfig,
+    BoundaryOutlineLayerConfig,
     'lineLayerId' | 'lineColor' | 'lineWidth' | 'lineMinzoom' | 'minzoom'
   >
 ): void {
@@ -96,10 +96,10 @@ export function applyAdminOutlineLinePaint(
   map.setPaintProperty?.(config.lineLayerId, 'line-opacity', lineOpacityExpression(lineMinzoom));
 }
 
-export function refreshAdminOutlineData(
+export function refreshBoundaryOutlineData(
   map: BoundaryMapLike | null | undefined,
   polygons: GeoJSON.FeatureCollection,
-  config: Pick<AdminOutlineLayerConfig, 'polygonSourceId' | 'lineSourceId'>
+  config: Pick<BoundaryOutlineLayerConfig, 'polygonSourceId' | 'lineSourceId'>
 ): GeoJSON.FeatureCollection | null {
   const capped = capPolygonCollectionForMapLibre(polygons);
   map?.getSource?.(config.polygonSourceId)?.setData?.(capped);
@@ -108,16 +108,16 @@ export function refreshAdminOutlineData(
   return capped;
 }
 
-export function addAdminOutlineLayer(
+export function addBoundaryOutlineLayer(
   map: BoundaryMapLike,
   polygons: GeoJSON.FeatureCollection,
-  config: AdminOutlineLayerConfig,
+  config: BoundaryOutlineLayerConfig,
   beforeLayerId?: string
 ): GeoJSON.FeatureCollection {
-  removeAdminOutlineLayer(map, config);
+  removeBoundaryOutlineLayer(map, config);
 
   const capped = capPolygonCollectionForMapLibre(polygons);
-  const polygonOptions = config.polygonSourceOptions ?? ADMIN_STATE_GEOJSON_SOURCE_OPTIONS;
+  const polygonOptions = config.polygonSourceOptions ?? STATE_BOUNDARY_GEOJSON_SOURCE_OPTIONS;
   const lineOptions = config.lineSourceOptions ?? BOUNDARY_LINE_GEOJSON_SOURCE_OPTIONS;
   const lines = polygonsToBoundaryLines(polygons);
   const before = beforeLayerId && map.getLayer?.(beforeLayerId) ? beforeLayerId : undefined;
@@ -143,7 +143,7 @@ export function addAdminOutlineLayer(
       ...(config.minzoom != null ? { minzoom: config.minzoom } : {}),
       paint: {
         'fill-color': config.fillColor ?? 'rgba(0, 0, 0, 0)',
-        'fill-opacity': config.fillOpacity ?? ADMIN_OUTLINE_HIT_FILL_OPACITY,
+        'fill-opacity': config.fillOpacity ?? BOUNDARY_OUTLINE_HIT_FILL_OPACITY,
         'fill-antialias': false,
       },
     },
@@ -166,13 +166,13 @@ export function addAdminOutlineLayer(
     before
   );
 
-  // MapTiler admin borders use a different geometry source — hide them so CDN
+  // MapTiler basemap borders use a different geometry source — hide them so CDN
   // geojson-vt lines do not moiré/double-stroke against the basemap.
   suppressBasemapBorders(map);
 
   return capped;
 }
 
-export const ADMIN_STATE_OUTLINE_SOURCE_OPTIONS = ADMIN_STATE_GEOJSON_SOURCE_OPTIONS;
-export const ADMIN_COUNTY_OUTLINE_SOURCE_OPTIONS = ADMIN_COUNTY_GEOJSON_SOURCE_OPTIONS;
-export const ADMIN_ZIP_OUTLINE_SOURCE_OPTIONS = ADMIN_ZIP_GEOJSON_SOURCE_OPTIONS;
+export const STATE_BOUNDARY_OUTLINE_SOURCE_OPTIONS = STATE_BOUNDARY_GEOJSON_SOURCE_OPTIONS;
+export const COUNTY_BOUNDARY_OUTLINE_SOURCE_OPTIONS = COUNTY_BOUNDARY_GEOJSON_SOURCE_OPTIONS;
+export const ZIP_BOUNDARY_OUTLINE_SOURCE_OPTIONS = ZIP_BOUNDARY_GEOJSON_SOURCE_OPTIONS;

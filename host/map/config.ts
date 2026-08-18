@@ -8,20 +8,20 @@ export type DmaColorOptions = {
   fallbackNeutral?: string;
 };
 
-export type AdminFillPaint = {
+export type BoundaryFillPaint = {
   fillColor: string | unknown[];
   fillOpacity: number;
 };
 
-export type AdminColorMode = 'outline' | 'region' | 'dma';
+export type BoundaryColorMode = 'outline' | 'region' | 'dma';
 
 export type GlobeCdnMapPaintConfig = {
-  resolveAdminFillPaint?: (args: {
-    colorMode?: AdminColorMode;
+  resolveBoundaryFillPaint?: (args: {
+    colorMode?: BoundaryColorMode;
     fillOpacity?: number;
     baseUrl?: string;
     getRequestInit?: () => RequestInit;
-  }) => Promise<AdminFillPaint | null>;
+  }) => Promise<BoundaryFillPaint | null>;
   buildDmaSlugColorExpression?: (
     markets: readonly DmaMarketColorInput[],
     options?: DmaColorOptions & { marketSlug?: string | null; solidColor?: string }

@@ -1,27 +1,27 @@
-import type { AdminOutlineLayerConfig } from './admin-outline-layer.js';
+import type { BoundaryOutlineLayerConfig } from './boundary-outline-layer.js';
 import type { LayerDatasetContext, LayerDatasetOptions } from '@doppler-group/geokit/ui/layer-datasets';
 import {
-  type AdminColorMode,
+  type BoundaryColorMode,
   getGlobeCdnMapPaintConfig,
 } from './config.js';
 
-export function defaultAdminColorMode(dataset: string): AdminColorMode | undefined {
+export function defaultBoundaryColorMode(dataset: string): BoundaryColorMode | undefined {
   if (dataset === 'state') return 'region';
-  if (dataset === 'county' || dataset === 'place' || dataset === 'city') return 'dma';
+  if (dataset === 'county' || dataset === 'city') return 'dma';
   return undefined;
 }
 
-export async function applyAdminOutlineFill(
-  config: AdminOutlineLayerConfig,
+export async function applyBoundaryOutlineFill(
+  config: BoundaryOutlineLayerConfig,
   options: LayerDatasetOptions,
-  defaultMode: AdminColorMode | undefined,
+  defaultMode: BoundaryColorMode | undefined,
   ctx: Pick<LayerDatasetContext, 'options' | 'getRequestInit'>
-): Promise<AdminOutlineLayerConfig> {
-  const resolveAdminFillPaint = getGlobeCdnMapPaintConfig().resolveAdminFillPaint;
-  if (!resolveAdminFillPaint) return config;
+): Promise<BoundaryOutlineLayerConfig> {
+  const resolveBoundaryFillPaint = getGlobeCdnMapPaintConfig().resolveBoundaryFillPaint;
+  if (!resolveBoundaryFillPaint) return config;
 
-  const colorMode = (options.attrs?.['color-mode'] as AdminColorMode | undefined) ?? defaultMode;
-  const fill = await resolveAdminFillPaint({
+  const colorMode = (options.attrs?.['color-mode'] as BoundaryColorMode | undefined) ?? defaultMode;
+  const fill = await resolveBoundaryFillPaint({
     colorMode,
     fillOpacity: options.fillOpacity,
     baseUrl: options.baseUrl,

@@ -76,7 +76,7 @@ export {
 export {
   buildGlobeKvPath,
   buildGlobeLogicalBrowsePath,
-  isGlobeLogicalAdminLayerCatalogPath,
+  isGlobeLogicalDivisionLayerCatalogPath,
   isGlobeLogicalCityShapePath,
   isGlobeLogicalPlaceShapePath,
   parseGlobeLogicalRoute,

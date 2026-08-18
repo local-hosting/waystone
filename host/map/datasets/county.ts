@@ -1,5 +1,5 @@
 import { datasetFetchBaseUrl } from '../dataset-options.js';
-import { applyAdminOutlineFill } from '../admin-outline-fill.js';
+import { applyBoundaryOutlineFill } from '../boundary-outline-fill.js';
 /**
  * County outline preset — H3 cell bundles (`/cell/{cellId}.json`).
  */
@@ -10,9 +10,9 @@ import {
   COUNTY_H3_MIN_ZOOM,
   countyFeaturesToCollection,
   resolveGlobeCdnBaseUrl,
-} from '@doppler-group/globe-static/client';
+} from '@doppler-group/fieldwise-shapes/client';
 import { bindIncrementalViewportSync } from '@doppler-group/geokit/geojson-loader';
-import { adminOutlinePreset, refreshAdminOutlineForPreset } from '../admin-outline-preset.js';
+import { boundaryOutlinePreset, refreshBoundaryOutlineForPreset } from '../boundary-outline-preset.js';
 import type {
   LayerDatasetContext,
   LayerDatasetHandle,
@@ -40,8 +40,8 @@ export const COUNTY_DATASET_IDS = {
 } as const;
 
 const countyOutlineOps = {
-  ...adminOutlinePreset('county'),
-  refresh: (map, features, config) => refreshAdminOutlineForPreset(map, features, config),
+  ...boundaryOutlinePreset('county'),
+  refresh: (map, features, config) => refreshBoundaryOutlineForPreset(map, features, config),
 } as OutlineLayerOps;
 
 function countyConfig(options: LayerDatasetOptions): OutlineLayerConfig {
@@ -61,7 +61,7 @@ export async function mountCountyDataset(
 
   if (mode === 'slugs' && slugs?.length) {
     let config = countyConfig(options);
-    config = await applyAdminOutlineFill(config as Parameters<typeof applyAdminOutlineFill>[0], options, 'dma', ctx);
+    config = await applyBoundaryOutlineFill(config as Parameters<typeof applyBoundaryOutlineFill>[0], options, 'dma', ctx);
     const baseUrl = resolveGlobeCdnBaseUrl(datasetFetchBaseUrl(options));
     return mountLoadedOutlineDataset(
       ctx,
@@ -85,7 +85,7 @@ export async function mountCountyDataset(
   }
 
   let config = countyConfig(options);
-  config = await applyAdminOutlineFill(config as Parameters<typeof applyAdminOutlineFill>[0], options, 'dma', ctx);
+  config = await applyBoundaryOutlineFill(config as Parameters<typeof applyBoundaryOutlineFill>[0], options, 'dma', ctx);
   const baseUrl = resolveGlobeCdnBaseUrl(datasetFetchBaseUrl(options));
   const beforeLayerId = resolveDatasetBeforeLayerId(map, options);
   const cellLoader = createCellLayerLoader({ baseUrl, getRequestInit });
@@ -99,7 +99,7 @@ export async function mountCountyDataset(
   const refreshFromTarget = () => {
     const collection = countyFeaturesToCollection(features);
     if (!collection.features.length) return collection;
-    refreshAdminOutlineForPreset(map, collection, config);
+    refreshBoundaryOutlineForPreset(map, collection, config);
     return collection;
   };
 
@@ -110,7 +110,7 @@ export async function mountCountyDataset(
       features.clear();
       loadedCellIds.clear();
       viewportResolution = null;
-      refreshAdminOutlineForPreset(map, empty, config);
+      refreshBoundaryOutlineForPreset(map, empty, config);
       return null;
     }
 

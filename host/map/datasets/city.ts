@@ -1,12 +1,12 @@
 import { datasetAttr, datasetFetchBaseUrl } from '../dataset-options.js';
-import { applyAdminOutlineFill } from '../admin-outline-fill.js';
+import { applyBoundaryOutlineFill } from '../boundary-outline-fill.js';
 import { createOutlineOps } from '../outline-ops.js';
 import {
   fetchStateCitiesGeoJson,
   fetchStatePlaceFeature,
   fetchStatePlacesForViewport,
   resolveGlobeCdnBaseUrl,
-} from '@doppler-group/globe-static/client';
+} from '@doppler-group/fieldwise-shapes/client';
 import { mapViewportBounds } from '@doppler-group/geokit/h3';
 import type { LayerDatasetContext, LayerDatasetHandle, LayerDatasetOptions } from '@doppler-group/geokit/ui/layer-datasets';
 import {
@@ -16,30 +16,30 @@ import {
   type OutlineLayerConfig,
 } from '@doppler-group/geokit/ui/layer-dataset-shared';
 
-const PLACE_VIEWPORT_SYNC_DEBOUNCE_MS = 400;
+const CITY_VIEWPORT_SYNC_DEBOUNCE_MS = 400;
 
-export const PLACE_DATASET_IDS = {
-  polygonSourceId: 'gk-dataset-place',
-  lineSourceId: 'gk-dataset-place-line-src',
-  fillLayerId: 'gk-dataset-place-fill',
-  lineLayerId: 'gk-dataset-place-line',
+export const CITY_DATASET_IDS = {
+  polygonSourceId: 'gk-dataset-city',
+  lineSourceId: 'gk-dataset-city-line-src',
+  fillLayerId: 'gk-dataset-city-fill',
+  lineLayerId: 'gk-dataset-city-line',
 } as const;
 
-const placeOutlineOps = createOutlineOps('place');
+const cityOutlineOps = createOutlineOps('city');
 
-function placeConfig(options: LayerDatasetOptions): OutlineLayerConfig {
-  return buildOutlineLayerConfig(PLACE_DATASET_IDS, options, {
+function cityConfig(options: LayerDatasetOptions): OutlineLayerConfig {
+  return buildOutlineLayerConfig(CITY_DATASET_IDS, options, {
     lineColor: 'rgba(147, 197, 253, 0.55)',
     lineWidth: 1,
     minzoom: 7,
   });
 }
 
-async function loadPlaceFeatures(ctx: LayerDatasetContext): Promise<GeoJSON.FeatureCollection | null> {
+async function loadCityFeatures(ctx: LayerDatasetContext): Promise<GeoJSON.FeatureCollection | null> {
   const { map, options, getRequestInit } = ctx;
   const state = datasetAttr(options, 'state')?.trim().toLowerCase();
   if (!state) {
-    console.warn('[gk-layer] place dataset requires state attribute');
+    console.warn('[gk-layer] city dataset requires state attribute');
     return null;
   }
   const mode = options.mode ?? 'viewport';
@@ -64,7 +64,7 @@ async function loadPlaceFeatures(ctx: LayerDatasetContext): Promise<GeoJSON.Feat
   return fetchStateCitiesGeoJson(state, fetchOptions);
 }
 
-function placeViewportLoader(ctx: LayerDatasetContext): () => Promise<GeoJSON.FeatureCollection | null> {
+function cityViewportLoader(ctx: LayerDatasetContext): () => Promise<GeoJSON.FeatureCollection | null> {
   const state = datasetAttr(ctx.options, 'state')!.trim().toLowerCase();
   const baseUrl = resolveGlobeCdnBaseUrl(datasetFetchBaseUrl(ctx.options));
   const fetchOptions = { baseUrl, init: ctx.getRequestInit?.() ?? undefined };
@@ -76,30 +76,30 @@ function placeViewportLoader(ctx: LayerDatasetContext): () => Promise<GeoJSON.Fe
   };
 }
 
-export async function mountPlaceDataset(ctx: LayerDatasetContext): Promise<LayerDatasetHandle | null> {
+export async function mountCityDataset(ctx: LayerDatasetContext): Promise<LayerDatasetHandle | null> {
   if (!datasetAttr(ctx.options, 'state')?.trim()) {
-    console.warn('[gk-layer] place dataset requires state attribute');
+    console.warn('[gk-layer] city dataset requires state attribute');
     return null;
   }
-  let config = placeConfig(ctx.options);
-  config = await applyAdminOutlineFill(
-    config as Parameters<typeof applyAdminOutlineFill>[0],
+  let config = cityConfig(ctx.options);
+  config = await applyBoundaryOutlineFill(
+    config as Parameters<typeof applyBoundaryOutlineFill>[0],
     ctx.options,
     'dma',
     ctx
   );
   const mode = ctx.options.mode ?? 'viewport';
-  return mountLoadedOutlineDataset(ctx, config, loadPlaceFeatures, placeOutlineOps, {
+  return mountLoadedOutlineDataset(ctx, config, loadCityFeatures, cityOutlineOps, {
     hitLayerIds: (c) => (c.options.interactive ? [config.fillLayerId] : undefined),
     afterMount:
       mode === 'viewport'
         ? (mountCtx, mountConfig) =>
             bindOutlineViewportRefresh(
               mountCtx.map,
-              placeViewportLoader(mountCtx),
+              cityViewportLoader(mountCtx),
               mountConfig,
-              placeOutlineOps,
-              PLACE_VIEWPORT_SYNC_DEBOUNCE_MS
+              cityOutlineOps,
+              CITY_VIEWPORT_SYNC_DEBOUNCE_MS
             )
         : undefined,
   });

@@ -5,7 +5,7 @@
 
 import { normalizeGlobeCdnPathname } from './edge-routes.js';
 import {
-  isGlobeLogicalAdminLayerCatalogPath,
+  isGlobeLogicalDivisionLayerCatalogPath,
   isGlobeLogicalCityShapePath,
   resolveGlobeLogicalCanonicalPath,
   resolveGlobeLogicalDistPath,
@@ -76,7 +76,7 @@ export const GLOBE_CDN_STATE_BOUNDARY_JSON_RE =
   /^\/(?:country\/us\/state|us\/state)\/[a-z]{2}\.json$/;
 
 /** Per-Canada province or territory dissolved boundary shard. */
-export const GLOBE_CDN_CA_ADMIN_BOUNDARY_JSON_RE =
+export const GLOBE_CDN_CA_DIVISION_BOUNDARY_JSON_RE =
   /^\/(?:country\/ca\/(?:province|territory)|ca\/(?:province|territory))\/[a-z]{2}\.json$/;
 
 /** @deprecated Use GLOBE_CDN_SHAPE_ROUTES */
@@ -119,7 +119,7 @@ export function isGlobeCdnSingleShapePath(pathname: string): boolean {
 export function resolveGlobeCdnStateBoundaryJsonPath(pathname: string): string | null {
   const normalized = normalizeGlobeCdnPathname(pathname);
   if (GLOBE_CDN_STATE_BOUNDARY_JSON_RE.test(normalized)) return normalized;
-  if (GLOBE_CDN_CA_ADMIN_BOUNDARY_JSON_RE.test(normalized)) return normalized;
+  if (GLOBE_CDN_CA_DIVISION_BOUNDARY_JSON_RE.test(normalized)) return normalized;
   return null;
 }
 
@@ -153,7 +153,7 @@ export function resolveGlobeCdnJsonShapePath(pathname: string): string | null {
   const withoutJson = pathname.slice(0, -'.json'.length);
   if (withoutJson.endsWith('/index')) {
     const catalogPath = withoutJson.slice(0, -'/index'.length);
-    if (isGlobeLogicalAdminLayerCatalogPath(catalogPath)) return null;
+    if (isGlobeLogicalDivisionLayerCatalogPath(catalogPath)) return null;
   }
   const stateCountyPath = resolveGlobeCdnStateCountyPath(withoutJson);
   if (stateCountyPath) return resolveGlobeCdnShapeStoragePath(stateCountyPath);

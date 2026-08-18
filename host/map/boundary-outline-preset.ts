@@ -1,50 +1,50 @@
 /**
- * Admin outline presets — county, state, place share one fill+line stack.
+ * Boundary outline presets — county, state, city share one fill+line stack.
  */
 
 import {
-  addAdminOutlineLayer,
-  applyAdminOutlineLinePaint,
-  ADMIN_COUNTY_OUTLINE_SOURCE_OPTIONS,
-  ADMIN_STATE_OUTLINE_SOURCE_OPTIONS,
-  ADMIN_ZIP_OUTLINE_SOURCE_OPTIONS,
-  refreshAdminOutlineData,
-  removeAdminOutlineLayer,
-  type AdminOutlineLayerConfig,
-} from './admin-outline-layer.js';
+  addBoundaryOutlineLayer,
+  applyBoundaryOutlineLinePaint,
+  COUNTY_BOUNDARY_OUTLINE_SOURCE_OPTIONS,
+  STATE_BOUNDARY_OUTLINE_SOURCE_OPTIONS,
+  ZIP_BOUNDARY_OUTLINE_SOURCE_OPTIONS,
+  refreshBoundaryOutlineData,
+  removeBoundaryOutlineLayer,
+  type BoundaryOutlineLayerConfig,
+} from './boundary-outline-layer.js';
 import { type BoundaryMapLike, isBoundaryMapReady } from '@doppler-group/geokit/ui/boundary-map';
 
-export type AdminOutlinePresetKind = 'county' | 'state' | 'place' | 'zip';
+export type BoundaryOutlinePresetKind = 'county' | 'state' | 'city' | 'zip';
 
-export type AdminOutlinePresetOps = {
+export type BoundaryOutlinePresetOps = {
   add: (
     map: BoundaryMapLike,
     features: GeoJSON.FeatureCollection,
-    config: AdminOutlineLayerConfig,
+    config: BoundaryOutlineLayerConfig,
     beforeLayerId?: string
   ) => void;
-  applyPaint: typeof applyAdminOutlineLinePaint;
-  remove: typeof removeAdminOutlineLayer;
+  applyPaint: typeof applyBoundaryOutlineLinePaint;
+  remove: typeof removeBoundaryOutlineLayer;
 };
 
-export type AdminOutlineBoundaryConfig = AdminOutlineLayerConfig;
+export type BoundaryOutlineBoundaryConfig = BoundaryOutlineLayerConfig;
 
 const PRESET_POLYGON_SOURCE_OPTIONS: Partial<
-  Record<AdminOutlinePresetKind, AdminOutlineLayerConfig['polygonSourceOptions']>
+  Record<BoundaryOutlinePresetKind, BoundaryOutlineLayerConfig['polygonSourceOptions']>
 > = {
-  county: ADMIN_COUNTY_OUTLINE_SOURCE_OPTIONS,
-  state: ADMIN_STATE_OUTLINE_SOURCE_OPTIONS,
-  zip: ADMIN_ZIP_OUTLINE_SOURCE_OPTIONS,
+  county: COUNTY_BOUNDARY_OUTLINE_SOURCE_OPTIONS,
+  state: STATE_BOUNDARY_OUTLINE_SOURCE_OPTIONS,
+  zip: ZIP_BOUNDARY_OUTLINE_SOURCE_OPTIONS,
 };
 
-const PRESET_LINE_MIN_ZOOM: Partial<Record<AdminOutlinePresetKind, number>> = {
+const PRESET_LINE_MIN_ZOOM: Partial<Record<BoundaryOutlinePresetKind, number>> = {
   state: 2,
 };
 
-export function adminOutlinePresetConfig(
-  kind: AdminOutlinePresetKind,
-  config: AdminOutlineLayerConfig
-): AdminOutlineLayerConfig {
+export function boundaryOutlinePresetConfig(
+  kind: BoundaryOutlinePresetKind,
+  config: BoundaryOutlineLayerConfig
+): BoundaryOutlineLayerConfig {
   return {
     ...config,
     polygonSourceOptions: config.polygonSourceOptions ?? PRESET_POLYGON_SOURCE_OPTIONS[kind],
@@ -54,45 +54,45 @@ export function adminOutlinePresetConfig(
   };
 }
 
-export function adminOutlinePreset(kind: AdminOutlinePresetKind): AdminOutlinePresetOps {
+export function boundaryOutlinePreset(kind: BoundaryOutlinePresetKind): BoundaryOutlinePresetOps {
   return {
     add: (map, features, config, beforeLayerId) => {
       if (!isBoundaryMapReady(map)) return;
-      addAdminOutlineLayer(map!, features, adminOutlinePresetConfig(kind, config), beforeLayerId);
+      addBoundaryOutlineLayer(map!, features, boundaryOutlinePresetConfig(kind, config), beforeLayerId);
     },
-    applyPaint: applyAdminOutlineLinePaint,
-    remove: removeAdminOutlineLayer,
+    applyPaint: applyBoundaryOutlineLinePaint,
+    remove: removeBoundaryOutlineLayer,
   };
 }
 
-export function addAdminOutlineForPreset(
-  kind: AdminOutlinePresetKind,
+export function addBoundaryOutlineForPreset(
+  kind: BoundaryOutlinePresetKind,
   map: BoundaryMapLike | null | undefined,
   polygons: GeoJSON.FeatureCollection,
-  config: AdminOutlineLayerConfig,
+  config: BoundaryOutlineLayerConfig,
   beforeLayerId?: string
 ): GeoJSON.FeatureCollection {
   if (!isBoundaryMapReady(map)) return polygons;
-  return addAdminOutlineLayer(
+  return addBoundaryOutlineLayer(
     map!,
     polygons,
-    adminOutlinePresetConfig(kind, config),
+    boundaryOutlinePresetConfig(kind, config),
     beforeLayerId
   );
 }
 
-export function refreshAdminOutlineForPreset(
+export function refreshBoundaryOutlineForPreset(
   map: BoundaryMapLike | null | undefined,
   polygons: GeoJSON.FeatureCollection,
-  config: Pick<AdminOutlineLayerConfig, 'polygonSourceId' | 'lineSourceId'>,
+  config: Pick<BoundaryOutlineLayerConfig, 'polygonSourceId' | 'lineSourceId'>,
   options?: { fallbackToInput?: boolean }
 ): GeoJSON.FeatureCollection | null {
-  const refreshed = refreshAdminOutlineData(map, polygons, config);
+  const refreshed = refreshBoundaryOutlineData(map, polygons, config);
   if (options?.fallbackToInput && refreshed == null) return polygons;
   return refreshed;
 }
 
-export function setPlaceLineOpacity(
+export function setCityLineOpacity(
   map: BoundaryMapLike | null | undefined,
   lineLayerId: string,
   opacity: number
@@ -101,65 +101,65 @@ export function setPlaceLineOpacity(
   map.setPaintProperty?.(lineLayerId, 'line-opacity', opacity <= 0 ? 0 : 1);
 }
 
-export function ensurePlaceBoundaries(
+export function ensureCityBoundaries(
   map: BoundaryMapLike | null | undefined,
   cities: GeoJSON.FeatureCollection,
-  config: AdminOutlineLayerConfig,
+  config: BoundaryOutlineLayerConfig,
   beforeLayerId?: string,
   lineOpacity = 1
 ): GeoJSON.FeatureCollection {
   if (!isBoundaryMapReady(map)) return cities;
 
-  const resolved = adminOutlinePresetConfig('place', config);
+  const resolved = boundaryOutlinePresetConfig('city', config);
 
   if (!map!.getSource?.(resolved.polygonSourceId)) {
-    addAdminOutlineLayer(map!, cities, resolved, beforeLayerId);
-    setPlaceLineOpacity(map, resolved.lineLayerId, lineOpacity);
+    addBoundaryOutlineLayer(map!, cities, resolved, beforeLayerId);
+    setCityLineOpacity(map, resolved.lineLayerId, lineOpacity);
     return cities;
   }
 
-  refreshAdminOutlineForPreset(map, cities, resolved, { fallbackToInput: true });
-  setPlaceLineOpacity(map, resolved.lineLayerId, lineOpacity);
+  refreshBoundaryOutlineForPreset(map, cities, resolved, { fallbackToInput: true });
+  setCityLineOpacity(map, resolved.lineLayerId, lineOpacity);
   return cities;
 }
 
-export type CountyBoundaryConfig = AdminOutlineBoundaryConfig;
-export type StateBoundaryConfig = AdminOutlineBoundaryConfig;
-export type PlaceBoundaryConfig = AdminOutlineBoundaryConfig;
+export type CountyBoundaryConfig = BoundaryOutlineBoundaryConfig;
+export type StateBoundaryConfig = BoundaryOutlineBoundaryConfig;
+export type CityBoundaryConfig = BoundaryOutlineBoundaryConfig;
 
-export const applyCountyLinePaint = applyAdminOutlineLinePaint;
-export const applyStateLinePaint = applyAdminOutlineLinePaint;
-export const applyPlaceLinePaint = applyAdminOutlineLinePaint;
-export const removeCountyBoundaries = removeAdminOutlineLayer;
-export const removeStateBoundaries = removeAdminOutlineLayer;
-export const removePlaceBoundaries = removeAdminOutlineLayer;
+export const applyCountyLinePaint = applyBoundaryOutlineLinePaint;
+export const applyStateLinePaint = applyBoundaryOutlineLinePaint;
+export const applyCityLinePaint = applyBoundaryOutlineLinePaint;
+export const removeCountyBoundaries = removeBoundaryOutlineLayer;
+export const removeStateBoundaries = removeBoundaryOutlineLayer;
+export const removeCityBoundaries = removeBoundaryOutlineLayer;
 
 export const addCountyBoundaries = (
   map: BoundaryMapLike | null | undefined,
   counties: GeoJSON.FeatureCollection,
   config: CountyBoundaryConfig,
   beforeLayerId?: string
-) => addAdminOutlineForPreset('county', map, counties, config, beforeLayerId);
+) => addBoundaryOutlineForPreset('county', map, counties, config, beforeLayerId);
 
 export const addStateBoundaries = (
   map: BoundaryMapLike | null | undefined,
   states: GeoJSON.FeatureCollection,
   config: StateBoundaryConfig,
   beforeLayerId?: string
-) => addAdminOutlineForPreset('state', map, states, config, beforeLayerId);
+) => addBoundaryOutlineForPreset('state', map, states, config, beforeLayerId);
 
 export const refreshCountyBoundaries = (
   map: BoundaryMapLike | null | undefined,
   counties: GeoJSON.FeatureCollection,
   config: Pick<CountyBoundaryConfig, 'polygonSourceId' | 'lineSourceId'>
-) => refreshAdminOutlineForPreset(map, counties, config);
+) => refreshBoundaryOutlineForPreset(map, counties, config);
 
 export const refreshStateBoundaries = refreshCountyBoundaries;
 
-export const refreshPlaceBoundaries = (
+export const refreshCityBoundaries = (
   map: BoundaryMapLike | null | undefined,
   cities: GeoJSON.FeatureCollection,
-  config: Pick<PlaceBoundaryConfig, 'polygonSourceId' | 'lineSourceId'>
-) => refreshAdminOutlineForPreset(map, cities, config, { fallbackToInput: true })!;
+  config: Pick<CityBoundaryConfig, 'polygonSourceId' | 'lineSourceId'>
+) => refreshBoundaryOutlineForPreset(map, cities, config, { fallbackToInput: true })!;
 
-export type { AdminOutlineLayerConfig } from './admin-outline-layer.js';
+export type { BoundaryOutlineLayerConfig } from './boundary-outline-layer.js';

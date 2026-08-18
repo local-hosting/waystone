@@ -6,13 +6,13 @@
  * On-disk shard: `/us/place/ar/alexander` (see resolveGlobeLogicalStoragePath).
  */
 
-import { canadaAdminDivisionKind } from '../client/canada-provinces.js';
+import { canadaDivisionKind } from '../client/canada-provinces.js';
 import { normalizeGlobeCdnPathname } from './edge-routes.js';
 
 export type GlobeCountryCode = 'us' | 'ca';
-export type GlobeAdminKind = 'state' | 'province' | 'territory';
+export type GlobeDivisionKind = 'state' | 'province' | 'territory';
 export type GlobeLayerKind = 'city' | 'county' | 'zip';
-export type GlobeNationalLayerKind = GlobeLayerKind | GlobeAdminKind;
+export type GlobeNationalLayerKind = GlobeLayerKind | GlobeDivisionKind;
 
 export type GlobeKvPair = { key: string; value: string };
 
@@ -25,23 +25,23 @@ export type GlobeLogicalRoute =
       layer: GlobeNationalLayerKind;
     }
   | {
-      kind: 'admin';
+      kind: 'division';
       country: GlobeCountryCode;
-      adminKind: GlobeAdminKind;
-      adminCode: string;
+      divisionKind: GlobeDivisionKind;
+      divisionCode: string;
     }
   | {
-      kind: 'admin-layer-catalog';
+      kind: 'division-layer-catalog';
       country: GlobeCountryCode;
-      adminKind: GlobeAdminKind;
-      adminCode: string;
+      divisionKind: GlobeDivisionKind;
+      divisionCode: string;
       layer: GlobeLayerKind;
     }
   | {
-      kind: 'admin-layer-shape';
+      kind: 'division-layer-shape';
       country: GlobeCountryCode;
-      adminKind: GlobeAdminKind;
-      adminCode: string;
+      divisionKind: GlobeDivisionKind;
+      divisionCode: string;
       layer: GlobeLayerKind;
       slug: string;
     }
@@ -52,7 +52,7 @@ export type GlobeLogicalRoute =
       id: string;
     };
 
-const ADMIN_LAYER_KEYS: GlobeLayerKind[] = ['city', 'county', 'zip'];
+const DIVISION_LAYER_KEYS: GlobeLayerKind[] = ['city', 'county', 'zip'];
 const NATIONAL_LAYER_KEYS = new Set<string>([
   'city',
   'county',
@@ -80,7 +80,7 @@ export function splitGlobeKvPairs(pathname: string): GlobeKvPair[] | null {
   return pairs;
 }
 
-function isAdminKind(country: GlobeCountryCode, key: string): boolean {
+function isDivisionKind(country: GlobeCountryCode, key: string): boolean {
   if (country === 'us') return key === 'state';
   return key === 'province' || key === 'territory';
 }
@@ -113,35 +113,35 @@ export function normalizeGlobeKvSegments(pathname: string): string[] | null {
   }
 
   if (rest.length === 3 && (rest[0] === 'place' || rest[0] === 'city')) {
-    const adminKind = cc === 'us' ? 'state' : canadaAdminDivisionKind(rest[1]!);
-    return [...out, adminKind, rest[1]!.toLowerCase(), 'city', rest[2]!.toLowerCase()];
+    const divisionKind = cc === 'us' ? 'state' : canadaDivisionKind(rest[1]!);
+    return [...out, divisionKind, rest[1]!.toLowerCase(), 'city', rest[2]!.toLowerCase()];
   }
 
   if (rest.length === 1 && NATIONAL_LAYER_KEYS.has(rest[0]!)) {
     return [...out, 'layer', rest[0]!];
   }
 
-  if (rest.length === 2 && isAdminKind(cc as GlobeCountryCode, rest[0]!) && rest[1] === 'index') {
+  if (rest.length === 2 && isDivisionKind(cc as GlobeCountryCode, rest[0]!) && rest[1] === 'index') {
     return [...out, 'layer', rest[0]!];
   }
 
-  if (rest.length === 2 && isAdminKind(cc as GlobeCountryCode, rest[0]!)) {
+  if (rest.length === 2 && isDivisionKind(cc as GlobeCountryCode, rest[0]!)) {
     return [...out, rest[0]!, rest[1]!.toLowerCase()];
   }
 
-  if (rest.length === 3 && isAdminKind(cc as GlobeCountryCode, rest[0]!)) {
+  if (rest.length === 3 && isDivisionKind(cc as GlobeCountryCode, rest[0]!)) {
     if (rest[2] === 'cities-index') {
       return [...out, rest[0]!, rest[1]!.toLowerCase(), 'city'];
     }
-    if (ADMIN_LAYER_KEYS.includes(rest[2] as GlobeLayerKind)) {
+    if (DIVISION_LAYER_KEYS.includes(rest[2] as GlobeLayerKind)) {
       return [...out, rest[0]!, rest[1]!.toLowerCase(), rest[2]!];
     }
   }
 
   if (
     rest.length === 4 &&
-    isAdminKind(cc as GlobeCountryCode, rest[0]!) &&
-    ADMIN_LAYER_KEYS.includes(rest[2] as GlobeLayerKind)
+    isDivisionKind(cc as GlobeCountryCode, rest[0]!) &&
+    DIVISION_LAYER_KEYS.includes(rest[2] as GlobeLayerKind)
   ) {
     if (isCatalogIndexValue(rest[3]!)) {
       return [...out, rest[0]!, rest[1]!.toLowerCase(), rest[2]!];
@@ -170,14 +170,14 @@ function parseCountryKvSegments(segments: string[]): GlobeLogicalRoute | null {
 
   if (tail.length % 2 === 1) {
     const layer = tail[tail.length - 1]!;
-    if (!ADMIN_LAYER_KEYS.includes(layer as GlobeLayerKind)) return null;
+    if (!DIVISION_LAYER_KEYS.includes(layer as GlobeLayerKind)) return null;
     const pairs = tail.slice(0, -1);
-    if (pairs.length !== 2 || !isAdminKind(country, pairs[0]!)) return null;
+    if (pairs.length !== 2 || !isDivisionKind(country, pairs[0]!)) return null;
     return {
-      kind: 'admin-layer-catalog',
+      kind: 'division-layer-catalog',
       country,
-      adminKind: pairs[0] as GlobeAdminKind,
-      adminCode: pairs[1]!.toLowerCase(),
+      divisionKind: pairs[0] as GlobeDivisionKind,
+      divisionCode: pairs[1]!.toLowerCase(),
       layer: layer as GlobeLayerKind,
     };
   }
@@ -203,35 +203,35 @@ function parseCountryKvSegments(segments: string[]): GlobeLogicalRoute | null {
     return { kind: 'layer-shape', country, layer: 'zip', id: pairs[0]!.value };
   }
 
-  if (pairs.length === 1 && isAdminKind(country, pairs[0]!.key)) {
+  if (pairs.length === 1 && isDivisionKind(country, pairs[0]!.key)) {
     return {
-      kind: 'admin',
+      kind: 'division',
       country,
-      adminKind: pairs[0]!.key as GlobeAdminKind,
-      adminCode: pairs[0]!.value.toLowerCase(),
+      divisionKind: pairs[0]!.key as GlobeDivisionKind,
+      divisionCode: pairs[0]!.value.toLowerCase(),
     };
   }
 
   if (
     pairs.length === 2 &&
-    isAdminKind(country, pairs[0]!.key) &&
-    ADMIN_LAYER_KEYS.includes(pairs[1]!.key as GlobeLayerKind)
+    isDivisionKind(country, pairs[0]!.key) &&
+    DIVISION_LAYER_KEYS.includes(pairs[1]!.key as GlobeLayerKind)
   ) {
     if (isCatalogIndexValue(pairs[1]!.value)) {
       return {
-        kind: 'admin-layer-catalog',
+        kind: 'division-layer-catalog',
         country,
-        adminKind: pairs[0]!.key as GlobeAdminKind,
-        adminCode: pairs[0]!.value.toLowerCase(),
+        divisionKind: pairs[0]!.key as GlobeDivisionKind,
+        divisionCode: pairs[0]!.value.toLowerCase(),
         layer: pairs[1]!.key as GlobeLayerKind,
       };
     }
     if (pairs[1]!.key === 'city') {
       return {
-        kind: 'admin-layer-shape',
+        kind: 'division-layer-shape',
         country,
-        adminKind: pairs[0]!.key as GlobeAdminKind,
-        adminCode: pairs[0]!.value.toLowerCase(),
+        divisionKind: pairs[0]!.key as GlobeDivisionKind,
+        divisionCode: pairs[0]!.value.toLowerCase(),
         layer: 'city',
         slug: pairs[1]!.value.toLowerCase(),
       };
@@ -259,22 +259,22 @@ export function buildGlobeLogicalBrowsePath(route: GlobeLogicalRoute): string {
       return buildGlobeKvPath('country', route.country);
     case 'layer-catalog':
       return buildGlobeKvPath('country', route.country, 'layer', route.layer);
-    case 'admin':
-      return buildGlobeKvPath('country', route.country, route.adminKind, route.adminCode);
-    case 'admin-layer-catalog':
+    case 'division':
+      return buildGlobeKvPath('country', route.country, route.divisionKind, route.divisionCode);
+    case 'division-layer-catalog':
       return buildGlobeKvPath(
         'country',
         route.country,
-        route.adminKind,
-        route.adminCode,
+        route.divisionKind,
+        route.divisionCode,
         route.layer
       );
-    case 'admin-layer-shape':
+    case 'division-layer-shape':
       return buildGlobeKvPath(
         'country',
         route.country,
-        route.adminKind,
-        route.adminCode,
+        route.divisionKind,
+        route.divisionCode,
         route.layer,
         route.slug
       );
@@ -295,8 +295,8 @@ export function resolveGlobeLogicalCanonicalPath(pathname: string): string | nul
 
 export function resolveGlobeLogicalStoragePath(canonicalPath: string): string | null {
   const route = parseGlobeLogicalRoute(canonicalPath);
-  if (route?.kind !== 'admin-layer-shape' || route.layer !== 'city') return null;
-  return `/${route.country}/place/${route.adminCode}/${route.slug}`;
+  if (route?.kind !== 'division-layer-shape' || route.layer !== 'city') return null;
+  return `/${route.country}/place/${route.divisionCode}/${route.slug}`;
 }
 
 export function resolveGlobeLogicalDistPath(pathname: string): string | null {
@@ -318,13 +318,13 @@ export function resolveGlobeLogicalDistPath(pathname: string): string | null {
       return `/${route.country}/index.json`;
     case 'layer-catalog':
       return `/${route.country}/${route.layer}/index.json`;
-    case 'admin':
-      return `/${route.country}/${route.adminKind}/${route.adminCode}/index.json`;
-    case 'admin-layer-catalog':
-      return `/${route.country}/${route.adminKind}/${route.adminCode}/${route.layer}/index.json`;
-    case 'admin-layer-shape':
+    case 'division':
+      return `/${route.country}/${route.divisionKind}/${route.divisionCode}/index.json`;
+    case 'division-layer-catalog':
+      return `/${route.country}/${route.divisionKind}/${route.divisionCode}/${route.layer}/index.json`;
+    case 'division-layer-shape':
       if (route.layer === 'city') {
-        return `/${route.country}/place/${route.adminCode}/${route.slug}`;
+        return `/${route.country}/place/${route.divisionCode}/${route.slug}`;
       }
       return null;
     case 'layer-shape':
@@ -338,7 +338,7 @@ export function resolveGlobeLogicalDistPath(pathname: string): string | null {
 
 export function isGlobeLogicalCityShapePath(pathname: string): boolean {
   const route = parseGlobeLogicalRoute(pathname);
-  return route?.kind === 'admin-layer-shape' && route.layer === 'city';
+  return route?.kind === 'division-layer-shape' && route.layer === 'city';
 }
 
 /** @deprecated Use isGlobeLogicalCityShapePath */
@@ -346,14 +346,14 @@ export function isGlobeLogicalPlaceShapePath(pathname: string): boolean {
   return isGlobeLogicalCityShapePath(pathname);
 }
 
-export function isGlobeLogicalAdminLayerCatalogPath(pathname: string): boolean {
-  return parseGlobeLogicalRoute(pathname)?.kind === 'admin-layer-catalog';
+export function isGlobeLogicalDivisionLayerCatalogPath(pathname: string): boolean {
+  return parseGlobeLogicalRoute(pathname)?.kind === 'division-layer-catalog';
 }
 
 export function isGlobeLogicalBrowsePath(pathname: string): boolean {
   const route = parseGlobeLogicalRoute(pathname);
   if (!route) return false;
-  if (route.kind === 'admin-layer-shape' || route.kind === 'layer-shape') return false;
+  if (route.kind === 'division-layer-shape' || route.kind === 'layer-shape') return false;
   if (
     route.kind === 'layer-catalog' &&
     route.country === 'ca' &&
@@ -368,17 +368,17 @@ function nationalLayerTrailSegment(country: GlobeCountryCode, layer: GlobeLayerK
   return buildGlobeKvPath('country', country, 'layer', layer);
 }
 
-function adminLayerCatalogTrail(
+function divisionLayerCatalogTrail(
   country: GlobeCountryCode,
-  adminKind: GlobeAdminKind,
-  adminCode: string,
+  divisionKind: GlobeDivisionKind,
+  divisionCode: string,
   layer: GlobeLayerKind
 ): string[] {
   const trail: string[] = ['/', buildGlobeKvPath('country', country)];
   if (layer === 'city' || layer === 'county' || layer === 'zip') {
     trail.push(nationalLayerTrailSegment(country, layer));
   }
-  trail.push(buildGlobeKvPath('country', country, adminKind, adminCode, layer));
+  trail.push(buildGlobeKvPath('country', country, divisionKind, divisionCode, layer));
   return trail;
 }
 
@@ -397,17 +397,17 @@ export function resolveGlobeLogicalBrowseTrail(pathname: string): string[] | nul
         buildGlobeKvPath('country', route.country),
         buildGlobeKvPath('country', route.country, 'layer', route.layer),
       ];
-    case 'admin':
+    case 'division':
       return [
         '/',
         buildGlobeKvPath('country', route.country),
-        buildGlobeKvPath('country', route.country, 'layer', route.adminKind),
+        buildGlobeKvPath('country', route.country, 'layer', route.divisionKind),
         buildGlobeLogicalBrowsePath(route),
       ];
-    case 'admin-layer-catalog':
-      return adminLayerCatalogTrail(route.country, route.adminKind, route.adminCode, route.layer);
-    case 'admin-layer-shape':
-      return adminLayerCatalogTrail(route.country, route.adminKind, route.adminCode, route.layer);
+    case 'division-layer-catalog':
+      return divisionLayerCatalogTrail(route.country, route.divisionKind, route.divisionCode, route.layer);
+    case 'division-layer-shape':
+      return divisionLayerCatalogTrail(route.country, route.divisionKind, route.divisionCode, route.layer);
     case 'layer-shape':
       return [
         '/',
@@ -426,17 +426,17 @@ export function resolveGlobeLogicalParentBrowsePath(pathname: string): string | 
   if (!route) return null;
 
   switch (route.kind) {
-    case 'admin-layer-catalog':
+    case 'division-layer-catalog':
       if (route.layer === 'city') return nationalLayerTrailSegment(route.country, 'city');
       if (route.layer === 'county') return nationalLayerTrailSegment(route.country, 'county');
       if (route.layer === 'zip') return nationalLayerTrailSegment(route.country, 'zip');
       return null;
-    case 'admin-layer-shape':
+    case 'division-layer-shape':
       return buildGlobeKvPath(
         'country',
         route.country,
-        route.adminKind,
-        route.adminCode,
+        route.divisionKind,
+        route.divisionCode,
         route.layer
       );
     default:

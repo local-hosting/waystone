@@ -3,7 +3,7 @@
  */
 
 import type { GlobeCdnCountry as GlobeCountry, GlobeCdnProvider as GlobeProvider } from './types/globe-cdn.js';
-import { canadaAdminDivisionKind } from './client/canada-provinces.js';
+import { canadaDivisionKind } from './client/canada-provinces.js';
 import { compactH3CellId, expandH3CellId } from '@doppler-group/geokit/h3';
 import { buildGlobeKvPath } from './edge/logical-routes.js';
 
@@ -51,13 +51,6 @@ export function globeCountiesBulkUrl(
   return cdnUrl(country, 'indexes', 'counties.json');
 }
 
-/** @deprecated Use globeCountiesBulkUrl */
-export function globeAdminCountiesAllUrl(
-  country: GlobeCountry = GLOBE_DEFAULT_COUNTRY
-): string {
-  return globeCountiesBulkUrl(country);
-}
-
 /** @deprecated County migration heatmap — use platform migration-{region} lockers. */
 
 /** Bulk state FeatureCollection — dissolved from counties at CDN export. */
@@ -67,7 +60,7 @@ export function globeStateCitiesBulkUrl(
   state: string,
   country: GlobeCountry = GLOBE_DEFAULT_COUNTRY
 ): string {
-  if (country === 'ca') return globeCanadaAdminDivisionCitiesBulkUrl(state);
+  if (country === 'ca') return globeCanadaDivisionCitiesBulkUrl(state);
   return cdnUrl(country, 'state', state.toLowerCase(), 'cities');
 }
 
@@ -84,7 +77,7 @@ export function globeStateCityCatalogUrl(
   state: string,
   country: GlobeCountry = GLOBE_DEFAULT_COUNTRY
 ): string {
-  if (country === 'ca') return globeCanadaAdminDivisionCityCatalogUrl(state);
+  if (country === 'ca') return globeCanadaDivisionCityCatalogUrl(state);
   return cdnUrl(country, 'state', state.toLowerCase(), 'city', 'index.json');
 }
 
@@ -134,12 +127,28 @@ export function globeStatesBulkUrl(
   return cdnUrl(country, 'indexes', 'states.json');
 }
 
+/** Bulk ZIP↔H3 r5 index (`/us/indexes/zip-h3-index.json`). */
+export function globeZipH3IndexUrl(
+  country: GlobeCountry = GLOBE_DEFAULT_COUNTRY
+): string {
+  return cdnUrl(country, 'indexes', 'zip-h3-index.json');
+}
+
+/** US geo index crosswalk stem (`/us/indexes/crosswalks/{stem}.json`). */
+export function globeGeorefCrosswalkUrl(
+  stem: string,
+  country: GlobeCountry = GLOBE_DEFAULT_COUNTRY
+): string {
+  const id = stem.trim().replace(/\.json$/i, '');
+  return cdnUrl(country, 'indexes', 'crosswalks', `${id}.json`);
+}
+
 /** Per-state dissolved boundary (`/us/state/{code}.json`). */
 export function globeStateShapeUrl(
   state: string,
   country: GlobeCountry = GLOBE_DEFAULT_COUNTRY
 ): string {
-  if (country === 'ca') return globeCanadaAdminDivisionShapeUrl(state);
+  if (country === 'ca') return globeCanadaDivisionShapeUrl(state);
   return globeCountryUrl(country, 'state', `${state.toLowerCase()}.json`);
 }
 
@@ -196,68 +205,60 @@ export function globeCanadaTerritoryIndexUrl(): string {
   return globeCountryUrl('ca', 'layer', 'territory');
 }
 
-/** Canada admin division browse page (`/ca/province/{code}` or `/ca/territory/{code}`). */
-export function globeCanadaAdminDivisionIndexUrl(code: string): string {
-  const kind = canadaAdminDivisionKind(code);
+/** Canada province or territory browse page (`/ca/province/{code}` or `/ca/territory/{code}`). */
+export function globeCanadaDivisionIndexUrl(code: string): string {
+  const kind = canadaDivisionKind(code);
   return globeCountryUrl('ca', kind, code.toLowerCase());
 }
 
 /** Canada dissolved boundary shard (`/ca/province/{code}.json` or `/ca/territory/{code}.json`). */
-export function globeCanadaAdminDivisionShapeUrl(code: string): string {
-  const kind = canadaAdminDivisionKind(code);
+export function globeCanadaDivisionShapeUrl(code: string): string {
+  const kind = canadaDivisionKind(code);
   return globeCountryUrl('ca', kind, `${code.toLowerCase()}.json`);
 }
 
 /** Canada subdivision browse page under one province or territory. */
-export function globeCanadaAdminDivisionCityBrowseUrl(code: string): string {
-  const kind = canadaAdminDivisionKind(code);
+export function globeCanadaDivisionCityBrowseUrl(code: string): string {
+  const kind = canadaDivisionKind(code);
   return globeCountryUrl('ca', kind, code.toLowerCase(), 'city');
 }
 
 /** Canada subdivision catalog JSON for one province or territory. */
-export function globeCanadaAdminDivisionCityCatalogUrl(code: string): string {
-  const kind = canadaAdminDivisionKind(code);
+export function globeCanadaDivisionCityCatalogUrl(code: string): string {
+  const kind = canadaDivisionKind(code);
   return cdnUrl('ca', kind, code.toLowerCase(), 'city', 'index.json');
 }
 
 /** Bulk subdivision FeatureCollection for one province or territory. */
-export function globeCanadaAdminDivisionCitiesBulkUrl(code: string): string {
-  const kind = canadaAdminDivisionKind(code);
+export function globeCanadaDivisionCitiesBulkUrl(code: string): string {
+  const kind = canadaDivisionKind(code);
   return cdnUrl('ca', kind, code.toLowerCase(), 'cities');
 }
 
-export function globeAdminStatesIndexUrl(
+export function globeStateLayerIndexUrl(
   country: GlobeCountry = GLOBE_DEFAULT_COUNTRY
 ): string {
   return globeCountryUrl(country, 'layer', 'state');
 }
 
-export function globeAdminStateIndexUrl(
+export function globeStateDivisionIndexUrl(
   state: string,
   country: GlobeCountry = GLOBE_DEFAULT_COUNTRY
 ): string {
-  if (country === 'ca') return globeCanadaAdminDivisionIndexUrl(state);
+  if (country === 'ca') return globeCanadaDivisionIndexUrl(state);
   return globeCountryUrl(country, 'state', state.toLowerCase());
 }
 
-export function globeAdminZipIndexUrl(
+export function globeZipLayerIndexUrl(
   country: GlobeCountry = GLOBE_DEFAULT_COUNTRY
 ): string {
   return globeCountryUrl(country, 'layer', 'zip');
 }
 
-export function globeAdminCitiesIndexUrl(
+export function globeCityLayerIndexUrl(
   country: GlobeCountry = GLOBE_DEFAULT_COUNTRY
 ): string {
   return globeCountryUrl(country, 'layer', 'city');
-}
-
-/** @deprecated Use globeStateCitiesCatalogUrl */
-export function globeAdminStateCitiesIndexUrl(
-  state: string,
-  country: GlobeCountry = GLOBE_DEFAULT_COUNTRY
-): string {
-  return globeStateCityBrowseUrl(state, country);
 }
 
 /** Canonical place browse/shape path (`/country/us/state/{st}/city/{slug}`). */
@@ -269,7 +270,7 @@ export function globePlaceShapeUrl(
   const code = state.trim().toLowerCase();
   const slug = placeSlug.trim().toLowerCase();
   if (country === 'ca') {
-    const kind = canadaAdminDivisionKind(code);
+    const kind = canadaDivisionKind(code);
     return globeCountryUrl(country, kind, code, 'city', slug);
   }
   return globeCountryUrl(country, 'state', code, 'city', slug);
@@ -448,14 +449,6 @@ export function globeVenueGeopointsBrandTypeUrl(
     typeSlug,
     'index.json'
   );
-}
-
-export function globeAdminStateCityUrl(
-  state: string,
-  citySlug: string,
-  country: GlobeCountry = GLOBE_DEFAULT_COUNTRY
-): string {
-  return globeCityUrl(state, citySlug, country);
 }
 
 /** Join CDN origin (no trailing slash) with a globe path from cdnUrl helpers. */

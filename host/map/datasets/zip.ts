@@ -1,6 +1,6 @@
 import { datasetFetchBaseUrl } from '../dataset-options.js';
 import { createOutlineOps } from '../outline-ops.js';
-import { fetchZipFeatures, resolveGlobeCdnBaseUrl } from '@doppler-group/globe-static/client';
+import { fetchZipFeatures, resolveGlobeCdnBaseUrl } from '@doppler-group/fieldwise-shapes/client';
 import type { LayerDatasetContext, LayerDatasetHandle } from '@doppler-group/geokit/ui/layer-datasets';
 import { buildOutlineLayerConfig, mountLoadedOutlineDataset } from '@doppler-group/geokit/ui/layer-dataset-shared';
 

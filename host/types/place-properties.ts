@@ -1,4 +1,4 @@
-import { canadaAdminDivisionKind } from '../client/canada-provinces.js';
+import { canadaDivisionKind } from '../client/canada-provinces.js';
 import type { GlobeCountry } from './globe.js';
 
 /** Slim place shard properties on Globe CDN (`/us/place/...`, `/ca/place/...`). */
@@ -18,9 +18,9 @@ export type CdnPlaceProperties = {
   region?: string;
 };
 
-export type CdnPlaceAdminKind = 'state' | 'province' | 'territory';
+export type CdnPlaceDivisionKind = 'state' | 'province' | 'territory';
 
-export function cdnPlaceAdminCode(
+export function cdnPlaceDivisionCode(
   properties: Pick<CdnPlaceProperties, 'state' | 'province' | 'territory'> | null | undefined
 ): string | null {
   if (!properties) return null;
@@ -33,9 +33,9 @@ export function cdnPlaceAdminCode(
   return null;
 }
 
-export function cdnPlaceAdminKind(
+export function cdnPlaceDivisionKind(
   properties: Pick<CdnPlaceProperties, 'state' | 'province' | 'territory'> | null | undefined
-): CdnPlaceAdminKind | null {
+): CdnPlaceDivisionKind | null {
   if (!properties) return null;
   if (properties.state?.trim()) return 'state';
   if (properties.province?.trim()) return 'province';
@@ -43,13 +43,13 @@ export function cdnPlaceAdminKind(
   return null;
 }
 
-export function withCanadaPlaceAdminCode(
-  adminCode: string,
+export function withCanadaPlaceDivisionCode(
+  divisionCode: string,
   base: Pick<CdnPlaceProperties, 'name' | 'geoid' | 'placefp'> &
     Partial<Pick<CdnPlaceProperties, 'slug' | 'lsad'>>
 ): CdnPlaceProperties {
-  const code = adminCode.trim().toLowerCase();
-  if (canadaAdminDivisionKind(code) === 'territory') {
+  const code = divisionCode.trim().toLowerCase();
+  if (canadaDivisionKind(code) === 'territory') {
     return { ...base, territory: code };
   }
   return { ...base, province: code };
@@ -95,7 +95,7 @@ export function normalizeCdnPlaceProperties(
 
   if (state) {
     if (options?.country === 'ca') {
-      return withCanadaPlaceAdminCode(state, base);
+      return withCanadaPlaceDivisionCode(state, base);
     }
     return { ...base, state };
   }

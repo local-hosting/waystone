@@ -3,7 +3,7 @@
  * Middleware imports `./edge/index.js` — keep rules in shape-routes.ts / shape-view.ts.
  */
 
-import { globeCanadaAdminDivisionCityBrowseUrl } from '../paths.js';
+import { globeCanadaDivisionCityBrowseUrl } from '../paths.js';
 import { resolveGlobeLogicalDistPath } from './logical-routes.js';
 
 export type EdgePatternRewrite = {
@@ -121,7 +121,7 @@ export function isGlobeCdnCellTierCatalogPath(pathname: string): boolean {
 export const GLOBE_CDN_STATE_CATALOG_RE = /^\/us\/state\/[a-z]{2}$/;
 
 /** Per-Canada province or territory catalogs. */
-export const GLOBE_CDN_CA_ADMIN_CATALOG_RE = /^\/ca\/(?:province|territory)\/[a-z]{2}$/;
+export const GLOBE_CDN_CA_DIVISION_CATALOG_RE = /^\/ca\/(?:province|territory)\/[a-z]{2}$/;
 
 
 /** Legacy city state list: `/us/city/ca` (national index links to /us/state). */
@@ -138,7 +138,7 @@ export function isGlobeCdnLegacyCaCityProvinceCatalogPath(pathname: string): boo
   return GLOBE_CDN_LEGACY_CA_CITY_PROVINCE_CATALOG_RE.test(pathname);
 }
 
-/** State or Canada admin place catalog. */
+/** State or Canada division place catalog. */
 export const GLOBE_CDN_STATE_CITY_CATALOG_RE =
   /^\/(?:us\/state|ca\/(?:province|territory))\/[a-z]{2}\/city$/;
 
@@ -172,11 +172,11 @@ export function isGlobeCdnStateCitiesCatalogPath(pathname: string): boolean {
 }
 
 export function isGlobeCdnStateCatalogPath(pathname: string): boolean {
-  return GLOBE_CDN_STATE_CATALOG_RE.test(pathname) || GLOBE_CDN_CA_ADMIN_CATALOG_RE.test(pathname);
+  return GLOBE_CDN_STATE_CATALOG_RE.test(pathname) || GLOBE_CDN_CA_DIVISION_CATALOG_RE.test(pathname);
 }
 
-export function isGlobeCdnCaAdminCatalogPath(pathname: string): boolean {
-  return GLOBE_CDN_CA_ADMIN_CATALOG_RE.test(pathname);
+export function isGlobeCdnCaDivisionCatalogPath(pathname: string): boolean {
+  return GLOBE_CDN_CA_DIVISION_CATALOG_RE.test(pathname);
 }
 
 /** Singular catalog `.json` aliases → `index.json`. */
@@ -200,9 +200,9 @@ export const GLOBE_CDN_CATALOG_JSON_ALIASES: Record<string, string> = {
 export function resolveGlobeCdnIndexPath(pathname: string): string | null {
   if (pathname === '/') return '/index.json';
 
-  const adminBoundaryJson =
+  const divisionBoundaryJson =
     /^\/country\/(us|ca)\/(state|province|territory)\/[a-z]{2}\.json$/.test(pathname);
-  if (adminBoundaryJson) {
+  if (divisionBoundaryJson) {
     const boundaryDist = resolveGlobeLogicalDistPath(pathname);
     if (boundaryDist) return boundaryDist;
   }
@@ -245,7 +245,7 @@ export function resolveGlobeCdnIndexPath(pathname: string): string | null {
 
   if (isGlobeCdnLegacyCaCityProvinceCatalogPath(pathname)) {
     const province = pathname.split('/')[3];
-    if (province) return resolveGlobeCdnIndexPath(globeCanadaAdminDivisionCityBrowseUrl(province));
+    if (province) return resolveGlobeCdnIndexPath(globeCanadaDivisionCityBrowseUrl(province));
     return `${pathname}/index.json`;
   }
 

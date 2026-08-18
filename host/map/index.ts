@@ -1,20 +1,20 @@
 import { registerLayerDatasetMount } from '@doppler-group/geokit/geojson-loader';
 import { mountCountyDataset } from './datasets/county.js';
 import { mountDmaDataset } from './datasets/dma.js';
-import { mountPlaceDataset } from './datasets/place.js';
+import { mountCityDataset } from './datasets/city.js';
 import { mountStateDataset } from './datasets/state.js';
 import { mountZipDataset } from './datasets/zip.js';
 
 let registered = false;
 
-/** Register Globe CDN dataset mounts for gk-layer (county, state, dma, place, zip). */
+/** Register geo dataset mounts for gk-layer (county, state, dma, city, zip). */
 export function registerGlobeCdnLayerDatasets(): void {
   if (registered) return;
   registered = true;
 
   registerLayerDatasetMount('county', mountCountyDataset);
   registerLayerDatasetMount('dma', mountDmaDataset);
-  registerLayerDatasetMount('place', mountPlaceDataset);
+  registerLayerDatasetMount('city', mountCityDataset);
   registerLayerDatasetMount('state', mountStateDataset);
   registerLayerDatasetMount('zip', mountZipDataset);
 }
@@ -23,17 +23,17 @@ export {
   configureGlobeCdnMap,
   getGlobeCdnMapPaintConfig,
   resetGlobeCdnMapPaintConfig,
-  type AdminColorMode,
-  type AdminFillPaint,
+  type BoundaryColorMode,
+  type BoundaryFillPaint,
   type DmaColorOptions,
   type DmaMarketColorInput,
   type GlobeCdnMapPaintConfig,
 } from './config.js';
 
-export { mountCountyDataset } from './datasets/county.js';
+export { mountCountyDataset, COUNTY_DATASET_IDS } from './datasets/county.js';
 export { mountDmaDataset } from './datasets/dma.js';
-export { mountPlaceDataset } from './datasets/place.js';
-export { mountStateDataset } from './datasets/state.js';
+export { mountCityDataset, CITY_DATASET_IDS } from './datasets/city.js';
+export { mountStateDataset, STATE_DATASET_IDS } from './datasets/state.js';
 export { mountZipDataset } from './datasets/zip.js';
 
 export { createGlobeCdnCellLayerLoader, type CreateGlobeCdnCellLayerLoaderOptions } from './loaders/cell-layer.js';
@@ -41,25 +41,24 @@ export { createGlobeCdnCellLayerLoader, type CreateGlobeCdnCellLayerLoaderOption
 export {
   addCountyBoundaries,
   addStateBoundaries,
-  addAdminOutlineForPreset,
-  adminOutlinePreset,
-  adminOutlinePresetConfig,
-  applyCountyLinePaint,
-  applyPlaceLinePaint,
+  addBoundaryOutlineForPreset,
+  boundaryOutlinePreset,
+  boundaryOutlinePresetConfig,
+  applyCityLinePaint,
   applyStateLinePaint,
-  ensurePlaceBoundaries,
-  refreshAdminOutlineForPreset,
+  ensureCityBoundaries,
+  refreshBoundaryOutlineForPreset,
+  refreshCityBoundaries,
   refreshCountyBoundaries,
-  refreshPlaceBoundaries,
   refreshStateBoundaries,
+  removeCityBoundaries,
   removeCountyBoundaries,
-  removePlaceBoundaries,
   removeStateBoundaries,
-  setPlaceLineOpacity,
-  type AdminOutlineBoundaryConfig,
-  type AdminOutlineLayerConfig,
-  type AdminOutlinePresetKind,
+  setCityLineOpacity,
+  type BoundaryOutlineBoundaryConfig,
+  type BoundaryOutlineLayerConfig,
+  type BoundaryOutlinePresetKind,
+  type CityBoundaryConfig,
   type CountyBoundaryConfig,
-  type PlaceBoundaryConfig,
   type StateBoundaryConfig,
-} from './admin-outline-preset.js';
+} from './boundary-outline-preset.js';

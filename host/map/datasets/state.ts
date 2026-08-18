@@ -1,11 +1,11 @@
 import { datasetFetchBaseUrl } from '../dataset-options.js';
-import { applyAdminOutlineFill } from '../admin-outline-fill.js';
+import { applyBoundaryOutlineFill } from '../boundary-outline-fill.js';
 import { createOutlineOps } from '../outline-ops.js';
 import {
   fetchStatesBulkGeoJson,
   fetchStateShapeFeature,
   resolveGlobeCdnBaseUrl,
-} from '@doppler-group/globe-static/client';
+} from '@doppler-group/fieldwise-shapes/client';
 import type { LayerDatasetContext, LayerDatasetHandle, LayerDatasetOptions } from '@doppler-group/geokit/ui/layer-datasets';
 import {
   buildOutlineLayerConfig,
@@ -36,8 +36,8 @@ function stateConfig(options: LayerDatasetOptions): OutlineLayerConfig {
 
 export async function mountStateDataset(ctx: LayerDatasetContext): Promise<LayerDatasetHandle | null> {
   let config = stateConfig(ctx.options);
-  config = await applyAdminOutlineFill(
-    config as Parameters<typeof applyAdminOutlineFill>[0],
+  config = await applyBoundaryOutlineFill(
+    config as Parameters<typeof applyBoundaryOutlineFill>[0],
     ctx.options,
     'region',
     ctx
