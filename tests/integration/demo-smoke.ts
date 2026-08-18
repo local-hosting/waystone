@@ -1,5 +1,5 @@
 /**
- * Smoke-test globe-static demo pages (CDN shapes + gk-layer on geokit).
+ * Smoke-test fieldwise-shapes demo pages (CDN shapes + gk-layer on geokit).
  */
 import { spawn, type ChildProcess } from 'node:child_process';
 import path from 'node:path';

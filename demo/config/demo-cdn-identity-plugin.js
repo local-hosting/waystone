@@ -48,7 +48,7 @@ export function demoCdnIdentityPlugin(env = {}) {
   const secret = resolveGlobeCdnJwtSecret(env);
 
   return {
-    name: 'globe-static-demo-cdn-identity',
+    name: 'fieldwise-shapes-demo-cdn-identity',
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
         const url = new URL(req.url || '/', 'http://localhost');

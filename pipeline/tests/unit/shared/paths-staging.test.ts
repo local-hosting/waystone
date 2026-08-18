@@ -16,7 +16,7 @@ describe('adapter path APIs', () => {
     expect(censusAdapterPaths.demographicsBuild).toBe(
       `${censusAdapterPaths.compileBuild}/demographics-conus`
     );
-    expect(censusAdapterPaths.deliverBuild).toMatch(/(\/deliver\/build|globe-static\/dist)$/);
+    expect(censusAdapterPaths.deliverBuild).toMatch(/(\/deliver\/build|fieldwise-shapes\/dist)$/);
   });
 
   it('colocates fcc data and staging under adapters/fcc', () => {

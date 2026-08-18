@@ -15,7 +15,7 @@ export function renderDemoNav(activeId) {
     return `<div class="demo-nav-section"><span class="demo-nav-label">${section.label}</span><div class="demo-nav-links">${links}</div></div>`;
   }).join('');
 
-  return `<div class="demo-nav-brand">globe-static</div>${sections}`;
+  return `<div class="demo-nav-brand">fieldwise-shapes</div>${sections}`;
 }
 
 /**

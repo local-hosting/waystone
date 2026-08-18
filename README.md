@@ -1,4 +1,4 @@
-# globe-static
+# fieldwise-shapes
 
 **Globe CDN host** — GeoJSON shapes, URL paths, edge routing, Vercel deploy.
 

@@ -14,7 +14,7 @@ export function cdnBaseLabel() {
 export function createMap(container) {
   const key = import.meta.env.MAPTILER_KEY;
   if (!key) {
-    console.warn('[globe-static demo] MAPTILER_KEY missing — set services/fieldwise-shapes/.env');
+    console.warn('[fieldwise-shapes demo] MAPTILER_KEY missing — set services/fieldwise-shapes/.env');
   }
   const style = key
     ? `https://api.maptiler.com/maps/basic-v2-light/style.json?key=${key}`

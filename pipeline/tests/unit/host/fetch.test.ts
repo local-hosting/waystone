@@ -4,7 +4,7 @@ import {
   resolveGlobeCdnRequestUrl,
 } from '../../../../host/client/fetch.js';
 
-describe('globe-static client fetch', () => {
+describe('fieldwise-shapes client fetch', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });

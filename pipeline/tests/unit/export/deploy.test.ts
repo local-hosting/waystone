@@ -15,7 +15,7 @@ describe('globe dist deploy', () => {
     expect(spawnSync).toHaveBeenCalledWith(
       'vercel',
       ['--prod', '--archive=tgz'],
-      expect.objectContaining({ cwd: expect.stringMatching(/globe-static$/), stdio: 'inherit' })
+      expect.objectContaining({ cwd: expect.stringMatching(/fieldwise-shapes$/), stdio: 'inherit' })
     );
   });
 

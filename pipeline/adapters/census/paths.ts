@@ -62,8 +62,8 @@ function resolveGlobeCdnAppRoot(): string {
   const env = process.env.GLOBE_CDN_ROOT ?? process.env.DOPPLER_GLOBE_CDN_ROOT;
   if (env) return path.resolve(env);
 
-  const inGlobeStaticHost = path.resolve(GEO_PIPELINE_ROOT, '..');
-  if (fs.existsSync(path.join(inGlobeStaticHost, 'vercel.json'))) return inGlobeStaticHost;
+  const inFieldwiseShapesHost = path.resolve(GEO_PIPELINE_ROOT, '..');
+  if (fs.existsSync(path.join(inFieldwiseShapesHost, 'vercel.json'))) return inFieldwiseShapesHost;
 
   return path.join(root, 'deliver');
 }

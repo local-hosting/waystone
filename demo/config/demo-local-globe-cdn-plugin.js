@@ -67,17 +67,17 @@ export function demoLocalGlobeCdnPlugin(options = {}) {
   const active = hasLocalGlobeCdnMarkets(buildRoot);
 
   return {
-    name: 'globe-static-demo-local-cdn',
+    name: 'fieldwise-shapes-demo-local-cdn',
     configureServer(server) {
       if (!active) {
         console.warn(
-          '[globe-static demo] local Globe CDN inactive — run: cd services/fieldwise-shapes && yarn export:markets'
+          '[fieldwise-shapes demo] local Globe CDN inactive — run: cd services/fieldwise-shapes && yarn export:markets'
         );
-        console.warn(`[globe-static demo] expected ${localDmaIndexPath(buildRoot)}`);
+        console.warn(`[fieldwise-shapes demo] expected ${localDmaIndexPath(buildRoot)}`);
         return;
       }
 
-      console.log(`[globe-static demo] serving local Globe CDN from ${buildRoot}`);
+      console.log(`[fieldwise-shapes demo] serving local Globe CDN from ${buildRoot}`);
 
       server.middlewares.use((req, res, next) => {
         const pathname = new URL(req.url || '/', 'http://localhost').pathname;

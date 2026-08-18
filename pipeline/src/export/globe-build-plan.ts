@@ -189,7 +189,7 @@ export function buildGlobeBuildPlan(input: GlobeBuildPlanInput = {}): GlobeBuild
 
   return {
     mode,
-    destLabel: partialStep ? 'merge into existing build' : 'clean export → globe-static/dist',
+    destLabel: partialStep ? 'merge into existing build' : 'clean export → fieldwise-shapes/dist',
     includeMarkets,
     steps,
     activeStepIds,

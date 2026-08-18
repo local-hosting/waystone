@@ -5,7 +5,7 @@ import {
 } from '@doppler-group/geokit/geojson-loader';
 import { registerGlobeCdnLayerDatasets } from '../../../../host/map/index.js';
 
-describe('globe-static map datasets', () => {
+describe('fieldwise-shapes map datasets', () => {
   beforeEach(() => {
     clearLayerDatasetMounts();
   });

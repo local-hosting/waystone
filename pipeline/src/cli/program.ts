@@ -182,7 +182,7 @@ export function buildProgram(): Command {
 
   const dist = program
     .command('dist')
-    .description('Build globe-static dist/ (GeoJSON shards, indexes, viewer) for Vercel');
+    .description('Build fieldwise-shapes dist/ (GeoJSON shards, indexes, viewer) for Vercel');
 
   dist
     .option('--dry-run', 'validate census + nielsen inputs; write nothing')

@@ -5,7 +5,7 @@ import {
   resolveGlobeCdnUrl,
 } from '../../../../host/paths.js';
 
-describe('globe-static paths', () => {
+describe('fieldwise-shapes paths', () => {
   const base = 'https://mapto.link';
 
   it('builds county and state URLs', () => {

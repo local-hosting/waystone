@@ -1,5 +1,5 @@
 /**
- * globe-static demo pages — CDN shapes + gk-layer mounts on top of geokit.
+ * fieldwise-shapes demo pages — CDN shapes + gk-layer mounts on top of geokit.
  * @typedef {{ id: string, path: string, label: string, description?: string }} DemoPage
  * @typedef {{ id: string, label: string, items: DemoPage[] }} DemoSection
  */
