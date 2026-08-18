@@ -3,7 +3,6 @@
  * Auth (Bearer JWT) is supplied by the host app via getRequestInit — no Trustbase here.
  */
 
-import { latLngToCell } from 'h3-js';
 import type {
   DmaCatalogEntry,
   DmaRegionBbox,
@@ -11,7 +10,7 @@ import type {
   ViewportBounds,
   ViewportRegionResolveOptions,
 } from '../types/dma.js';
-import { compactH3CellId, type CellLayerViewport } from '@doppler-group/geokit/h3';
+import { compactH3CellId, coordinatesToH3, type CellLayerViewport } from '@doppler-group/geokit/h3';
 import { resolveGlobeCdnBaseUrl } from './config';
 import type { GlobeCdnFetchOptions } from './fetch';
 import { fetchDmaMarketShapeFeature } from './dma.js';
@@ -166,7 +165,7 @@ export function resolveRegionIdsForViewport(
     Number.isFinite(options.centerLng)
   ) {
     const centerCell = canonicalCellId(
-      latLngToCell(options.centerLat, options.centerLng, resolution)
+      coordinatesToH3(resolution)([options.centerLat, options.centerLng])
     );
     const region = map[centerCell];
     if (region) return [region.toLowerCase()];

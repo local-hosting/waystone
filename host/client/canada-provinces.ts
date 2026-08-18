@@ -35,9 +35,9 @@ export const CANADA_PROVINCE_CODES = [
   ...CANADA_TERRITORY_CODES,
 ] as const;
 
-export type CanadaAdminDivisionKind = 'province' | 'territory';
+export type CanadaDivisionKind = 'province' | 'territory';
 
-export function canadaAdminDivisionKind(code: string): CanadaAdminDivisionKind {
+export function canadaDivisionKind(code: string): CanadaDivisionKind {
   const normalized = code.trim().toLowerCase();
   if ((CANADA_TERRITORY_CODES as readonly string[]).includes(normalized)) return 'territory';
   return 'province';

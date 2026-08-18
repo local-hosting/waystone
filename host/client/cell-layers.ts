@@ -24,13 +24,14 @@ import {
   prioritizeH3CellsNearCenter,
   type CellLayerViewport,
   type ViewportBounds,
+  h3GetResolution,
+  h3ToBoundary,
 } from '@doppler-group/geokit/h3';
 import {
   h3CellIdsForViewportLoad,
   loadFeatureCollectionShardsForH3Cells,
 } from '@doppler-group/geokit/geojson-loader';
 import { countyH3ResolutionForZoom, COUNTY_H3_MAX_CELLS } from './county-h3-clusters';
-import { cellToBoundary, getResolution } from 'h3-js';
 
 export type { CellLayerBundleV1, CellLayerId };
 
@@ -77,7 +78,7 @@ export type CellLayerLoaderOptions = GlobeCdnFetchOptions & {
   onCellBundleRequest?: CellLayerBundleRequestHook;
 };
 
-/** Platform grid resolution — keep in sync with @doppler-group/globe-shapes-build PLATFORM_H3_RESOLUTION. */
+/** Platform grid resolution — keep in sync with @doppler-group/fieldwise-shapes-build PLATFORM_H3_RESOLUTION. */
 export const DMA_CELL_LAYER_RESOLUTION = 1;
 
 /** DMA always uses {@link DMA_CELL_LAYER_RESOLUTION}; zoom does not step up resolution. */
@@ -137,7 +138,7 @@ function catalogCellLayerResolution(catalog: CellLayerCatalogV1 | null | undefin
   const sample = catalog?.cellIds?.[0];
   if (!sample) return null;
   try {
-    const res = getResolution(expandH3CellId(sample));
+    const res = h3GetResolution(expandH3CellId(sample));
     return res >= 0 ? res : null;
   } catch {
     return null;
@@ -165,7 +166,7 @@ export function catalogResolutionForLayer(
 
 function cellBoundsIntersectViewport(cellId: string, bounds: ViewportBounds): boolean {
   try {
-    const ring = cellToBoundary(expandH3CellId(cellId), true);
+    const ring = h3ToBoundary(expandH3CellId(cellId)).map(([lat, lng]) => [lng, lat] as [number, number]);
     let minLat = 90;
     let maxLat = -90;
     let minLng = 180;
@@ -208,7 +209,7 @@ export function catalogCellIdsForViewport(
 
   let candidates = [...catalogIds].filter((cellId) => {
     try {
-      return getResolution(expandH3CellId(cellId)) === targetRes;
+      return h3GetResolution(expandH3CellId(cellId)) === targetRes;
     } catch {
       return false;
     }

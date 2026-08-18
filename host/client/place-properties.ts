@@ -1,9 +1,9 @@
 export {
-  cdnPlaceAdminCode,
-  cdnPlaceAdminKind,
+  cdnPlaceDivisionCode,
+  cdnPlaceDivisionKind,
   normalizeCdnPlaceProperties,
-  withCanadaPlaceAdminCode,
+  withCanadaPlaceDivisionCode,
   withUsPlaceStateCode,
-  type CdnPlaceAdminKind,
+  type CdnPlaceDivisionKind,
   type CdnPlaceProperties,
 } from '../types/place-properties.js';

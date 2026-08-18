@@ -2,9 +2,14 @@ export type { GlobeCdnClient } from '../paths.js';
 export { createGlobeCdnClient } from '../paths.js';
 export {
   loadGeorefCrosswalkFromCdn,
+  loadDmaRegionMapFromCdn,
+  loadGeorefCrosswalkStemFromCdn,
+  type GlobeCdnClientLog,
+  type LoadGeorefCrosswalkFromCdnOptions,
+} from './georef-crosswalk.js';
+export {
   loadMarketDemographicsFromCdn,
   prefetchCdnDemographicsIndexes,
-  type GlobeCdnClientLog,
   type LoadMarketDemographicsFromCdnOptions,
 } from './demographics.js';
 
@@ -93,12 +98,12 @@ export {
   type StatePlaceCatalogEntry,
 } from './place';
 export {
-  cdnPlaceAdminCode,
-  cdnPlaceAdminKind,
+  cdnPlaceDivisionCode,
+  cdnPlaceDivisionKind,
   normalizeCdnPlaceProperties,
-  withCanadaPlaceAdminCode,
+  withCanadaPlaceDivisionCode,
   withUsPlaceStateCode,
-  type CdnPlaceAdminKind,
+  type CdnPlaceDivisionKind,
   type CdnPlaceProperties,
 } from './place-properties.js';
 export {
@@ -123,7 +128,13 @@ export {
   prefetchCountyBoundaries,
   prefetchStateBoundaries,
 } from './bulk';
-export { canonicalDmaCdnSlug, isLegacyDmaSlug } from './dma-slug';
+export {
+  LEGACY_DMA_SLUG_ALIASES,
+  canonicalDmaCdnSlug,
+  canonicalDmaSlug,
+  isLegacyDmaSlug,
+  slugToDmaDisplayName,
+} from './dma-slug';
 export {
   clearDmaMarketCatalogCache,
   fetchDmaMarketCatalog,
@@ -171,6 +182,8 @@ export {
   globeStateCitiesBulkUrl,
   globeStateCitiesCatalogUrl,
   globeStatesBulkUrl,
+  globeZipH3IndexUrl,
+  globeGeorefCrosswalkUrl,
   globeStateShapeUrl,
   globeDmaMarketShapePath,
   globeDmaMarketIndexPath,

@@ -1,27 +1,22 @@
 /**
  * Legacy Globe CDN demographics loaders (deprecated).
- * Globe CDN is geo-only (county/state/zip/venue shapes). ACS attributes,
- * H3↔ZIP crosswalks, and market cell catalogs are platform-locker only.
+ * Globe CDN is geo-only for ACS attributes. Crosswalk indexes live under
+ * `/us/indexes/` — see `georef-crosswalk.ts`.
  */
 
 import type { GlobeCdnClient } from '../paths.js';
 
-export type GlobeCdnClientLog = (
-  message: string,
-  meta?: Record<string, unknown>
-) => void;
+export type { GlobeCdnClientLog, LoadGeorefCrosswalkFromCdnOptions } from './georef-crosswalk.js';
+export {
+  loadDmaRegionMapFromCdn,
+  loadGeorefCrosswalkFromCdn,
+  loadGeorefCrosswalkStemFromCdn,
+} from './georef-crosswalk.js';
 
 export type LoadMarketDemographicsFromCdnOptions = {
   concurrency?: number;
-  log?: GlobeCdnClientLog;
+  log?: import('./georef-crosswalk.js').GlobeCdnClientLog;
 };
-
-/** @deprecated Globe CDN is geo-only — H3↔ZIP crosswalk lives on platform lockers. */
-export async function loadGeorefCrosswalkFromCdn(
-  _client: GlobeCdnClient
-): Promise<Record<string, string[]> | null> {
-  return null;
-}
 
 /**
  * @deprecated ACS attributes are platform-locker only; Globe CDN ZIP shards are geo-only.
