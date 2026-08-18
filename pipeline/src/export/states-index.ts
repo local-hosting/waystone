@@ -12,7 +12,7 @@ import type {
 } from '../../../host/types/globe.js';
 import { FIPS_TO_STATE } from '../stacks/platform-geo/platform-geo-shard.js';
 import {
-  globeAdminStateIndexUrl,
+  globeStateDivisionIndexUrl,
   globeCountryUrl,
   globeCountyShapeUrl,
   globeStateShapeUrl,
@@ -112,7 +112,7 @@ export function buildStateIndexesFromCounties(
       fips: b.fips,
       name: STATE_NAMES[b.code] ?? b.code.toUpperCase(),
       url: globeCountryUrl(country, 'state', b.code),
-      index: globeAdminStateIndexUrl(b.code, country),
+      index: globeStateDivisionIndexUrl(b.code, country),
       geometry: globeStateShapeUrl(b.code, country),
       countyCount: b.counties.length,
     }))

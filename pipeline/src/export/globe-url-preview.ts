@@ -8,16 +8,16 @@ import {
   type EdgePatternRewrite,
 } from '../../../host/edge/index.js';
 import {
-  globeAdminCitiesIndexUrl,
+  globeCityLayerIndexUrl,
   globeCountiesBulkUrl,
   globeStatesBulkUrl,
   globeStateShapeUrl,
-  globeAdminStateCitiesIndexUrl,
+  globeStateCityBrowseUrl,
   globeStateCitiesBulkUrl,
   globeStateCitiesCatalogUrl,
-  globeAdminStateIndexUrl,
-  globeAdminStatesIndexUrl,
-  globeAdminZipIndexUrl,
+  globeStateDivisionIndexUrl,
+  globeStateLayerIndexUrl,
+  globeZipLayerIndexUrl,
   globeCountiesMigrationUrl,
   globeCountryUrl,
   globeCountyShapeUrl,
@@ -131,13 +131,13 @@ function pushUsUrlPreviewGroups(
     id: 'state-catalog',
     label: 'State catalogs',
     urls: uniqueSorted([
-      globeAdminStatesIndexUrl(),
-      globeAdminStatesIndexUrl(),
-      `${globeAdminStatesIndexUrl()}.json`,
+      globeStateLayerIndexUrl(),
+      globeStateLayerIndexUrl(),
+      `${globeStateLayerIndexUrl()}.json`,
       ...stateCodes.flatMap((code) => [
         globeCountryUrl('us', 'state', code),
-        globeAdminStateIndexUrl(code),
-        `${globeAdminStateIndexUrl(code)}.json`,
+        globeStateDivisionIndexUrl(code),
+        `${globeStateDivisionIndexUrl(code)}.json`,
       ]),
     ]),
   });
@@ -146,9 +146,9 @@ function pushUsUrlPreviewGroups(
     id: 'city-catalog',
     label: 'City catalogs',
     urls: uniqueSorted([
-      globeAdminCitiesIndexUrl(),
-      globeAdminCitiesIndexUrl(),
-      `${globeAdminCitiesIndexUrl()}.json`,
+      globeCityLayerIndexUrl(),
+      globeCityLayerIndexUrl(),
+      `${globeCityLayerIndexUrl()}.json`,
       ...stateCodes.flatMap((code) => [
         globeStateCitiesCatalogUrl(code),
         globeStateCitiesBulkUrl(code),
@@ -161,9 +161,9 @@ function pushUsUrlPreviewGroups(
     id: 'zip-catalog',
     label: 'ZIP catalog',
     urls: uniqueSorted([
-      globeAdminZipIndexUrl(),
-      globeAdminZipIndexUrl(),
-      `${globeAdminZipIndexUrl()}.json`,
+      globeZipLayerIndexUrl(),
+      globeZipLayerIndexUrl(),
+      `${globeZipLayerIndexUrl()}.json`,
     ]),
   });
 
@@ -199,9 +199,9 @@ function pushCanadaUrlPreviewGroups(
     id: 'city-catalog',
     label: 'Cities',
     urls: uniqueSorted([
-      globeAdminCitiesIndexUrl('ca'),
-      `${globeAdminCitiesIndexUrl('ca')}/index.json`,
-      `${globeAdminCitiesIndexUrl('ca')}.json`,
+      globeCityLayerIndexUrl('ca'),
+      `${globeCityLayerIndexUrl('ca')}/index.json`,
+      `${globeCityLayerIndexUrl('ca')}.json`,
       ...canadaProvinceCodes.flatMap((code) => [
         globeStateCitiesCatalogUrl(code, 'ca'),
       ]),

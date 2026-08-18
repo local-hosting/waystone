@@ -1,5 +1,5 @@
 import { setupMapsDemo } from '../shared/bootstrap-maps.js';
-import { validateIdentityJwt } from '@doppler-group/globe-static/client';
+import { validateIdentityJwt } from '@doppler-group/fieldwise-shapes/client';
 import { appendLog } from '../shared/demo-log.js';
 
 const logEl = document.getElementById('log');

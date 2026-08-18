@@ -1,5 +1,5 @@
-import { fetchCountyShapeFeature } from '@doppler-group/globe-static/client';
-import { boundsFromFeature } from '@doppler-group/globe-static/client';
+import { fetchCountyShapeFeature } from '@doppler-group/fieldwise-shapes/client';
+import { boundsFromFeature } from '@doppler-group/fieldwise-shapes/client';
 import { calculateCenterAndZoom } from '@doppler-group/geokit/bounds';
 import {
   appendLog,

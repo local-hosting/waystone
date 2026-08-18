@@ -5,7 +5,7 @@ import {
   shouldIngestRegistryAfterPublish,
 } from '../../../src/publish/registry-packages.js';
 import { buildBulkRegistryIngestBody } from '../../../src/publish/registry-packages.js';
-import { DOPPLER_PLATFORM_REGISTRY_DID } from '@doppler-group/globe-shapes-build/tenant';
+import { PLATFORM_REGISTRY_DID } from '@doppler-group/fieldwise-shapes-build/tenant';
 
 describe('registry-ingest', () => {
   it('censusRegistryPackageId defaults to demographics-acs-2024', () => {
@@ -37,7 +37,7 @@ describe('registry-ingest', () => {
     });
 
     expect(packages.map(pkg => pkg.packageId)).toEqual([
-      'georef-conus',
+      'us-geo-index',
       censusRegistryPackageId(),
       'venues-conus',
     ]);
@@ -54,7 +54,7 @@ describe('registry-ingest', () => {
       lockers: [{ name: 'geo-catalog', did: 'did:key:geo', itemCount: 1 }],
     });
     const body = buildBulkRegistryIngestBody(packages);
-    expect(body.tenantDid).toBe(DOPPLER_PLATFORM_REGISTRY_DID);
+    expect(body.tenantDid).toBe(PLATFORM_REGISTRY_DID);
     expect(body.packages).toEqual(packages);
   });
 });

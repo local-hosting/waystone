@@ -1,5 +1,5 @@
 import maplibregl from 'maplibre-gl';
-import { resolveGlobeCdnBaseUrl } from '@doppler-group/globe-static/client';
+import { resolveGlobeCdnBaseUrl } from '@doppler-group/fieldwise-shapes/client';
 import { BOUNDARY_LINE_GEOJSON_SOURCE_OPTIONS } from '@doppler-group/geokit/ui/geojson-source-options';
 import { bboxToPolygonGeometry } from '@doppler-group/geokit/bounds';
 
@@ -14,7 +14,7 @@ export function cdnBaseLabel() {
 export function createMap(container) {
   const key = import.meta.env.MAPTILER_KEY;
   if (!key) {
-    console.warn('[globe-static demo] MAPTILER_KEY missing — set services/globe-static/.env');
+    console.warn('[globe-static demo] MAPTILER_KEY missing — set services/fieldwise-shapes/.env');
   }
   const style = key
     ? `https://api.maptiler.com/maps/basic-v2-light/style.json?key=${key}`

@@ -118,8 +118,8 @@ export function buildMigrationConus(): void {
     version: 1,
     vintage,
     description:
-      'County migration heatmap (Census B07003 top quintile) by Doppler map region.',
-    dependsOn: ['georef-conus'],
+      'County migration heatmap (Census B07003 top quintile) by map region.',
+    dependsOn: ['us-geo-index'],
     deliveryUnit: 'admin1',
     source: 'census-b07003',
     lockerKeys: {

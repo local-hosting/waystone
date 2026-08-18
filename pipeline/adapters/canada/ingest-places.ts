@@ -27,7 +27,7 @@ import { ensureDir, writeJson } from '../../src/fs/io.js';
 import { printSectionBox, printSuccess } from '../../src/pipeline/section-box.js';
 import { c } from '../../src/pipeline/terminal-color.js';
 import type { CdnPlaceProperties } from '../../../host/types/place-properties.js';
-import { withCanadaPlaceAdminCode } from '../../../host/types/place-properties.js';
+import { withCanadaPlaceDivisionCode } from '../../../host/types/place-properties.js';
 
 const GEO_PRECISION = 5;
 export const CANADA_PLACE_SIMPLIFY_TOLERANCE_M = 75;
@@ -55,7 +55,7 @@ function slimPlaceProperties(
   const digits = geoid.replace(/\D/g, '');
   const placefp = digits.slice(-5).padStart(5, '0');
 
-  return withCanadaPlaceAdminCode(provinceCode, {
+  return withCanadaPlaceDivisionCode(provinceCode, {
     name,
     geoid: digits || geoid,
     placefp,

@@ -89,7 +89,7 @@ export function buildCoverageConus(): void {
     version: 1,
     vintage: process.env.COVERAGE_VINTAGE?.trim() || 'fcc-fixed-2024',
     description: 'FCC fixed broadband metrics by ZCTA, bundled by Nielsen DMA (H3 r5 index).',
-    dependsOn: ['demographics-conus', 'georef-conus'],
+    dependsOn: ['demographics-conus', 'us-geo-index'],
     deliveryUnit: 'dma',
     lockerKeys: {
       catalog: 'coverage.catalog.v1',

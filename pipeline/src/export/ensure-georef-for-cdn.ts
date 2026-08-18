@@ -1,5 +1,5 @@
 /**
- * Ensure georef-conus crosswalk + derive artifacts exist before Globe CDN export.
+ * Ensure us-geo-index crosswalk + derive artifacts exist before Globe CDN export.
  */
 
 import * as fs from 'fs';
@@ -9,7 +9,7 @@ import { resolveCountiesPathForBuild } from '../georef/paths.js';
 import { runCompileStepForStacks } from '../pipeline/run.js';
 import { printSectionBox } from '../pipeline/section-box.js';
 
-const GEOREF_STACK = 'georef-conus';
+const GEOREF_STACK = 'us-geo-index';
 
 const REQUIRED_GEOREF_ARTIFACTS = [
   'crosswalks/meta.json',

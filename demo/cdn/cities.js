@@ -2,8 +2,8 @@ import {
   fetchStateCitiesGeoJson,
   fetchStatePlaceCatalog,
   fetchStatePlaceFeature,
-} from '@doppler-group/globe-static/client';
-import { boundsFromFeature } from '@doppler-group/globe-static/client';
+} from '@doppler-group/fieldwise-shapes/client';
+import { boundsFromFeature } from '@doppler-group/fieldwise-shapes/client';
 import {
   appendLog,
   fitBounds,

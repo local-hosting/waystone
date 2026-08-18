@@ -4,7 +4,7 @@ import {
   isVenueH3AtomPath,
   resolveBrowseJsonPath as resolveGlobeBrowseJsonPath,
 } from './globe-paths.js';
-import { canadaAdminDivisionKind, provinceNameFromCode } from '../../../adapters/canada/provinces.js';
+import { canadaDivisionKind, provinceNameFromCode } from '../../../adapters/canada/provinces.js';
 import { stateAbbrFromCountyFips } from '../../census/county-state.js';
 import { stateAbbrFromZipCode } from '../../census/zip-state-lookup.js';
 import { normalizeShapePath } from './shape-json-panel.js';
@@ -391,11 +391,11 @@ function adminStateBrowseHref(row: Record<string, unknown>): string {
   return rowBrowseHref(row);
 }
 
-function canadaAdminLayerBrowseHref(row: Record<string, unknown>, catalogPath: string): string | null {
+function canadaDivisionLayerBrowseHref(row: Record<string, unknown>, catalogPath: string): string | null {
   const code = String(row.code ?? '').toLowerCase();
   if (!code) return null;
   if (normalizeShapePath(catalogPath) !== '/country/ca/layer/city') return null;
-  const kind = canadaAdminDivisionKind(code);
+  const kind = canadaDivisionKind(code);
   return `/country/ca/${kind}/${code}/city`;
 }
 
@@ -404,7 +404,7 @@ function stateLayerBrowseHref(row: Record<string, unknown>, catalogPath: string)
   const code = String(row.code ?? '').toLowerCase();
   if (!code) return null;
   const normalizedCatalog = normalizeShapePath(catalogPath);
-  const canadaCity = canadaAdminLayerBrowseHref(row, catalogPath);
+  const canadaCity = canadaDivisionLayerBrowseHref(row, catalogPath);
   if (canadaCity) return canadaCity;
   const kvMatch = /^\/country\/(us|ca)\/layer\/(county|city|zip)$/.exec(normalizedCatalog);
   if (kvMatch) {

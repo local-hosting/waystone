@@ -1,4 +1,4 @@
-import { fetchGlobeCdn, fetchGlobeCdnJson } from '@doppler-group/globe-static/client';
+import { fetchGlobeCdn, fetchGlobeCdnJson } from '@doppler-group/fieldwise-shapes/client';
 import { mountDemoNavFromDocument } from '../shared/nav.js';
 import { appendLog, cdnBaseLabel, getCdnOptions } from './shared.js';
 

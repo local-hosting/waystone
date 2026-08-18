@@ -4,7 +4,7 @@ import {
   prefetchDmaRegionsForViewportBounds,
   resolveGlobeCdnBaseUrl,
   validateIdentityJwt,
-} from '@doppler-group/globe-static/client';
+} from '@doppler-group/fieldwise-shapes/client';
 import { approximateViewportBoundsFromCenterZoom } from '@doppler-group/geokit/h3';
 import { appendLog } from '../shared/demo-log.js';
 

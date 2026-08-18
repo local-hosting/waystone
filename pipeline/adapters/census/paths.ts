@@ -41,7 +41,7 @@ function resolveZipH3Index(): string {
 }
 
 function georefCountiesMarker(compileRoot: string): string {
-  return path.join(compileRoot, 'georef-conus/shapes/counties/all.json');
+  return path.join(compileRoot, 'us-geo-index/shapes/counties/all.json');
 }
 
 function resolveCompileBuildDir(): string {
@@ -94,7 +94,7 @@ export const censusAdapterPaths: AdapterDeliverWorkspace &
   data,
   staging: path.join(root, 'staging'),
   compileBuild,
-  georefBuild: path.join(compileBuild, 'georef-conus'),
+  georefBuild: path.join(compileBuild, 'us-geo-index'),
   demographicsBuild: path.join(compileBuild, 'demographics-conus'),
   deliver,
   deliverBuild: path.join(deliver, 'dist'),

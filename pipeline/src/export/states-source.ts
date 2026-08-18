@@ -9,7 +9,7 @@ import { censusAdapterPaths } from '../../adapters/census/paths.js';
 import { GEO_PIPELINE_ROOT, GEOREF_BUILD } from '../repo-paths.js';
 import { relFromRoot } from '../adapters/root.js';
 
-const LEGACY_GEOREF_BUILD = path.join(GEO_PIPELINE_ROOT, 'build/georef-conus');
+const LEGACY_GEOREF_BUILD = path.join(GEO_PIPELINE_ROOT, 'build/us-geo-index');
 
 export function resolveGlobeCdnStatesSrc(georefBuild = GEOREF_BUILD): string {
   const candidates = [

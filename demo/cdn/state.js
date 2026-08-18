@@ -1,13 +1,13 @@
 import {
   fetchStatesBulkGeoJson,
   prefetchStateBoundaries,
-} from '@doppler-group/globe-static/client';
-import { boundsFromFeatures } from '@doppler-group/globe-static/client';
+} from '@doppler-group/fieldwise-shapes/client';
+import { boundsFromFeatures } from '@doppler-group/fieldwise-shapes/client';
 import {
   addStateBoundaries,
   applyStateLinePaint,
   refreshStateBoundaries,
-} from '../../host/map/admin-outline-preset.js';
+} from '../../host/map/boundary-outline-preset.js';
 import {
   appendLog,
   fitBounds,

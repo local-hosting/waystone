@@ -19,7 +19,7 @@ export {
   CDN_NAMESPACE,
   GLOBE_CDN_NAMESPACE,
   NIELSEN_DMA_PROVIDER,
-  globeAdminCountiesAllUrl,
+  globeCountiesBulkUrl,
   globeMarketUrl,
 } from './globe-manifest.js';
 export {

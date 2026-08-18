@@ -71,7 +71,7 @@ export function demoLocalGlobeCdnPlugin(options = {}) {
     configureServer(server) {
       if (!active) {
         console.warn(
-          '[globe-static demo] local Globe CDN inactive — run: cd services/globe-static && yarn export:markets'
+          '[globe-static demo] local Globe CDN inactive — run: cd services/fieldwise-shapes && yarn export:markets'
         );
         console.warn(`[globe-static demo] expected ${localDmaIndexPath(buildRoot)}`);
         return;

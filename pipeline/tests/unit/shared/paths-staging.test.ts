@@ -12,7 +12,7 @@ describe('adapter path APIs', () => {
     expect(censusAdapterPaths.staging).toBe(`${censusAdapterPaths.root}/staging`);
     expect(censusAdapterPaths.tiger).toBe(`${censusAdapterPaths.staging}/tiger`);
     expect(censusAdapterPaths.compileBuild).toBe(`${censusAdapterPaths.root}/build`);
-    expect(censusAdapterPaths.georefBuild).toBe(`${censusAdapterPaths.compileBuild}/georef-conus`);
+    expect(censusAdapterPaths.georefBuild).toBe(`${censusAdapterPaths.compileBuild}/us-geo-index`);
     expect(censusAdapterPaths.demographicsBuild).toBe(
       `${censusAdapterPaths.compileBuild}/demographics-conus`
     );

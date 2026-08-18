@@ -936,7 +936,7 @@ export function resolveMaptilerKey(): string {
   const candidates = [
     path.join(GEO_PIPELINE_ROOT, 'secrets.env'),
     path.join(GEO_PIPELINE_ROOT, '../../../packages/geokit/.env'),
-    path.join(GEO_PIPELINE_ROOT, '../../../apps/fieldwise/.env'),
+    path.join(GEO_PIPELINE_ROOT, '../../../apps/fieldwise-app/.env'),
   ];
 
   for (const filePath of candidates) {

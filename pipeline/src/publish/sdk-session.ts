@@ -6,10 +6,10 @@ import type { SecureUserIdentity } from '@trustbase/core';
 import { TrustbaseSDK, type TrustbaseSDKConfig, resolveActiveUser, resolveUserFromEnv } from '@trustbase/sdk';
 import { readActiveUserAlias, readActiveUserDid } from '@trustbase/core/storage';
 import {
-  buildCorioTrustbaseManagers,
-  resolveDopplerTrustbaseNamespace,
-  resolveDopplerTrustbaseSdkEnvironment,
-} from '@doppler-group/globe-shapes-build/tenant';
+  buildPlatformTrustbaseManagers,
+  resolveTrustbaseNamespace,
+  resolveTrustbaseSdkEnvironment,
+} from '@doppler-group/fieldwise-shapes-build/tenant';
 import { ensureTrustbaseDataHome } from './data-home.js';
 import { publishVerbose } from './publish-progress.js';
 
@@ -42,10 +42,10 @@ export function resolvePublishSdkConfig(): Partial<TrustbaseSDKConfig> {
   const keychainStorageType = seedScope ? ('memory' as const) : ('os-keychain' as const);
 
   return {
-    namespace: resolveDopplerTrustbaseNamespace(),
-    environment: resolveDopplerTrustbaseSdkEnvironment(),
+    namespace: resolveTrustbaseNamespace(),
+    environment: resolveTrustbaseSdkEnvironment(),
     storage,
-    managers: buildCorioTrustbaseManagers(root, alias, { keychainStorageType }),
+    managers: buildPlatformTrustbaseManagers(root, alias, { keychainStorageType }),
     remote: process.env.TR_HOST_URL?.trim()
       ? { defaultUrl: process.env.TR_HOST_URL.trim() }
       : undefined,

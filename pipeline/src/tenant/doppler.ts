@@ -12,25 +12,25 @@ import {
   type TrustbaseSdkEnvironment,
 } from '@trustbase/core';
 
-export const DOPPLER_TRUSTBASE_NAMESPACE = 'doppler';
+export const DEFAULT_TRUSTBASE_NAMESPACE = 'doppler';
 
 /** IndexedDB database name (`idb://trustbase/{env}.{namespace}`). Not the namespace segment. */
-export const DOPPLER_TRUSTBASE_IDB_ROOT = DEFAULT_KV_STORAGE_ROOT;
+export const TRUSTBASE_IDB_ROOT = DEFAULT_KV_STORAGE_ROOT;
 
 export const DOPPLER_TEST_TENANT_SLUG = 'test-tenant';
 
 /** Trustbase user alias for platform locker publish + registry namespace. */
-export const DOPPLER_PLATFORM_TRUSTBASE_ALIAS = 'upbeat-leather-sealion';
+export const PLATFORM_TRUSTBASE_ALIAS = 'upbeat-leather-sealion';
 
 /** Stable platform publisher DID (`~/.trustbase/config.yml` → users.upbeat-leather-sealion). */
-export const DOPPLER_PLATFORM_REGISTRY_DID =
+export const PLATFORM_REGISTRY_DID =
   'did:user:z7r8oqbLWmrMJJmTJagWKU8KcGAhkTdZtkt8ik9b3Zp7hon7qeMTGdJvzmwB7FpMmFvfsNmgJar7nE3mqPT5fsc9BgZEA';
 
 function readEnv(...keys: string[]): string | undefined {
   const legacy: Record<string, string> = {
-    DOPPLER_TRUSTBASE_NAMESPACE: 'DOPPLER_TRUSTBASE_NAMESPACE',
+    DEFAULT_TRUSTBASE_NAMESPACE: 'DEFAULT_TRUSTBASE_NAMESPACE',
     DOPPLER_TRUSTBASE_ENV: 'DOPPLER_TRUSTBASE_ENV',
-    DOPPLER_PLATFORM_REGISTRY_DID: 'DOPPLER_PLATFORM_REGISTRY_DID',
+    PLATFORM_REGISTRY_DID: 'PLATFORM_REGISTRY_DID',
     DOPPLER_REGISTRY_TENANT_DID: 'DOPPLER_REGISTRY_TENANT_DID',
     DOPPLER_PACKAGE_CENSUS_VINTAGE: 'DOPPLER_PACKAGE_CENSUS_VINTAGE',
   };
@@ -47,21 +47,21 @@ function readEnv(...keys: string[]): string | undefined {
 }
 
 /** SDK / CLI namespace segment (default `doppler`). */
-export function resolveDopplerTrustbaseNamespace(): string {
+export function resolveTrustbaseNamespace(): string {
   return (
     readEnv(
-      'DOPPLER_TRUSTBASE_NAMESPACE',
+      'DEFAULT_TRUSTBASE_NAMESPACE',
       'TR_NAMESPACE',
       'BILLING_TRUSTBASE_NAMESPACE',
       'PLATFORM_TRUSTBASE_NAMESPACE',
       'FW_TRUSTBASE_NAMESPACE',
       'PLACES_TRUSTBASE_NAMESPACE',
-    ) ?? DOPPLER_TRUSTBASE_NAMESPACE
+    ) ?? DEFAULT_TRUSTBASE_NAMESPACE
   );
 }
 
 /** Storage env slug: dev | stage | prod | test. */
-export function resolveDopplerTrustbaseEnvSlug(): string {
+export function resolveTrustbaseEnvSlug(): string {
   return normalizeTrustbaseEnvSlug(
     readEnv('DOPPLER_TRUSTBASE_ENV', 'BILLING_TRUSTBASE_ENV', 'PLATFORM_TRUSTBASE_ENV', 'TR_ENV'),
     process.env.NODE_ENV ?? 'development',
@@ -69,7 +69,7 @@ export function resolveDopplerTrustbaseEnvSlug(): string {
 }
 
 /** SDK `environment` field (development | production | test). */
-export function resolveDopplerTrustbaseSdkEnvironment(): TrustbaseSdkEnvironment {
+export function resolveTrustbaseSdkEnvironment(): TrustbaseSdkEnvironment {
   return resolveTrustbaseSdkEnvironment(
     readEnv('DOPPLER_TRUSTBASE_ENV', 'BILLING_TRUSTBASE_ENV', 'PLATFORM_TRUSTBASE_ENV', 'TR_ENV'),
     process.env.NODE_ENV,
@@ -77,59 +77,59 @@ export function resolveDopplerTrustbaseSdkEnvironment(): TrustbaseSdkEnvironment
 }
 
 /** Node / pipeline — env override then canonical platform DID. */
-export function resolveDopplerPlatformRegistryDid(): string {
+export function resolvePlatformRegistryDid(): string {
   return (
-    process.env.DOPPLER_PLATFORM_REGISTRY_DID?.trim() ||
+    process.env.PLATFORM_REGISTRY_DID?.trim() ||
     process.env.DOPPLER_REGISTRY_TENANT_DID?.trim() ||
-    DOPPLER_PLATFORM_REGISTRY_DID
+    PLATFORM_REGISTRY_DID
   );
 }
 
 /** Default Doppler env for workers, pipeline CLI, and locker scripts. */
-export function applyDopplerTrustbaseEnvDefaults(): void {
-  if (!readEnv('DOPPLER_TRUSTBASE_NAMESPACE', 'BILLING_TRUSTBASE_NAMESPACE', 'PLATFORM_TRUSTBASE_NAMESPACE')) {
-    process.env.DOPPLER_TRUSTBASE_NAMESPACE = DOPPLER_TRUSTBASE_NAMESPACE;
+export function applyTrustbaseEnvDefaults(): void {
+  if (!readEnv('DEFAULT_TRUSTBASE_NAMESPACE', 'BILLING_TRUSTBASE_NAMESPACE', 'PLATFORM_TRUSTBASE_NAMESPACE')) {
+    process.env.DEFAULT_TRUSTBASE_NAMESPACE = DEFAULT_TRUSTBASE_NAMESPACE;
   }
   if (!readEnv('TR_NAMESPACE', 'TR_DEFAULT_NAMESPACE')) {
-    process.env.TR_NAMESPACE = resolveDopplerTrustbaseNamespace();
+    process.env.TR_NAMESPACE = resolveTrustbaseNamespace();
   }
 }
 
 /** Fail fast when Doppler would hit the default trustbase namespace or an empty slice. */
-export function requireDopplerTrustbaseNamespace(): string {
+export function requireTrustbaseNamespace(): string {
   const explicitTr = readEnv('TR_NAMESPACE', 'TR_DEFAULT_NAMESPACE');
   if (explicitTr === 'trustbase') {
     throw new Error(
       'Doppler forbids TR_NAMESPACE=trustbase. Export TR_NAMESPACE=doppler or run via yarn trustbase / .envrc.',
     );
   }
-  applyDopplerTrustbaseEnvDefaults();
-  const namespace = resolveDopplerTrustbaseNamespace().trim();
+  applyTrustbaseEnvDefaults();
+  const namespace = resolveTrustbaseNamespace().trim();
   if (!namespace) {
     throw new Error(
       'Doppler requires TR_NAMESPACE (app storage namespace). Set TR_NAMESPACE=doppler or use yarn trustbase / .envrc.',
     );
   }
-  if (namespace !== DOPPLER_TRUSTBASE_NAMESPACE) {
+  if (namespace !== DEFAULT_TRUSTBASE_NAMESPACE) {
     throw new Error(
-      `Doppler requires namespace ${DOPPLER_TRUSTBASE_NAMESPACE}; resolved ${JSON.stringify(namespace)}. Check TR_NAMESPACE / DOPPLER_TRUSTBASE_NAMESPACE.`,
+      `Doppler requires namespace ${DEFAULT_TRUSTBASE_NAMESPACE}; resolved ${JSON.stringify(namespace)}. Check TR_NAMESPACE / DEFAULT_TRUSTBASE_NAMESPACE.`,
     );
   }
   return namespace;
 }
 
 /** On-disk / keychain segment, e.g. `test.corio`. */
-export function resolveDopplerTrustbaseStorageSegment(): string {
-  return `${resolveDopplerTrustbaseEnvSlug()}.${resolveDopplerTrustbaseNamespace()}`;
+export function resolveTrustbaseStorageSegment(): string {
+  return `${resolveTrustbaseEnvSlug()}.${resolveTrustbaseNamespace()}`;
 }
 
 /** Pin smoke / integration locker I/O to `test.corio`. */
-export function applyDopplerSmokeTrustbaseEnv(): void {
+export function applySmokeTrustbaseEnv(): void {
   process.env.TR_ENV = readEnv('TR_ENV') ?? 'test';
   process.env.DOPPLER_TRUSTBASE_ENV = readEnv('DOPPLER_TRUSTBASE_ENV') ?? 'test';
-  process.env.DOPPLER_TRUSTBASE_NAMESPACE =
-    readEnv('DOPPLER_TRUSTBASE_NAMESPACE') ?? DOPPLER_TRUSTBASE_NAMESPACE;
-  process.env.TR_NAMESPACE = resolveDopplerTrustbaseNamespace();
+  process.env.DEFAULT_TRUSTBASE_NAMESPACE =
+    readEnv('DEFAULT_TRUSTBASE_NAMESPACE') ?? DEFAULT_TRUSTBASE_NAMESPACE;
+  process.env.TR_NAMESPACE = resolveTrustbaseNamespace();
 
   const keepTenant =
     process.env.BILLING_SMOKE_KEEP_TENANT === '1' ||
@@ -177,13 +177,13 @@ export type CorioTrustbaseManagers = {
   };
 };
 
-export function buildCorioTrustbaseManagers(
+export function buildPlatformTrustbaseManagers(
   root: string,
   userScope: string,
   opts?: { keychainStorageType?: 'os-keychain' | 'memory'; userDid?: string },
 ): CorioTrustbaseManagers {
-  const namespace = resolveDopplerTrustbaseNamespace();
-  const env = resolveDopplerTrustbaseEnvSlug();
+  const namespace = resolveTrustbaseNamespace();
+  const env = resolveTrustbaseEnvSlug();
   const keychainStorageType = opts?.keychainStorageType ?? 'os-keychain';
   const scope = userScope.trim();
   const identityKeychain: CorioKeychainConfig = {

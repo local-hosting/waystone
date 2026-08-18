@@ -33,8 +33,8 @@ export {
   GLOBE_CDN_ROOT,
   GLOBE_DEFAULT_COUNTRY,
   NIELSEN_DMA_PROVIDER,
-  globeAdminCountiesAllUrl,
-  globeAdminStatesIndexUrl,
+  globeCountiesBulkUrl,
+  globeStateLayerIndexUrl,
   globeCountryUrl,
   globeMarketUrl,
 } from '../../../host/paths-node.js';

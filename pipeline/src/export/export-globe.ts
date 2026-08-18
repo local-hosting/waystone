@@ -11,7 +11,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { exportCensusCounties, exportCensusPlaces, exportCensusZips } from '../../adapters/census/export.js';
 import { canadaAdapterPaths } from '../../adapters/canada/paths.js';
-import { canadaAdminDivisionKind } from '../../adapters/canada/provinces.js';
+import { canadaDivisionKind } from '../../adapters/canada/provinces.js';
 import { censusAdapterPaths } from '../../adapters/census/paths.js';
 import { formatBytes, printSuccess, shortPath } from '../pipeline/log.js';
 import {
@@ -54,6 +54,7 @@ import {
   resolvePlacesDataVenuesDir,
 } from './export-venue-geopoints.js';
 import { exportH3Crosswalk } from './export-h3-crosswalk.js';
+import { copyUsGeoIndexToDist } from './copy-us-geo-index-to-dist.js';
 import { writeGlobeCdnViewAssets, resolveMaptilerKey } from './write-view-assets.js';
 import { verifyMaptilerAllowlist } from './verify-maptiler-key.js';
 import {
@@ -326,6 +327,14 @@ export async function exportGlobeCdn(
     const h3Export = includeUs
       ? exportH3Crosswalk({ destRoot, georefBuild })
       : { skipped: true as const };
+    const geoIndexExport = includeUs
+      ? copyUsGeoIndexToDist({ destRoot, georefBuild })
+      : null;
+    if (geoIndexExport?.skipped.length) {
+      console.log(
+        `  ${c.dim('indexes')}  skipped crosswalk copies: ${geoIndexExport.skipped.join(', ')}`
+      );
+    }
 
     if (includeUs && countiesSrc) {
         const countiesDir = path.join(destRoot, globeCountryRelPath('us', 'county'));
@@ -479,7 +488,7 @@ export async function exportGlobeCdn(
         });
         for (const shardUrl of canadaStateExport.shardUrls) {
           const code = shardUrl.split('/').pop()?.replace('.json', '') ?? '';
-          const kind = canadaAdminDivisionKind(code);
+          const kind = canadaDivisionKind(code);
           const shardPath = path.join(
             destRoot,
             globeCountryRelPath('ca', kind, `${code}.json`)

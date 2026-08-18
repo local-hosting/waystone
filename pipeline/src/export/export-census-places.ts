@@ -13,7 +13,7 @@ import {
   globePlaceShapeUrl,
   globeStateCityCatalogUrl,
 } from '../../../host/paths-node.js';
-import { canadaAdminDivisionKind } from '../../adapters/canada/provinces.js';
+import { canadaDivisionKind } from '../../adapters/canada/provinces.js';
 import { censusAdapterPaths } from '../../adapters/census/paths.js';
 import { assignPlaceSlugs } from './place-slug.js';
 import { ensureDir, isDestOlderThan, writeJson, writeJsonIfStale } from '../fs/io.js';
@@ -149,7 +149,7 @@ export function exportCensusPlaces(options: {
     if (!dryRun) {
       const adminRelSegments =
         country === 'ca'
-          ? [canadaAdminDivisionKind(stateCode), stateCode]
+          ? [canadaDivisionKind(stateCode), stateCode]
           : ['state', stateCode];
       const adminDir = path.join(destRoot, globeCountryRelPath(country, ...adminRelSegments));
       const placeShardDir = path.join(destRoot, globeCountryRelPath(country, 'place', stateCode));

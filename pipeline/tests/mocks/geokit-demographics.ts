@@ -1,9 +1,9 @@
-/** Seed geokit demographics + H3 zip index for provider unit tests. */
+/** Seed platform demographics + H3 zip index for provider unit tests. */
 
 import {
   loadDemographicsData,
   loadH3ZipIndex,
-} from '@doppler-group/geokit/demographics';
+} from '../../src/lib/demographics/index.js';
 
 export function seedPlatformDemographicsFixtures(): void {
   loadDemographicsData({

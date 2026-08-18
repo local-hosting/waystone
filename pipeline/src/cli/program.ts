@@ -41,7 +41,7 @@ function parseMaxStep(step: string | undefined, to: number | undefined): number 
 
 async function runPipelineCommand(
   step: string | undefined,
-  options: DeliverCliOptions & {
+  options: {
     to?: number;
     fetch?: boolean;
     download?: boolean;
@@ -52,7 +52,6 @@ async function runPipelineCommand(
 ): Promise<void> {
   const maxStep = parseMaxStep(step, options.to);
   const passthrough = passthroughArgs();
-  const publish = deliverContextFromOptions(options);
 
   const { runPipelineToStep } = await import('../pipeline/run-to-step.js');
   const result = await runPipelineToStep({
@@ -61,7 +60,6 @@ async function runPipelineCommand(
     ingestSource: options.ingest,
     ingestPassthrough: passthrough.length ? passthrough : undefined,
     stacks: options.stack ? [options.stack] : undefined,
-    publish,
   });
 
   if (options.json) {
@@ -110,19 +108,18 @@ export function buildProgram(): Command {
       console.log(formatStepsList());
     });
 
-  addDeliverOptions(
-    pipeline
-      .command('run [step]')
-      .description('Run steps 1 through N')
-      .option('-t, --to <number>', 'max step number', (value) => Number(value))
-      .option('--fetch', 'download / regenerate ingest sources')
-      .option('--download', 'alias for --fetch')
-      .option('--ingest <source>', 'ingest source alias (census, fcc, all, …)')
-      .option('--stack <name>', 'compile stack alias (georef, demographics, …)')
-      .option('--json', 'machine-readable result')
-  ).action(async (step: string | undefined, options) => {
-    await runPipelineCommand(step, options);
-  });
+  pipeline
+    .command('run [step]')
+    .description('Run steps 1 through N (compile only — lockers: pipelines/fieldwise-feeds)')
+    .option('-t, --to <number>', 'max step number', (value) => Number(value))
+    .option('--fetch', 'download / regenerate ingest sources')
+    .option('--download', 'alias for --fetch')
+    .option('--ingest <source>', 'ingest source alias (census, nielsen, all, …)')
+    .option('--stack <name>', 'compile stack alias (georef, …)')
+    .option('--json', 'machine-readable result')
+    .action(async (step: string | undefined, options) => {
+      await runPipelineCommand(step, options);
+    });
 
   program
     .command('ingest [source]')
@@ -156,7 +153,7 @@ export function buildProgram(): Command {
   program
     .command('compile [stack]')
     .alias('build')
-    .description('Compile georef/demographics stacks into adapters/*/build')
+    .description('Compile georef stacks into adapters/*/build (GeoJSON for CDN)')
     .option('--json', 'JSON output')
     .action(async (stack: string | undefined, options: JsonCapable) => {
       if (stack === 'globe') {
@@ -583,36 +580,6 @@ export function buildProgram(): Command {
       printSuccess('canada-pr sync done', `${count.toLocaleString()} provinces ingested`);
     });
 
-  addDeliverOptions(
-    program
-      .command('run [step]')
-      .description('Alias for pipeline run')
-      .option('-t, --to <number>', 'max step number', (value) => Number(value))
-      .option('--fetch', 'download / regenerate ingest sources')
-      .option('--download', 'alias for --fetch')
-      .option('--ingest <source>', 'ingest source alias')
-      .option('--stack <name>', 'compile stack alias')
-      .option('--json', 'machine-readable result')
-  ).action(async (step: string | undefined, options) => {
-    await runPipelineCommand(step, options);
-  });
-
-  addDeliverOptions(
-    program
-      .command('release')
-      .description('Run full pipeline through pack with push')
-      .option('--fetch', 'download / regenerate ingest sources')
-      .option('--download', 'alias for --fetch')
-      .option('--json', 'JSON output')
-  ).action(async (options: DeliverCliOptions & JsonCapable & { fetch?: boolean; download?: boolean }) => {
-    const { runPipelineToStep } = await import('../pipeline/run-to-step.js');
-    const result = await runPipelineToStep({
-      maxStep: PIPELINE_MAX_STEP,
-      ingestFetch: options.fetch || options.download,
-      publish: { ...deliverContextFromOptions(options), push: true },
-    });
-    printJson(result as unknown as Record<string, unknown>, options.json);
-  });
 
   return program;
 }

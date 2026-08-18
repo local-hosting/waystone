@@ -8,7 +8,7 @@ describe('buildPlatformManifestV1FromSources admin1', () => {
         packageId: 'demographics-conus',
         version: 1,
         description: 'test',
-        dependsOn: ['georef-conus'],
+        dependsOn: ['us-geo-index'],
         geokit: 'demographics',
         deliveryUnit: 'admin1',
         lockerKeys: {

@@ -13,7 +13,7 @@ import {
 import { buildPlatformManifestV1 } from './build-platform-manifest.js';
 import type { PublishLockerSummary } from './publish-platform-lockers.js';
 import type { RegistryIngestBody, RegistryPackageV1 } from './registry-types.js';
-import { resolveDopplerPlatformRegistryDid } from '@doppler-group/globe-shapes-build/tenant';
+import { resolvePlatformRegistryDid } from '@doppler-group/fieldwise-shapes-build/tenant';
 
 export type RegistryPackageBuildInput = {
   lockers: PublishLockerSummary[];
@@ -88,7 +88,7 @@ export function buildRegistryPackagesFromPublish(
   if (geoCatalog?.did) {
     packages.push(
       catalogPackage({
-        packageId: 'georef-conus',
+        packageId: 'us-geo-index',
         summary: geoCatalog,
         lockerAlias: PLATFORM_GEOREF_CATALOG_NAME,
         description: 'Georef catalog and H3 region index',
@@ -194,6 +194,6 @@ export function buildBulkRegistryIngestBody(
 ): RegistryIngestBody {
   return {
     packages,
-    tenantDid: resolveDopplerPlatformRegistryDid(),
+    tenantDid: resolvePlatformRegistryDid(),
   };
 }

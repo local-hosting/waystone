@@ -160,7 +160,7 @@ function isRenderableShapePath(src: string): boolean {
   return isSingleShapePath(path) || isVenueH3AtomPath(path);
 }
 
-type AdminBoundaryRef = {
+type DivisionBoundaryRef = {
   country: 'us' | 'ca';
   code: string;
   kind?: 'province' | 'territory';
@@ -179,7 +179,7 @@ function isAdminCitiesCatalogPath(src: string): boolean {
   );
 }
 
-function resolveAdminBoundaryFromBrowsePath(src: string): AdminBoundaryRef | null {
+function resolveDivisionBoundaryFromBrowsePath(src: string): DivisionBoundaryRef | null {
   const path = normalizeShapePath(src);
   const us = /^\/(?:country\/us\/state|us\/state)\/([a-z]{2})(?:\/|$)/.exec(path);
   if (us?.[1]) return { country: 'us', code: us[1] };
@@ -197,7 +197,7 @@ function resolveAdminBoundaryFromBrowsePath(src: string): AdminBoundaryRef | nul
 }
 
 async function loadAdminBoundaryOutline(
-  admin: AdminBoundaryRef
+  admin: DivisionBoundaryRef
 ): Promise<GeoJSON.Feature[] | null> {
   const jsonPath =
     admin.country === 'us'
@@ -980,7 +980,7 @@ async function loadBrowseOutlineFeatures(pageSrc: string): Promise<GeoJSON.Featu
   viewDebug('browseOutline:start', { pageSrc, catalogPath });
 
   if (isStateCountyCatalogPath(catalogPath) || isAdminCitiesCatalogPath(catalogPath)) {
-    const admin = resolveAdminBoundaryFromBrowsePath(catalogPath);
+    const admin = resolveDivisionBoundaryFromBrowsePath(catalogPath);
     if (admin) {
       const boundary = await loadAdminBoundaryOutline(admin);
       if (boundary) return boundary;
@@ -991,7 +991,7 @@ async function loadBrowseOutlineFeatures(pageSrc: string): Promise<GeoJSON.Featu
   const geometryPath = resolveBrowseOutlineGeometryPath(catalogPath, data);
   if (!geometryPath) {
     viewWarn('browseOutline:no-geometry', { catalogPath, keys: Object.keys(data) });
-    const admin = resolveAdminBoundaryFromBrowsePath(catalogPath);
+    const admin = resolveDivisionBoundaryFromBrowsePath(catalogPath);
     return admin ? loadAdminBoundaryOutline(admin) : null;
   }
 
@@ -1000,7 +1000,7 @@ async function loadBrowseOutlineFeatures(pageSrc: string): Promise<GeoJSON.Featu
     viewDebug('browseOutline:ok', { geometryPath, featureCount: features.length });
     return features.length > 0 ? features : null;
   } catch (error) {
-    const admin = resolveAdminBoundaryFromBrowsePath(catalogPath);
+    const admin = resolveDivisionBoundaryFromBrowsePath(catalogPath);
     if (!admin) {
       viewWarn('browseOutline:failed', { geometryPath, error });
       return null;

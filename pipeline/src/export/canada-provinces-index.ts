@@ -10,7 +10,7 @@ import type {
   GlobeStatesIndex,
 } from '../../../host/types/globe.js';
 import {
-  globeAdminStateIndexUrl,
+  globeStateDivisionIndexUrl,
   globeStateCityCatalogUrl,
   globeStateCitiesBulkUrl,
   globeStateShapeUrl,
@@ -38,8 +38,8 @@ export function buildCanadaProvinceIndexes(
         code,
         fips: pruid || code,
         name: String(feature.properties?.name ?? provinceNameFromCode(code)),
-        url: globeAdminStateIndexUrl(code, country),
-        index: globeAdminStateIndexUrl(code, country),
+        url: globeStateDivisionIndexUrl(code, country),
+        index: globeStateDivisionIndexUrl(code, country),
         geometry: globeStateShapeUrl(code, country),
         countyCount: catalog?.featureCount ?? 0,
       };
@@ -84,7 +84,7 @@ export function canadaCityIndexStates(
     return {
       code: state.code,
       name: state.name,
-      url: globeAdminStateIndexUrl(state.code, country),
+      url: globeStateDivisionIndexUrl(state.code, country),
       index: globeStateCityCatalogUrl(state.code, country),
       geometry: globeStateCitiesBulkUrl(state.code, country),
       placeCount: catalog?.featureCount ?? 0,

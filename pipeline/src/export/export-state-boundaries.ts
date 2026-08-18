@@ -7,11 +7,11 @@ import * as path from 'path';
 import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 import type { GlobeCountry } from '../../../host/types/globe.js';
 import {
-  canadaAdminDivisionKind,
+  canadaDivisionKind,
 } from '../../adapters/canada/provinces.js';
 import {
   globeCountryRelPath,
-  globeCanadaAdminDivisionShapeUrl,
+  globeCanadaDivisionShapeUrl,
   globeStateShapeUrl,
   globeStatesBulkUrl,
   GLOBE_DEFAULT_COUNTRY,
@@ -53,14 +53,14 @@ export function exportStateBoundaries(options: {
     if (!stateCode) continue;
     const shardRel =
       country === 'ca'
-        ? globeCountryRelPath(country, canadaAdminDivisionKind(stateCode), `${stateCode}.json`)
+        ? globeCountryRelPath(country, canadaDivisionKind(stateCode), `${stateCode}.json`)
         : globeCountryRelPath(country, 'state', `${stateCode}.json`);
     const shardPath = path.join(options.destRoot, shardRel);
     if (sourceMtimeMs != null && !isDestOlderThan(shardPath, sourceMtimeMs)) continue;
     writeJson(shardPath, feature satisfies Feature<Polygon | MultiPolygon>);
     shardUrls.push(
       country === 'ca'
-        ? globeCanadaAdminDivisionShapeUrl(stateCode)
+        ? globeCanadaDivisionShapeUrl(stateCode)
         : globeStateShapeUrl(stateCode, country)
     );
   }

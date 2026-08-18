@@ -22,7 +22,7 @@ import type {
 
 /** Locker-oriented stacks only — shapes live on Globe CDN, not in pack by default. */
 const STACK_BUILD_DIRS: Record<string, string> = {
-  'georef-conus': GEOREF_BUILD,
+  'us-geo-index': GEOREF_BUILD,
   'demographics-conus': DEMOGRAPHICS_BUILD,
   'migration-conus': MIGRATION_BUILD,
   'weather-conus': WEATHER_BUILD,
@@ -51,7 +51,7 @@ function shouldIncludeArtifact(
 ): boolean {
   if (profile !== 'edge-local') return true;
 
-  if (stackId === 'georef-conus') {
+  if (stackId === 'us-geo-index') {
     if (relativePath.startsWith('shapes/')) return false;
     return relativePath.startsWith('crosswalks/') || relativePath === 'catalog.json';
   }

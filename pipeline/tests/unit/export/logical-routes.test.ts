@@ -19,20 +19,20 @@ describe('globe logical routes', () => {
     expect(buildGlobeKvPath('country', 'us', 'layer', 'city')).toBe('/country/us/layer/city');
   });
 
-  it('parses strict KV city shapes as admin-layer-shape', () => {
+  it('parses strict KV city shapes as division-layer-shape', () => {
     expect(parseGlobeLogicalRoute('/country/us/state/ar/city/alexander')).toEqual({
-      kind: 'admin-layer-shape',
+      kind: 'division-layer-shape',
       country: 'us',
-      adminKind: 'state',
-      adminCode: 'ar',
+      divisionKind: 'state',
+      divisionCode: 'ar',
       layer: 'city',
       slug: 'alexander',
     });
     expect(parseGlobeLogicalRoute('/country/ca/province/nl/city/admirals-beach')).toMatchObject({
-      kind: 'admin-layer-shape',
+      kind: 'division-layer-shape',
       country: 'ca',
-      adminKind: 'province',
-      adminCode: 'nl',
+      divisionKind: 'province',
+      divisionCode: 'nl',
       layer: 'city',
       slug: 'admirals-beach',
     });
@@ -100,17 +100,17 @@ describe('globe logical routes', () => {
 
   it('does not treat city catalog index shards as place shapes', () => {
     expect(parseGlobeLogicalRoute('/country/ca/province/bc/city/index.json')).toEqual({
-      kind: 'admin-layer-catalog',
+      kind: 'division-layer-catalog',
       country: 'ca',
-      adminKind: 'province',
-      adminCode: 'bc',
+      divisionKind: 'province',
+      divisionCode: 'bc',
       layer: 'city',
     });
     expect(parseGlobeLogicalRoute('/country/us/state/ar/city/index.json')).toEqual({
-      kind: 'admin-layer-catalog',
+      kind: 'division-layer-catalog',
       country: 'us',
-      adminKind: 'state',
-      adminCode: 'ar',
+      divisionKind: 'state',
+      divisionCode: 'ar',
       layer: 'city',
     });
     expect(resolveGlobeLogicalCanonicalPath('/ca/province/bc/city/index')).toBe(

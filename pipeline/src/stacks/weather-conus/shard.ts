@@ -117,8 +117,8 @@ export function buildWeatherConus(): void {
     version: 1,
     vintage,
     description:
-      'County climate normals (avg high/low temp, precipitation) by Doppler map region.',
-    dependsOn: ['georef-conus'],
+      'County climate normals (avg high/low temp, precipitation) by map region.',
+    dependsOn: ['us-geo-index'],
     deliveryUnit: 'admin1',
     source: 'county-normals',
     lockerKeys: {

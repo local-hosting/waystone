@@ -1,5 +1,5 @@
 import type { Command } from 'commander';
-import { DOPPLER_VORTEX_CODES } from '../lockers/constants.js';
+import { PLATFORM_VORTEX_CODES } from '../lockers/constants.js';
 import type { PublishContext } from '../pipeline/deliver-types.js';
 
 export interface DeliverCliOptions {
@@ -113,7 +113,7 @@ export function deliverContextFromOptions(options: DeliverCliOptions): PublishCo
     ctx.georefRegions = true;
   }
   if (options.catalog) {
-    ctx.code = DOPPLER_VORTEX_CODES.platform;
+    ctx.code = PLATFORM_VORTEX_CODES.platform;
   }
 
   if (ctx.markets === undefined && !options.catalogOnly) {

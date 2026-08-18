@@ -4,7 +4,7 @@
 
 package: demographics-conus
 dependsOn:
-  - georef-conus
+  - us-geo-index
 buildDir: ../../../adapters/census/build/demographics-conus
 catalogKey: census.catalog.v1
 

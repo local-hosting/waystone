@@ -2,8 +2,8 @@ import {
   BOROUGH_COUNTY_ALIASES,
   resolvePlaceOrBoroughBounds,
   resolveShapeBounds,
-} from '@doppler-group/globe-static/client';
-import { fetchCountyShapeFeature } from '@doppler-group/globe-static/client';
+} from '@doppler-group/fieldwise-shapes/client';
+import { fetchCountyShapeFeature } from '@doppler-group/fieldwise-shapes/client';
 import { calculateCenterAndZoom } from '@doppler-group/geokit/bounds';
 import {
   appendLog,

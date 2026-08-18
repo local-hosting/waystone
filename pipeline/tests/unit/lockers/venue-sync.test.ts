@@ -3,7 +3,7 @@ import { censusCellLockerName } from '../../../src/lockers/constants.js';
 import { compactH3CellId } from '@doppler-group/geokit/h3';
 import {
   censusLockerFromLatLng,
-  DOPPLER_VORTEX_CODES,
+  PLATFORM_VORTEX_CODES,
   PLATFORM_SYNC_RES,
   vortexPlaceFromLatLng,
 } from '../../../src/lockers/venue-sync.js';
@@ -21,8 +21,8 @@ describe('lockers venue-sync', () => {
   });
 
   it('exports Vortex codes and sync resolution', () => {
-    expect(DOPPLER_VORTEX_CODES.census).toBe('DOPPLER-CENSUS');
-    expect(DOPPLER_VORTEX_CODES.platform).toBe('DOPPLER-PLATFORM');
+    expect(PLATFORM_VORTEX_CODES.census).toBe('DOPPLER-CENSUS');
+    expect(PLATFORM_VORTEX_CODES.platform).toBe('DOPPLER-PLATFORM');
     expect(PLATFORM_SYNC_RES).toBe(2);
   });
 });

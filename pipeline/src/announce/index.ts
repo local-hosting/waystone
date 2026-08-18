@@ -4,7 +4,7 @@
 
 import { spawnSync } from 'node:child_process';
 import {
-  DOPPLER_VORTEX_CODES,
+  PLATFORM_VORTEX_CODES,
   vortexPlaceFromLatLng,
 } from '../lockers/index.js';
 import { ensureTrustbaseDataHome, resolveTrustbaseMonorepoRoot } from '../publish/data-home.js';
@@ -13,14 +13,14 @@ import { printSectionBox } from '../pipeline/section-box.js';
 import { c } from '../pipeline/terminal-color.js';
 
 function resolveAnnounceTarget(ctx: PublishContext): { code: string; place?: string } {
-  const code = ctx.code ?? DOPPLER_VORTEX_CODES.census;
+  const code = ctx.code ?? PLATFORM_VORTEX_CODES.census;
   if (ctx.place?.trim()) {
     return { code, place: ctx.place.trim() };
   }
   if (ctx.lat !== undefined && ctx.lng !== undefined) {
     return { code, place: vortexPlaceFromLatLng(ctx.lat, ctx.lng) };
   }
-  if (code === DOPPLER_VORTEX_CODES.platform) {
+  if (code === PLATFORM_VORTEX_CODES.platform) {
     return { code };
   }
   throw new Error(

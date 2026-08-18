@@ -12,7 +12,7 @@ const cli = join(packageRoot, 'src/cli.ts');
 const env = {
   ...process.env,
   TR_NAMESPACE: process.env.TR_NAMESPACE ?? 'corio',
-  DOPPLER_TRUSTBASE_NAMESPACE: process.env.DOPPLER_TRUSTBASE_NAMESPACE ?? 'corio',
+  DEFAULT_TRUSTBASE_NAMESPACE: process.env.DEFAULT_TRUSTBASE_NAMESPACE ?? 'corio',
 };
 
 const result = spawnSync(

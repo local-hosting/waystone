@@ -1,5 +1,5 @@
 /**
- * Doppler publish delivers to Rally but is not an ongoing sync consumer.
+ * Platform publish delivers to Rally but is not an ongoing sync consumer.
  * Trustbase replication still writes `<slug>.<peer>.sync` cursors — strip them after push.
  */
 
@@ -13,9 +13,9 @@ import {
 } from '@trustbase/core';
 import { readActiveUserAlias, readActiveUserDid } from '@trustbase/core/storage';
 import {
-  resolveDopplerTrustbaseEnvSlug,
-  resolveDopplerTrustbaseNamespace,
-} from '@doppler-group/globe-shapes-build/tenant';
+  resolveTrustbaseEnvSlug,
+  resolveTrustbaseNamespace,
+} from '@doppler-group/fieldwise-shapes-build/tenant';
 import { ensureTrustbaseDataHome } from './data-home.js';
 
 export function resolvePublishUserLockerSliceRoot(): string {
@@ -26,8 +26,8 @@ export function resolvePublishUserLockerSliceRoot(): string {
   }
   const did = readActiveUserDid()?.trim();
   return resolveIdentityScopedAppSliceDir(resolveConfiguredStorageRoot(root), {
-    namespace: resolveDopplerTrustbaseNamespace(),
-    env: resolveDopplerTrustbaseEnvSlug(),
+    namespace: resolveTrustbaseNamespace(),
+    env: resolveTrustbaseEnvSlug(),
     identityScope: alias,
     ...(did?.startsWith('did:') ? { identityDid: did } : {}),
   });

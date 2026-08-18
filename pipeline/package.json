@@ -1,8 +1,8 @@
 {
-  "name": "@doppler-group/globe-shapes-build",
+  "name": "@doppler-group/fieldwise-shapes-build",
   "version": "0.1.0",
   "private": true,
-  "description": "Globe shape ETL — ingest TIGER/Nielsen/Canada, export GeoJSON to dist/",
+  "description": "Globe shape ETL \u2014 ingest TIGER/Nielsen/Canada, export GeoJSON to dist/",
   "license": "UNLICENSED",
   "type": "module",
   "packageManager": "yarn@4.14.1",
@@ -90,7 +90,8 @@
     "fflate": "^0.8.2",
     "h3-js": "^4.4.0",
     "shapefile": "^0.6.6",
-    "yauzl": "^3.2.0"
+    "yauzl": "^3.2.0",
+    "@doppler-group/fieldwise-shapes": "portal:.."
   },
   "devDependencies": {
     "@doppler-group/geokit": "portal:../../../packages/geokit",

@@ -1,12 +1,12 @@
 import {
   fetchCountiesBulkGeoJson,
   prefetchBoundaryOutlines,
-} from '@doppler-group/globe-static/client';
+} from '@doppler-group/fieldwise-shapes/client';
 import {
   fetchCountyShapeFeature,
   fetchCountyShapesForFips,
-} from '@doppler-group/globe-static/client';
-import { boundsFromFeatures } from '@doppler-group/globe-static/client';
+} from '@doppler-group/fieldwise-shapes/client';
+import { boundsFromFeatures } from '@doppler-group/fieldwise-shapes/client';
 import {
   appendLog,
   fitBounds,

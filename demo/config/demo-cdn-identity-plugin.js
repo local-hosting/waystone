@@ -4,7 +4,7 @@
  */
 import { existsSync, readFileSync } from 'fs';
 import { resolve } from 'path';
-import { mintGlobeCdnIdentityJwt } from '@doppler-group/globe-static/edge/dma-auth';
+import { mintGlobeCdnIdentityJwt } from '@doppler-group/fieldwise-shapes/edge/dma-auth';
 
 function readGlobeCdnSecretFromDotenv(path) {
   if (!existsSync(path)) return undefined;
@@ -60,7 +60,7 @@ export function demoCdnIdentityPlugin(env = {}) {
         if (!secret) {
           sendJson(res, 503, {
             error: 'CDN JWT secret not configured',
-            hint: 'set GLOBE_CDN_JWT_SECRET in services/globe-static/.env or the host app .env',
+            hint: 'set GLOBE_CDN_JWT_SECRET in services/fieldwise-shapes/.env or the host app .env',
           });
           return;
         }

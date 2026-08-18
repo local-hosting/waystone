@@ -10,12 +10,12 @@ describe('globe-static map datasets', () => {
     clearLayerDatasetMounts();
   });
 
-  it('registers county/dma/state/place/zip mounts', () => {
+  it('registers county/dma/state/city/zip mounts', () => {
     registerGlobeCdnLayerDatasets();
     expect(resolveLayerDatasetMount('county')).toBeTypeOf('function');
     expect(resolveLayerDatasetMount('dma')).toBeTypeOf('function');
     expect(resolveLayerDatasetMount('state')).toBeTypeOf('function');
-    expect(resolveLayerDatasetMount('place')).toBeTypeOf('function');
+    expect(resolveLayerDatasetMount('city')).toBeTypeOf('function');
     expect(resolveLayerDatasetMount('zip')).toBeTypeOf('function');
   });
 });

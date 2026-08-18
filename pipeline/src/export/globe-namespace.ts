@@ -19,8 +19,8 @@ import {
   GLOBE_DEFAULT_COUNTRY,
   globeCanadaProvinceIndexUrl,
   globeCanadaTerritoryIndexUrl,
-  globeAdminCitiesIndexUrl,
-  globeAdminStateCitiesIndexUrl,
+  globeCityLayerIndexUrl,
+  globeStateCityBrowseUrl,
   globeStateCitiesBulkUrl,
   globeStateCityCatalogUrl,
   globeStateCountyCatalogUrl,
@@ -28,9 +28,9 @@ import {
   globeStateZipBrowseUrl,
   globeZipShapeUrl,
   globeStateCitiesCatalogUrl,
-  globeAdminStateIndexUrl,
-  globeAdminStatesIndexUrl,
-  globeAdminZipIndexUrl,
+  globeStateDivisionIndexUrl,
+  globeStateLayerIndexUrl,
+  globeZipLayerIndexUrl,
   globeCityUrl,
   globeCountryRelPath,
   globeCountryUrl,
@@ -48,7 +48,7 @@ import {
 import { readDmaRegionMap } from '../georef/dma-region.js';
 import { buildStateIndexesFromCounties } from './states-index.js';
 import type { StatePlaceCatalog } from './export-census-places.js';
-import { provinceNameFromCode, canadaAdminDivisionKind } from '../../adapters/canada/provinces.js';
+import { provinceNameFromCode, canadaDivisionKind } from '../../adapters/canada/provinces.js';
 import {
   buildCanadaProvinceIndexes,
   canadaCityIndexStates,
@@ -128,21 +128,21 @@ export function writeGlobeNamespaceIndexes(options: {
       id: 'state',
       label: 'States',
       url: globeCountryUrl(country, 'layer', 'state'),
-      index: globeAdminStatesIndexUrl(country),
+      index: globeStateLayerIndexUrl(country),
       description: 'State list at /us/state/{code}',
     },
     {
       id: 'city',
       label: 'Cities',
       url: globeCountryUrl(country, 'layer', 'city'),
-      index: globeAdminCitiesIndexUrl(country),
+      index: globeCityLayerIndexUrl(country),
       description: 'Cities by state at /us/place/{state}/{slug}',
     },
     {
       id: 'zip',
       label: 'ZIP codes',
       url: globeCountryUrl(country, 'layer', 'zip'),
-      index: globeAdminZipIndexUrl(country),
+      index: globeZipLayerIndexUrl(country),
       description: zipCodes.length ? 'ZIP ZCTA shapes' : 'Catalog pending ingest',
     },
   ];
@@ -244,7 +244,7 @@ export function writeGlobeNamespaceIndexes(options: {
       return {
         code: state.code,
         name: state.name,
-        url: globeAdminStateIndexUrl(state.code, country),
+        url: globeStateDivisionIndexUrl(state.code, country),
         index: globeStateCityCatalogUrl(state.code, country),
         geometry: globeStateCitiesBulkUrl(state.code, country),
         placeCount: catalog?.featureCount ?? 0,
@@ -292,7 +292,7 @@ export function writeGlobeNamespaceIndexes(options: {
         return {
           code: state.code,
           name: state.name,
-          url: globeAdminStateIndexUrl(state.code, country),
+          url: globeStateDivisionIndexUrl(state.code, country),
           index: globeStateZipCatalogUrl(state.code, country),
           zipCount: stateZips.length,
         };
@@ -400,8 +400,8 @@ export function writeCanadaNamespaceIndexes(options: {
       {
         id: 'city',
         label: 'Cities',
-        url: globeAdminCitiesIndexUrl(country),
-        index: globeAdminCitiesIndexUrl(country),
+        url: globeCityLayerIndexUrl(country),
+        index: globeCityLayerIndexUrl(country),
         description: 'City boundaries at /country/ca/province/{code}/city/{slug}',
       },
     ],
@@ -409,10 +409,10 @@ export function writeCanadaNamespaceIndexes(options: {
   writeJson(path.join(destRoot, globeCountryRelPath(country, 'index.json')), countryIndex);
 
   const provinceStates = provincesIndex.states.filter(
-    (state) => canadaAdminDivisionKind(state.code) === 'province'
+    (state) => canadaDivisionKind(state.code) === 'province'
   );
   const territoryStates = provincesIndex.states.filter(
-    (state) => canadaAdminDivisionKind(state.code) === 'territory'
+    (state) => canadaDivisionKind(state.code) === 'territory'
   );
 
   writeJson(path.join(destRoot, globeCountryRelPath(country, 'province', 'index.json')), {
@@ -429,7 +429,7 @@ export function writeCanadaNamespaceIndexes(options: {
   });
 
   for (const detail of provinceDetails) {
-    const kind = canadaAdminDivisionKind(detail.state);
+    const kind = canadaDivisionKind(detail.state);
     const catalog = placeCatalogByCode.get(detail.state);
     const stateName =
       'name' in detail && typeof detail.name === 'string' && detail.name.trim()
@@ -459,7 +459,7 @@ export function writeCanadaNamespaceIndexes(options: {
 
   for (const state of provincesIndex.states) {
     const catalog = placeCatalogByCode.get(state.code);
-    const kind = canadaAdminDivisionKind(state.code);
+    const kind = canadaDivisionKind(state.code);
     writeJson(
       path.join(
         destRoot,
