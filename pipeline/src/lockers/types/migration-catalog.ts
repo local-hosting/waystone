@@ -32,7 +32,7 @@ export interface MigrationCatalogV1 {
   version: number;
   vintage: string;
   description: string;
-  dependsOn: ['georef-conus'];
+  dependsOn: ['us-geo-index'];
   deliveryUnit: 'admin1';
   source: 'census-b07003';
   lockerKeys: {

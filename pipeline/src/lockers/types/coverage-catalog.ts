@@ -19,7 +19,7 @@ export interface CoverageCatalogV1 {
   version: number;
   vintage: string;
   description: string;
-  dependsOn: ['demographics-conus', 'georef-conus'];
+  dependsOn: ['demographics-conus', 'us-geo-index'];
   deliveryUnit: 'dma';
   lockerKeys: {
     catalog: string;

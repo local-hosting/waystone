@@ -4,6 +4,12 @@
 
 import * as fs from 'fs';
 import { readJson } from '../fs/io.js';
+import {
+  canonicalDmaSlug,
+  slugToDmaDisplayName,
+} from '../../../host/client/dma-slug.js';
+
+export { canonicalDmaSlug, slugToDmaDisplayName };
 
 /** TIGER 2024+ Connecticut planning regions (replace legacy 09001–09015 counties). */
 export const CT_PLANNING_REGION_FIPS = [
@@ -18,41 +24,12 @@ export const CT_PLANNING_REGION_FIPS = [
   '09190',
 ] as const;
 
-/** Retired bootstrap / zip-catalog slugs → canonical Nielsen slug. */
-export const LEGACY_DMA_SLUG_ALIASES: Record<string, string> = {
-  'grand-forks': 'great-falls',
-  jayess: 'columbus-tupelo-west-point',
-  laurel: 'jackson-ms',
-};
-
 export type CountyDmaIndex = Record<string, readonly string[]>;
 
 export type FipsDmaAssignment = {
   dmaSlug: string;
   dmaName: string;
 };
-
-export function canonicalDmaSlug(slug: string): string {
-  const normalized = String(slug).trim().toLowerCase();
-  return LEGACY_DMA_SLUG_ALIASES[normalized] ?? normalized;
-}
-
-export function slugToDmaDisplayName(slug: string): string {
-  const labels: Record<string, string> = {
-    'hartford-new-haven': 'Hartford & New Haven, CT',
-    flagstaff: 'Flagstaff, AZ',
-    'great-falls': 'Great Falls, MT',
-    'jackson-ms': 'Jackson, MS',
-    'puerto-rico': 'Puerto Rico',
-    prescott: 'Prescott, AZ',
-  };
-  const key = canonicalDmaSlug(slug);
-  if (labels[key]) return labels[key];
-  return key
-    .split('-')
-    .map(word => (word ? word.charAt(0).toUpperCase() + word.slice(1) : word))
-    .join(' ');
-}
 
 /** DMA slug → county FIPS list from `counties/index.json` (canonical slugs). */
 export function buildDmaToCountiesFromIndex(indexPath: string): Record<string, string[]> {

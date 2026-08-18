@@ -16,8 +16,7 @@
 
 import type { Polygon, MultiPolygon } from 'geojson';
 import { latLngToCell } from 'h3-js';
-import { haversineMeters } from '../distance/haversine';
-import { pointInGeometry, getBounds } from '@doppler-group/geokit';
+import { pointInGeometry, getBounds, haversineMeters } from '@doppler-group/geokit';
 import { getProviderForCapability } from '../../api/providers/registry';
 import { ensureGeocodingRouterReady } from '../../api/providers/setup-capability-routers';
 import { polygonToH3 } from '../h3';
@@ -27,7 +26,7 @@ import { polygonToH3 } from '../h3';
  * Loaded lazily when first needed
  */
 let h3ZipIndex: Record<string, string[]> | null = null;
-/** Native zip-h3-index resolution (r5); platform grid rolls up via @doppler-group/globe-shapes-build. */
+/** Native zip-h3-index resolution (r5); platform grid rolls up via @doppler-group/fieldwise-shapes-build. */
 const H3_INDEX_RESOLUTION = 5;
 
 /**

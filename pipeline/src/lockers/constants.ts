@@ -4,7 +4,7 @@
  * Names (e.g. `census-catalog`) are ledger labels for lookup — not filesystem aliases.
  */
 
-import { canonicalDmaSlug } from '../georef/county-dma-index.js';
+import { canonicalDmaSlug } from '@doppler-group/fieldwise-shapes/client';
 import { compactH3CellId } from '@doppler-group/geokit/h3';
 
 /** Default platform locker generation — bump to rotate all platform locker DIDs (new gateway ownership). */
@@ -37,7 +37,7 @@ export const PLATFORM_VENUES_BRAND_LOCKER_PREFIX = 'venues-';
 /** Public place geopoints by geotype (`places-{geotype}`). */
 export const PLATFORM_PLACES_GEOTYPE_LOCKER_PREFIX = 'places-';
 export const PLATFORM_MANIFEST_NAME = 'platform-manifest';
-/** Composed map catalog + per-map platform shards (Doppler MCP). */
+/** Composed map catalog + per-map platform shards (Fieldwise MCP). */
 export const PLATFORM_MAPS_CATALOG_NAME = 'maps-catalog';
 export const PLATFORM_MAPS_LOCKER_PREFIX = 'maps-';
 
@@ -76,7 +76,7 @@ export const LEGACY_CENSUS_CELL_PREFIXES = [
 export const LEGACY_GEOREF_CELL_PREFIX = 'fw-georef-h3-4-';
 
 /** Vortex pairing lobby codes for Doppler platform broadcast. */
-export const DOPPLER_VORTEX_CODES = {
+export const PLATFORM_VORTEX_CODES = {
   platform: 'DOPPLER-PLATFORM',
   census: 'DOPPLER-CENSUS',
 } as const;

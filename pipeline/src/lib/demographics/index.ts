@@ -2,13 +2,16 @@ export type {
   DemographicField,
   DemographicsOptions,
   DemographicsResult,
-} from '@doppler-group/geokit/demographics';
+} from './types.js';
 
 export {
   aggregateDemographics,
   filterDemographicsByBounds,
   filterDemographicsByPolygon,
   getPolygonBounds,
+} from './aggregate.js';
+
+export {
   loadH3ZipIndex,
   loadH3ZipIndexFromUrl,
   isH3IndexLoaded,
@@ -20,6 +23,9 @@ export {
   findZipsInPolygon,
   estimateTravelRadius,
   estimateTravelRadiusMiles,
+} from './zipcode.js';
+
+export {
   initializeZipIndex,
   loadZipIndexData,
-} from '@doppler-group/geokit/demographics';
+} from './zip-h3-index.js';

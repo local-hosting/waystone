@@ -31,7 +31,7 @@ export interface WeatherCatalogV1 {
   version: number;
   vintage: string;
   description: string;
-  dependsOn: ['georef-conus'];
+  dependsOn: ['us-geo-index'];
   deliveryUnit: 'admin1';
   source: 'county-normals';
   lockerKeys: {

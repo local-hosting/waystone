@@ -11,7 +11,7 @@ export type GeorefCatalogMeta = {
 
 /** @deprecated v1 advertised locker shape keys — shapes are on Globe CDN now. */
 export interface GeorefCatalogV1 {
-  packageId: 'georef-conus';
+  packageId: 'us-geo-index';
   version: 1;
   description: string;
   geokit: string;
@@ -28,7 +28,7 @@ export interface GeorefCatalogV1 {
 
 /** Current georef catalog — crosswalks in lockers; shapes on CDN. */
 export interface GeorefCatalogV2 {
-  packageId: 'georef-conus';
+  packageId: 'us-geo-index';
   version: 2;
   description: string;
   geokit: string;
@@ -55,7 +55,7 @@ export interface GeorefCatalogV2 {
 
 /** geo-catalog only: menu + H3→region index; geo payloads live in geo-region-{id}. */
 export interface GeorefCatalogV3 {
-  packageId: 'georef-conus';
+  packageId: 'us-geo-index';
   version: 3;
   description: string;
   geokit: string;
@@ -81,7 +81,7 @@ export interface DemographicsCatalogV1 {
   packageId: 'demographics-conus';
   version: number;
   description: string;
-  dependsOn: ['georef-conus'];
+  dependsOn: ['us-geo-index'];
   geokit: string;
   /** Primary delivery unit for publish + manifest resolution. */
   deliveryUnit: 'dma' | 'admin1';

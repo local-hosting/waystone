@@ -5,12 +5,12 @@
 import { coordinatesToH3 } from '@doppler-group/geokit';
 import {
   censusCellLockerName,
-  DOPPLER_VORTEX_CODES,
+  PLATFORM_VORTEX_CODES,
   PLATFORM_SYNC_RES,
 } from './constants.js';
 import { compactH3CellId } from '@doppler-group/geokit/h3';
 
-export { DOPPLER_VORTEX_CODES, PLATFORM_SYNC_RES };
+export { PLATFORM_VORTEX_CODES, PLATFORM_SYNC_RES };
 
 export function syncCellFromLatLng(
   lat: number,
