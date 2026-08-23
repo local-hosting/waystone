@@ -767,6 +767,7 @@ html, body {
 
 .browse-row.is-active {
   background: var(--bg-hover);
+  box-shadow: inset 3px 0 0 var(--accent, #2563eb);
 }
 
 .browse-row a {

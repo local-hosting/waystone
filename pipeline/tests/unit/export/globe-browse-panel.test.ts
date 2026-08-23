@@ -261,14 +261,22 @@ describe('globe-browse-panel cell crosswalk', () => {
     expect(isClientNavPath('/_view/shape.js')).toBe(false);
   });
 
-  it('drops stale country prefixes from cell shard browse trails', () => {
+  it('keeps country context in cell shard browse trails', () => {
+    expect(resolveDefaultBrowseTrail('/cell/r3/830c25')).toEqual([
+      '/',
+      '/country/us',
+      '/cell',
+      '/cell/r3',
+    ]);
     expect(
       resolveBrowseColumnStack('/cell/r1/810c', ['/', '/country/us', '/cell', '/cell/r1'])
     ).toEqual([
-      { catalogPath: '/', activeHref: '/cell' },
+      { catalogPath: '/', activeHref: '/country/us' },
+      { catalogPath: '/country/us', activeHref: '/cell' },
       { catalogPath: '/cell', activeHref: '/cell/r1' },
       { catalogPath: '/cell/r1', activeHref: '/cell/r1/810c' },
     ]);
+    expect(browseSelectionMatches('/country/us', '/cell/r3/830c25')).toBe(true);
   });
 
   it('keeps cell tier in browse trail when selecting r2 from /cell', () => {
@@ -278,12 +286,14 @@ describe('globe-browse-panel cell crosswalk', () => {
       '/cell/r2',
     ]);
     expect(resolveBrowseColumnStack('/cell/r2')).toEqual([
-      { catalogPath: '/', activeHref: '/cell' },
+      { catalogPath: '/', activeHref: '/country/us' },
+      { catalogPath: '/country/us', activeHref: '/cell' },
       { catalogPath: '/cell', activeHref: '/cell/r2' },
       { catalogPath: '/cell/r2', activeHref: null },
     ]);
     expect(resolveBrowseColumnStack('/cell/r2', ['/', '/cell'])).toEqual([
-      { catalogPath: '/', activeHref: '/cell' },
+      { catalogPath: '/', activeHref: '/country/us' },
+      { catalogPath: '/country/us', activeHref: '/cell' },
       { catalogPath: '/cell', activeHref: '/cell/r2' },
       { catalogPath: '/cell/r2', activeHref: null },
     ]);

@@ -489,10 +489,12 @@ export function buildGlobeRootManifest(
     includeMarkets?: boolean;
     includeUs?: boolean;
     includeCanada?: boolean;
+    includeH3?: boolean;
   } = {}
 ): GlobeManifestV2 {
   const includeUs = options.includeUs ?? true;
   const includeCanada = options.includeCanada ?? false;
+  const includeH3 = (options.includeH3 ?? false) && includeUs;
   const includeMarkets = (options.includeMarkets ?? false) && includeUs;
   const manifestProviders =
     providers.length > 0
@@ -521,6 +523,16 @@ export function buildGlobeRootManifest(
       url: globeCountryUrl('ca'),
       index: globeCountryUrl('ca'),
       description: 'Provinces, territories, and cities',
+    });
+  }
+
+  if (includeH3) {
+    children.push({
+      id: 'cell',
+      label: 'H3 cells',
+      url: globeCellIndexUrl(),
+      index: globeCellIndexUrl(),
+      description: 'H3 cell → ZIP crosswalk (r1–r5 tiers)',
     });
   }
 

@@ -278,6 +278,7 @@ export async function exportShapesCdn(
   let zipCodes: string[] = [];
   let zctaSrcPath: string | undefined;
   let dmaMarketSlugs: string[] = [];
+  let includeH3Crosswalk = false;
   let canadaProvinceCatalogs: import('./export-census-places.js').StatePlaceCatalog[] = [];
   const assets: GlobeAssetEntry[] = [];
   const builtAt = new Date().toISOString();
@@ -457,6 +458,7 @@ export async function exportShapesCdn(
     }
 
     if (includeUs && !h3Export.skipped) {
+      includeH3Crosswalk = true;
       logH3CrosswalkExport(h3Export);
     } else if (!includeUs) {
       console.log(`  ${c.dim('cell')}    skipped — Canada-only build`);
@@ -553,7 +555,7 @@ export async function exportShapesCdn(
         zctaSrc: zctaSrcPath && fs.existsSync(zctaSrcPath) ? zctaSrcPath : undefined,
         statesSrc: resolveShapesCdnStatesSrc(georefBuild),
         venueBrandSlugs,
-        includeH3: !h3Export.skipped,
+        includeH3: includeH3Crosswalk,
         cityStateCatalogs,
         includeMarkets: includeMarkets && dmaMarketSlugs.length > 0,
         dmaMarketSlugs,
@@ -576,6 +578,7 @@ export async function exportShapesCdn(
       includeMarkets: includeMarkets && dmaMarketSlugs.length > 0,
       includeUs: scope.includeUs,
       includeCanada: scope.includeCanada,
+      includeH3: includeH3Crosswalk,
     });
 
     writeShapesCdnViewAssets(destRoot, { rootManifest: manifest });
@@ -653,6 +656,7 @@ export async function exportShapesCdn(
     includeMarkets: includeMarkets && dmaMarketSlugs.length > 0,
     includeUs: scope.includeUs,
     includeCanada: scope.includeCanada,
+    includeH3: includeH3Crosswalk,
   });
 
   return {

@@ -29,6 +29,8 @@ export type BrowseLink = {
 };
 
 /** Finder-style browse labels are always uppercase. */
+const CELL_BROWSE_COUNTRY = '/country/us';
+
 export function formatBrowseLabel(label: string): string {
   return label.trim().toUpperCase();
 }
@@ -139,20 +141,20 @@ export function resolveDefaultBrowseTrail(pageSrc: string): string[] {
   if (path === '/') return trail;
 
   if (path === '/cell') {
-    trail.push(path);
+    trail.push(CELL_BROWSE_COUNTRY, path);
     return trail;
   }
 
   const cellTier = /^\/cell\/r\d+$/.exec(path);
   if (cellTier) {
-    trail.push('/cell', path);
+    trail.push(CELL_BROWSE_COUNTRY, '/cell', path);
     return trail;
   }
 
   const cellShard = /^\/cell\/r\d+\/[0-9a-f]+$/.exec(path);
   if (cellShard) {
     const tier = path.replace(/\/[^/]+$/, '');
-    trail.push('/cell', tier);
+    trail.push(CELL_BROWSE_COUNTRY, '/cell', tier);
     return trail;
   }
 
@@ -185,8 +187,17 @@ export function normalizeBrowseTrail(trail: string[] | null | undefined, pageSrc
   if (normalized.length <= 1) return defaultTrail;
 
   if (path.startsWith('/cell')) {
-    const prefixMatches = defaultTrail.every((entry, index) => normalized[index] === entry);
-    if (!prefixMatches || normalized.length > defaultTrail.length) return defaultTrail;
+    const shortDefaultTrail = defaultTrail.filter((entry) => entry !== CELL_BROWSE_COUNTRY);
+    const trailMatches = (expected: string[]) =>
+      expected.every((entry, index) => normalized[index] === entry) &&
+      normalized.length <= expected.length + 1;
+    if (trailMatches(defaultTrail)) {
+      return normalized.slice(0, defaultTrail.length);
+    }
+    if (trailMatches(shortDefaultTrail)) {
+      return normalized.slice(0, shortDefaultTrail.length);
+    }
+    return defaultTrail;
   }
 
   const last = normalized[normalized.length - 1]!;
@@ -451,6 +462,7 @@ export function browseSelectionMatches(linkHref: string, activeHref: string | nu
   const active = normalizeShapePath(activeHref);
   if (link === active) return true;
   if (active.startsWith(`${link}/`) || link.startsWith(`${active}/`)) return true;
+  if (link === CELL_BROWSE_COUNTRY && active.startsWith('/cell')) return true;
 
   const linkAdmin = /^\/(?:country\/(?:us\/state|ca\/(?:province|territory))|us\/state|ca\/(?:province|territory))\/([a-z]{2})$/.exec(link);
   if (linkAdmin) {
@@ -695,12 +707,14 @@ export function renderBrowseLinks(
   activeHref: string | null
 ): void {
   container.replaceChildren();
+  let activeRow: HTMLElement | null = null;
   for (const link of links) {
     const row = document.createElement('div');
     row.className = 'browse-row';
     const href = normalizeShapePath(link.href);
     if (browseSelectionMatches(href, activeHref)) {
       row.classList.add('is-active');
+      activeRow = row;
     }
 
     const main = document.createElement('a');
@@ -716,6 +730,10 @@ export function renderBrowseLinks(
     }
 
     container.appendChild(row);
+  }
+
+  if (activeRow) {
+    activeRow.scrollIntoView({ block: 'nearest' });
   }
 }
 
