@@ -18,7 +18,8 @@ export type ShapesCdnShapeRouteKind =
   | 'city-shape'
   | 'state-cities'
   | 'dma-market'
-  | 'cell-crosswalk';
+  | 'cell-crosswalk'
+  | 'cell-bundle';
 
 export type ShapesCdnShapeRoute = {
   kind: ShapesCdnShapeRouteKind;
@@ -65,6 +66,11 @@ export const FW_SHAPES_SHAPE_ROUTES: readonly ShapesCdnShapeRoute[] = [
     kind: 'cell-crosswalk',
     match: /^\/cell\/(r\d+)\/([0-9a-f]+)$/,
     canonical: (m) => `/cell/${m[1]}/${m[2]}`,
+  },
+  {
+    kind: 'cell-bundle',
+    match: /^\/cell\/(?!index$|layers$)([0-9a-f]+)$/,
+    canonical: (m) => `/cell/${m[1]}`,
   },
 ] as const;
 
@@ -140,7 +146,11 @@ export function resolveShapesCdnShapeStoragePath(canonicalShapePath: string): st
   const logicalStorage = resolveGlobeLogicalStoragePath(canonicalShapePath);
   if (logicalStorage) return logicalStorage;
   const route = matchShapesCdnShapeRoute(canonicalShapePath);
-  if (route?.kind === 'dma-market') {
+  if (
+    route?.kind === 'dma-market' ||
+    route?.kind === 'cell-crosswalk' ||
+    route?.kind === 'cell-bundle'
+  ) {
     return `${canonicalShapePath}.json`;
   }
   return canonicalShapePath;
@@ -160,6 +170,12 @@ export function resolveShapesCdnJsonShapePath(pathname: string): string | null {
   const canonical = resolveShapesCdnShapeCanonicalPath(withoutJson);
   if (!canonical) return null;
   const route = matchShapesCdnShapeRoute(canonical);
-  if (route?.kind === 'dma-market') return canonical;
+  if (
+    route?.kind === 'dma-market' ||
+    route?.kind === 'cell-crosswalk' ||
+    route?.kind === 'cell-bundle'
+  ) {
+    return canonical;
+  }
   return resolveShapesCdnShapeStoragePath(canonical);
 }

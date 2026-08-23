@@ -29,6 +29,7 @@ import {
   normalizeShapePath,
   rawJsonHref,
 } from './shape-json-panel.js';
+import { shapeDocumentLabel, toGeoJsonFeatures } from './shape-document.js';
 import '@globe/polygon/register';
 
 const VIEW_LOG_PREFIX = '[globe-view]';
@@ -541,49 +542,6 @@ function renderShapeBreadcrumb(_src: string, _leafLabel?: string): void {
   if (crumb) crumb.replaceChildren();
 }
 
-function toFeatures(raw: unknown): GeoJSON.Feature[] {
-  if (!raw || typeof raw !== 'object') {
-    throw new Error('Shape response is not JSON');
-  }
-
-  const value = raw as Record<string, unknown>;
-  if (value.type === 'FeatureCollection' && Array.isArray(value.features)) {
-    return value.features.filter(
-      (feature): feature is GeoJSON.Feature =>
-        !!feature && typeof feature === 'object' && (feature as GeoJSON.Feature).type === 'Feature'
-    );
-  }
-
-  if (value.type === 'Feature') {
-    return [value as GeoJSON.Feature];
-  }
-
-  if (value.geometry && typeof value.geometry === 'object') {
-    const market = value as MarketShape;
-    return [
-      {
-        type: 'Feature',
-        geometry: market.geometry as GeoJSON.Geometry,
-        properties: {
-          slug: market.slug,
-          name: market.name,
-        },
-      },
-    ];
-  }
-
-  if (value.type && value.coordinates) {
-    return [
-      {
-        type: 'Feature',
-        geometry: value as GeoJSON.Geometry,
-        properties: {},
-      },
-    ];
-  }
-
-  throw new Error('Unsupported shape JSON format');
-}
 
 function featureBounds(feature: GeoJSON.Feature): [number, number, number, number] | null {
   const geometry = feature.geometry;
@@ -703,12 +661,12 @@ async function loadShape(src: string): Promise<{
   } catch {
     throw new Error(`Expected GeoJSON from ${jsonPath}, got ${contentType || 'unknown'}`);
   }
-  const features = toFeatures(raw);
+  const features = toGeoJsonFeatures(raw);
   if (features.length === 0) {
     throw new Error('Shape has no features');
   }
 
-  const label = shapeDisplayLabel(src, raw, features);
+  const label = shapeDocumentLabel(src, raw, features);
   viewDebug('loadShape:ok', {
     src,
     jsonPath,

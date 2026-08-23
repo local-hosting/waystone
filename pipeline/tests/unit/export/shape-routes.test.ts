@@ -20,6 +20,7 @@ describe('globe dist shape routes', () => {
       'state-cities',
       'dma-market',
       'cell-crosswalk',
+      'cell-bundle',
     ]);
   });
 
@@ -58,4 +59,11 @@ describe('globe dist shape routes', () => {
       '/country/us/state/tx/city/austin'
     );
   });
+  it('matches cell crosswalk and bundle json paths', () => {
+    expect(isShapesCdnSingleShapePath('/cell/r3/830c06')).toBe(true);
+    expect(isShapesCdnSingleShapePath('/cell/830c06')).toBe(true);
+    expect(resolveShapesCdnJsonShapePath('/cell/r3/830c06.json')).toBe('/cell/r3/830c06');
+    expect(resolveShapesCdnJsonShapePath('/cell/830c06.json')).toBe('/cell/830c06');
+  });
+
 });
