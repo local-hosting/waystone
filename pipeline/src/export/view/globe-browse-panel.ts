@@ -7,6 +7,7 @@ import {
 import { canadaDivisionKind, provinceNameFromCode } from '../../../adapters/canada/provinces.js';
 import { stateAbbrFromCountyFips } from '../../census/county-state.js';
 import { stateAbbrFromZipCode } from '../../census/zip-state-lookup.js';
+import { padCompactH3CellIdForDisplay } from '../../../../host/h3-cell-id.js';
 import { normalizeShapePath } from './shape-json-panel.js';
 import {
   canonicalizeGlobeBrowsePath,
@@ -33,6 +34,10 @@ const CELL_BROWSE_COUNTRY = '/country/us';
 
 export function formatBrowseLabel(label: string): string {
   return label.trim().toUpperCase();
+}
+
+export function formatH3CellBrowseLabel(cellId: string, tierMaxIdLength: number): string {
+  return formatBrowseLabel(padCompactH3CellIdForDisplay(cellId, tierMaxIdLength));
 }
 
 export function resolveBrowseJsonPath(src: string): string {
@@ -605,14 +610,20 @@ export function collectBrowseLinks(data: Record<string, unknown>, src: string): 
   }
 
   if (Array.isArray(data.cells)) {
+    const tierMaxCellIdLength = data.cells.reduce((max, cell) => {
+      if (!cell || typeof cell !== 'object') return max;
+      const id = String((cell as Record<string, unknown>).id ?? '');
+      return Math.max(max, id.length);
+    }, 0);
     for (const cell of data.cells.slice(0, 200)) {
       if (!cell || typeof cell !== 'object') continue;
       const row = cell as Record<string, unknown>;
       const href = String(row.url ?? '');
       if (!href) continue;
+      const cellId = String(row.id ?? href);
       links.push({
         href,
-        label: formatBrowseLabel(String(row.id ?? href)),
+        label: formatH3CellBrowseLabel(cellId, tierMaxCellIdLength),
         path: href,
         count: typeof row.zipCount === 'number' ? row.zipCount : undefined,
       });

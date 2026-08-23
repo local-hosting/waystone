@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   browseHrefWithMapCamera,
   browseSelectionMatches,
+  formatH3CellBrowseLabel,
   collectBrowseLinks,
   isClientNavPath,
   parentBrowsePath,
@@ -52,6 +53,11 @@ describe('globe-browse-panel cell crosswalk', () => {
     });
   });
 
+  it('pads short compact cell ids in browse labels', () => {
+    expect(formatH3CellBrowseLabel('820c2', 6)).toBe('820C20');
+    expect(formatH3CellBrowseLabel('830c25', 6)).toBe('830C25');
+  });
+
   it('lists cell shards from tier index.json', () => {
     const links = collectBrowseLinks(
       {
@@ -69,7 +75,7 @@ describe('globe-browse-panel cell crosswalk', () => {
     expect(links).toHaveLength(2);
     expect(links[0]).toMatchObject({
       href: '/cell/r2/820c0',
-      label: '820C0',
+      label: '820C00',
       count: 7,
     });
     expect(links[1]).toMatchObject({
