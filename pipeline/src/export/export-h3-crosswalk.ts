@@ -1,5 +1,5 @@
 /**
- * Export H3 → ZIP crosswalk to Globe CDN under /cell/r{N}/{compactCellId}.
+ * Export H3 → ZIP crosswalk to Globe CDN under /cell/r{N}/{compactCellId}.json.
  * Rolls native r5 ZIP index to each tier in PLATFORM_H3_CROSSWALK_TIERS.
  */
 
@@ -67,7 +67,10 @@ function exportTier(
       cellId: compactId,
       zips: [...zips].sort(),
     };
-    writeJson(path.join(tierDir, compactId), shard);
+    const shardPath = path.join(tierDir, `${compactId}.json`);
+    writeJson(shardPath, shard);
+    const legacyPath = path.join(tierDir, compactId);
+    if (fs.existsSync(legacyPath)) fs.unlinkSync(legacyPath);
     entries.push({
       id: compactId,
       url: globeCellShardUrl(resolution, compactId),

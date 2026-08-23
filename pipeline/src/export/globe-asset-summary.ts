@@ -75,7 +75,7 @@ export function classifyGlobeAssetPath(relPath: string): GlobeAssetGroupId {
   if (rel.startsWith('us/venues/')) return 'venues';
   if (rel.startsWith('markets/dma/')) return 'dma';
   if (rel.startsWith('cell/layers/')) return 'cell-catalog';
-  if (/^cell\/r\d+\//.test(rel) || rel === 'cell/index.json') return 'h3-crosswalk';
+  if (/^cell\/r\d+\/[0-9a-f]+\.json$/.test(rel) || /^cell\/r\d+\/[0-9a-f]+$/.test(rel) || rel === 'cell/index.json') return 'h3-crosswalk';
   if (/^cell\/[^/]+\.json$/.test(rel)) return 'cell-bundles';
   return 'browse-meta';
 }

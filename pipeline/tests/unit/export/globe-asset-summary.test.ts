@@ -22,7 +22,7 @@ describe('globe-asset-summary', () => {
     expect(classifyGlobeAssetPath('us/place/tx/austin')).toBe('city');
     expect(classifyGlobeAssetPath('cell/83444c.json')).toBe('cell-bundles');
     expect(classifyGlobeAssetPath('cell/layers/index.json')).toBe('cell-catalog');
-    expect(classifyGlobeAssetPath('cell/r5/81267fffff')).toBe('h3-crosswalk');
+    expect(classifyGlobeAssetPath('cell/r5/81267fffff.json')).toBe('h3-crosswalk');
     expect(classifyGlobeAssetPath('markets/dma/austin.json')).toBe('dma');
     expect(classifyGlobeAssetPath('index.json')).toBe('browse-meta');
   });

@@ -63,7 +63,7 @@ describe('exportH3Crosswalk', () => {
       fs.readFileSync(path.join(destRoot, 'cell/r3/index.json'), 'utf8')
     ) as { cells: Array<{ id: string }> };
     const r3Shard = JSON.parse(
-      fs.readFileSync(path.join(destRoot, 'cell/r3', r3Index.cells[0]!.id), 'utf8')
+      fs.readFileSync(path.join(destRoot, 'cell/r3', `${r3Index.cells[0]!.id}.json`), 'utf8')
     ) as { resolution: number; zips: string[] };
     expect(r3Shard.resolution).toBe(3);
     expect(r3Shard.zips.length).toBeGreaterThan(0);
