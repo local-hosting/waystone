@@ -2,10 +2,10 @@ import { setupMapsDemo } from '../shared/bootstrap-maps.js';
 import {
   canonicalDmaCdnSlug,
   prefetchDmaRegionsForViewportBounds,
-  resolveGlobeCdnBaseUrl,
+  resolveShapesCdnBaseUrl,
   validateIdentityJwt,
 } from '@doppler-group/fieldwise-shapes/client';
-import { approximateViewportBoundsFromCenterZoom } from '@doppler-group/geokit/h3';
+import { approximateViewportBoundsFromCenterZoom } from '@geokit/core/h3';
 import { appendLog } from '../shared/demo-log.js';
 
 const logEl = document.getElementById('log');
@@ -97,7 +97,7 @@ async function reloadDmaLayer() {
 
 function prefetchMapLayers() {
   if (isOneScope()) return;
-  const baseUrl = resolveGlobeCdnBaseUrl();
+  const baseUrl = resolveShapesCdnBaseUrl();
   const cdnOpts = { baseUrl, init: dmaRequestInit(), getRequestInit: dmaRequestInit };
   const lat = Number(mapElement.getAttribute('lat'));
   const lng = Number(mapElement.getAttribute('lng'));

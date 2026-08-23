@@ -1,4 +1,4 @@
-import { fetchGlobeCdn, fetchGlobeCdnJson } from '@doppler-group/fieldwise-shapes/client';
+import { fetchShapesCdn, fetchShapesCdnJson } from '@doppler-group/fieldwise-shapes/client';
 import { mountDemoNavFromDocument } from '../shared/nav.js';
 import { appendLog, cdnBaseLabel, getCdnOptions } from './shared.js';
 
@@ -11,8 +11,8 @@ appendLog(logEl, `baseUrl: ${cdnBaseLabel()}`);
 
 document.getElementById('load').addEventListener('click', async () => {
   const path = pathInput.value.trim();
-  appendLog(logEl, `fetchGlobeCdnJson(${path})`);
-  const data = await fetchGlobeCdnJson(path, opts);
+  appendLog(logEl, `fetchShapesCdnJson(${path})`);
+  const data = await fetchShapesCdnJson(path, opts);
   if (!data) {
     appendLog(logEl, 'null — check path, Accept header, or CDN availability');
     return;
@@ -26,8 +26,8 @@ document.getElementById('load').addEventListener('click', async () => {
 
 document.getElementById('head').addEventListener('click', async () => {
   const path = pathInput.value.trim();
-  appendLog(logEl, `fetchGlobeCdn HEAD ${path}`);
-  const res = await fetchGlobeCdn(path, { ...opts, init: { method: 'GET' } });
+  appendLog(logEl, `fetchShapesCdn HEAD ${path}`);
+  const res = await fetchShapesCdn(path, { ...opts, init: { method: 'GET' } });
   appendLog(logEl, `status ${res.status}`, {
     ok: res.ok,
     contentType: res.headers.get('content-type'),

@@ -1,10 +1,10 @@
-import '../../../../packages/geokit/src/ui/theme.css';
-import { configure } from '../../../../packages/geokit/src/ui/providers/registry.ts';
-import { registerGlobeCdnLayerDatasets } from '../../host/map/index.ts';
+import '../../../geokit/packages/core/src/ui/theme.css';
+import { configure } from '../../../geokit/packages/core/src/ui/providers/registry.ts';
+import { registerShapesCdnLayerDatasets } from '../../host/map/index.ts';
 import { mountDemoNavFromDocument } from './nav.js';
 
 const ELEMENT_LOADERS = {
-  layer: () => import('../../../../packages/geokit/src/ui/components/elements/layer/layer.ts'),
+  layer: () => import('../../../geokit/packages/core/src/ui/components/elements/layer/layer.ts'),
 };
 
 /** @param {{ mountNav?: boolean }} [options] */
@@ -16,14 +16,14 @@ export async function setupMapsDemo(options = {}) {
   const maptilerKey = import.meta.env.MAPTILER_KEY;
   const mapboxToken = import.meta.env.MAPBOX_TOKEN;
 
-  registerGlobeCdnLayerDatasets();
+  registerShapesCdnLayerDatasets();
 
   configure({
     maptiler: { apiKey: maptilerKey },
     mapbox: { accessToken: mapboxToken },
   });
 
-  await import('../../../../packages/geokit/src/ui/core.ts');
+  await import('../../../geokit/packages/core/src/ui/core.ts');
   await ELEMENT_LOADERS.layer();
 
   return { maptilerKey, mapboxToken };

@@ -4,9 +4,9 @@
  */
 import { existsSync, readFileSync } from 'fs';
 import { resolve } from 'path';
-import { mintGlobeCdnIdentityJwt } from '@doppler-group/fieldwise-shapes/edge/dma-auth';
+import { mintShapesCdnIdentityJwt } from '@doppler-group/fieldwise-shapes/edge/dma-auth';
 
-function readGlobeCdnSecretFromDotenv(path) {
+function readShapesCdnSecretFromDotenv(path) {
   if (!existsSync(path)) return undefined;
   const content = readFileSync(path, 'utf8');
   for (const line of content.split('\n')) {
@@ -15,7 +15,7 @@ function readGlobeCdnSecretFromDotenv(path) {
     const eq = trimmed.indexOf('=');
     if (eq <= 0) continue;
     const key = trimmed.slice(0, eq).trim();
-    if (key !== 'GLOBE_CDN_JWT_SECRET') continue;
+    if (key !== 'FW_SHAPES_JWT_SECRET') continue;
     let value = trimmed.slice(eq + 1).trim();
     if (
       (value.startsWith('"') && value.endsWith('"')) ||
@@ -28,12 +28,12 @@ function readGlobeCdnSecretFromDotenv(path) {
   return undefined;
 }
 
-function resolveGlobeCdnJwtSecret(env) {
+function resolveShapesCdnJwtSecret(env) {
   return (
-    env.GLOBE_CDN_JWT_SECRET?.trim() ||
-    process.env.GLOBE_CDN_JWT_SECRET?.trim() ||
-    readGlobeCdnSecretFromDotenv(resolve(process.cwd(), '.env')) ||
-    readGlobeCdnSecretFromDotenv(resolve(process.cwd(), '../../.env'))
+    env.FW_SHAPES_JWT_SECRET?.trim() ||
+    process.env.FW_SHAPES_JWT_SECRET?.trim() ||
+    readShapesCdnSecretFromDotenv(resolve(process.cwd(), '.env')) ||
+    readShapesCdnSecretFromDotenv(resolve(process.cwd(), '../../.env'))
   );
 }
 
@@ -45,7 +45,7 @@ function sendJson(res, status, body) {
 }
 
 export function demoCdnIdentityPlugin(env = {}) {
-  const secret = resolveGlobeCdnJwtSecret(env);
+  const secret = resolveShapesCdnJwtSecret(env);
 
   return {
     name: 'fieldwise-shapes-demo-cdn-identity',
@@ -60,7 +60,7 @@ export function demoCdnIdentityPlugin(env = {}) {
         if (!secret) {
           sendJson(res, 503, {
             error: 'CDN JWT secret not configured',
-            hint: 'set GLOBE_CDN_JWT_SECRET in services/fieldwise-shapes/.env or the host app .env',
+            hint: 'set FW_SHAPES_JWT_SECRET in services/fieldwise-shapes/.env or the host app .env',
           });
           return;
         }
@@ -72,7 +72,7 @@ export function demoCdnIdentityPlugin(env = {}) {
             env.FW_DEV_CDN_TOKEN_SUB?.trim() ||
             'geokit-demo';
           const tenant = req.headers['x-account-locker-did']?.trim?.() || sub;
-          const token = await mintGlobeCdnIdentityJwt(secret, { sub, tenant });
+          const token = await mintShapesCdnIdentityJwt(secret, { sub, tenant });
           sendJson(res, 200, { token });
         } catch (err) {
           sendJson(res, 500, {

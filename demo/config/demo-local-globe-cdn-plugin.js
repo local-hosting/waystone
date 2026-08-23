@@ -21,11 +21,11 @@ function localDmaIndexPath(buildRoot) {
   return join(buildRoot, LOCAL_DMA_INDEX);
 }
 
-export function hasLocalGlobeCdnMarkets(buildRoot = DEFAULT_LOCAL_CDN_BUILD) {
+export function hasLocalShapesCdnMarkets(buildRoot = DEFAULT_LOCAL_CDN_BUILD) {
   return existsSync(localDmaIndexPath(buildRoot));
 }
 
-function shouldServeGlobeCdnPath(pathname) {
+function shouldServeShapesCdnPath(pathname) {
   if (!pathname || pathname === '/') return false;
   if (
     pathname.startsWith('/maps') ||
@@ -57,14 +57,30 @@ function contentType(filePath) {
   return 'application/octet-stream';
 }
 
-export function resolveLocalGlobeCdnBuildRoot(env = process.env) {
-  const fromEnv = env.GEOKIT_LOCAL_CDN_BUILD?.trim() || env.LOCAL_GLOBE_CDN_BUILD?.trim();
+const FW_SHAPES_PUBLISH_ROOT_ENV_KEYS = [
+  'FW_SHAPES_PUBLISH_ROOT',
+  'SHAPES_PUBLISH_ROOT',
+  'LOCAL_FW_SHAPES_PUBLISH',
+  'LOCAL_GLOBE_CDN_BUILD',
+  'GEOKIT_LOCAL_CDN_BUILD',
+];
+
+function firstEnvValue(env, keys) {
+  for (const key of keys) {
+    const value = env[key]?.trim();
+    if (value) return value;
+  }
+  return undefined;
+}
+
+export function resolveLocalShapesCdnBuildRoot(env = process.env) {
+  const fromEnv = firstEnvValue(env, FW_SHAPES_PUBLISH_ROOT_ENV_KEYS);
   return fromEnv ? resolve(fromEnv) : DEFAULT_LOCAL_CDN_BUILD;
 }
 
-export function demoLocalGlobeCdnPlugin(options = {}) {
-  const buildRoot = resolveLocalGlobeCdnBuildRoot(options.env);
-  const active = hasLocalGlobeCdnMarkets(buildRoot);
+export function demoLocalShapesCdnPlugin(options = {}) {
+  const buildRoot = resolveLocalShapesCdnBuildRoot(options.env);
+  const active = hasLocalShapesCdnMarkets(buildRoot);
 
   return {
     name: 'fieldwise-shapes-demo-local-cdn',
@@ -81,7 +97,7 @@ export function demoLocalGlobeCdnPlugin(options = {}) {
 
       server.middlewares.use((req, res, next) => {
         const pathname = new URL(req.url || '/', 'http://localhost').pathname;
-        if (!shouldServeGlobeCdnPath(pathname)) {
+        if (!shouldServeShapesCdnPath(pathname)) {
           next();
           return;
         }

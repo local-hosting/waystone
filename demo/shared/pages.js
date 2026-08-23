@@ -50,7 +50,7 @@ export const DEMO_SECTIONS = [
         id: 'fetch',
         path: '/cdn/fetch.html',
         label: 'Fetch',
-        description: 'fetchGlobeCdn / fetchGlobeCdnJson — raw HTTP + Accept header',
+        description: 'fetchShapesCdn / fetchShapesCdnJson — raw HTTP + Accept header',
       },
       {
         id: 'paths',

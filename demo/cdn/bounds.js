@@ -1,6 +1,6 @@
 import { fetchCountyShapeFeature } from '@doppler-group/fieldwise-shapes/client';
 import { boundsFromFeature } from '@doppler-group/fieldwise-shapes/client';
-import { calculateCenterAndZoom } from '@doppler-group/geokit/bounds';
+import { calculateCenterAndZoom } from '@geokit/core/bounds';
 import {
   appendLog,
   fitBounds,

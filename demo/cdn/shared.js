@@ -1,14 +1,14 @@
 import maplibregl from 'maplibre-gl';
-import { resolveGlobeCdnBaseUrl } from '@doppler-group/fieldwise-shapes/client';
-import { BOUNDARY_LINE_GEOJSON_SOURCE_OPTIONS } from '@doppler-group/geokit/ui/geojson-source-options';
-import { bboxToPolygonGeometry } from '@doppler-group/geokit/bounds';
+import { resolveShapesCdnBaseUrl } from '@doppler-group/fieldwise-shapes/client';
+import { BOUNDARY_LINE_GEOJSON_SOURCE_OPTIONS } from '@geokit/core/ui/geojson-source-options';
+import { bboxToPolygonGeometry } from '@geokit/core/bounds';
 
 export function getCdnOptions() {
-  return { baseUrl: resolveGlobeCdnBaseUrl() };
+  return { baseUrl: resolveShapesCdnBaseUrl() };
 }
 
 export function cdnBaseLabel() {
-  return resolveGlobeCdnBaseUrl();
+  return resolveShapesCdnBaseUrl();
 }
 
 export function createMap(container) {
