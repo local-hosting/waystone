@@ -96,19 +96,17 @@ export function resolveShapesCdnShapeSrc(options: {
 export function prefersHtmlResponse(acceptHeader: string | null, pathname = '/'): boolean {
   if (pathname.endsWith('.json')) return false;
 
-  const accept = acceptHeader ?? '';
-  if (accept.includes('application/json') && !accept.includes('text/html')) {
-    return false;
-  }
-  if (accept.includes('text/html')) return true;
+  // Extensionless browse and shape URLs are HTML preview pages — JSON requires a .json suffix.
   if (
-    (!accept || accept.includes('*/*')) &&
-    (isShapesCdnBrowsePath(pathname) ||
-      isShapesCdnSingleShapePath(pathname) ||
-      isShapesCdnVenueH3AtomPath(pathname))
+    isShapesCdnBrowsePath(pathname) ||
+    isShapesCdnSingleShapePath(pathname) ||
+    isShapesCdnVenueH3AtomPath(pathname)
   ) {
     return true;
   }
+
+  const accept = acceptHeader ?? '';
+  if (accept.includes('text/html')) return true;
   return false;
 }
 

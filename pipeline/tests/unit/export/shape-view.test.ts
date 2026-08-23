@@ -57,13 +57,13 @@ describe('globe dist shape view', () => {
 
   it('negotiates html vs json via Accept and .json suffix', () => {
     expect(prefersHtmlResponse('text/html,application/json', '/')).toBe(true);
-    expect(prefersHtmlResponse('application/json', '/')).toBe(false);
+    expect(prefersHtmlResponse('application/json', '/')).toBe(true);
     expect(prefersHtmlResponse('*/*', '/')).toBe(true);
     expect(prefersHtmlResponse('*/*', '/index.json')).toBe(false);
     expect(prefersHtmlResponse(null, '/')).toBe(true);
     expect(prefersHtmlResponse('*/*', '/us/zip/01009')).toBe(true);
     expect(prefersHtmlResponse(null, '/us/zip/01009')).toBe(true);
-    expect(prefersHtmlResponse('application/json', '/us/zip/01009')).toBe(false);
+    expect(prefersHtmlResponse('application/json', '/us/zip/01009')).toBe(true);
     expect(prefersHtmlResponse('text/html', '/us/zip/01009.json')).toBe(false);
   });
 

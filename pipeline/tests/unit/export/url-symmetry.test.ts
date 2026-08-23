@@ -31,9 +31,9 @@ describe('globe dist url symmetry (us/ca)', () => {
       expect(isShapesCdnBrowsePath(browsePath)).toBe(true);
     });
 
-    it(`${browsePath} serves HTML in browsers and JSON for API clients`, () => {
+    it(`${browsePath} serves HTML for extensionless URLs (JSON uses index.json)`, () => {
       expect(prefersHtmlResponse('text/html,*/*', browsePath)).toBe(true);
-      expect(prefersHtmlResponse('application/json', browsePath)).toBe(false);
+      expect(prefersHtmlResponse('application/json', browsePath)).toBe(true);
       expect(
         resolveShapesCdnMiddlewareRewrite({
           pathname: browsePath,
