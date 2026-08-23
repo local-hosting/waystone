@@ -10,15 +10,26 @@ function resolveDataDir(): string {
   return ingestPath('nielsen');
 }
 
+function resolveStagingDir(): string {
+  if (process.env.NIELSEN_STAGING_DIR) return path.resolve(process.env.NIELSEN_STAGING_DIR);
+  return ingestPath('nielsen', 'staging');
+}
+
+function resolveDeliverDir(): string {
+  if (process.env.NIELSEN_DELIVER_DIR) return path.resolve(process.env.NIELSEN_DELIVER_DIR);
+  return ingestPath('nielsen', 'deliver');
+}
+
 const data = resolveDataDir();
-const deliver = path.join(root, 'deliver');
+const staging = resolveStagingDir();
+const deliver = resolveDeliverDir();
 
 /** Nielsen adapter workspace — DMA shapes + globe CDN deliver. */
 export const nielsenAdapterPaths: AdapterDeliverWorkspace = {
   id: 'nielsen',
   root,
   data,
-  staging: path.join(root, 'staging'),
+  staging,
   deliver,
   deliverBuild: path.join(deliver, 'dist'),
 };

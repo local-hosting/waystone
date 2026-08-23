@@ -1,17 +1,18 @@
 import * as path from 'path';
 import { adapterRoot } from '../../src/adapters/root.js';
 import type { AdapterWorkspace } from '../../src/adapters/types.js';
+import { ingestPath } from '../../src/pipeline/workspace/data-home.js';
 
 const root = adapterRoot('canada');
 
 function resolveDataDir(): string {
   if (process.env.CANADA_DATA_DIR) return path.resolve(process.env.CANADA_DATA_DIR);
-  return path.join(root, 'data');
+  return ingestPath('canada');
 }
 
 function resolveStagingDir(): string {
   if (process.env.CANADA_STAGING_DIR) return path.resolve(process.env.CANADA_STAGING_DIR);
-  return path.join(root, 'staging');
+  return ingestPath('canada', 'staging');
 }
 
 const data = resolveDataDir();

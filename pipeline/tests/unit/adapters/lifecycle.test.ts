@@ -10,7 +10,9 @@ import { nielsenAdapter } from '../../../adapters/nielsen/index.js';
 import { cleanFcc, FCC_CLEAN_TARGETS } from '../../../adapters/fcc/clean.js';
 import { CENSUS_CLEAN_TARGETS } from '../../../adapters/census/clean.js';
 import { NIELSEN_CLEAN_TARGETS } from '../../../adapters/nielsen/clean.js';
-import { shapesPublishPath } from '../../../src/pipeline/workspace/data-home.js';
+import { resolveFieldwiseDataHome, shapesPublishPath } from '../../../src/pipeline/workspace/data-home.js';
+
+const home = resolveFieldwiseDataHome();
 
 vi.mock('../../../src/export/export-globe.js', () => ({
   runGlobeCdn: vi.fn().mockResolvedValue(undefined),
@@ -53,7 +55,7 @@ describe('adapter lifecycle', () => {
   });
 
   it('nielsen has deliver workspace for dma export', () => {
-    expect(nielsenAdapterPaths.deliverBuild).toContain('adapters/nielsen/deliver/dist');
+    expect(nielsenAdapterPaths.deliverBuild).toBe(`${home}/ingest/nielsen/deliver/dist`);
   });
 
   it('census export with publish runs full globe dist', async () => {

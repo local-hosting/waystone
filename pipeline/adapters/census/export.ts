@@ -6,7 +6,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import type { AdapterPhaseContext } from '../../src/types/adapter-lifecycle.js';
 import { GEOREF_BUILD } from '../../src/repo-paths.js';
-import { resolveGlobeCdnCountiesSrc } from '../../src/export/counties-source.js';
+import { resolveShapesCdnCountiesSrc } from '../../src/export/counties-source.js';
 import { toCdnCountyFeature } from '../../src/export/county-cdn-feature.js';
 import { writeGeoJsonFeatureShards } from '../../src/export/export-shards.js';
 import { ensureDir, writeJson } from '../../src/fs/io.js';
@@ -41,7 +41,7 @@ export function exportCensusCounties(options: {
     (() => {
       const compiled = path.join(georefBuild, 'shapes/counties/all.json');
       if (fs.existsSync(compiled)) return compiled;
-      return resolveGlobeCdnCountiesSrc(georefBuild);
+      return resolveShapesCdnCountiesSrc(georefBuild);
     })();
 
   if (!fs.existsSync(countiesSrc)) {
