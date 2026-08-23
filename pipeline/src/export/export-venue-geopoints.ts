@@ -13,7 +13,7 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { validateGeoJSON } from '@doppler-group/geokit/geojson';
+import { validateGeoJSON } from '@geokit/core/geojson';
 import type { GlobeAssetEntry, GlobeCatalogIndex } from '../../../host/types/globe.js';
 import {
   globeCountryRelPath,
@@ -22,7 +22,7 @@ import {
 } from '../../../host/paths-node.js';
 import { writeJson } from '../fs/io.js';
 import { GEO_PIPELINE_ROOT } from '../repo-paths.js';
-import { partitionFeaturesByGeotype } from '@doppler-group/geotypes';
+import { partitionFeaturesByGeotype } from '@geokit/geotypes';
 import {
   dedupePublicVenueFeatures,
   redactPublicVenueFeature,
@@ -182,7 +182,7 @@ export function exportVenueGeopoints(options: ExportVenueGeopointsOptions): {
   for (const brand of brands) {
     const srcFile = path.join(sourceDir, brand, 'index.json');
     const features = readFeatureCollection(srcFile, brand, validate);
-    const byGeotype = partitionFeaturesByGeotype(features, brand);
+    const byGeotype = partitionFeaturesByGeotype(features);
     const geotypeSlugs = [...byGeotype.keys()].sort();
 
     for (const [geotype, slice] of byGeotype) {

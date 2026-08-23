@@ -3,18 +3,22 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { CDN_ROOT } from '../repo-paths.js';
+import * as path from 'node:path';
+import { GEO_PIPELINE_ROOT } from '../repo-paths.js';
 
-export type DeployGlobeCdnOptions = {
+/** Vercel project root (`fieldwise-shapes/`; contains `vercel.json`). */
+const SHAPES_CDN_DEPLOY_ROOT = path.resolve(GEO_PIPELINE_ROOT, '..');
+
+export type DeployShapesCdnOptions = {
   production?: boolean;
 };
 
-export function deployGlobeCdn(options: DeployGlobeCdnOptions = {}): void {
+export function deployShapesCdn(options: DeployShapesCdnOptions = {}): void {
   const production = options.production !== false;
   const args = production ? ['--prod', '--archive=tgz'] : ['--archive=tgz'];
 
   const result = spawnSync('vercel', args, {
-    cwd: CDN_ROOT,
+    cwd: SHAPES_CDN_DEPLOY_ROOT,
     stdio: 'inherit',
     env: process.env,
   });

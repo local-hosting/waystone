@@ -32,6 +32,7 @@ describe('export venue geopoints', () => {
             slug: 'store-1',
             brand: 'retail',
             name: 'Retail - Louisville',
+            geotype: 'electronics_store',
           },
         },
       ],
@@ -121,7 +122,7 @@ describe('export venue geopoints', () => {
         {
           type: 'Feature',
           geometry: { type: 'Point', coordinates: [-73.9, 40.7] },
-          properties: { slug: 'ikea-1', brand: 'ikea', name: 'IKEA' },
+          properties: { slug: 'ikea-1', brand: 'ikea', name: 'IKEA', geotype: 'furniture_store' },
         },
       ],
     });
@@ -131,7 +132,7 @@ describe('export venue geopoints', () => {
         {
           type: 'Feature',
           geometry: { type: 'Point', coordinates: [-85.75, 38.25] },
-          properties: { slug: 'store-1', brand: 'retail', name: 'Retail' },
+          properties: { slug: 'store-1', brand: 'retail', name: 'Retail', geotype: 'electronics_store' },
         },
       ],
     });
