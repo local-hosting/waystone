@@ -9,8 +9,4 @@ export {
   TIGER_ZCTA_OUT,
   TIGER_TRACT_OUT,
 } from '../../adapters/census/tiger/ingest-geo.js';
-export {
-  runExtract,
-  extractGeorefConus,
-  extractPlatformGeo,
-} from '../../src/stacks/compile-registry.js';
+export { runExtract, extractGeorefConus } from '../../src/compiles/compile-registry.js';

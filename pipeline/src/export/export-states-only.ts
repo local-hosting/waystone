@@ -5,8 +5,8 @@ import fs from 'fs';
 import path from 'path';
 import { exportStateBoundaries } from './export-state-boundaries.js';
 import { buildCdnStatesCollection } from './state-cdn-feature.js';
-import { readStateFeatures, resolveGlobeCdnStatesSrc } from './states-source.js';
-import { validateGlobeCdnStatesDocument } from './validate-globe-shapes.js';
+import { readStateFeatures, resolveShapesCdnStatesSrc } from './states-source.js';
+import { validateShapesCdnStatesDocument } from './validate-globe-shapes.js';
 import { CDN_BUILD } from '../repo-paths.js';
 
 export function exportStatesOnly(options: {
@@ -14,9 +14,9 @@ export function exportStatesOnly(options: {
   georefBuild?: string;
 }): { bulkBytes: number; featureCount: number } {
   const georefBuild = options.georefBuild ?? path.resolve('build/georef');
-  const statesSrc = resolveGlobeCdnStatesSrc(georefBuild);
+  const statesSrc = resolveShapesCdnStatesSrc(georefBuild);
   const collection = buildCdnStatesCollection(readStateFeatures(statesSrc));
-  const validationError = validateGlobeCdnStatesDocument(collection);
+  const validationError = validateShapesCdnStatesDocument(collection);
   if (validationError) {
     throw new Error(`states export validation failed: ${validationError}`);
   }

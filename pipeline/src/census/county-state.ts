@@ -1,4 +1,4 @@
-import { FIPS_TO_STATE } from '../stacks/platform-geo/platform-geo-shard.js';
+import { FIPS_TO_STATE } from '../census/fips-to-state.js';
 
 export function stateAbbrFromCountyFips(fips: string): string | null {
   const fp = String(fips).padStart(5, '0');

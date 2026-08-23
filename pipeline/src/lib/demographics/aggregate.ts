@@ -7,7 +7,7 @@
 
 import type { DemographicsResult } from './types.js';
 import type { Polygon, MultiPolygon, Position, Geometry } from 'geojson';
-import { pointInGeometry, getBounds } from '@doppler-group/geokit';
+import { pointInGeometry, getBounds } from '@geokit/core';
 
 /**
  * Aggregate multiple demographic results into a single result

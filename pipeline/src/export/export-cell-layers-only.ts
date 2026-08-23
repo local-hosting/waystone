@@ -4,7 +4,7 @@
 import fs from 'fs';
 import path from 'path';
 import { exportCellLayerBundles } from './export-cell-layers.js';
-import { resolveGlobeCdnCountiesSrc } from './counties-source.js';
+import { resolveShapesCdnCountiesSrc } from './counties-source.js';
 import type { CountyFeature } from '../types/county-feature.js';
 import { CDN_BUILD } from '../repo-paths.js';
 
@@ -14,7 +14,7 @@ export function exportCellLayerBundlesOnly(options: {
   countiesSrc?: string;
 }): { bundleCount: number; totalBytes: number } {
   const georefBuild = options.georefBuild ?? path.resolve('build/georef');
-  const countiesSrc = options.countiesSrc ?? resolveGlobeCdnCountiesSrc(georefBuild);
+  const countiesSrc = options.countiesSrc ?? resolveShapesCdnCountiesSrc(georefBuild);
   const raw = JSON.parse(fs.readFileSync(countiesSrc, 'utf8')) as { features?: CountyFeature[] };
   const features = raw.features ?? [];
   if (!features.length) {

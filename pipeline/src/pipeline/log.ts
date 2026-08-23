@@ -75,11 +75,11 @@ function formatRow(label: string, meta: string, filePath: string): void {
   console.log(`  ${formatLabel(label)}${formatMeta(meta)} ${formatPath(filePath)}`);
 }
 
-/** Pipeline-level header before stack sections. */
-export function printPipelineStepHeader(stepId: string, stackIds: string[]): void {
+/** Pipeline-level header before compile target sections. */
+export function printPipelineStepHeader(stepId: string, targetIds: string[]): void {
   const summary = compileStepSummary(stepId as CompileStepId);
   const label = formatStepLabel(stepId as CompileStepId);
-  printSectionBox(label, stackIds.join(', '));
+  printSectionBox(label, targetIds.join(', '));
   if (summary) {
     console.log(`  ${c.dim(summary)}`);
   }
@@ -88,14 +88,14 @@ export function printPipelineStepHeader(stepId: string, stackIds: string[]): voi
 
 export function stepLog(
   stepId: string,
-  stackId: string,
+  targetId: string,
   options: StepLogOptions = {}
 ): StepLog {
   if (!options.skipDivider) {
     if (sectionIndex > 0) {
       printSectionDivider();
     }
-    printAdapterSection(stackId, stepId, options.purpose);
+    printAdapterSection(targetId, stepId, options.purpose);
     sectionIndex += 1;
   }
 

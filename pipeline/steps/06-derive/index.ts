@@ -7,4 +7,4 @@ export {
   buildGeorefShapes,
   buildDmaShapesFromCounties,
   type CountyFeature,
-} from '../../src/stacks/compile-registry.js';
+} from '../../src/compiles/compile-registry.js';

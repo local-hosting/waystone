@@ -10,11 +10,11 @@ import { CDN_BUILD, GEOREF_BUILD } from '../repo-paths.js';
 import { exportStateBoundaries } from './export-state-boundaries.js';
 import { exportCellLayerBundles } from './export-cell-layers.js';
 import { buildCdnStatesCollection } from './state-cdn-feature.js';
-import { readStateFeatures, resolveGlobeCdnStatesSrc } from './states-source.js';
-import { resolveGlobeCdnCountiesSrc } from './counties-source.js';
+import { readStateFeatures, resolveShapesCdnStatesSrc } from './states-source.js';
+import { resolveShapesCdnCountiesSrc } from './counties-source.js';
 import { toCdnCountyCollection } from './county-cdn-feature.js';
 import type { CountyFeature } from '../types/county-feature.js';
-import { validateGlobeCdnStatesDocument } from './validate-globe-shapes.js';
+import { validateShapesCdnStatesDocument } from './validate-globe-shapes.js';
 import {
   logCellLayerExport,
   logStatesExport,
@@ -30,7 +30,7 @@ import { printGlobeAssetSummary } from './globe-asset-summary.js';
 export { parseGlobePartialStep };
 
 function readCountyFeaturesForExport(georefBuild: string, countiesSrc?: string): CountyFeature[] {
-  const src = countiesSrc ?? resolveGlobeCdnCountiesSrc(georefBuild);
+  const src = countiesSrc ?? resolveShapesCdnCountiesSrc(georefBuild);
   const raw = JSON.parse(fs.readFileSync(src, 'utf8')) as { features?: CountyFeature[] };
   const features = raw.features ?? [];
   if (!features.length) {
@@ -39,7 +39,7 @@ function readCountyFeaturesForExport(georefBuild: string, countiesSrc?: string):
   return features;
 }
 
-export async function runGlobeCdnPartial(options: {
+export async function runShapesCdnPartial(options: {
   step: GlobeBuildStepId;
   destRoot?: string;
   georefBuild?: string;
@@ -57,9 +57,9 @@ export async function runGlobeCdnPartial(options: {
 
   switch (step) {
     case 'states': {
-      const statesSrc = resolveGlobeCdnStatesSrc(georefBuild);
+      const statesSrc = resolveShapesCdnStatesSrc(georefBuild);
       const collection = buildCdnStatesCollection(readStateFeatures(statesSrc));
-      const validationError = validateGlobeCdnStatesDocument(collection);
+      const validationError = validateShapesCdnStatesDocument(collection);
       if (validationError) {
         throw new Error(`states export validation failed: ${validationError}`);
       }

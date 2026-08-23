@@ -16,12 +16,12 @@ export type {
 } from '../../../host/types/globe.js';
 
 /** @deprecated Use GlobeManifestV2 */
-export type GlobeCdnManifestV2 = GlobeManifestV2;
+export type ShapesCdnManifestV2 = GlobeManifestV2;
 /** @deprecated Use GlobeManifestV2 */
-export type GlobeCdnManifestV1 = GlobeManifestV2;
+export type ShapesCdnManifestV1 = GlobeManifestV2;
 
 export {
-  GLOBE_CDN_NAMESPACE,
+  FW_SHAPES_NAMESPACE,
   readGlobeMarketMeta,
   globeLayerIndexUrl,
   globeLayerRelPath,
@@ -30,7 +30,7 @@ export {
 
 export {
   CDN_NAMESPACE,
-  GLOBE_CDN_ROOT,
+  FW_SHAPES_ROOT,
   GLOBE_DEFAULT_COUNTRY,
   NIELSEN_DMA_PROVIDER,
   globeCountiesBulkUrl,
@@ -42,6 +42,6 @@ export {
 import { globeMarketRelPath, NIELSEN_DMA_PROVIDER } from '../../../host/paths-node.js';
 
 /** @deprecated Use globeMarketRelPath */
-export function globeCdnAssetRelPath(_layer: string, slug: string): string {
+export function shapesCdnAssetRelPath(_layer: string, slug: string): string {
   return globeMarketRelPath(NIELSEN_DMA_PROVIDER, slug);
 }

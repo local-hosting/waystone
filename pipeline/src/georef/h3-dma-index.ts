@@ -2,15 +2,15 @@
  * H3 r5 compact cell → Nielsen DMA slug (attribute layer shard key).
  */
 
-import { compactH3CellId } from '@doppler-group/geokit/h3';
-import { normalizeDmaSlug } from '../lockers/constants.js';
+import { compactH3CellId } from '@geokit/core/h3';
+import { canonicalDmaSlug } from './county-dma-index.js';
 
 export function buildH3ToDmaMap(
   marketCells: Record<string, string[]>
 ): Record<string, string> {
   const map: Record<string, string> = {};
   for (const [dmaSlug, cells] of Object.entries(marketCells)) {
-    const slug = normalizeDmaSlug(dmaSlug);
+    const slug = canonicalDmaSlug(dmaSlug);
     if (!slug) continue;
     for (const cell of cells) {
       const compact = compactH3CellId(cell);
@@ -28,11 +28,11 @@ export function resolveDmaSlugFromH3(
   const compact = compactH3CellId(h3Cell);
   if (!compact) return null;
   const fromMap = h3ToDma?.[compact];
-  if (fromMap) return normalizeDmaSlug(fromMap);
+  if (fromMap) return canonicalDmaSlug(fromMap);
   if (marketCells) {
     for (const [dmaSlug, cells] of Object.entries(marketCells)) {
       if (cells.some(cell => compactH3CellId(cell) === compact)) {
-        return normalizeDmaSlug(dmaSlug);
+        return canonicalDmaSlug(dmaSlug);
       }
     }
   }

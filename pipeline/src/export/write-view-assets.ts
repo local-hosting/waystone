@@ -935,7 +935,7 @@ export function resolveMaptilerKey(): string {
 
   const candidates = [
     path.join(GEO_PIPELINE_ROOT, 'secrets.env'),
-    path.join(GEO_PIPELINE_ROOT, '../../../packages/geokit/.env'),
+    path.join(GEO_PIPELINE_ROOT, '../../geokit/packages/core/.env'),
     path.join(GEO_PIPELINE_ROOT, '../../../apps/fieldwise-app/.env'),
   ];
 
@@ -949,9 +949,9 @@ export function resolveMaptilerKey(): string {
 
 function resolveGeokitThemeCss(): string {
   const candidates = [
-    path.join(GEO_PIPELINE_ROOT, '../../../packages/geokit/src/ui/theme.css'),
+    path.join(GEO_PIPELINE_ROOT, '../../geokit/packages/core/src/ui/theme.css'),
     path.join(GEO_PIPELINE_ROOT, '../geokit/src/ui/theme.css'),
-    path.join(GEO_PIPELINE_ROOT, 'node_modules/@doppler-group/geokit/src/ui/theme.css'),
+    path.join(GEO_PIPELINE_ROOT, 'node_modules/@geokit/core/src/ui/theme.css'),
   ];
   for (const candidate of candidates) {
     if (fs.existsSync(candidate)) {
@@ -965,7 +965,7 @@ function bundleShapeViewer(outFile: string): void {
   const entry = path.join(moduleDir, 'view/shape-viewer.entry.ts');
   const polygonEntry = path.resolve(
     GEO_PIPELINE_ROOT,
-    '../../../packages/geokit/src/ui/components/elements/polygon.ts'
+    '../../geokit/packages/core/src/ui/components/elements/polygon.ts'
   );
 
   esbuild.buildSync({
@@ -989,7 +989,7 @@ function withShapeScriptCacheBust(html: string, builtAt?: string): string {
   return html.replace('/_view/shape.js', `/_view/shape.js?v=${version}`);
 }
 
-export function writeGlobeCdnViewAssets(
+export function writeShapesCdnViewAssets(
   destRoot: string,
   options: { rootManifest?: unknown } = {}
 ): void {

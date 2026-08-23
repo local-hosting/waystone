@@ -1,4 +1,4 @@
-/** US map regions — single source of truth for geo-region lockers. */
+/** US map regions — single source of truth for geo-region groupings. */
 
 export const GEOREF_US_REGIONS = [
   'northeast',

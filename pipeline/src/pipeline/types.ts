@@ -1,5 +1,5 @@
 /**
- * Pipeline types — stacks, run options, compile/deliver step ids.
+ * Pipeline types — compile targets, run options, compile/deliver step ids.
  */
 
 import type { PublishContext } from './deliver-types.js';
@@ -24,15 +24,15 @@ export type CompileStepId = Extract<
 
 export type DeliverStepId = Extract<PipelineStepId, 'publish' | 'announce' | 'pack'>;
 
-export type StackContext = {
-  stackId: string;
+export type CompileContext = {
+  targetId: string;
   dryRun?: boolean;
 };
 
 export type { PublishContext };
 
 export type PipelineRunOptions = {
-  stacks?: string[];
+  targets?: string[];
   ingest?: boolean | IngestSourceId[];
   ingestFetch?: boolean;
   ingestPassthrough?: string[];
@@ -46,7 +46,7 @@ export type IngestContext = {
   passthrough?: string[];
 };
 
-export type StackDefinition = {
+export type CompileTarget = {
   id: string;
   description: string;
   dataRoot: string;
@@ -55,11 +55,11 @@ export type StackDefinition = {
   compile: CompileStepId[];
 };
 
-export type StepRunner = (ctx: StackContext) => void | Promise<void>;
+export type StepRunner = (ctx: CompileContext) => void | Promise<void>;
 
 export type PublishStepRunner = (ctx: PublishContext) => Promise<unknown>;
 
-export function defineStack(def: StackDefinition): StackDefinition {
+export function defineCompileTarget(def: CompileTarget): CompileTarget {
   return def;
 }
 

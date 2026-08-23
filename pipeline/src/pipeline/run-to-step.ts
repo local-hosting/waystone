@@ -3,7 +3,7 @@
  */
 
 import { resolveIngestRequest } from '../ingest/request.js';
-import { resolveStackIds } from '../stacks/domains.js';
+import { resolveCompileIds } from '../compiles/domains.js';
 import {
   COMPILE_STEP_ORDER,
   DELIVER_STEP_ORDER,
@@ -13,7 +13,7 @@ import {
   type PipelineStepDef,
 } from './order.js';
 import { ingestSources } from './ingest.js';
-import { runCompileStepForStacks } from './run.js';
+import { runCompileStepForTargets } from './run.js';
 import { deliverSteps } from './run.js';
 import type { CompileStepId, DeliverStepId } from './types.js';
 import type { PublishContext } from './deliver-types.js';
@@ -26,7 +26,7 @@ export const PIPELINE_MIN_STEP = 1;
 export type RunToStepOptions = {
   /** Run steps 1 through this number (inclusive). */
   maxStep: number;
-  stacks?: string[];
+  targets?: string[];
   ingestFetch?: boolean;
   ingestPassthrough?: string[];
   /** Ingest source arg (census, fcc, all, …). Default: all default sources. */
@@ -42,7 +42,7 @@ export type RunToStepEntry = {
 
 export type RunToStepResult = {
   maxStep: number;
-  stackIds: string[];
+  targetIds: string[];
   steps: RunToStepEntry[];
   results: Record<string, unknown>;
 };
@@ -64,7 +64,7 @@ export function stepsThrough(maxStep: number): PipelineStepDef[] {
 export async function runPipelineToStep(options: RunToStepOptions): Promise<RunToStepResult> {
   assertValidMaxStep(options.maxStep);
   const maxStep = options.maxStep;
-  const stackIds = resolveStackIds(options.stacks?.[0]);
+  const targetIds = resolveCompileIds(options.targets?.[0]);
   const steps: RunToStepEntry[] = [];
   const results: Record<string, unknown> = {};
 
@@ -86,7 +86,7 @@ export async function runPipelineToStep(options: RunToStepOptions): Promise<RunT
   for (const stepId of COMPILE_STEP_ORDER) {
     const meta = NUMBERED_COMPILE_STEPS.find((s) => s.id === stepId);
     if (!meta || meta.n > maxStep) continue;
-    results[stepId] = await runCompileStepForStacks(stepId as CompileStepId, stackIds);
+    results[stepId] = await runCompileStepForTargets(stepId as CompileStepId, targetIds);
     steps.push({ n: meta.n, id: stepId, folder: meta.folder });
   }
 
@@ -97,7 +97,7 @@ export async function runPipelineToStep(options: RunToStepOptions): Promise<RunT
     steps.push({ n: meta.n, id: stepId, folder: meta.folder });
   }
 
-  return { maxStep, stackIds, steps, results };
+  return { maxStep, targetIds, steps, results };
 }
 
 export function formatStepsList(): string {

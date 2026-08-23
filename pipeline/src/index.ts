@@ -5,14 +5,14 @@ export * from './pipeline/run-step.js';
 export * from './pipeline/deliver-run.js';
 export * from './pipeline/order.js';
 export {
-  compileStacks,
-  runCompileStepForStacks,
+  runCompile,
+  runCompileStepForTargets,
   deliverSteps,
   runPipeline,
-  listStacks,
-  getStack,
-  defaultCompileStackIds,
-  resolveStackOrder,
+  listCompileTargets,
+  getCompileTarget,
+  defaultCompileTargetIds,
+  resolveCompileOrder,
   ingestSources,
   type CompileResult,
   type DeliverResult,
@@ -42,20 +42,19 @@ export {
   resolveIngestSourceIds,
 } from './ingest/request.js';
 export {
-  resolveStackIds,
-} from './stacks/domains.js';
+  resolveCompileIds,
+} from './compiles/domains.js';
 export type { IngestSourceId, IngestContext } from './types/ingest-adapter.js';
 export type { AdapterPhase, AdapterPhaseContext, AdapterCleanTarget } from './types/adapter-lifecycle.js';
 export { IngestSourceAdapter } from './ingest/ingest-adapter.js';
 export {
-  getStackCompileAdapter,
-  listStackCompileAdapters,
-  STACK_COMPILE_ADAPTERS,
-} from './stacks/index.js';
+  getCompileAdapter,
+  listCompileAdapters,
+  COMPILE_ADAPTERS,
+} from './compiles/index.js';
 export {
   resolveCountiesPathForBuild,
   resolveNormalizedCountiesPath,
 } from './georef/paths.js';
-export { resolveDemographicsSourceDir } from './demographics/paths.js';
-export type { StackCompileAdapter, StackStepRunner } from './stacks/types.js';
+export type { CompileAdapter, CompileStepRunner } from './compiles/types.js';
 export type { CountyFeature } from './types/county-feature.js';

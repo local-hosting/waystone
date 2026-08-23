@@ -4,7 +4,7 @@
 
 import type { GlobeManifestV2 } from '../../../host/types/globe.js';
 import {
-  GLOBE_CDN_SHORT_ALIAS_REWRITES,
+  FW_SHAPES_SHORT_ALIAS_REWRITES,
   type EdgePatternRewrite,
 } from '../../../host/edge/index.js';
 import {
@@ -33,23 +33,23 @@ import { c } from '../pipeline/terminal-color.js';
 
 const SHAPE_SAMPLE_LIMIT = 3;
 
-export type GlobeCdnUrlPreviewScope = {
+export type ShapesCdnUrlPreviewScope = {
   includeUs?: boolean;
   includeCanada?: boolean;
   canadaProvinceCodes?: string[];
 };
 
-export type GlobeCdnUrlPreviewGroup = {
+export type ShapesCdnUrlPreviewGroup = {
   id: string;
   label: string;
   urls: string[];
   pattern?: string;
 };
 
-export type GlobeCdnUrlPreview = {
+export type ShapesCdnUrlPreview = {
   version: 1;
   builtAt: string;
-  groups: GlobeCdnUrlPreviewGroup[];
+  groups: ShapesCdnUrlPreviewGroup[];
   shortcuts: EdgePatternRewrite[];
   totalUrls: number;
 };
@@ -63,7 +63,7 @@ function shapeGroup(
   label: string,
   pattern: string,
   urls: string[]
-): GlobeCdnUrlPreviewGroup {
+): ShapesCdnUrlPreviewGroup {
   return {
     id,
     label,
@@ -73,7 +73,7 @@ function shapeGroup(
 }
 
 function pushUsUrlPreviewGroups(
-  groups: GlobeCdnUrlPreviewGroup[],
+  groups: ShapesCdnUrlPreviewGroup[],
   manifest: GlobeManifestV2,
   countyFips: string[],
   stateCodes: string[],
@@ -181,7 +181,7 @@ function pushUsUrlPreviewGroups(
 }
 
 function pushCanadaUrlPreviewGroups(
-  groups: GlobeCdnUrlPreviewGroup[],
+  groups: ShapesCdnUrlPreviewGroup[],
   canadaProvinceCodes: string[]
 ): void {
   groups.push({
@@ -220,13 +220,13 @@ function pushCanadaUrlPreviewGroups(
   }
 }
 
-export function buildGlobeCdnUrlPreview(options: {
+export function buildShapesCdnUrlPreview(options: {
   manifest: GlobeManifestV2;
   countyFips?: string[];
   stateCodes?: string[];
   zipCodes?: string[];
-  scope?: GlobeCdnUrlPreviewScope;
-}): GlobeCdnUrlPreview {
+  scope?: ShapesCdnUrlPreviewScope;
+}): ShapesCdnUrlPreview {
   const {
     manifest,
     countyFips = [],
@@ -237,7 +237,7 @@ export function buildGlobeCdnUrlPreview(options: {
   const includeUs = scope.includeUs ?? true;
   const includeCanada = scope.includeCanada ?? false;
   const canadaProvinceCodes = scope.canadaProvinceCodes ?? [];
-  const groups: GlobeCdnUrlPreviewGroup[] = [];
+  const groups: ShapesCdnUrlPreviewGroup[] = [];
 
   groups.push({
     id: 'root',
@@ -321,7 +321,7 @@ export function buildGlobeCdnUrlPreview(options: {
     version: 1,
     builtAt: manifest.builtAt,
     groups,
-    shortcuts: includeUs ? GLOBE_CDN_SHORT_ALIAS_REWRITES : [],
+    shortcuts: includeUs ? FW_SHAPES_SHORT_ALIAS_REWRITES : [],
     totalUrls,
   };
 }
@@ -330,7 +330,7 @@ function formatRewrite(rule: EdgePatternRewrite): string {
   return `${rule.source} → ${rule.destination}`;
 }
 
-function printGroup(group: GlobeCdnUrlPreviewGroup): void {
+function printGroup(group: ShapesCdnUrlPreviewGroup): void {
   const count = group.urls.length;
   const countLabel = count.toLocaleString();
   const header = group.pattern
@@ -352,7 +352,7 @@ function printGroup(group: GlobeCdnUrlPreviewGroup): void {
   }
 }
 
-export function printGlobeCdnUrlPreview(preview: GlobeCdnUrlPreview): void {
+export function printShapesCdnUrlPreview(preview: ShapesCdnUrlPreview): void {
   console.log(`  ${c.cyan('urls'.padEnd(18))}${preview.totalUrls.toLocaleString()} public paths`);
 
   for (const group of preview.groups) {

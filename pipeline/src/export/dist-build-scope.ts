@@ -6,7 +6,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { canadaAdapterPaths } from '../../adapters/canada/paths.js';
 import { GEOREF_BUILD } from '../repo-paths.js';
-import { tryResolveGlobeCdnCountiesSrc } from './counties-source.js';
+import { tryResolveShapesCdnCountiesSrc } from './counties-source.js';
 
 export type DistBuildScope = {
   includeUs: boolean;
@@ -53,7 +53,7 @@ export function resolveDistBuildScope(
   const countiesSrc =
     options.countiesSrc && fs.existsSync(options.countiesSrc)
       ? options.countiesSrc
-      : tryResolveGlobeCdnCountiesSrc(georefBuild);
+      : tryResolveShapesCdnCountiesSrc(georefBuild);
 
   if (countiesSrc) {
     return {

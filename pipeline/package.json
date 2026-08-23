@@ -44,7 +44,7 @@
     "./data/zip-h3-index.json": "./adapters/census/data/zip-h3-index.json"
   },
   "scripts": {
-    "build": "yarn dist --no-markets",
+    "build": "yarn dist",
     "build:types": "tsc -p tsconfig.consumer-types.json --noEmitOnError false",
     "download:tiger-zcta": "yarn globe download tiger-zcta",
     "download:tiger-tract": "yarn globe download tiger-tract",
@@ -81,20 +81,23 @@
     "pipeline": "node --import tsx src/cli.ts pipeline"
   },
   "dependencies": {
-    "@doppler-group/geokit": "portal:../../../packages/geokit",
-    "@doppler-group/geotypes": "portal:../../../packages/geotypes",
+    "@doppler-group/fieldwise-shapes": "portal:..",
     "@fast-csv/parse": "^5.0.5",
+    "@geokit/api": "portal:../../geokit/packages/api",
+    "@geokit/core": "portal:../../geokit/packages/core",
+    "@geokit/geotypes": "portal:../../geokit/packages/geotypes",
     "@turf/union": "^7.3.5",
     "@types/geojson": "^7946.0.16",
     "commander": "^13.1.0",
     "fflate": "^0.8.2",
     "h3-js": "^4.4.0",
+    "protobufjs": "^7.4.0",
     "shapefile": "^0.6.6",
-    "yauzl": "^3.2.0",
-    "@doppler-group/fieldwise-shapes": "portal:.."
+    "yauzl": "^3.2.0"
   },
   "devDependencies": {
-    "@doppler-group/geokit": "portal:../../../packages/geokit",
+    "@geokit/core": "portal:../../geokit/packages/core",
+    "@trustbase/core": "portal:../../../accord-labs/trustbase-ts/packages/core",
     "@types/node": "^22.15.21",
     "@types/yauzl": "^2.10.3",
     "esbuild": "^0.25.0",

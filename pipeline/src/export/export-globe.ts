@@ -22,9 +22,9 @@ import {
 import { c } from '../pipeline/terminal-color.js';
 import { CDN_BUILD, GEOREF_BUILD } from '../repo-paths.js';
 import { ensureDir, writeJson } from '../fs/io.js';
-import { deployGlobeCdn } from './deploy.js';
+import { deployShapesCdn } from './deploy.js';
 import { resolveDistBuildScope } from './dist-build-scope.js';
-import { resolveGlobeCdnCountiesSrc } from './counties-source.js';
+import { resolveShapesCdnCountiesSrc } from './counties-source.js';
 import type { CountyFeature } from '../types/county-feature.js';
 import type { GlobeAssetEntry, GlobeManifestV2 } from '../../../host/types/globe.js';
 import {
@@ -32,30 +32,30 @@ import {
   writeGlobeNamespaceIndexes,
   writeCanadaNamespaceIndexes,
 } from './globe-namespace.js';
-import { buildGlobeCdnEdgeRoutes } from '../../../host/edge/index.js';
+import { buildShapesCdnEdgeRoutes } from '../../../host/edge/index.js';
 import { buildStateIndexesFromCounties } from './states-index.js';
 import { toCdnCountyCollection } from './county-cdn-feature.js';
 import { readDmaRegionMap } from '../georef/dma-region.js';
 import { buildCdnStatesCollection } from './state-cdn-feature.js';
-import { readStateFeatures, resolveGlobeCdnStatesSrc } from './states-source.js';
+import { readStateFeatures, resolveShapesCdnStatesSrc } from './states-source.js';
 import { exportStateBoundaries } from './export-state-boundaries.js';
 import { buildCanadaProvinceCdnCollection } from './canada-province-cdn-feature.js';
 import { exportCellLayerBundles } from './export-cell-layers.js';
 import {
-  buildGlobeCdnUrlPreview,
-  printGlobeCdnUrlPreview,
-  type GlobeCdnUrlPreview,
+  buildShapesCdnUrlPreview,
+  printShapesCdnUrlPreview,
+  type ShapesCdnUrlPreview,
 } from './globe-url-preview.js';
 
-export { buildGlobeCdnUrlPreview, printGlobeCdnUrlPreview } from './globe-url-preview.js';
-export type { GlobeCdnUrlPreview, GlobeCdnUrlPreviewGroup } from './globe-url-preview.js';
+export { buildShapesCdnUrlPreview, printShapesCdnUrlPreview } from './globe-url-preview.js';
+export type { ShapesCdnUrlPreview, ShapesCdnUrlPreviewGroup } from './globe-url-preview.js';
 import {
   exportVenueGeopoints,
   resolvePlacesDataVenuesDir,
 } from './export-venue-geopoints.js';
 import { exportH3Crosswalk } from './export-h3-crosswalk.js';
 import { copyUsGeoIndexToDist } from './copy-us-geo-index-to-dist.js';
-import { writeGlobeCdnViewAssets, resolveMaptilerKey } from './write-view-assets.js';
+import { writeShapesCdnViewAssets, resolveMaptilerKey } from './write-view-assets.js';
 import { verifyMaptilerAllowlist } from './verify-maptiler-key.js';
 import {
   assertGlobeGeoJsonGate,
@@ -89,12 +89,12 @@ import {
   NIELSEN_DMA_PROVIDER,
 } from '../../../host/paths-node.js';
 import {
-  assertGlobeCdnBrowseIndexesExist,
+  assertShapesCdnBrowseIndexesExist,
   resolveRequiredBrowseIndexes,
 } from './validate-browse-indexes.js';
 import { assertCanonicalBrowseUrlsInDist } from './validate-canonical-browse-urls.js';
 
-export type ExportGlobeCdnOptions = {
+export type ExportShapesCdnOptions = {
   georefBuild?: string;
   destRoot?: string;
   countiesSrc?: string;
@@ -124,9 +124,9 @@ export type ExportGlobeCdnOptions = {
   cleanDist?: boolean;
 };
 
-export type ExportGlobeCdnResult = {
+export type ExportShapesCdnResult = {
   manifest: GlobeManifestV2;
-  urlPreview: GlobeCdnUrlPreview;
+  urlPreview: ShapesCdnUrlPreview;
 };
 
 function clearDir(dir: string): void {
@@ -179,8 +179,8 @@ function buildExportUrlPreview(
   zipCodes: string[],
   scope: import('./dist-build-scope.js').DistBuildScope,
   canadaProvinceCodes: string[] = []
-): GlobeCdnUrlPreview {
-  return buildGlobeCdnUrlPreview({
+): ShapesCdnUrlPreview {
+  return buildShapesCdnUrlPreview({
     manifest,
     countyFips: scope.includeUs ? collectCountyFips(countyFeatures) : [],
     stateCodes: scope.includeUs ? collectStateCodes(countyFeatures) : [],
@@ -225,9 +225,9 @@ function collectDmaMarketAssets(
 }
 
 
-export async function exportGlobeCdn(
-  options: ExportGlobeCdnOptions = {}
-): Promise<ExportGlobeCdnResult> {
+export async function exportShapesCdn(
+  options: ExportShapesCdnOptions = {}
+): Promise<ExportShapesCdnResult> {
   const georefBuild = options.georefBuild ?? GEOREF_BUILD;
   const destRoot = options.destRoot ?? CDN_BUILD;
   const dryRun = options.dryRun ?? false;
@@ -341,7 +341,7 @@ export async function exportGlobeCdn(
     const indexesDir = path.join(destRoot, globeCountryRelPath('us', 'indexes'));
     ensureDir(indexesDir);
     writeJson(path.join(indexesDir, 'counties.json'), toCdnCountyCollection(countyFeatures, { dmaRegionBySlug }));
-    const statesSrc = resolveGlobeCdnStatesSrc(georefBuild);
+    const statesSrc = resolveShapesCdnStatesSrc(georefBuild);
     const statesSourceMtimeMs = fs.statSync(statesSrc).mtimeMs;
     const statesCollection = buildCdnStatesCollection(readStateFeatures(statesSrc));
     const stateExport = exportStateBoundaries({
@@ -551,7 +551,7 @@ export async function exportGlobeCdn(
         countiesFeatures: cdnCountyFeatures,
         zipCodes,
         zctaSrc: zctaSrcPath && fs.existsSync(zctaSrcPath) ? zctaSrcPath : undefined,
-        statesSrc: resolveGlobeCdnStatesSrc(georefBuild),
+        statesSrc: resolveShapesCdnStatesSrc(georefBuild),
         venueBrandSlugs,
         includeH3: !h3Export.skipped,
         cityStateCatalogs,
@@ -561,7 +561,7 @@ export async function exportGlobeCdn(
     }
 
     const edgeRoutesPath = path.join(destRoot, '_edge', 'routes.json');
-    const edgeRoutes = buildGlobeCdnEdgeRoutes();
+    const edgeRoutes = buildShapesCdnEdgeRoutes();
     ensureDir(path.dirname(edgeRoutesPath));
     writeJson(edgeRoutesPath, edgeRoutes);
 
@@ -578,7 +578,7 @@ export async function exportGlobeCdn(
       includeCanada: scope.includeCanada,
     });
 
-    writeGlobeCdnViewAssets(destRoot, { rootManifest: manifest });
+    writeShapesCdnViewAssets(destRoot, { rootManifest: manifest });
     writeJson(path.join(destRoot, 'index.json'), manifest);
 
     const urlPreview = buildExportUrlPreview(manifest, countyFeatures, zipCodes, scope, canadaProvinceCatalogs.map((catalog) => catalog.state));
@@ -594,7 +594,7 @@ export async function exportGlobeCdn(
           ? ['/markets/index.json', '/markets/dma/index.json', '/cell/layers/index.json']
           : []),
       ];
-      assertGlobeCdnBrowseIndexesExist(destRoot, extraBrowseIndexes, {
+      assertShapesCdnBrowseIndexesExist(destRoot, extraBrowseIndexes, {
         requiredIndexes: resolveRequiredBrowseIndexes({
           includeUs,
           includeCanada: scope.includeCanada,
@@ -667,7 +667,7 @@ export async function exportGlobeCdn(
   };
 }
 
-export type RunGlobeCdnOptions = {
+export type RunShapesCdnOptions = {
   dryRun?: boolean;
   publish?: boolean;
   preview?: boolean;
@@ -683,7 +683,7 @@ export type RunGlobeCdnOptions = {
   cleanDist?: boolean;
 };
 
-export async function runGlobeCdn(options: RunGlobeCdnOptions = {}): Promise<void> {
+export async function runShapesCdn(options: RunShapesCdnOptions = {}): Promise<void> {
   const publish = options.publish ?? false;
   const { resolveDistBuildScope: resolveScope } = await import('./dist-build-scope.js');
   const scope = resolveScope({
@@ -711,7 +711,7 @@ export async function runGlobeCdn(options: RunGlobeCdnOptions = {}): Promise<voi
     printAdapterSection('canada', 'places', 'CSD municipal boundaries');
   }
 
-  const { manifest, urlPreview } = await exportGlobeCdn({
+  const { manifest, urlPreview } = await exportShapesCdn({
     dryRun: options.dryRun,
     includeMarkets,
     publish,
@@ -724,7 +724,7 @@ export async function runGlobeCdn(options: RunGlobeCdnOptions = {}): Promise<voi
   });
 
   printSectionDivider();
-  printGlobeCdnUrlPreview(urlPreview);
+  printShapesCdnUrlPreview(urlPreview);
   console.log(
     `  ${c.cyan('shapes'.padEnd(18))}${manifest.assetCount} manifest assets, ${formatBytes(manifest.totalBytes)}`
   );
@@ -752,6 +752,6 @@ export async function runGlobeCdn(options: RunGlobeCdnOptions = {}): Promise<voi
   }
 
   console.log(`  ${c.dim('publish')}  vercel ${options.preview ? '' : '--prod '}→ globe`);
-  deployGlobeCdn({ production: !options.preview });
+  deployShapesCdn({ production: !options.preview });
   printSuccess('globe deploy done');
 }

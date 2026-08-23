@@ -2,7 +2,6 @@ import { Command } from 'commander';
 import { resolveIngestRequest } from '../ingest/request.js';
 import { COMPILE_STEP_ORDER, PIPELINE_MAX_STEP } from '../pipeline/order.js';
 import type { CompileStepId } from '../pipeline/types.js';
-import { addDeliverOptions, deliverContextFromOptions, type DeliverCliOptions } from './deliver-options.js';
 import { passthroughArgs, setPassthroughArgs } from './passthrough.js';
 import { runAdapterPhaseCommand, type AdapterPhaseCliOptions } from './adapter-phase.js';
 import { resetStepSections, printSuccess } from '../pipeline/log.js';
@@ -46,8 +45,8 @@ async function runPipelineCommand(
     fetch?: boolean;
     download?: boolean;
     ingest?: string;
-    stack?: string;
-    json?: boolean;
+    target?: string;
+        json?: boolean;
   }
 ): Promise<void> {
   const maxStep = parseMaxStep(step, options.to);
@@ -59,7 +58,7 @@ async function runPipelineCommand(
     ingestFetch: options.fetch === true || options.download === true,
     ingestSource: options.ingest,
     ingestPassthrough: passthrough.length ? passthrough : undefined,
-    stacks: options.stack ? [options.stack] : undefined,
+    targets: options.target ? [options.target] : undefined,
   });
 
   if (options.json) {
@@ -110,12 +109,12 @@ export function buildProgram(): Command {
 
   pipeline
     .command('run [step]')
-    .description('Run steps 1 through N (compile only — lockers: pipelines/fieldwise-feeds)')
+    .description('Run steps 1 through N (compile only — feeds: fieldwise-feeds)')
     .option('-t, --to <number>', 'max step number', (value) => Number(value))
     .option('--fetch', 'download / regenerate ingest sources')
     .option('--download', 'alias for --fetch')
     .option('--ingest <source>', 'ingest source alias (census, nielsen, all, …)')
-    .option('--stack <name>', 'compile stack alias (georef, …)')
+    .option('--target <id>', 'compile target id (georef, …)')
     .option('--json', 'machine-readable result')
     .action(async (step: string | undefined, options) => {
       await runPipelineCommand(step, options);
@@ -138,44 +137,44 @@ export function buildProgram(): Command {
     });
 
   program
-    .command('stacks')
-    .description('List compile stacks and step chains')
+    .command('compiles')
+        .description('List compile targets and step chains')
     .action(async () => {
-      const { listStacks } = await import('../pipeline/run.js');
-      for (const stack of listStacks()) {
-        const deps = stack.dependsOn?.length ? ` (after ${stack.dependsOn.join(', ')})` : '';
-        console.log(`${stack.id}${deps}`);
-        console.log(`  ${stack.description}`);
-        console.log(`  compile: ${stack.compile.join(' → ')}`);
+      const { listCompileTargets } = await import('../pipeline/run.js');
+      for (const target of listCompileTargets()) {
+        const deps = target.dependsOn?.length ? ` (after ${target.dependsOn.join(', ')})` : '';
+        console.log(`${target.id}${deps}`);
+        console.log(`  ${target.description}`);
+        console.log(`  compile: ${target.compile.join(' → ')}`);
       }
     });
 
   program
-    .command('compile [stack]')
+    .command('compile [target]')
     .alias('build')
-    .description('Compile georef stacks into adapters/*/build (GeoJSON for CDN)')
+    .description('Compile georef targets into adapters/*/build (GeoJSON for CDN)')
     .option('--json', 'JSON output')
-    .action(async (stack: string | undefined, options: JsonCapable) => {
-      if (stack === 'globe') {
+    .action(async (target: string | undefined, options: JsonCapable) => {
+      if (target === 'globe') {
         const { runGlobeBuild } = await import('../export/run-globe-build.js');
         await runGlobeBuild();
         return;
       }
-      const { resolveStackIds } = await import('../stacks/definitions.js');
-      const { compileStacks } = await import('../pipeline/run.js');
-      const result = await compileStacks(resolveStackIds(stack));
+      const { resolveCompileIds } = await import('../compiles/definitions.js');
+      const { runCompile } = await import('../pipeline/run.js');
+      const result = await runCompile(resolveCompileIds(target));
       printJson(result as unknown as Record<string, unknown>, options.json);
     });
 
   for (const stepId of COMPILE_STEP_ORDER) {
     program
-      .command(`${stepId} [stack]`)
+      .command(`${stepId} [target]`)
       .description(`Compile step: ${stepId}`)
       .option('--json', 'JSON output')
-      .action(async (stack: string | undefined, options: JsonCapable) => {
-        const { resolveStackIds } = await import('../stacks/definitions.js');
-        const { runCompileStepForStacks } = await import('../pipeline/run.js');
-        const result = await runCompileStepForStacks(stepId as CompileStepId, resolveStackIds(stack));
+      .action(async (target: string | undefined, options: JsonCapable) => {
+        const { resolveCompileIds } = await import('../compiles/definitions.js');
+        const { runCompileStepForTargets } = await import('../pipeline/run.js');
+        const result = await runCompileStepForTargets(stepId as CompileStepId, resolveCompileIds(target));
         printJson(result as unknown as Record<string, unknown>, options.json);
       });
   }
@@ -211,21 +210,21 @@ export function buildProgram(): Command {
       command: Command
     ) => {
       if (options.only) {
-        const { runGlobeCdnPartial, parseGlobeCdnPartialStep } = await import('../export/export-globe-partial.js');
-        await runGlobeCdnPartial({ step: parseGlobeCdnPartialStep(options.only)! });
+        const { runShapesCdnPartial, parseGlobePartialStep } = await import('../export/export-globe-partial.js');
+        await runShapesCdnPartial({ step: parseGlobePartialStep(options.only)! });
         return;
       }
       if (options.dryRun) {
-        const { runGlobeCdn, exportGlobeCdn } = await import('../export/export-globe.js');
+        const { runShapesCdn, exportShapesCdn } = await import('../export/export-globe.js');
         if (options.json) {
-          const { manifest } = await exportGlobeCdn({
+          const { manifest } = await exportShapesCdn({
             dryRun: true,
             includeMarkets: options.markets,
             skipMaptilerVerify: true,
           });
           printJson(manifest as unknown as Record<string, unknown>, true);
         } else {
-          await runGlobeCdn({
+          await runShapesCdn({
             dryRun: true,
             includeMarkets: resolveDistMarkets(options, command),
             skipUs: options.canadaOnly || options.skipUs,
@@ -235,8 +234,8 @@ export function buildProgram(): Command {
         }
         return;
       }
-      const { runGlobeCdn } = await import('../export/export-globe.js');
-      await runGlobeCdn({
+      const { runShapesCdn } = await import('../export/export-globe.js');
+      await runShapesCdn({
         includeMarkets: resolveDistMarkets(options, command),
         skipGeorefEnsure: options.canadaOnly || options.skipGeoref,
         skipUs: options.canadaOnly || options.skipUs,
@@ -255,7 +254,7 @@ export function buildProgram(): Command {
       const {
         verifyMaptilerAllowlist,
         verifyMaptilerKey,
-        GLOBE_CDN_MAPTILER_ALLOWLIST,
+        FW_SHAPES_MAPTILER_ALLOWLIST,
         maptilerDashboardOrigins,
       } = await import('../export/verify-maptiler-key.js');
 
@@ -307,7 +306,7 @@ export function buildProgram(): Command {
       }
       if (!check.ok) {
         console.error(
-          `maptiler allowlist incomplete — in MapTiler dashboard add (one per line, no https://): ${maptilerDashboardOrigins(GLOBE_CDN_MAPTILER_ALLOWLIST).join(', ')}`
+          `maptiler allowlist incomplete — in MapTiler dashboard add (one per line, no https://): ${maptilerDashboardOrigins(FW_SHAPES_MAPTILER_ALLOWLIST).join(', ')}`
         );
         process.exitCode = 1;
       } else {
@@ -335,8 +334,8 @@ export function buildProgram(): Command {
       },
       command: Command
     ) => {
-      const { runGlobeCdn } = await import('../export/export-globe.js');
-      await runGlobeCdn({
+      const { runShapesCdn } = await import('../export/export-globe.js');
+      await runShapesCdn({
         publish: true,
         preview: options.preview,
         includeMarkets: resolveDistMarkets(options, command),

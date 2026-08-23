@@ -56,7 +56,7 @@ import {
 import type { Feature, MultiPolygon, Polygon } from 'geojson';
 import { groupZipCodesByStateFromZcta } from '../census/zip-catalog.js';
 
-export const GLOBE_CDN_NAMESPACE = CDN_NAMESPACE;
+export const FW_SHAPES_NAMESPACE = CDN_NAMESPACE;
 
 export function readGlobeMarketMeta(sourceDir: string): GlobeMarketMeta[] {
   return fs

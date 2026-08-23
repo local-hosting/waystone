@@ -2,7 +2,7 @@
  * URL slugs for Census place (city/CDP) features — disambiguate duplicate names within a state.
  */
 
-import { slugify } from '@doppler-group/geokit';
+import { slugify } from '@geokit/core';
 
 /** Strip accents so Montréal → montreal (not montral). */
 function normalizePlaceNameForSlug(name: string): string {
@@ -14,9 +14,14 @@ export type PlaceSlugInput = {
   placefp: string;
 };
 
+const RESERVED_PLACE_SLUGS = new Set(['index']);
+
 export function placeSlugBase(name: string, placefp: string): string {
+  const fp = placefp.padStart(5, '0');
   const base = slugify(normalizePlaceNameForSlug(name));
-  return base.length > 0 ? base : `place-${placefp.padStart(5, '0')}`;
+  const slug = base.length > 0 ? base : `place-${fp}`;
+  if (RESERVED_PLACE_SLUGS.has(slug)) return `place-${fp}`;
+  return slug;
 }
 
 /** Assign unique slugs per state feature list (index → slug). */

@@ -10,7 +10,7 @@ import type {
   GlobeStateEntry,
   GlobeStatesIndex,
 } from '../../../host/types/globe.js';
-import { FIPS_TO_STATE } from '../stacks/platform-geo/platform-geo-shard.js';
+import { FIPS_TO_STATE } from '../census/fips-to-state.js';
 import {
   globeStateDivisionIndexUrl,
   globeCountryUrl,

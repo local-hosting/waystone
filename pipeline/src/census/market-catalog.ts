@@ -6,7 +6,7 @@ import * as fs from 'fs';
 import * as path from 'node:path';
 import { zipToH3ParentCell } from '../georef/crosswalks.js';
 import { readJsonFile } from '../ingest/io.js';
-import { compactH3CellId } from '@doppler-group/geokit/h3';
+import { compactH3CellId } from '@geokit/core/h3';
 import { NIELSEN_DIR, ZIP_H3_INDEX } from '../repo-paths.js';
 import { canonicalDmaSlug } from '../georef/county-dma-index.js';
 import { zipsForDmaGeometry } from './dma-zips.js';

@@ -5,8 +5,8 @@ Workspace package **`@doppler-group/fieldwise-shapes-build`** — ingest geograp
 ## Commands (from repo root)
 
 ```bash
-cd services/fieldwise-shapes
-yarn build                 # dist --no-markets
+cd fieldwise-shapes
+yarn build                 # dist
 yarn ingest:us:counties    # TIGER counties
 yarn shapes dist --dry-run # CLI passthrough
 ```

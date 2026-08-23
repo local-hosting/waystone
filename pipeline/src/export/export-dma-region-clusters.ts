@@ -14,10 +14,10 @@ import { listNielsenDmaShapes } from '../../adapters/nielsen/export.js';
 import { nielsenAdapterPaths } from '../../adapters/nielsen/paths.js';
 import { censusAdapterPaths } from '../../adapters/census/paths.js';
 import { readDmaRegionMap, type DmaRegionMap } from '../georef/dma-region.js';
-import { buildRegionShapeCollection } from '../publish/build-region-geo.js';
+import { buildRegionShapeCollection } from './build-region-geo.js';
 import { placeGeometryBbox } from './place-cdn-feature.js';
 import { ensureDir, readJson, writeJson } from '../fs/io.js';
-import { compactH3CellId } from '@doppler-group/geokit/h3';
+import { compactH3CellId } from '@geokit/core/h3';
 import { PLATFORM_H3_RESOLUTION } from '../h3-resolution.js';
 import { GEOREF_US_REGIONS } from '../types/georef-regions.js';
 

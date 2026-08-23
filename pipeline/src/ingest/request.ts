@@ -23,8 +23,7 @@ const INGEST_ALIASES: Record<string, IngestSourceId> = {
   coverage: 'fcc',
   geo: 'census',
   platform: 'census',
-  'platform-geo': 'census',
-};
+  };
 
 function passthroughForAlias(alias: string, passthrough: string[]): string[] {
   const pt = [...passthrough];
@@ -32,7 +31,6 @@ function passthroughForAlias(alias: string, passthrough: string[]): string[] {
     if (!pt.includes(flag)) pt.push(flag);
   };
   if (alias === 'demographics' || alias === 'acs' || alias === 'zips') add('--zips');
-  if (alias === 'geo' || alias === 'platform' || alias === 'platform-geo') add('--tiger');
   return pt;
 }
 

@@ -1,16 +1,17 @@
 import { DELIVER_STEP_ORDER, type DeliverStepId, type PublishContext } from './deliver-types.js';
 
+const LOCKER_PUBLISH_MESSAGE =
+  'Locker publish moved to @doppler-group/fieldwise-feeds — run `yarn lockers` in fieldwise-feeds.';
+
 export async function runDeliverStep(
   stepId: DeliverStepId,
-  ctx: PublishContext
+  _ctx: PublishContext
 ): Promise<unknown> {
   switch (stepId) {
     case 'publish':
-      return (await import('../publish/index.js')).runPublish(ctx);
     case 'announce':
-      return (await import('../announce/index.js')).runAnnounce(ctx);
     case 'pack':
-      return (await import('../pack/index.js')).runPack(ctx);
+      throw new Error(`${LOCKER_PUBLISH_MESSAGE} (step: ${stepId})`);
     default: {
       const _exhaustive: never = stepId;
       throw new Error(`Unknown deliver step: ${_exhaustive}`);

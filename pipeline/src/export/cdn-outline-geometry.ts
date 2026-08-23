@@ -10,7 +10,7 @@ import {
   stripDegenerateInteriorRings,
   topoMerge,
   unionAll,
-} from '@doppler-group/geokit';
+} from '@geokit/core';
 
 const GEO_PRECISION = 5;
 

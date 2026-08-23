@@ -1,6 +1,6 @@
 /**
- * DMA browse metadata (Nielsen slug, display name, rank) for geo-catalog locker.
- * Ranks change by vintage — publish via geo-catalog, not app bootstrap.
+ * DMA browse metadata (Nielsen slug, display name, rank) for CDN / fieldwise-feeds geo-catalog.
+ * Ranks change by vintage — publish via fieldwise-feeds, not app bootstrap.
  */
 
 import * as fs from 'fs';
@@ -8,7 +8,6 @@ import * as path from 'path';
 import { nielsenAdapterPaths } from '../../adapters/nielsen/paths.js';
 import { readJson } from '../fs/io.js';
 import { canonicalDmaSlug } from './county-dma-index.js';
-import { PLATFORM_LOCKER_KEYS } from '../lockers/constants.js';
 
 export type DmaMarketIndexEntry = {
   slug: string;
@@ -42,11 +41,4 @@ export function buildDmaMarketsIndex(): GeorefDmaMarketsIndex {
   }
   items.sort((a, b) => a.rank - b.rank || a.slug.localeCompare(b.slug));
   return { version: 1, count: items.length, items };
-}
-
-export function georefDmaMarketsIndexItem(index: GeorefDmaMarketsIndex): {
-  key: string;
-  value: GeorefDmaMarketsIndex;
-} {
-  return { key: PLATFORM_LOCKER_KEYS.georefDmaMarketsIndex, value: index };
 }

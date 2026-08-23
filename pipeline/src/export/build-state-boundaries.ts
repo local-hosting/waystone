@@ -10,9 +10,9 @@ import {
   geojsonToTopology,
   topoGeometriesByProperty,
   topoMerge,
-} from '@doppler-group/geokit';
+} from '@geokit/core';
 import type { CountyFeature } from '../types/county-feature.js';
-import { FIPS_TO_STATE } from '../stacks/platform-geo/platform-geo-shard.js';
+import { FIPS_TO_STATE } from '../census/fips-to-state.js';
 import { optimizeCdnOutlineGeometry } from './cdn-outline-geometry.js';
 import {
   capGeoJsonRingToMaxPoints,

@@ -16,10 +16,10 @@
 
 import type { Polygon, MultiPolygon } from 'geojson';
 import { latLngToCell } from 'h3-js';
-import { pointInGeometry, getBounds, haversineMeters } from '@doppler-group/geokit';
-import { getProviderForCapability } from '../../api/providers/registry';
-import { ensureGeocodingRouterReady } from '../../api/providers/setup-capability-routers';
-import { polygonToH3 } from '../h3';
+import { pointInGeometry, getBounds, haversineMeters, GeoCache } from '@geokit/core';
+import { getProviderForCapability } from '@geokit/api/registry';
+import { ensureGeocodingRouterReady } from '@geokit/api/setup-capability-routers';
+import { polygonToH3 } from '@geokit/core';
 
 /**
  * H3-to-ZIP index for instant lookups
@@ -326,7 +326,6 @@ export interface ZipCentroid {
  * Cache for ZIP code lookups (avoid repeated API calls)
  * Using LRU cache with size limit to prevent memory leaks
  */
-import { GeoCache } from '../cache';
 const zipCache = new GeoCache<ZipCentroid[]>({
   maxEntries: 200,
   ttlMs: 30 * 60 * 1000, // 30 minutes

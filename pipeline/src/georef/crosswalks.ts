@@ -1,9 +1,9 @@
 /**
- * H3 ↔ ZCTA crosswalk builders — @doppler-group/geokit (h3ToParent, validateH3).
+ * H3 ↔ ZCTA crosswalk builders — @geokit/core (h3ToParent, validateH3).
  * Shared across crosswalk, shard, and related compile steps.
  */
 
-import { h3ToParent, validateH3 } from '@doppler-group/geokit';
+import { h3ToParent, validateH3 } from '@geokit/core';
 
 export type H3ToZips = Record<string, string[]>;
 

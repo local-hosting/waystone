@@ -1,5 +1,5 @@
 /**
- * Run a single compile-phase pipeline step for a stack.
+ * Run a single compile-phase pipeline step for a compile target.
  */
 
 import {
@@ -9,10 +9,10 @@ import {
   runNormalize,
   runShard,
   runValidate,
-} from '../stacks/compile-registry.js';
-import { COMPILE_STEP_ORDER, type CompileStepId, type StackContext } from './types.js';
+} from '../compiles/compile-registry.js';
+import { COMPILE_STEP_ORDER, type CompileStepId, type CompileContext } from './types.js';
 
-export type StepRunner = (ctx: StackContext) => void | Promise<void>;
+export type StepRunner = (ctx: CompileContext) => void | Promise<void>;
 
 const COMPILE_RUNNERS: Record<CompileStepId, StepRunner> = {
   extract: runExtract,
@@ -23,7 +23,7 @@ const COMPILE_RUNNERS: Record<CompileStepId, StepRunner> = {
   validate: runValidate,
 };
 
-export function runCompileStep(stepId: CompileStepId, ctx: StackContext): void | Promise<void> {
+export function runCompileStep(stepId: CompileStepId, ctx: CompileContext): void | Promise<void> {
   return COMPILE_RUNNERS[stepId](ctx);
 }
 
@@ -31,13 +31,13 @@ export function listCompileSteps(): CompileStepId[] {
   return [...COMPILE_STEP_ORDER];
 }
 
-export function stacksForCompileStep(
+export function targetsForCompileStep(
   stepId: CompileStepId,
-  stackIds: string[],
-  stackCompileSteps: Map<string, CompileStepId[]>
+  targetIds: string[],
+  targetCompileSteps: Map<string, CompileStepId[]>
 ): string[] {
-  const requested = new Set(stackIds);
-  return [...requested].filter((id) => stackCompileSteps.get(id)?.includes(stepId));
+  const requested = new Set(targetIds);
+  return [...requested].filter((id) => targetCompileSteps.get(id)?.includes(stepId));
 }
 
 export { COMPILE_STEP_ORDER };

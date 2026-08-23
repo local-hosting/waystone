@@ -1,4 +1,4 @@
-import { validateH3, normalizeLatitude, normalizeLongitude } from '@doppler-group/geokit'
+import { validateH3, normalizeLatitude, normalizeLongitude } from '@geokit/core'
 import { parseCSVLine } from './parse-csv.js'
 
 export interface DetectedColumns {

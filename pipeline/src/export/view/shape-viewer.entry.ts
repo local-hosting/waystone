@@ -2,8 +2,8 @@
  * Browser map preview for a single county shape (/us/county/{fips}).
  */
 
-import { configure, MapElement, parseUrlHashState } from '@doppler-group/geokit/ui/core';
-import { mapTilerProviderConfig } from '@doppler-group/geokit/ui/dev-proxy/maptiler';
+import { configure, MapElement, parseUrlHashState } from '@geokit/core/ui/core';
+import { mapTilerProviderConfig } from '@geokit/core/ui/dev-proxy/maptiler';
 import {
   isStateCitiesCatalogPath,
   isSingleShapePath,

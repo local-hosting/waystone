@@ -14,10 +14,7 @@ export const SECTION_DISPLAY_NAMES: Record<string, string> = {
   nielsen: 'Nielsen DMA',
   fcc: 'FCC',
   'us-geo-index': 'Georef CONUS',
-  'demographics-conus': 'Demographics CONUS',
-  'platform-geo': 'Platform Geo',
   globe: 'Globe CDN',
-  lockers: 'Trustbase Lockers',
   pipeline: 'Geo Pipeline',
   clean: 'Clean',
 };

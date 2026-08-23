@@ -2,16 +2,16 @@
  * One-shot Globe build — us-geo-index compile then CDN export.
  */
 
-import { compileStacks } from '../pipeline/run.js';
+import { runCompile } from '../pipeline/run.js';
 import { printSectionBox } from '../pipeline/section-box.js';
-import { runGlobeCdn, type RunGlobeCdnOptions } from './export-globe.js';
+import { runShapesCdn, type RunShapesCdnOptions } from './export-globe.js';
 
-const GEOREF_STACK = 'us-geo-index';
+const GEOREF_TARGET = 'us-geo-index';
 
-export type RunGlobeBuildOptions = RunGlobeCdnOptions;
+export type RunGlobeBuildOptions = RunShapesCdnOptions;
 
 export async function runGlobeBuild(options: RunGlobeBuildOptions = {}): Promise<void> {
   printSectionBox('Globe build', 'us-geo-index compile → Globe CDN export');
-  await compileStacks([GEOREF_STACK]);
-  await runGlobeCdn({ ...options, skipGeorefEnsure: true });
+  await runCompile([GEOREF_TARGET]);
+  await runShapesCdn({ ...options, skipGeorefEnsure: true });
 }

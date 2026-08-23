@@ -11,7 +11,7 @@ import { relFromRoot } from '../adapters/root.js';
 
 const LEGACY_GEOREF_BUILD = path.join(GEO_PIPELINE_ROOT, 'build/us-geo-index');
 
-export function resolveGlobeCdnStatesSrc(georefBuild = GEOREF_BUILD): string {
+export function resolveShapesCdnStatesSrc(georefBuild = GEOREF_BUILD): string {
   const candidates = [
     path.join(georefBuild, 'shapes/states/all.json'),
     path.join(LEGACY_GEOREF_BUILD, 'shapes/states/all.json'),

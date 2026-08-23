@@ -4,7 +4,7 @@
  */
 
 import { gridDisk } from 'h3-js';
-import { compactH3CellId, expandH3CellId } from '@doppler-group/geokit/h3';
+import { compactH3CellId, expandH3CellId } from '@geokit/core/h3';
 
 /** ZIP count per DMA slug within one H3 cell. */
 export type CellZipCounts = Map<string, Map<string, number>>;

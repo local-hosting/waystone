@@ -9,7 +9,5 @@ export {
   invertH3ToZips,
   rollupH3ToZips,
   zipToH3ParentCell,
-  resolveDmaSourceDir,
-  resolveGeoLayerSourceDir,
   type H3ToZips,
-} from '../../src/stacks/compile-registry.js';
+} from '../../src/compiles/compile-registry.js';

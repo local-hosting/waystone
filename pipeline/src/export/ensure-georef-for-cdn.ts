@@ -6,10 +6,10 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { GEOREF_BUILD } from '../repo-paths.js';
 import { resolveCountiesPathForBuild } from '../georef/paths.js';
-import { runCompileStepForStacks } from '../pipeline/run.js';
+import { runCompileStepForTargets } from '../pipeline/run.js';
 import { printSectionBox } from '../pipeline/section-box.js';
 
-const GEOREF_STACK = 'us-geo-index';
+const GEOREF_TARGET = 'us-geo-index';
 
 const REQUIRED_GEOREF_ARTIFACTS = [
   'crosswalks/meta.json',
@@ -56,7 +56,7 @@ export async function ensureGeorefForCdn(
   }
 
   printSectionBox('Georef compile', 'crosswalk + derive for Globe CDN export');
-  await runCompileStepForStacks('crosswalk', [GEOREF_STACK]);
-  await runCompileStepForStacks('derive', [GEOREF_STACK]);
+  await runCompileStepForTargets('crosswalk', [GEOREF_TARGET]);
+  await runCompileStepForTargets('derive', [GEOREF_TARGET]);
   return { ran: true };
 }

@@ -1,12 +1,12 @@
 /**
  * Platform H3 resolution — single source of truth (@doppler-group/fieldwise-shapes-build).
  *
- * r1: place pairing, locker shards, Fieldwise map grid (default CDN tier).
+ * r1: place pairing, Fieldwise map grid (default CDN tier).
  * r2–r4: optional CDN crosswalk tiers between grid and native index.
  * r5: native ZIP↔H3 index (geokit zip-h3-index).
  */
 
-/** Place sync, locker shards, Fieldwise map grid. */
+/** Place sync and Fieldwise map grid. */
 export const PLATFORM_H3_RESOLUTION = 1;
 
 /** Native zip-h3-index resolution (do not use for platform grid). */

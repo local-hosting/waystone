@@ -1,5 +1,5 @@
 /**
- * Numbered shapes pipeline (GeoJSON CDN) — 10 steps under repo-root `steps/`.
+ * Numbered shapes pipeline (GeoJSON CDN) — 7 compile steps under repo-root `steps/`.
  */
 
 import type { CompileStepId } from './types.js';
@@ -14,7 +14,7 @@ export type PipelineStepDef = {
   summary?: string;
 };
 
-/** Steps 1–10 — folders at repo root (`steps/01-ingest` … `steps/10-pack`). */
+/** Steps 1–7 — folders at repo root (`steps/01-ingest` … `steps/10-pack`). */
 export const PIPELINE_STEPS: readonly PipelineStepDef[] = [
   {
     n: 1,

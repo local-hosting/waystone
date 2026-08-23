@@ -1,11 +1,5 @@
 /**
- * Shard — bucket GeoJSON features into platform-geo layer manifests.
+ * Shard — stack-specific sharding (us-geo-index has no shard step).
  */
 
-export {
-  runShard,
-  buildPlatformGeo,
-  buildPlatformH3,
-  PLATFORM_GEO_MANIFEST_LOCKER,
-  type PlatformGeoManifestV1,
-} from '../../src/stacks/compile-registry.js';
+export { runShard } from '../../src/compiles/compile-registry.js';

@@ -2,7 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 /** Browse index files that must exist after every CDN export. */
-export const GLOBE_CDN_REQUIRED_BROWSE_INDEXES = [
+export const FW_SHAPES_REQUIRED_BROWSE_INDEXES = [
   '/index.json',
   '/us/index.json',
   '/us/county/index.json',
@@ -11,7 +11,7 @@ export const GLOBE_CDN_REQUIRED_BROWSE_INDEXES = [
   '/us/zip/index.json',
 ] as const;
 
-export const GLOBE_CDN_CANADA_BROWSE_INDEXES = [
+export const FW_SHAPES_CANADA_BROWSE_INDEXES = [
   '/index.json',
   '/ca/index.json',
   '/ca/city/index.json',
@@ -36,7 +36,7 @@ export function resolveRequiredBrowseIndexes(options: {
   return indexes;
 }
 
-export function assertGlobeCdnBrowseIndexesExist(
+export function assertShapesCdnBrowseIndexesExist(
   destRoot: string,
   extraIndexes: readonly string[] = [],
   options: {
@@ -47,8 +47,8 @@ export function assertGlobeCdnBrowseIndexesExist(
   const required =
     options.requiredIndexes ??
     (options.country === 'ca'
-      ? GLOBE_CDN_CANADA_BROWSE_INDEXES
-      : GLOBE_CDN_REQUIRED_BROWSE_INDEXES);
+      ? FW_SHAPES_CANADA_BROWSE_INDEXES
+      : FW_SHAPES_REQUIRED_BROWSE_INDEXES);
   const missing: string[] = [];
   for (const rel of [...required, ...extraIndexes]) {
     const filePath = path.join(destRoot, rel.replace(/^\//, ''));

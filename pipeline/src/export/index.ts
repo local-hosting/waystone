@@ -1,31 +1,31 @@
 export {
-  exportGlobeCdn,
-  runGlobeCdn,
-  printGlobeCdnUrlStructure,
-  printGlobeCdnUrlPreview,
-  buildGlobeCdnUrlPreview,
+  exportShapesCdn,
+  runShapesCdn,
+  printShapesCdnUrlStructure,
+  printShapesCdnUrlPreview,
+  buildShapesCdnUrlPreview,
 } from './export-globe.js';
 export type {
-  ExportGlobeCdnOptions,
-  ExportGlobeCdnResult,
-  GlobeCdnUrlPreview,
-  GlobeCdnUrlPreviewGroup,
-  RunGlobeCdnOptions,
+  ExportShapesCdnOptions,
+  ExportShapesCdnResult,
+  ShapesCdnUrlPreview,
+  ShapesCdnUrlPreviewGroup,
+  RunShapesCdnOptions,
 } from './export-globe.js';
-export { deployGlobeCdn } from './deploy.js';
-export type { GlobeManifestV2, GlobeCdnManifestV1, GlobeAssetEntry, GlobeProvider } from './globe-manifest.js';
+export { deployShapesCdn } from './deploy.js';
+export type { GlobeManifestV2, ShapesCdnManifestV1, GlobeAssetEntry, GlobeProvider } from './globe-manifest.js';
 export {
-  globeCdnAssetRelPath,
+  shapesCdnAssetRelPath,
   CDN_NAMESPACE,
-  GLOBE_CDN_NAMESPACE,
+  FW_SHAPES_NAMESPACE,
   NIELSEN_DMA_PROVIDER,
   globeCountiesBulkUrl,
   globeMarketUrl,
 } from './globe-manifest.js';
 export {
-  buildGlobeCdnEdgeRoutes,
-  resolveGlobeCdnPath,
-  type GlobeCdnEdgeRoutes,
+  buildShapesCdnEdgeRoutes,
+  resolveShapesCdnPath,
+  type ShapesCdnEdgeRoutes,
 } from '../../../host/edge/index.js';
 export {
   assertGlobeGeoJsonGate,
@@ -33,18 +33,18 @@ export {
   runGlobeGeoJsonGateForSources,
 } from './validate-globe-shapes.js';
 export {
-  GLOBE_CDN_VIEW_SHAPE_PATH,
-  isGlobeCdnShapePath,
+  FW_SHAPES_VIEW_SHAPE_PATH,
+  isShapesCdnShapePath,
   prefersHtmlResponse,
-  resolveGlobeCdnMiddlewareRewrite,
+  resolveShapesCdnMiddlewareRewrite,
 } from '../../../host/edge/index.js';
-export { writeGlobeCdnViewAssets } from './write-view-assets.js';
+export { writeShapesCdnViewAssets } from './write-view-assets.js';
 
 export {
   classifyGlobeAssetPath,
   printGlobeAssetSummary,
-  summarizeGlobeCdnBuild,
-  type GlobeCdnAssetGroupId,
-  type GlobeCdnAssetGroupSummary,
-  type GlobeCdnBuildSummary,
+  summarizeShapesCdnBuild,
+  type ShapesCdnAssetGroupId,
+  type ShapesCdnAssetGroupSummary,
+  type ShapesCdnBuildSummary,
 } from './globe-asset-summary.js';

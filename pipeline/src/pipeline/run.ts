@@ -1,9 +1,9 @@
 import {
-  ALL_STACKS,
-  defaultCompileStackIds,
-  getStack,
-  resolveStackOrder,
-} from '../stacks/definitions.js';
+  COMPILE_TARGETS,
+  defaultCompileTargetIds,
+  getCompileTarget,
+  resolveCompileOrder,
+} from '../compiles/definitions.js';
 import { runCompileStep } from './compile-steps.js';
 import { runDeliverStep } from './deliver-steps.js';
 import { ingestSources as runIngestSources } from './ingest.js';
@@ -28,8 +28,8 @@ import type {
 import type { IngestResult } from './ingest.js';
 
 export type CompileResult = {
-  stackIds: string[];
-  stepsRun: Array<{ stackId: string; stepId: CompileStepId }>;
+  targetIds: string[];
+  stepsRun: Array<{ targetId: string; stepId: CompileStepId }>;
 };
 
 export type DeliverResult = {
@@ -39,59 +39,59 @@ export type DeliverResult = {
 
 export type { IngestResult };
 
-function printCompileStepHeader(stepId: CompileStepId, stackIds: string[]): void {
+function printCompileStepHeader(stepId: CompileStepId, targetIds: string[]): void {
   const summary = compileStepSummary(stepId);
-  printSectionBox(formatStepLabel(stepId), stackIds.join(', '));
+  printSectionBox(formatStepLabel(stepId), targetIds.join(', '));
   if (summary) {
     console.log(`  ${c.dim(summary)}`);
   }
   resetStepSections();
 }
 
-export function listStacks(): typeof ALL_STACKS {
-  return ALL_STACKS;
+export function listCompileTargets(): typeof COMPILE_TARGETS {
+  return COMPILE_TARGETS;
 }
 
-export async function runCompileStepForStacks(
+export async function runCompileStepForTargets(
   stepId: CompileStepId,
-  stackIds: string[]
+  targetIds: string[]
 ): Promise<CompileResult> {
-  const stacks = resolveStackOrder(stackIds);
+  const targets = resolveCompileOrder(targetIds);
   const stepsRun: CompileResult['stepsRun'] = [];
 
-  const activeStacks = stacks.filter((s) => s.compile.includes(stepId));
-  if (activeStacks.length > 0) {
+  const activeTargets = targets.filter((s) => s.compile.includes(stepId));
+  if (activeTargets.length > 0) {
     printCompileStepHeader(
       stepId,
       activeStacks.map((s) => s.id)
     );
   }
 
-  for (const stack of stacks) {
-    if (!stack.compile.includes(stepId)) {
+  for (const target of targets) {
+    if (!target.compile.includes(stepId)) {
       continue;
     }
-    await runCompileStep(stepId, { stackId: stack.id });
-    stepsRun.push({ stackId: stack.id, stepId });
+    await runCompileStep(stepId, { targetId: target.id });
+    stepsRun.push({ targetId: target.id, stepId });
   }
 
-  return { stackIds: stacks.map((s) => s.id), stepsRun };
+  return { targetIds: targets.map((s) => s.id), stepsRun };
 }
 
-export async function compileStacks(stackIds?: string[]): Promise<CompileResult> {
-  const ids = stackIds ?? defaultCompileStackIds();
-  const stacks = resolveStackOrder(ids);
+export async function runCompile(targetIds?: string[]): Promise<CompileResult> {
+  const ids = targetIds ?? defaultCompileTargetIds();
+  const targets = resolveCompileOrder(ids);
   const stepsRun: CompileResult['stepsRun'] = [];
 
-  for (const stack of stacks) {
-    for (const step of stack.compile) {
-      printCompileStepHeader(step, [stack.id]);
-      await runCompileStep(step, { stackId: stack.id });
-      stepsRun.push({ stackId: stack.id, stepId: step });
+  for (const target of targets) {
+    for (const step of target.compile) {
+      printCompileStepHeader(step, [target.id]);
+      await runCompileStep(step, { targetId: target.id });
+      stepsRun.push({ targetId: target.id, stepId: step });
     }
   }
 
-  return { stackIds: stacks.map((s) => s.id), stepsRun };
+  return { targetIds: targets.map((s) => s.id), stepsRun };
 }
 
 export async function deliverSteps(
@@ -127,7 +127,7 @@ export async function runPipeline(options: PipelineRunOptions = {}): Promise<{
   }
 
   if (options.compile !== false) {
-    out.compile = await compileStacks(options.stacks);
+    out.compile = await runCompile(options.targets);
   }
 
   if (options.deliver?.length) {
@@ -138,9 +138,9 @@ export async function runPipeline(options: PipelineRunOptions = {}): Promise<{
 }
 
 export {
-  defaultCompileStackIds,
-  getStack,
-  resolveStackOrder,
+  defaultCompileTargetIds,
+  getCompileTarget,
+  resolveCompileOrder,
 };
 
 export { ingestSources } from './ingest.js';

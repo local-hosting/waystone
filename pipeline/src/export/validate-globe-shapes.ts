@@ -4,7 +4,7 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { validateGeoJSON } from '@doppler-group/geokit/geojson';
+import { validateGeoJSON } from '@geokit/core/geojson';
 import type {
   GlobeGeoJsonGateError,
   GlobeGeoJsonGateResult,
@@ -28,7 +28,7 @@ import {
 
 const BOUNDARY_GEOMETRY_TYPES = new Set(['Polygon', 'MultiPolygon']);
 
-export type ValidateGlobeCdnShapeOptions = {
+export type ValidateShapesCdnShapeOptions = {
   requireNonEmpty?: boolean;
 };
 
@@ -97,9 +97,9 @@ function readSlug(raw: Record<string, unknown>): string | undefined {
   return undefined;
 }
 
-export function validateGlobeCdnCountiesDocument(
+export function validateShapesCdnCountiesDocument(
   raw: unknown,
-  options: ValidateGlobeCdnShapeOptions = {}
+  options: ValidateShapesCdnShapeOptions = {}
 ): string | null {
   const result = validateGeoJSON(raw);
   if (!result.valid) {
@@ -148,11 +148,11 @@ function assertStateOutlineGeometry(geometry: unknown, stateCode: string): strin
   return null;
 }
 
-export function validateGlobeCdnStatesDocument(
+export function validateShapesCdnStatesDocument(
   raw: unknown,
-  options: ValidateGlobeCdnShapeOptions = {}
+  options: ValidateShapesCdnShapeOptions = {}
 ): string | null {
-  const countiesError = validateGlobeCdnCountiesDocument(raw, options);
+  const countiesError = validateShapesCdnCountiesDocument(raw, options);
   if (countiesError) return countiesError;
   if (!isRecord(raw) || !Array.isArray(raw.features)) return 'states must be a FeatureCollection';
 
@@ -176,7 +176,7 @@ export function validateGlobeCdnStatesDocument(
   return null;
 }
 
-export function validateGlobeCdnStateShardDocument(raw: unknown): string | null {
+export function validateShapesCdnStateShardDocument(raw: unknown): string | null {
   const result = validateGeoJSON(raw);
   if (!result.valid) {
     return result.error ?? 'invalid state boundary Feature';
@@ -196,7 +196,7 @@ export function validateGlobeCdnStateShardDocument(raw: unknown): string | null 
   return assertGeometryVertexBudget(raw.geometry, `state ${stateCode}`);
 }
 
-export function validateGlobeCdnCellCrosswalkShard(raw: unknown): string | null {
+export function validateShapesCdnCellCrosswalkShard(raw: unknown): string | null {
   if (!isRecord(raw)) {
     return 'cell crosswalk shard must be an object';
   }
@@ -220,9 +220,9 @@ export function validateGlobeCdnCellCrosswalkShard(raw: unknown): string | null 
   return null;
 }
 
-export function validateGlobeCdnMarketDocument(
+export function validateShapesCdnMarketDocument(
   raw: unknown,
-  options: ValidateGlobeCdnShapeOptions = {}
+  options: ValidateShapesCdnShapeOptions = {}
 ): string | null {
   const parsed = extractMarketGeometry(raw);
   if (!parsed) {
@@ -257,19 +257,19 @@ function readJsonFile(filePath: string): unknown {
 function validateShapeFile(
   filePath: string,
   kind: GlobeShapeKind,
-  options: ValidateGlobeCdnShapeOptions = {}
+  options: ValidateShapesCdnShapeOptions = {}
 ): GlobeGeoJsonGateError | null {
   const raw = readJsonFile(filePath);
   const message =
     kind === 'market'
-      ? validateGlobeCdnMarketDocument(raw, options)
+      ? validateShapesCdnMarketDocument(raw, options)
       : kind === 'cell-crosswalk'
-        ? validateGlobeCdnCellCrosswalkShard(raw)
+        ? validateShapesCdnCellCrosswalkShard(raw)
         : kind === 'states'
-          ? validateGlobeCdnStatesDocument(raw, options)
+          ? validateShapesCdnStatesDocument(raw, options)
           : kind === 'state-shard'
-            ? validateGlobeCdnStateShardDocument(raw)
-            : validateGlobeCdnCountiesDocument(raw, options);
+            ? validateShapesCdnStateShardDocument(raw)
+            : validateShapesCdnCountiesDocument(raw, options);
 
   if (!message) return null;
   return { path: filePath, kind, message };
@@ -458,10 +458,10 @@ export function assertGlobeGeoJsonGate(result: GlobeGeoJsonGateResult): void {
 export { MAPLIBRE_RING_VERTEX_BUDGET, maxRingVertexCount } from './globe-shape-vertex-budget.js';
 
 /** @deprecated Use assertGlobeGeoJsonGate */
-export const assertGlobeCdnGeoJsonGate = assertGlobeGeoJsonGate;
+export const assertShapesCdnGeoJsonGate = assertGlobeGeoJsonGate;
 /** @deprecated Use runGlobeGeoJsonGate */
-export const runGlobeCdnGeoJsonGate = runGlobeGeoJsonGate;
+export const runShapesCdnGeoJsonGate = runGlobeGeoJsonGate;
 /** @deprecated Use runGlobeGeoJsonGateForBuild */
-export const runGlobeCdnGeoJsonGateForBuild = runGlobeGeoJsonGateForBuild;
+export const runShapesCdnGeoJsonGateForBuild = runGlobeGeoJsonGateForBuild;
 /** @deprecated Use runGlobeGeoJsonGateForSources */
-export const runGlobeCdnGeoJsonGateForSources = runGlobeGeoJsonGateForSources;
+export const runShapesCdnGeoJsonGateForSources = runGlobeGeoJsonGateForSources;
