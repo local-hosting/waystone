@@ -25,7 +25,7 @@ import {
   type CellLayerViewport,
   type ViewportBounds,
   h3GetResolution,
-  h3ToBoundary,
+  h3ToPolygon,
 } from '@geokit/core/h3';
 import {
   h3CellIdsForViewportLoad,
@@ -166,7 +166,9 @@ export function catalogResolutionForLayer(
 
 function cellBoundsIntersectViewport(cellId: string, bounds: ViewportBounds): boolean {
   try {
-    const ring = h3ToBoundary(expandH3CellId(cellId)).map(([lat, lng]) => [lng, lat] as [number, number]);
+    const polygon = h3ToPolygon(expandH3CellId(cellId));
+    const ring = polygon?.coordinates[0];
+    if (!ring?.length) return false;
     let minLat = 90;
     let maxLat = -90;
     let minLng = 180;
