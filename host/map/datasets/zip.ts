@@ -1,8 +1,8 @@
 import { datasetFetchBaseUrl } from '../dataset-options.js';
 import { createOutlineOps } from '../outline-ops.js';
-import { fetchZipFeatures, resolveGlobeCdnBaseUrl } from '@doppler-group/fieldwise-shapes/client';
-import type { LayerDatasetContext, LayerDatasetHandle } from '@doppler-group/geokit/ui/layer-datasets';
-import { buildOutlineLayerConfig, mountLoadedOutlineDataset } from '@doppler-group/geokit/ui/layer-dataset-shared';
+import { fetchZipFeatures, resolveShapesCdnBaseUrl } from '@doppler-group/fieldwise-shapes/client';
+import type { LayerDatasetContext, LayerDatasetHandle } from '@geokit/core/ui/layer-datasets';
+import { buildOutlineLayerConfig, mountLoadedOutlineDataset } from '@geokit/core/ui/layer-dataset-shared';
 
 export const ZIP_DATASET_IDS = {
   polygonSourceId: 'gk-dataset-zip',
@@ -19,7 +19,7 @@ export async function mountZipDataset(ctx: LayerDatasetContext): Promise<LayerDa
     console.warn('[gk-layer] zip dataset requires slugs (comma-separated ZIP codes)');
     return null;
   }
-  const baseUrl = resolveGlobeCdnBaseUrl(datasetFetchBaseUrl(ctx.options));
+  const baseUrl = resolveShapesCdnBaseUrl(datasetFetchBaseUrl(ctx.options));
   const config = buildOutlineLayerConfig(ZIP_DATASET_IDS, ctx.options, {
     lineColor: 'rgba(255, 255, 255, 0.18)',
     lineWidth: 0.35,

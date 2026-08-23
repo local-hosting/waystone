@@ -1,4 +1,4 @@
-import type { ViewportBounds } from '@doppler-group/geokit/h3';
+import type { ViewportBounds } from '@geokit/core/h3';
 
 /** West, south, east, north — WGS84 degrees. */
 export type DmaRegionBbox = [west: number, south: number, east: number, north: number];

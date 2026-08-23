@@ -1,6 +1,6 @@
-import type { GlobeCdnFetchOptions } from './fetch';
-import { fetchGlobeCdnJson } from './fetch';
-import { resolveGlobeCdnBaseUrl } from './config';
+import type { ShapesCdnFetchOptions } from './fetch';
+import { fetchShapesCdnJson } from './fetch';
+import { resolveShapesCdnBaseUrl } from './config';
 import { countyShapeUrl } from '../paths.js';
 
 export function normalizeCountyFips(fips: string): string {
@@ -9,11 +9,11 @@ export function normalizeCountyFips(fips: string): string {
 
 export async function fetchCountyShapeFeature(
   fips: string,
-  options?: GlobeCdnFetchOptions
+  options?: ShapesCdnFetchOptions
 ): Promise<GeoJSON.Feature | null> {
   const normalized = normalizeCountyFips(fips);
-  const base = resolveGlobeCdnBaseUrl(options?.baseUrl);
-  const feature = await fetchGlobeCdnJson<GeoJSON.Feature>(
+  const base = resolveShapesCdnBaseUrl(options?.baseUrl);
+  const feature = await fetchShapesCdnJson<GeoJSON.Feature>(
     countyShapeUrl(base, normalized),
     options
   );
@@ -30,7 +30,7 @@ export function normalizeCountyName(name: string): string {
 export async function resolveUsCountyShapeFeature(
   countyName: string,
   stateHint: string,
-  options?: GlobeCdnFetchOptions
+  options?: ShapesCdnFetchOptions
 ): Promise<GeoJSON.Feature | null> {
   const { resolveUsStateShapeFeature } = await import('./state.js');
   const stateFeature = await resolveUsStateShapeFeature(stateHint, options);
@@ -61,7 +61,7 @@ export async function resolveUsCountyShapeFeature(
 
 export async function fetchCountyShapesForFips(
   fipsList: string[],
-  options?: GlobeCdnFetchOptions
+  options?: ShapesCdnFetchOptions
 ): Promise<GeoJSON.Feature[]> {
   const unique = [...new Set(fipsList.map(normalizeCountyFips))];
   const features: GeoJSON.Feature[] = [];

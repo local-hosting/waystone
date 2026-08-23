@@ -4,9 +4,9 @@
  * `/us/indexes/` — see `georef-crosswalk.ts`.
  */
 
-import type { GlobeCdnClient } from '../paths.js';
+import type { ShapesCdnClient } from '../paths.js';
 
-export type { GlobeCdnClientLog, LoadGeorefCrosswalkFromCdnOptions } from './georef-crosswalk.js';
+export type { ShapesCdnClientLog, LoadGeorefCrosswalkFromCdnOptions } from './georef-crosswalk.js';
 export {
   loadDmaRegionMapFromCdn,
   loadGeorefCrosswalkFromCdn,
@@ -15,14 +15,14 @@ export {
 
 export type LoadMarketDemographicsFromCdnOptions = {
   concurrency?: number;
-  log?: import('./georef-crosswalk.js').GlobeCdnClientLog;
+  log?: import('./georef-crosswalk.js').ShapesCdnClientLog;
 };
 
 /**
  * @deprecated ACS attributes are platform-locker only; Globe CDN ZIP shards are geo-only.
  */
 export async function loadMarketDemographicsFromCdn(
-  _client: GlobeCdnClient,
+  _client: ShapesCdnClient,
   _marketSlug: string,
   options: LoadMarketDemographicsFromCdnOptions = {}
 ): Promise<boolean> {
@@ -31,6 +31,6 @@ export async function loadMarketDemographicsFromCdn(
 }
 
 /** @deprecated Globe CDN no longer ships attribute indexes — no-op. */
-export function prefetchCdnDemographicsIndexes(_client: GlobeCdnClient): void {
+export function prefetchCdnDemographicsIndexes(_client: ShapesCdnClient): void {
   /* geo-only CDN; crosswalk + market-cells are platform lockers */
 }

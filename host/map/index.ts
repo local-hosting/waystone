@@ -1,4 +1,4 @@
-import { registerLayerDatasetMount } from '@doppler-group/geokit/geojson-loader';
+import { registerLayerDatasetMount } from '@geokit/core/geojson-loader';
 import { mountCountyDataset } from './datasets/county.js';
 import { mountDmaDataset } from './datasets/dma.js';
 import { mountCityDataset } from './datasets/city.js';
@@ -8,7 +8,7 @@ import { mountZipDataset } from './datasets/zip.js';
 let registered = false;
 
 /** Register geo dataset mounts for gk-layer (county, state, dma, city, zip). */
-export function registerGlobeCdnLayerDatasets(): void {
+export function registerShapesCdnLayerDatasets(): void {
   if (registered) return;
   registered = true;
 
@@ -20,14 +20,14 @@ export function registerGlobeCdnLayerDatasets(): void {
 }
 
 export {
-  configureGlobeCdnMap,
-  getGlobeCdnMapPaintConfig,
-  resetGlobeCdnMapPaintConfig,
+  configureShapesCdnMap,
+  getShapesCdnMapPaintConfig,
+  resetShapesCdnMapPaintConfig,
   type BoundaryColorMode,
   type BoundaryFillPaint,
   type DmaColorOptions,
   type DmaMarketColorInput,
-  type GlobeCdnMapPaintConfig,
+  type ShapesCdnMapPaintConfig,
 } from './config.js';
 
 export { mountCountyDataset, COUNTY_DATASET_IDS } from './datasets/county.js';
@@ -36,7 +36,7 @@ export { mountCityDataset, CITY_DATASET_IDS } from './datasets/city.js';
 export { mountStateDataset, STATE_DATASET_IDS } from './datasets/state.js';
 export { mountZipDataset } from './datasets/zip.js';
 
-export { createGlobeCdnCellLayerLoader, type CreateGlobeCdnCellLayerLoaderOptions } from './loaders/cell-layer.js';
+export { createShapesCdnCellLayerLoader, type CreateShapesCdnCellLayerLoaderOptions } from './loaders/cell-layer.js';
 
 export {
   addCountyBoundaries,

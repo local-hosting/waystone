@@ -1,20 +1,20 @@
-import type { GeoJsonLoader, GeoJsonLoadRequest } from '@doppler-group/geokit/geojson-loader';
-import { featuresMapToCollection } from '@doppler-group/geokit/geojson-loader';
+import type { GeoJsonLoader, GeoJsonLoadRequest } from '@geokit/core/geojson-loader';
+import { featuresMapToCollection } from '@geokit/core/geojson-loader';
 import {
   createCellLayerLoader,
   type CellLayerId,
 } from '../../client/cell-layers.js';
-import type { GlobeCdnFetchOptions } from '../../client/fetch-options.js';
+import type { ShapesCdnFetchOptions } from '../../client/fetch-options.js';
 
-export type CreateGlobeCdnCellLayerLoaderOptions = GlobeCdnFetchOptions & {
+export type CreateShapesCdnCellLayerLoaderOptions = ShapesCdnFetchOptions & {
   layer: CellLayerId;
   getRequestInit?: () => RequestInit;
   getFeatureId: (feature: GeoJSON.Feature) => string | null;
 };
 
 /** GeoJsonLoader backed by Globe CDN H3 cell bundles (`/cell/{id}.json`). */
-export function createGlobeCdnCellLayerLoader(
-  options: CreateGlobeCdnCellLayerLoaderOptions
+export function createShapesCdnCellLayerLoader(
+  options: CreateShapesCdnCellLayerLoaderOptions
 ): GeoJsonLoader {
   const cellLoader = createCellLayerLoader({
     baseUrl: options.baseUrl,

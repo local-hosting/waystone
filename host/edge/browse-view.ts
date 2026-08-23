@@ -4,37 +4,37 @@
 
 import { isGlobeLogicalBrowsePath } from './logical-routes.js';
 import {
-  GLOBE_CDN_CATALOG_INDEX_PATHS,
-  isGlobeCdnCellTierCatalogPath,
-  isGlobeCdnLegacyCaCityProvinceCatalogPath,
-  isGlobeCdnStateCatalogPath,
-  isGlobeCdnLegacyCityStateCatalogPath,
-  isGlobeCdnStateCitiesCatalogPath,
-  isGlobeCdnStateCountyCatalogPath,
-  isGlobeCdnStateZipCatalogPath,
-  isGlobeCdnVenueTypeCatalogPath,
-  normalizeGlobeCdnPathname,
-  resolveGlobeCdnIndexPath,
+  FW_SHAPES_CATALOG_INDEX_PATHS,
+  isShapesCdnCellTierCatalogPath,
+  isShapesCdnLegacyCaCityProvinceCatalogPath,
+  isShapesCdnStateCatalogPath,
+  isShapesCdnLegacyCityStateCatalogPath,
+  isShapesCdnStateCitiesCatalogPath,
+  isShapesCdnStateCountyCatalogPath,
+  isShapesCdnStateZipCatalogPath,
+  isShapesCdnVenueTypeCatalogPath,
+  normalizeShapesCdnPathname,
+  resolveShapesCdnIndexPath,
 } from './edge-routes.js';
 
-export const GLOBE_CDN_VIEW_BROWSE_PATH = '/_view/browse.html';
+export const FW_SHAPES_VIEW_BROWSE_PATH = '/_view/browse.html';
 
 /** Index and catalog paths that should render as HTML link pages in a browser. */
-export function isGlobeCdnBrowsePath(pathname: string): boolean {
-  const normalized = normalizeGlobeCdnPathname(pathname);
+export function isShapesCdnBrowsePath(pathname: string): boolean {
+  const normalized = normalizeShapesCdnPathname(pathname);
   if (normalized.endsWith('.json')) return false;
   if (normalized === '/_view/browse.html') return false;
   if (normalized === '/') return true;
   if (isGlobeLogicalBrowsePath(normalized)) return true;
-  if (GLOBE_CDN_CATALOG_INDEX_PATHS.has(normalized)) return true;
-  if (isGlobeCdnStateCatalogPath(normalized)) return true;
-  if (isGlobeCdnStateCitiesCatalogPath(normalized)) return true;
-  if (isGlobeCdnStateCountyCatalogPath(normalized)) return true;
-  if (isGlobeCdnStateZipCatalogPath(normalized)) return true;
-  if (isGlobeCdnLegacyCityStateCatalogPath(normalized)) return true;
-  if (isGlobeCdnLegacyCaCityProvinceCatalogPath(normalized)) return true;
-  if (isGlobeCdnVenueTypeCatalogPath(normalized)) return true;
-  if (isGlobeCdnCellTierCatalogPath(normalized)) return true;
+  if (FW_SHAPES_CATALOG_INDEX_PATHS.has(normalized)) return true;
+  if (isShapesCdnStateCatalogPath(normalized)) return true;
+  if (isShapesCdnStateCitiesCatalogPath(normalized)) return true;
+  if (isShapesCdnStateCountyCatalogPath(normalized)) return true;
+  if (isShapesCdnStateZipCatalogPath(normalized)) return true;
+  if (isShapesCdnLegacyCityStateCatalogPath(normalized)) return true;
+  if (isShapesCdnLegacyCaCityProvinceCatalogPath(normalized)) return true;
+  if (isShapesCdnVenueTypeCatalogPath(normalized)) return true;
+  if (isShapesCdnCellTierCatalogPath(normalized)) return true;
   if (normalized.endsWith('/index')) return true;
 
   const segments = normalized.split('/').filter(Boolean);
@@ -43,15 +43,15 @@ export function isGlobeCdnBrowsePath(pathname: string): boolean {
   return false;
 }
 
-export function resolveGlobeCdnBrowseJsonPath(pathname: string): string {
-  const normalized = normalizeGlobeCdnPathname(pathname);
-  const resolved = resolveGlobeCdnIndexPath(normalized);
+export function resolveShapesCdnBrowseJsonPath(pathname: string): string {
+  const normalized = normalizeShapesCdnPathname(pathname);
+  const resolved = resolveShapesCdnIndexPath(normalized);
   if (resolved) return resolved;
   if (normalized.endsWith('.json')) return normalized;
   return `${normalized}/index.json`;
 }
 
-export function globeCdnBrowseUrl(baseUrl: string, browsePath: string): URL {
+export function shapesCdnBrowseUrl(baseUrl: string, browsePath: string): URL {
   const url = new URL(browsePath, baseUrl);
   return url;
 }

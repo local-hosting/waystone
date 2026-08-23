@@ -1,23 +1,23 @@
-import { isGeoCdnConfiguredFromEnv, resolveGeoCdnBaseUrlFromEnv } from './globe-env.js';
-import type { GlobeRuntimeEnv } from './globe-env.js';
-import { readRuntimeEnv } from './globe-env.js';
+import { isGeoCdnConfiguredFromEnv, resolveGeoCdnBaseUrlFromEnv } from './fw-shapes-env.js';
+import type { GlobeRuntimeEnv } from './fw-shapes-env.js';
+import { readRuntimeEnv } from './fw-shapes-env.js';
 
 /**
  * Geo boundary CDN base (county/DMA/zip shapes — not basemap tiles).
  * Returns empty string when unset so callers skip boundary layers.
  */
-export function resolveGlobeCdnBaseUrl(baseUrl?: string): string {
+export function resolveShapesCdnBaseUrl(baseUrl?: string): string {
   return resolveGeoCdnBaseUrlFromEnv(readRuntimeEnv(), baseUrl);
 }
 
 /** Alias — geo shape CDN, optional. */
-export const resolveGeoCdnBaseUrl = resolveGlobeCdnBaseUrl;
+export const resolveGeoCdnBaseUrl = resolveShapesCdnBaseUrl;
 
 export function isGeoCdnConfigured(baseUrl?: string): boolean {
   return isGeoCdnConfiguredFromEnv(readRuntimeEnv(), baseUrl);
 }
 
 /** Resolve geo CDN base from an explicit env snapshot (tests). */
-export function resolveGlobeCdnBaseUrlFromEnvSnapshot(env: GlobeRuntimeEnv, baseUrl?: string): string {
+export function resolveShapesCdnBaseUrlFromEnvSnapshot(env: GlobeRuntimeEnv, baseUrl?: string): string {
   return resolveGeoCdnBaseUrlFromEnv(env, baseUrl);
 }

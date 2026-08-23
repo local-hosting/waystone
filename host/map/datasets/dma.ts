@@ -7,23 +7,23 @@ import {
   fetchDmaMarketShapeFeature,
   mergeDmaFeaturesBySlug,
   dmaFeaturesToCollection,
-  resolveGlobeCdnBaseUrl,
+  resolveShapesCdnBaseUrl,
 
   createCellLayerLoader,
   fetchCellLayerCatalog,
 } from '@doppler-group/fieldwise-shapes/client';
-import { bindIncrementalViewportSync } from '@doppler-group/geokit/geojson-loader';
-import { buildChoroplethFillPaint } from '@doppler-group/geokit/ui/choropleth-fill-paint';
-import { CHOROPLETH_BOUNDARY_GEOJSON_SOURCE_OPTIONS } from '@doppler-group/geokit/ui/geojson-source-options';
-import { fetchGlobeCdnDmaColorCatalog } from '../../client/dma-color-catalog.js';
-import { getGlobeCdnMapPaintConfig, type DmaMarketColorInput } from '../config.js';
-import { datasetFillLayerId, stackGkOutlineLayersAboveDatasetFill } from '@doppler-group/geokit/ui/layer-stack';
-import type { LayerDatasetContext, LayerDatasetHandle } from '@doppler-group/geokit/ui/layer-datasets';
+import { bindIncrementalViewportSync } from '@geokit/core/geojson-loader';
+import { buildChoroplethFillPaint } from '@geokit/core/ui/choropleth-fill-paint';
+import { CHOROPLETH_BOUNDARY_GEOJSON_SOURCE_OPTIONS } from '@geokit/core/ui/geojson-source-options';
+import { fetchShapesCdnDmaColorCatalog } from '../../client/dma-color-catalog.js';
+import { getShapesCdnMapPaintConfig, type DmaMarketColorInput } from '../config.js';
+import { datasetFillLayerId, stackGkOutlineLayersAboveDatasetFill } from '@geokit/core/ui/layer-stack';
+import type { LayerDatasetContext, LayerDatasetHandle } from '@geokit/core/ui/layer-datasets';
 import {
   dispatchLayerShardEvent,
   findDatasetAnchorBeforeId,
   loadCellLayerForViewport,
-} from '@doppler-group/geokit/ui/layer-dataset-shared';
+} from '@geokit/core/ui/layer-dataset-shared';
 
 const TRANSPARENT_OUTLINE = 'rgba(0, 0, 0, 0)';
 const DEFAULT_FILL_OPACITY = 0.28;
@@ -55,7 +55,7 @@ function slugFilterExpression(slugs: readonly string[] | undefined): unknown[] |
 }
 
 function fillOpacityExpression(visible: boolean, assignedOpacity: number): unknown[] | number {
-  const paint = getGlobeCdnMapPaintConfig();
+  const paint = getShapesCdnMapPaintConfig();
   if (!paint.buildDmaFillOpacityExpression) return visible ? assignedOpacity : 0;
   return paint.buildDmaFillOpacityExpression(visible, {
     assignedOpacity,
@@ -105,8 +105,8 @@ export async function mountDmaDataset(
   const { map, options, getRequestInit, element } = ctx;
   const mode = options.mode ?? 'viewport';
   const slugs = options.slugs;
-  const baseUrl = resolveGlobeCdnBaseUrl(datasetFetchBaseUrl(options));
-  const cellLoader = createCellLayerLoader({ baseUrl, getRequestInit }) as import('@doppler-group/geokit/ui/layer-dataset-shared').CellLayerLoaderForViewport;
+  const baseUrl = resolveShapesCdnBaseUrl(datasetFetchBaseUrl(options));
+  const cellLoader = createCellLayerLoader({ baseUrl, getRequestInit }) as import('@geokit/core/ui/layer-dataset-shared').CellLayerLoaderForViewport;
 
   const cellCatalog = await fetchCellLayerCatalog({
     baseUrl: datasetFetchBaseUrl(options),
@@ -130,13 +130,13 @@ export async function mountDmaDataset(
   // Cell viewport bundles ship DMA polygons under /cell/{id}.json — skip legacy
   // /markets/dma/regions/index.json when cell layers are published (common local dev).
   if (catalog.length === 0 && mode === 'viewport' && !useCellLayers) {
-    catalog = await fetchGlobeCdnDmaColorCatalog({
+    catalog = await fetchShapesCdnDmaColorCatalog({
       cdnBase: datasetFetchBaseUrl(options),
       init: options.getRequestInit?.() ?? options.init,
     });
   }
 
-  const paint = getGlobeCdnMapPaintConfig();
+  const paint = getShapesCdnMapPaintConfig();
   const dmaColorOptions = datasetHasAttr(options, 'dark-variant') ? { darkVariant: true as const } : undefined;
   const colorExpression =
     options.fillColor ??

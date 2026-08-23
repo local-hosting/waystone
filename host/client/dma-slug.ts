@@ -6,7 +6,7 @@ export const LEGACY_DMA_SLUG_ALIASES: Record<string, string> = {
   laurel: 'jackson-ms',
 };
 
-/** Map locker/bootstrap slug to the slug published on Globe CDN. */
+/** Map legacy/bootstrap slug to the slug published on Globe CDN. */
 export function canonicalDmaCdnSlug(slug: string | undefined | null): string {
   const normalized = String(slug ?? '')
     .trim()
@@ -15,7 +15,7 @@ export function canonicalDmaCdnSlug(slug: string | undefined | null): string {
   return LEGACY_DMA_SLUG_ALIASES[normalized] ?? normalized;
 }
 
-/** Pipeline/locker alias — same normalization as CDN slug. */
+/** Alias — same normalization as CDN slug. */
 export const canonicalDmaSlug = canonicalDmaCdnSlug;
 
 /** True when the slug differs from its CDN-published canonical form. */

@@ -2,31 +2,31 @@
  * US geo index crosswalk loaders — fieldwise-shapes CDN only (not lockers).
  */
 
-import type { GlobeCdnClient } from '../paths.js';
+import type { ShapesCdnClient } from '../paths.js';
 import {
   globeGeorefCrosswalkUrl,
   globeZipH3IndexUrl,
-  resolveGlobeCdnUrl,
+  resolveShapesCdnUrl,
 } from '../paths.js';
-import { fetchGlobeCdnJson } from './fetch.js';
+import { fetchShapesCdnJson } from './fetch.js';
 
-export type GlobeCdnClientLog = (
+export type ShapesCdnClientLog = (
   message: string,
   meta?: Record<string, unknown>
 ) => void;
 
 export type LoadGeorefCrosswalkFromCdnOptions = {
-  log?: GlobeCdnClientLog;
+  log?: ShapesCdnClientLog;
 };
 
 /** H3 cell id → ZIP codes from `/us/indexes/zip-h3-index.json`. */
 export async function loadGeorefCrosswalkFromCdn(
-  client: GlobeCdnClient,
+  client: ShapesCdnClient,
   options: LoadGeorefCrosswalkFromCdnOptions = {}
 ): Promise<Record<string, string[]> | null> {
-  const url = resolveGlobeCdnUrl(client.baseUrl, globeZipH3IndexUrl());
+  const url = resolveShapesCdnUrl(client.baseUrl, globeZipH3IndexUrl());
   try {
-    const data = await fetchGlobeCdnJson<Record<string, string[]>>(url);
+    const data = await fetchShapesCdnJson<Record<string, string[]>>(url);
     if (!data || typeof data !== 'object') return null;
     options.log?.('georef crosswalk loaded from cdn', {
       cells: Object.keys(data).length,
@@ -42,12 +42,12 @@ export async function loadGeorefCrosswalkFromCdn(
 
 /** DMA slug → macro-region id from `/us/indexes/crosswalks/dma-region.json`. */
 export async function loadDmaRegionMapFromCdn(
-  client: GlobeCdnClient,
+  client: ShapesCdnClient,
   options: LoadGeorefCrosswalkFromCdnOptions = {}
 ): Promise<Record<string, string> | null> {
-  const url = resolveGlobeCdnUrl(client.baseUrl, globeGeorefCrosswalkUrl('dma-region'));
+  const url = resolveShapesCdnUrl(client.baseUrl, globeGeorefCrosswalkUrl('dma-region'));
   try {
-    const data = await fetchGlobeCdnJson<Record<string, string>>(url);
+    const data = await fetchShapesCdnJson<Record<string, string>>(url);
     if (!data || typeof data !== 'object') return null;
     options.log?.('dma-region crosswalk loaded from cdn', {
       markets: Object.keys(data).length,
@@ -62,12 +62,12 @@ export async function loadDmaRegionMapFromCdn(
 }
 
 export async function loadGeorefCrosswalkStemFromCdn<T>(
-  client: GlobeCdnClient,
+  client: ShapesCdnClient,
   stem: string
 ): Promise<T | null> {
-  const url = resolveGlobeCdnUrl(client.baseUrl, globeGeorefCrosswalkUrl(stem));
+  const url = resolveShapesCdnUrl(client.baseUrl, globeGeorefCrosswalkUrl(stem));
   try {
-    return await fetchGlobeCdnJson<T>(url);
+    return await fetchShapesCdnJson<T>(url);
   } catch {
     return null;
   }

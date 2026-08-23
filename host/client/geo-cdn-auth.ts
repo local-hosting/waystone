@@ -2,23 +2,23 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
-import { mintGlobeCdnIdentityJwt } from '../edge/dma-auth.js';
+import { mintShapesCdnIdentityJwt } from '../edge/dma-auth.js';
 import {
   readRuntimeEnv,
   resolveCdnTokenSubFromEnv,
   resolveGlobeJwtFromEnv,
   resolveGlobeJwtSecretFromEnv,
   type GlobeRuntimeEnv,
-} from '../client/globe-env.js';
+} from '../client/fw-shapes-env.js';
 
 const JWT_KEYS = [
   'GEOKIT_GEO_CDN_JWT',
   'FW_GLOBE_CDN_JWT',
-  'GLOBE_CDN_JWT',
+  'FW_SHAPES_JWT',
   'VITE_GLOBE_CDN_JWT',
 ] as const;
 const JWT_SECRET_KEYS = [
-  'GLOBE_CDN_JWT_SECRET',
+  'FW_SHAPES_JWT_SECRET',
   'FW_GLOBE_CDN_JWT_SECRET',
   'GEOKIT_GEO_CDN_JWT_SECRET',
 ] as const;
@@ -68,11 +68,11 @@ function storeJwt(env: GlobeRuntimeEnv, token: string): void {
   writeJwtToEnv(env, token);
 }
 
-export function isGlobeCdnAuthConfigured(env: GlobeRuntimeEnv = readRuntimeEnv()): boolean {
+export function isShapesCdnAuthConfigured(env: GlobeRuntimeEnv = readRuntimeEnv()): boolean {
   return Boolean(resolveGlobeJwtFromEnv(env) || resolveJwtSecret(env));
 }
 
-export async function ensureGlobeCdnJwt(
+export async function ensureShapesCdnJwt(
   env: GlobeRuntimeEnv = readRuntimeEnv()
 ): Promise<string | undefined> {
   const configured = resolveGlobeJwtFromEnv(env);
@@ -90,7 +90,7 @@ export async function ensureGlobeCdnJwt(
       const secret = resolveJwtSecret(env);
       if (!secret) return undefined;
 
-      const token = await mintGlobeCdnIdentityJwt(secret, {
+      const token = await mintShapesCdnIdentityJwt(secret, {
         sub: resolveCdnTokenSubFromEnv(env),
       });
       storeJwt(env, token);

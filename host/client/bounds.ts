@@ -1,5 +1,5 @@
 import type { Bounds } from '../types/bounds.js';
-import { getBounds } from '@doppler-group/geokit/bounds';
+import { getBounds } from '@geokit/core/bounds';
 
 export type { Bounds };
 

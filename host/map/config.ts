@@ -15,7 +15,15 @@ export type BoundaryFillPaint = {
 
 export type BoundaryColorMode = 'outline' | 'region' | 'dma';
 
-export type GlobeCdnMapPaintConfig = {
+export type ResolveDmaMarketColorCatalogArgs = {
+  baseUrl?: string;
+  getRequestInit?: () => RequestInit;
+};
+
+export type ShapesCdnMapPaintConfig = {
+  resolveDmaMarketColorCatalog?: (
+    args: ResolveDmaMarketColorCatalogArgs
+  ) => Promise<DmaMarketColorInput[]>;
   resolveBoundaryFillPaint?: (args: {
     colorMode?: BoundaryColorMode;
     fillOpacity?: number;
@@ -42,16 +50,16 @@ export type GlobeCdnMapPaintConfig = {
   buildDmaHighlightOutlineColorExpression?: (marketColor: unknown) => unknown[];
 };
 
-let paintConfig: GlobeCdnMapPaintConfig = {};
+let paintConfig: ShapesCdnMapPaintConfig = {};
 
-export function configureGlobeCdnMap(config: GlobeCdnMapPaintConfig): void {
+export function configureShapesCdnMap(config: ShapesCdnMapPaintConfig): void {
   paintConfig = { ...paintConfig, ...config };
 }
 
-export function getGlobeCdnMapPaintConfig(): GlobeCdnMapPaintConfig {
+export function getShapesCdnMapPaintConfig(): ShapesCdnMapPaintConfig {
   return paintConfig;
 }
 
-export function resetGlobeCdnMapPaintConfig(): void {
+export function resetShapesCdnMapPaintConfig(): void {
   paintConfig = {};
 }

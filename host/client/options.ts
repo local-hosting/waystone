@@ -1,11 +1,11 @@
-import type { GlobeCdnFetchOptions } from './fetch';
+import type { ShapesCdnFetchOptions } from './fetch';
 
-export type CreateGlobeCdnOptionsInput = {
+export type CreateShapesCdnOptionsInput = {
   baseUrl?: string;
   init?: RequestInit;
 };
 
-export function createGlobeCdnOptions(input?: CreateGlobeCdnOptionsInput): GlobeCdnFetchOptions {
+export function createShapesCdnOptions(input?: CreateShapesCdnOptionsInput): ShapesCdnFetchOptions {
   return {
     baseUrl: input?.baseUrl,
     init: input?.init,

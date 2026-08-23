@@ -5,28 +5,26 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { resolveShapesCdnRootWithLegacyFallback } from '../cdn-root.mjs';
 import {
-  GLOBE_CDN_VIEW_BROWSE_PATH,
-  GLOBE_CDN_VIEW_SHAPE_PATH,
+  FW_SHAPES_VIEW_BROWSE_PATH,
+  FW_SHAPES_VIEW_SHAPE_PATH,
   extractBearerToken,
-  globeCdnDmaUnauthorizedResponse,
-  globeCdnPreflightResponse,
-  isGlobeCdnDmaAuthEnforced,
-  isGlobeCdnDmaProtectedPath,
-  normalizeGlobeCdnPathname,
+  shapesCdnDmaUnauthorizedResponse,
+  shapesCdnPreflightResponse,
+  isShapesCdnDmaAuthEnforced,
+  isShapesCdnDmaProtectedPath,
+  normalizeShapesCdnPathname,
   prefersHtmlResponse,
-  resolveGlobeCdnIndexPath,
-  resolveGlobeCdnJwtSecret,
-  resolveGlobeCdnMiddlewareRewrite,
-  resolveGlobeCdnShapeStoragePath,
-  verifyGlobeCdnIdentityJwt,
-  type GlobeCdnEdgeRoutes,
+  resolveShapesCdnIndexPath,
+  resolveShapesCdnJwtSecret,
+  resolveShapesCdnMiddlewareRewrite,
+  resolveShapesCdnShapeStoragePath,
+  verifyShapesCdnIdentityJwt,
+  type ShapesCdnEdgeRoutes,
 } from '../edge/index.js';
 
-const scriptDir = path.dirname(fileURLToPath(import.meta.url));
-const root = path.resolve(scriptDir, '../..');
-const distRoot = path.join(root, 'dist');
+const distRoot = resolveShapesCdnRootWithLegacyFallback();
 
 const port = Number(process.env.CDN_DEV_PORT?.trim() || process.env.PORT?.trim() || '3333');
 if (!Number.isFinite(port) || port <= 0) {
@@ -48,8 +46,8 @@ const GLOBE_SHAPE_SRC_TAG = '<script type="application/json" id="globe-shape-src
 const GLOBE_VIEW_CONFIG_TAG = '<script type="application/json" id="globe-view-config"></script>';
 
 const routesPath = path.join(distRoot, '_edge', 'routes.json');
-const routes: GlobeCdnEdgeRoutes = fs.existsSync(routesPath)
-  ? (JSON.parse(fs.readFileSync(routesPath, 'utf8')) as GlobeCdnEdgeRoutes)
+const routes: ShapesCdnEdgeRoutes = fs.existsSync(routesPath)
+  ? (JSON.parse(fs.readFileSync(routesPath, 'utf8')) as ShapesCdnEdgeRoutes)
   : { version: 1, legacy: [] };
 
 function maptilerProxyReferer(): string | undefined {
@@ -207,7 +205,7 @@ function serveShapeHtml(res: http.ServerResponse, shapePath: string): void {
 }
 
 function serveShapeJson(res: http.ServerResponse, shapePath: string): void {
-  const storagePath = resolveGlobeCdnShapeStoragePath(shapePath);
+  const storagePath = resolveShapesCdnShapeStoragePath(shapePath);
   const filePath = resolveDistFile(storagePath);
   if (!filePath) {
     sendText(res, 404, 'Not found', { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -226,7 +224,7 @@ async function handleRequest(
   const url = new URL(req.url ?? '/', `http://localhost:${port}`);
 
   if (req.method === 'OPTIONS') {
-    const preflight = globeCdnPreflightResponse();
+    const preflight = shapesCdnPreflightResponse();
     sendText(res, preflight.status, await preflight.text(), Object.fromEntries(preflight.headers));
     return;
   }
@@ -260,7 +258,7 @@ async function handleRequest(
     return;
   }
 
-  if (url.pathname === GLOBE_CDN_VIEW_SHAPE_PATH || url.pathname === GLOBE_CDN_VIEW_BROWSE_PATH) {
+  if (url.pathname === FW_SHAPES_VIEW_SHAPE_PATH || url.pathname === FW_SHAPES_VIEW_BROWSE_PATH) {
     const src = url.searchParams.get('src')?.trim();
     if (!src) {
       res.statusCode = 302;
@@ -272,20 +270,20 @@ async function handleRequest(
     return;
   }
 
-  const pathname = normalizeGlobeCdnPathname(url.pathname);
+  const pathname = normalizeShapesCdnPathname(url.pathname);
 
-  if (isGlobeCdnDmaAuthEnforced(process.env) && isGlobeCdnDmaProtectedPath(pathname)) {
-    const secret = resolveGlobeCdnJwtSecret(process.env);
+  if (isShapesCdnDmaAuthEnforced(process.env) && isShapesCdnDmaProtectedPath(pathname)) {
+    const secret = resolveShapesCdnJwtSecret(process.env);
     const token = extractBearerToken(req.headers.authorization ?? null);
-    if (!secret || !token || !(await verifyGlobeCdnIdentityJwt(token, secret, { pathname })).ok) {
-      const denied = globeCdnDmaUnauthorizedResponse();
+    if (!secret || !token || !(await verifyShapesCdnIdentityJwt(token, secret, { pathname })).ok) {
+      const denied = shapesCdnDmaUnauthorizedResponse();
       sendText(res, denied.status, await denied.text(), Object.fromEntries(denied.headers));
       return;
     }
   }
 
   const prefersHtml = prefersHtmlResponse(req.headers.accept ?? null, pathname);
-  const rewritePlan = resolveGlobeCdnMiddlewareRewrite({ pathname, routes, prefersHtml });
+  const rewritePlan = resolveShapesCdnMiddlewareRewrite({ pathname, routes, prefersHtml });
 
   if (rewritePlan?.kind === 'redirect') {
     res.statusCode = 302;
@@ -312,7 +310,7 @@ async function handleRequest(
     }
   }
 
-  const indexTarget = resolveGlobeCdnIndexPath(pathname);
+  const indexTarget = resolveShapesCdnIndexPath(pathname);
   if (indexTarget && indexTarget !== pathname) {
     const filePath = resolveDistFile(indexTarget);
     if (filePath) {

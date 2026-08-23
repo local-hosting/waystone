@@ -1,10 +1,10 @@
-export type { GlobeCdnClient } from '../paths.js';
-export { createGlobeCdnClient } from '../paths.js';
+export type { ShapesCdnClient } from '../paths.js';
+export { createShapesCdnClient } from '../paths.js';
 export {
   loadGeorefCrosswalkFromCdn,
   loadDmaRegionMapFromCdn,
   loadGeorefCrosswalkStemFromCdn,
-  type GlobeCdnClientLog,
+  type ShapesCdnClientLog,
   type LoadGeorefCrosswalkFromCdnOptions,
 } from './georef-crosswalk.js';
 export {
@@ -13,16 +13,16 @@ export {
   type LoadMarketDemographicsFromCdnOptions,
 } from './demographics.js';
 
-export { isGeoCdnConfigured, resolveGeoCdnBaseUrl, resolveGlobeCdnBaseUrl } from './config';
+export { isGeoCdnConfigured, resolveGeoCdnBaseUrl, resolveShapesCdnBaseUrl } from './config';
 export {
-  fetchGlobeCdn,
-  fetchGlobeCdnJson,
-  mergeGlobeCdnInit,
-  registerGlobeCdnBytesObserver,
-  resolveGlobeCdnRequestUrl,
-  type GlobeCdnBytesDetail,
-  type GlobeCdnBytesObserver,
-  type GlobeCdnFetchOptions,
+  fetchShapesCdn,
+  fetchShapesCdnJson,
+  mergeShapesCdnInit,
+  registerShapesCdnBytesObserver,
+  resolveShapesCdnRequestUrl,
+  type ShapesCdnBytesDetail,
+  type ShapesCdnBytesObserver,
+  type ShapesCdnFetchOptions,
 } from './fetch';
 export {
   CANADA_PROVINCE_BY_PRUID,
@@ -36,10 +36,10 @@ export {
 export { boundsFromFeature, boundsFromFeatures } from './bounds';
 
 export {
-  fetchGlobeCdnDmaColorCatalog,
+  fetchShapesCdnDmaColorCatalog,
   type DmaColorCatalogRequest,
 } from './dma-color-catalog.js';
-export { geoCdnStartupNote, resolveGlobeCdnFetchOptions } from './cdn-resolve.js';
+export { geoCdnStartupNote, resolveShapesCdnFetchOptions } from './cdn-resolve.js';
 
 export {
   clearCountyViewportCache,
@@ -164,16 +164,16 @@ export {
   type DmaRegionClusterLoaderOptions,
 } from './dma-regions';
 export {
-  GLOBE_CDN_DEV_PROXY_PREFIX,
-  rewriteGlobeCdnUrlForDevProxy,
-  type GlobeCdnDevProxyOptions,
+  FW_SHAPES_DEV_PROXY_PREFIX,
+  rewriteShapesCdnUrlForDevProxy,
+  type ShapesCdnDevProxyOptions,
 } from './dev-proxy';
 export {
-  globeCdnOriginFromBaseUrl,
-  injectGlobeCdnPreconnect,
+  shapesCdnOriginFromBaseUrl,
+  injectShapesCdnPreconnect,
   shouldInjectCrossOriginPreconnect,
 } from './browser';
-export { createGlobeCdnOptions, type CreateGlobeCdnOptionsInput } from './options';
+export { createShapesCdnOptions, type CreateShapesCdnOptionsInput } from './options';
 export {
   countiesBulkUrl,
   countyShapeUrl,
@@ -195,7 +195,7 @@ export {
   dmaMarketBundleUrl,
   dmaRegionIndexUrl,
   dmaRegionShardUrl,
-  resolveGlobeCdnUrl,
+  resolveShapesCdnUrl,
   stateCitiesBulkUrl,
   stateCitiesCatalogUrl,
   globePlaceShapeUrl,

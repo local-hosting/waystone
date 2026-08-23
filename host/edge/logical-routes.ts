@@ -7,7 +7,7 @@
  */
 
 import { canadaDivisionKind } from '../client/canada-provinces.js';
-import { normalizeGlobeCdnPathname } from './edge-routes.js';
+import { normalizeShapesCdnPathname } from './edge-routes.js';
 
 export type GlobeCountryCode = 'us' | 'ca';
 export type GlobeDivisionKind = 'state' | 'province' | 'territory';
@@ -70,7 +70,7 @@ export function buildGlobeKvPath(...segments: string[]): string {
 }
 
 export function splitGlobeKvPairs(pathname: string): GlobeKvPair[] | null {
-  const segments = normalizeGlobeCdnPathname(pathname).split('/').filter(Boolean);
+  const segments = normalizeShapesCdnPathname(pathname).split('/').filter(Boolean);
   if (segments.length === 0) return [];
   if (segments.length % 2 !== 0) return null;
   const pairs: GlobeKvPair[] = [];
@@ -91,7 +91,7 @@ function isCatalogIndexValue(value: string): boolean {
 
 /** Normalize legacy `/us/...` paths into KV segment lists starting with `country`. */
 export function normalizeGlobeKvSegments(pathname: string): string[] | null {
-  const path = normalizeGlobeCdnPathname(pathname);
+  const path = normalizeShapesCdnPathname(pathname);
   const segments = path.split('/').filter(Boolean);
   if (segments.length === 0) return [];
 
@@ -242,7 +242,7 @@ function parseCountryKvSegments(segments: string[]): GlobeLogicalRoute | null {
 }
 
 export function parseGlobeLogicalRoute(pathname: string): GlobeLogicalRoute | null {
-  const path = normalizeGlobeCdnPathname(pathname);
+  const path = normalizeShapesCdnPathname(pathname);
   if (path === '/') return { kind: 'root' };
 
   const kvSegments = normalizeGlobeKvSegments(path);
@@ -300,7 +300,7 @@ export function resolveGlobeLogicalStoragePath(canonicalPath: string): string | 
 }
 
 export function resolveGlobeLogicalDistPath(pathname: string): string | null {
-  const path = normalizeGlobeCdnPathname(pathname);
+  const path = normalizeShapesCdnPathname(pathname);
 
   const stateBoundaryJson =
     /^\/country\/(us|ca)\/(state|province|territory)\/([a-z]{2})\.json$/.exec(path);
@@ -449,7 +449,7 @@ export function canonicalizeGlobeBrowsePath(pathname: string): string | null {
   const canonical = resolveGlobeLogicalCanonicalPath(pathname);
   if (canonical) return canonical;
 
-  const path = normalizeGlobeCdnPathname(pathname);
+  const path = normalizeShapesCdnPathname(pathname);
   const malformedCa =
     /^\/country\/ca\/(province|territory)\/([a-z]{2})\/([a-z0-9][a-z0-9-]*)$/.exec(path);
   if (malformedCa) {

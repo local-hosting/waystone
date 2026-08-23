@@ -6,22 +6,22 @@
 
 import { SignJWT, jwtVerify } from 'jose';
 
-export const GLOBE_CDN_DMA_PATH_RE = /^\/markets\/dma(\/|$)/;
-export const GLOBE_CDN_DMA_MARKET_SLUG_RE = /^\/markets\/dma\/(?!index$)([a-z0-9][a-z0-9-]*)$/;
+export const FW_SHAPES_DMA_PATH_RE = /^\/markets\/dma(\/|$)/;
+export const FW_SHAPES_DMA_MARKET_SLUG_RE = /^\/markets\/dma\/(?!index$)([a-z0-9][a-z0-9-]*)$/;
 
-export function normalizeGlobeCdnAuthPathname(pathname: string): string {
+export function normalizeShapesCdnAuthPathname(pathname: string): string {
   if (!pathname || pathname === '/') return '/';
   const trimmed = pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
   return trimmed || '/';
 }
 
-export function isGlobeCdnDmaProtectedPath(pathname: string): boolean {
-  const normalized = normalizeGlobeCdnAuthPathname(pathname);
+export function isShapesCdnDmaProtectedPath(pathname: string): boolean {
+  const normalized = normalizeShapesCdnAuthPathname(pathname);
   if (normalized === '/markets/dma.json') return true;
-  return GLOBE_CDN_DMA_PATH_RE.test(normalized);
+  return FW_SHAPES_DMA_PATH_RE.test(normalized);
 }
 
-export function normalizeGlobeCdnDmaSlug(slug: string): string {
+export function normalizeShapesCdnDmaSlug(slug: string): string {
   if (typeof slug !== 'string') {
     throw new TypeError(`Expected string slug, got ${typeof slug}`);
   }
@@ -29,26 +29,26 @@ export function normalizeGlobeCdnDmaSlug(slug: string): string {
 }
 
 /** Slug for `/markets/dma/{slug}`; null for catalog/index paths. */
-export function extractGlobeCdnDmaMarketSlug(pathname: string): string | null {
-  const normalized = normalizeGlobeCdnAuthPathname(pathname);
-  const match = GLOBE_CDN_DMA_MARKET_SLUG_RE.exec(normalized);
-  return match?.[1] ? normalizeGlobeCdnDmaSlug(match[1]) : null;
+export function extractShapesCdnDmaMarketSlug(pathname: string): string | null {
+  const normalized = normalizeShapesCdnAuthPathname(pathname);
+  const match = FW_SHAPES_DMA_MARKET_SLUG_RE.exec(normalized);
+  return match?.[1] ? normalizeShapesCdnDmaSlug(match[1]) : null;
 }
 
-export function resolveGlobeCdnJwtSecret(
+export function resolveShapesCdnJwtSecret(
   env: Record<string, string | undefined>
 ): string | undefined {
   const secret =
-    env.GLOBE_CDN_JWT_SECRET?.trim() || env.JWT_SECRET?.trim() || undefined;
+    env.FW_SHAPES_JWT_SECRET?.trim() || env.JWT_SECRET?.trim() || undefined;
   return secret || undefined;
 }
 
-/** Enforce when secret is set; set GLOBE_CDN_DMA_AUTH=0 to disable (local static host). */
-export function isGlobeCdnDmaAuthEnforced(
+/** Enforce when secret is set; set FW_SHAPES_DMA_AUTH=0 to disable (local static host). */
+export function isShapesCdnDmaAuthEnforced(
   env: Record<string, string | undefined>
 ): boolean {
-  if (env.GLOBE_CDN_DMA_AUTH === '0') return false;
-  return Boolean(resolveGlobeCdnJwtSecret(env));
+  if (env.FW_SHAPES_DMA_AUTH === '0') return false;
+  return Boolean(resolveShapesCdnJwtSecret(env));
 }
 
 export function extractBearerToken(
@@ -59,7 +59,7 @@ export function extractBearerToken(
   return match?.[1]?.trim() || null;
 }
 
-export async function verifyGlobeCdnIdentityJwt(
+export async function verifyShapesCdnIdentityJwt(
   token: string,
   secret: string,
   _options?: { pathname?: string }
@@ -86,7 +86,7 @@ export async function verifyGlobeCdnIdentityJwt(
   }
 }
 
-export async function mintGlobeCdnIdentityJwt(
+export async function mintShapesCdnIdentityJwt(
   secret: string,
   claims: { sub: string; tenant?: string }
 ): Promise<string> {
@@ -109,7 +109,7 @@ export async function mintGlobeCdnIdentityJwt(
 }
 
 
-export const GLOBE_CDN_CORS_HEADERS: Record<string, string> = {
+export const FW_SHAPES_CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, OPTIONS',
   'Access-Control-Allow-Headers': 'Authorization, Content-Type, Accept',
@@ -117,18 +117,18 @@ export const GLOBE_CDN_CORS_HEADERS: Record<string, string> = {
 };
 
 /** Browser CORS preflight — must succeed before Authorization-bearing GET. */
-export function globeCdnPreflightResponse(): Response {
+export function shapesCdnPreflightResponse(): Response {
   return new Response(null, {
     status: 204,
-    headers: GLOBE_CDN_CORS_HEADERS,
+    headers: FW_SHAPES_CORS_HEADERS,
   });
 }
 
-export function globeCdnDmaUnauthorizedResponse(): Response {
+export function shapesCdnDmaUnauthorizedResponse(): Response {
   return new Response('Unauthorized', {
     status: 401,
     headers: {
-      ...GLOBE_CDN_CORS_HEADERS,
+      ...FW_SHAPES_CORS_HEADERS,
       'Content-Type': 'text/plain; charset=utf-8',
       'Cache-Control': 'no-store',
       'WWW-Authenticate': 'Bearer realm="globe-cdn-dma"',

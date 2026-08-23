@@ -4,11 +4,11 @@
  */
 
 import * as path from 'path';
-import type { GlobeCdnCountry as GlobeCountry, GlobeCdnProvider as GlobeProvider } from './types/globe-cdn.js';
+import type { ShapesCdnCountry as GlobeCountry, ShapesCdnProvider as GlobeProvider } from './types/globe-cdn.js';
 
 export {
   CDN_NAMESPACE,
-  GLOBE_CDN_ROOT,
+  FW_SHAPES_ROOT,
   GLOBE_DEFAULT_COUNTRY,
   NIELSEN_DMA_PROVIDER,
   cdnUrl,
@@ -42,6 +42,8 @@ export {
   globeStateLayerIndexUrl,
   globeStateDivisionIndexUrl,
   globeZipLayerIndexUrl,
+  globeZipH3IndexUrl,
+  globeGeorefCrosswalkUrl,
   globeMarketsIndexUrl,
   globeMarketUrl,
   globeMarketIndexUrl,
@@ -64,7 +66,7 @@ export {
   globeVenueTypesCatalogUrl,
   globeCityLayerIndexUrl,
   globeCityUrl,
-  resolveGlobeCdnUrl,
+  resolveShapesCdnUrl,
   canonicalVenueH3CellId,
   compactH3CellId,
   expandH3CellId,

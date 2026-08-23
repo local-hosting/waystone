@@ -1,8 +1,8 @@
 import type { BoundaryOutlineLayerConfig } from './boundary-outline-layer.js';
-import type { LayerDatasetContext, LayerDatasetOptions } from '@doppler-group/geokit/ui/layer-datasets';
+import type { LayerDatasetContext, LayerDatasetOptions } from '@geokit/core/ui/layer-datasets';
 import {
   type BoundaryColorMode,
-  getGlobeCdnMapPaintConfig,
+  getShapesCdnMapPaintConfig,
 } from './config.js';
 
 export function defaultBoundaryColorMode(dataset: string): BoundaryColorMode | undefined {
@@ -17,7 +17,7 @@ export async function applyBoundaryOutlineFill(
   defaultMode: BoundaryColorMode | undefined,
   ctx: Pick<LayerDatasetContext, 'options' | 'getRequestInit'>
 ): Promise<BoundaryOutlineLayerConfig> {
-  const resolveBoundaryFillPaint = getGlobeCdnMapPaintConfig().resolveBoundaryFillPaint;
+  const resolveBoundaryFillPaint = getShapesCdnMapPaintConfig().resolveBoundaryFillPaint;
   if (!resolveBoundaryFillPaint) return config;
 
   const colorMode = (options.attrs?.['color-mode'] as BoundaryColorMode | undefined) ?? defaultMode;

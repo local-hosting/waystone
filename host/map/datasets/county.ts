@@ -9,15 +9,15 @@ import {
   fetchCountyShapeFeature,
   COUNTY_H3_MIN_ZOOM,
   countyFeaturesToCollection,
-  resolveGlobeCdnBaseUrl,
+  resolveShapesCdnBaseUrl,
 } from '@doppler-group/fieldwise-shapes/client';
-import { bindIncrementalViewportSync } from '@doppler-group/geokit/geojson-loader';
+import { bindIncrementalViewportSync } from '@geokit/core/geojson-loader';
 import { boundaryOutlinePreset, refreshBoundaryOutlineForPreset } from '../boundary-outline-preset.js';
 import type {
   LayerDatasetContext,
   LayerDatasetHandle,
   LayerDatasetOptions,
-} from '@doppler-group/geokit/ui/layer-datasets';
+} from '@geokit/core/ui/layer-datasets';
 import {
   mountLoadedOutlineDataset,
   attachOutlineLayers,
@@ -30,7 +30,7 @@ import {
   type OutlineLayerConfig,
   type CellLayerLoaderForViewport,
   type OutlineLayerOps,
-} from '@doppler-group/geokit/ui/layer-dataset-shared';
+} from '@geokit/core/ui/layer-dataset-shared';
 
 export const COUNTY_DATASET_IDS = {
   polygonSourceId: 'gk-dataset-county',
@@ -62,7 +62,7 @@ export async function mountCountyDataset(
   if (mode === 'slugs' && slugs?.length) {
     let config = countyConfig(options);
     config = await applyBoundaryOutlineFill(config as Parameters<typeof applyBoundaryOutlineFill>[0], options, 'dma', ctx);
-    const baseUrl = resolveGlobeCdnBaseUrl(datasetFetchBaseUrl(options));
+    const baseUrl = resolveShapesCdnBaseUrl(datasetFetchBaseUrl(options));
     return mountLoadedOutlineDataset(
       ctx,
       config,
@@ -86,7 +86,7 @@ export async function mountCountyDataset(
 
   let config = countyConfig(options);
   config = await applyBoundaryOutlineFill(config as Parameters<typeof applyBoundaryOutlineFill>[0], options, 'dma', ctx);
-  const baseUrl = resolveGlobeCdnBaseUrl(datasetFetchBaseUrl(options));
+  const baseUrl = resolveShapesCdnBaseUrl(datasetFetchBaseUrl(options));
   const beforeLayerId = resolveDatasetBeforeLayerId(map, options);
   const cellLoader = createCellLayerLoader({ baseUrl, getRequestInit });
   const features = new Map<string, GeoJSON.Feature>();

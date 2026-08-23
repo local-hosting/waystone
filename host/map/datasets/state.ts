@@ -4,14 +4,14 @@ import { createOutlineOps } from '../outline-ops.js';
 import {
   fetchStatesBulkGeoJson,
   fetchStateShapeFeature,
-  resolveGlobeCdnBaseUrl,
+  resolveShapesCdnBaseUrl,
 } from '@doppler-group/fieldwise-shapes/client';
-import type { LayerDatasetContext, LayerDatasetHandle, LayerDatasetOptions } from '@doppler-group/geokit/ui/layer-datasets';
+import type { LayerDatasetContext, LayerDatasetHandle, LayerDatasetOptions } from '@geokit/core/ui/layer-datasets';
 import {
   buildOutlineLayerConfig,
   mountLoadedOutlineDataset,
   type OutlineLayerConfig,
-} from '@doppler-group/geokit/ui/layer-dataset-shared';
+} from '@geokit/core/ui/layer-dataset-shared';
 
 const DEFAULT_STATE_LINE_WIDTH: unknown[] = [
   'interpolate', ['linear'], ['zoom'], 3, 0.75, 6, 0.9, 9, 1.1,
@@ -42,7 +42,7 @@ export async function mountStateDataset(ctx: LayerDatasetContext): Promise<Layer
     'region',
     ctx
   );
-  const baseUrl = resolveGlobeCdnBaseUrl(datasetFetchBaseUrl(ctx.options));
+  const baseUrl = resolveShapesCdnBaseUrl(datasetFetchBaseUrl(ctx.options));
   const mode = ctx.options.mode ?? 'viewport';
   const slugs = ctx.options.slugs;
 

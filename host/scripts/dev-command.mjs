@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { resolveShapesCdnRootWithLegacyFallback } from '../cdn-root.mjs';
 
 const port = Number(process.env.PORT);
 if (!Number.isFinite(port) || port <= 0) {
@@ -13,7 +13,7 @@ if (!Number.isFinite(port) || port <= 0) {
   process.exit(1);
 }
 
-const distRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../dist');
+const distRoot = resolveShapesCdnRootWithLegacyFallback();
 
 function resolveDistFile(urlPath) {
   const decoded = decodeURIComponent(urlPath.split('?')[0] || '/');
@@ -27,7 +27,7 @@ function resolveDistFile(urlPath) {
     path.posix.join(relative, 'index.json'),
     path.posix.join(relative, 'index.html'),
     withoutJson ? path.posix.join(withoutJson, 'index.json') : null,
-  ].filter((candidate): candidate => Boolean(candidate));
+  ].filter((candidate) => Boolean(candidate));
 
   for (const candidate of candidates) {
     const filePath = path.join(distRoot, candidate);

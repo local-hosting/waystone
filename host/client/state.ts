@@ -1,6 +1,6 @@
-import type { GlobeCdnFetchOptions } from './fetch';
-import { fetchGlobeCdnJson } from './fetch';
-import { resolveGlobeCdnBaseUrl } from './config';
+import type { ShapesCdnFetchOptions } from './fetch';
+import { fetchShapesCdnJson } from './fetch';
+import { resolveShapesCdnBaseUrl } from './config';
 import { fetchStatesBulkGeoJson } from './bulk';
 import { stateShapeUrl } from '../paths.js';
 
@@ -40,11 +40,11 @@ export function stateFeatureMatchesHint(feature: GeoJSON.Feature, hint: string):
 
 export async function fetchStateShapeFeature(
   stateCode: string,
-  options?: GlobeCdnFetchOptions
+  options?: ShapesCdnFetchOptions
 ): Promise<GeoJSON.Feature | null> {
   const normalized = normalizeStateCode(stateCode);
-  const base = resolveGlobeCdnBaseUrl(options?.baseUrl);
-  const feature = await fetchGlobeCdnJson<GeoJSON.Feature>(
+  const base = resolveShapesCdnBaseUrl(options?.baseUrl);
+  const feature = await fetchShapesCdnJson<GeoJSON.Feature>(
     stateShapeUrl(base, normalized),
     options
   );
@@ -53,7 +53,7 @@ export async function fetchStateShapeFeature(
 
 export async function resolveUsStateShapeFeature(
   hint: string,
-  options?: GlobeCdnFetchOptions
+  options?: ShapesCdnFetchOptions
 ): Promise<GeoJSON.Feature | null> {
   const normalized = normalizeStateCode(hint);
 

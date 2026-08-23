@@ -3,19 +3,19 @@ import type { DmaRegionClusterIndex } from '../types/dma.js';
 import type { DmaMarketColorInput } from '../map/config.js';
 import { fetchDmaMarketCatalog } from './dma-catalog.js';
 import { dmaCatalogEntriesFromRegionIndex } from './dma-regions.js';
-import { fetchGlobeCdnJson } from './fetch.js';
-import type { GlobeCdnFetchOptions } from './fetch-options.js';
+import { fetchShapesCdnJson } from './fetch.js';
+import type { ShapesCdnFetchOptions } from './fetch-options.js';
 
-export type DmaColorCatalogRequest = GlobeCdnFetchOptions & {
+export type DmaColorCatalogRequest = ShapesCdnFetchOptions & {
   cdnBase?: string;
 };
 
-export async function fetchGlobeCdnDmaColorCatalog(
+export async function fetchShapesCdnDmaColorCatalog(
   options: DmaColorCatalogRequest
 ): Promise<DmaMarketColorInput[]> {
   const url = dmaRegionIndexUrl(options.cdnBase ?? '');
   try {
-    const index = await fetchGlobeCdnJson<DmaRegionClusterIndex>(url, options);
+    const index = await fetchShapesCdnJson<DmaRegionClusterIndex>(url, options);
     if (index?.entries?.length) {
       return dmaCatalogEntriesFromRegionIndex(index).map(({ slug, region }) => ({ slug, region }));
     }

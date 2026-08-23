@@ -1,8 +1,8 @@
 import { resolveDmaCatalogSlug } from './dma-catalog.js';
 import { canonicalDmaCdnSlug } from './dma-slug.js';
-import type { GlobeCdnFetchOptions } from './fetch.js';
-import { fetchGlobeCdnJson } from './fetch.js';
-import { resolveGlobeCdnBaseUrl } from './config.js';
+import type { ShapesCdnFetchOptions } from './fetch.js';
+import { fetchShapesCdnJson } from './fetch.js';
+import { resolveShapesCdnBaseUrl } from './config.js';
 import { dmaMarketShapeUrl } from '../paths.js';
 
 function slugifyDmaHint(hint: string): string {
@@ -85,13 +85,13 @@ function featureFromDmaPayload(payload: DmaMarketShapePayload): GeoJSON.Feature 
 
 export async function fetchDmaMarketShapeFeature(
   slug: string,
-  options?: GlobeCdnFetchOptions
+  options?: ShapesCdnFetchOptions
 ): Promise<GeoJSON.Feature | null> {
   const normalized = canonicalDmaCdnSlug(slug);
   if (!normalized) return null;
 
-  const base = resolveGlobeCdnBaseUrl(options?.baseUrl);
-  const payload = await fetchGlobeCdnJson<DmaMarketShapePayload>(
+  const base = resolveShapesCdnBaseUrl(options?.baseUrl);
+  const payload = await fetchShapesCdnJson<DmaMarketShapePayload>(
     dmaMarketShapeUrl(base, normalized),
     options
   );
@@ -100,7 +100,7 @@ export async function fetchDmaMarketShapeFeature(
 
 export async function resolveDmaShapeFromQuery(
   query: string,
-  options?: GlobeCdnFetchOptions
+  options?: ShapesCdnFetchOptions
 ): Promise<GeoJSON.Feature | null> {
   const slug = dmaSlugFromQuery(query);
   if (!slug) return null;

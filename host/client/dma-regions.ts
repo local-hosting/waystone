@@ -10,9 +10,9 @@ import type {
   ViewportBounds,
   ViewportRegionResolveOptions,
 } from '../types/dma.js';
-import { compactH3CellId, coordinatesToH3, type CellLayerViewport } from '@doppler-group/geokit/h3';
-import { resolveGlobeCdnBaseUrl } from './config';
-import type { GlobeCdnFetchOptions } from './fetch';
+import { compactH3CellId, coordinatesToH3, type CellLayerViewport } from '@geokit/core/h3';
+import { resolveShapesCdnBaseUrl } from './config';
+import type { ShapesCdnFetchOptions } from './fetch';
 import { fetchDmaMarketShapeFeature } from './dma.js';
 import { dmaMarketShapeUrl } from '../paths.js';
 import {
@@ -23,7 +23,7 @@ import {
 
 export type { DmaCatalogEntry, DmaRegionClusterIndex, ViewportRegionResolveOptions };
 
-export type DmaRegionClusterLoaderOptions = GlobeCdnFetchOptions & {
+export type DmaRegionClusterLoaderOptions = ShapesCdnFetchOptions & {
   getRequestInit?: () => RequestInit;
   /** Optional URL rewrite before fetch. */
   resolveUrl?: (url: string) => string;
@@ -194,7 +194,7 @@ export function prefetchDmaRegionsForViewportBounds(
   bounds: ViewportBounds,
   options: DmaRegionClusterLoaderOptions = {}
 ): void {
-  const baseUrl = resolveGlobeCdnBaseUrl(options.baseUrl);
+  const baseUrl = resolveShapesCdnBaseUrl(options.baseUrl);
   const centerLat = (bounds.north + bounds.south) / 2;
   const centerLng = (bounds.east + bounds.west) / 2;
   const loader = createCellLayerLoader({ ...options, baseUrl });
@@ -212,7 +212,7 @@ async function loadDmaMarketShapesBySlug(
   target: Map<string, GeoJSON.Feature>,
   options: DmaRegionClusterLoaderOptions
 ): Promise<{ fetchedRegions: number; addedFeatures: number }> {
-  const baseUrl = resolveGlobeCdnBaseUrl(options.baseUrl);
+  const baseUrl = resolveShapesCdnBaseUrl(options.baseUrl);
   let addedFeatures = 0;
   const slugs = [...new Set(marketSlugs.map((slug) => normalizeDmaSlug(slug)).filter(Boolean))];
   await Promise.all(
@@ -238,7 +238,7 @@ async function loadDmaMarketShapesBySlug(
 }
 
 export function createDmaRegionClusterLoader(options: DmaRegionClusterLoaderOptions) {
-  const baseUrl = resolveGlobeCdnBaseUrl(options.baseUrl);
+  const baseUrl = resolveShapesCdnBaseUrl(options.baseUrl);
   const cellLoader = createCellLayerLoader(options);
 
   function getCachedIndex(): DmaRegionClusterIndex | null {

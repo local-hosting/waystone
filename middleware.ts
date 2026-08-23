@@ -4,21 +4,21 @@
 
 import { next, rewrite } from '@vercel/functions';
 import {
-  GLOBE_CDN_VIEW_BROWSE_PATH,
-  GLOBE_CDN_VIEW_SHAPE_PATH,
-  normalizeGlobeCdnPathname,
+  FW_SHAPES_VIEW_BROWSE_PATH,
+  FW_SHAPES_VIEW_SHAPE_PATH,
+  normalizeShapesCdnPathname,
   prefersHtmlResponse,
-  resolveGlobeCdnIndexPath,
-  resolveGlobeCdnMiddlewareRewrite,
-  resolveGlobeCdnShapeStoragePath,
-  type GlobeCdnEdgeRoutes,
+  resolveShapesCdnIndexPath,
+  resolveShapesCdnMiddlewareRewrite,
+  resolveShapesCdnShapeStoragePath,
+  type ShapesCdnEdgeRoutes,
   extractBearerToken,
-  globeCdnPreflightResponse,
-  globeCdnDmaUnauthorizedResponse,
-  isGlobeCdnDmaAuthEnforced,
-  isGlobeCdnDmaProtectedPath,
-  resolveGlobeCdnJwtSecret,
-  verifyGlobeCdnIdentityJwt,
+  shapesCdnPreflightResponse,
+  shapesCdnDmaUnauthorizedResponse,
+  isShapesCdnDmaAuthEnforced,
+  isShapesCdnDmaProtectedPath,
+  resolveShapesCdnJwtSecret,
+  verifyShapesCdnIdentityJwt,
 } from './host/edge/index.js';
 
 const VIEW_CONFIG_PATH = '/_view/config.json';
@@ -57,14 +57,14 @@ async function proxyMaptiler(request: Request, upstreamOrigin: string, stripPref
   });
 }
 
-const FALLBACK_ROUTES: GlobeCdnEdgeRoutes = {
+const FALLBACK_ROUTES: ShapesCdnEdgeRoutes = {
   version: 1,
   legacy: [],
 };
 
 declare global {
   // eslint-disable-next-line no-var
-  var __globeCdnEdgeRoutes: GlobeCdnEdgeRoutes | undefined;
+  var __globeCdnEdgeRoutes: ShapesCdnEdgeRoutes | undefined;
 }
 
 declare const process: {
@@ -85,7 +85,7 @@ function viewConfigResponse(): Response {
   );
 }
 
-async function loadRoutes(request: Request): Promise<GlobeCdnEdgeRoutes> {
+async function loadRoutes(request: Request): Promise<ShapesCdnEdgeRoutes> {
   if (globalThis.__globeCdnEdgeRoutes) return globalThis.__globeCdnEdgeRoutes;
 
   try {
@@ -94,7 +94,7 @@ async function loadRoutes(request: Request): Promise<GlobeCdnEdgeRoutes> {
       headers: { [INTERNAL_FETCH_HEADER]: '1' },
     });
     if (response.ok) {
-      globalThis.__globeCdnEdgeRoutes = (await response.json()) as GlobeCdnEdgeRoutes;
+      globalThis.__globeCdnEdgeRoutes = (await response.json()) as ShapesCdnEdgeRoutes;
       return globalThis.__globeCdnEdgeRoutes;
     }
   } catch {
@@ -106,7 +106,7 @@ async function loadRoutes(request: Request): Promise<GlobeCdnEdgeRoutes> {
 }
 
 async function fetchShapeJson(request: Request, shapePath: string): Promise<Response> {
-  const storagePath = resolveGlobeCdnShapeStoragePath(shapePath);
+  const storagePath = resolveShapesCdnShapeStoragePath(shapePath);
   const shapeUrl = new URL(storagePath, request.url);
   const jsonResponse = await fetch(shapeUrl.toString(), {
     headers: { [INTERNAL_FETCH_HEADER]: '1' },
@@ -154,7 +154,7 @@ function injectShapePage(html: string, shapePath: string): string {
 }
 
 async function fetchShapeHtml(request: Request, shapePath: string): Promise<Response> {
-  const viewUrl = new URL(GLOBE_CDN_VIEW_SHAPE_PATH, request.url);
+  const viewUrl = new URL(FW_SHAPES_VIEW_SHAPE_PATH, request.url);
   const htmlResponse = await fetch(viewUrl.toString(), {
     headers: { [INTERNAL_FETCH_HEADER]: '1' },
   });
@@ -192,7 +192,7 @@ export default async function middleware(request: Request) {
   }
 
   if (request.method === 'OPTIONS') {
-    return globeCdnPreflightResponse();
+    return shapesCdnPreflightResponse();
   }
 
   if (url.pathname === VIEW_CONFIG_PATH) {
@@ -213,14 +213,14 @@ export default async function middleware(request: Request) {
   }
 
   if (
-    url.pathname === GLOBE_CDN_VIEW_SHAPE_PATH ||
-    url.pathname === GLOBE_CDN_VIEW_BROWSE_PATH
+    url.pathname === FW_SHAPES_VIEW_SHAPE_PATH ||
+    url.pathname === FW_SHAPES_VIEW_BROWSE_PATH
   ) {
     const src = url.searchParams.get('src')?.trim();
     if (!src) {
       return Response.redirect(new URL('/', request.url), 302);
     }
-    const htmlResponse = await fetch(new URL(GLOBE_CDN_VIEW_SHAPE_PATH, request.url).toString(), {
+    const htmlResponse = await fetch(new URL(FW_SHAPES_VIEW_SHAPE_PATH, request.url).toString(), {
       headers: { [INTERNAL_FETCH_HEADER]: '1' },
     });
     if (!htmlResponse.ok) return next();
@@ -235,22 +235,22 @@ export default async function middleware(request: Request) {
   }
 
   const routes = await loadRoutes(request);
-  const pathname = normalizeGlobeCdnPathname(url.pathname);
+  const pathname = normalizeShapesCdnPathname(url.pathname);
 
-  if (isGlobeCdnDmaAuthEnforced(process.env) && isGlobeCdnDmaProtectedPath(pathname)) {
-    const secret = resolveGlobeCdnJwtSecret(process.env);
+  if (isShapesCdnDmaAuthEnforced(process.env) && isShapesCdnDmaProtectedPath(pathname)) {
+    const secret = resolveShapesCdnJwtSecret(process.env);
     const token = extractBearerToken(request.headers.get('authorization'));
     if (
       !secret ||
       !token ||
-      !(await verifyGlobeCdnIdentityJwt(token, secret, { pathname })).ok
+      !(await verifyShapesCdnIdentityJwt(token, secret, { pathname })).ok
     ) {
-      return globeCdnDmaUnauthorizedResponse();
+      return shapesCdnDmaUnauthorizedResponse();
     }
   }
   const prefersHtml = prefersHtmlResponse(request.headers.get('accept'), pathname);
 
-  const rewritePlan = resolveGlobeCdnMiddlewareRewrite({
+  const rewritePlan = resolveShapesCdnMiddlewareRewrite({
     pathname,
     routes,
     prefersHtml,
@@ -273,7 +273,7 @@ export default async function middleware(request: Request) {
     return rewrite(url);
   }
 
-  const indexTarget = resolveGlobeCdnIndexPath(pathname);
+  const indexTarget = resolveShapesCdnIndexPath(pathname);
   if (indexTarget && indexTarget !== pathname) {
     url.pathname = indexTarget;
     return rewrite(url);

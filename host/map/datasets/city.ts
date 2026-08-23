@@ -5,16 +5,16 @@ import {
   fetchStateCitiesGeoJson,
   fetchStatePlaceFeature,
   fetchStatePlacesForViewport,
-  resolveGlobeCdnBaseUrl,
+  resolveShapesCdnBaseUrl,
 } from '@doppler-group/fieldwise-shapes/client';
-import { mapViewportBounds } from '@doppler-group/geokit/h3';
-import type { LayerDatasetContext, LayerDatasetHandle, LayerDatasetOptions } from '@doppler-group/geokit/ui/layer-datasets';
+import { mapViewportBounds } from '@geokit/core/h3';
+import type { LayerDatasetContext, LayerDatasetHandle, LayerDatasetOptions } from '@geokit/core/ui/layer-datasets';
 import {
   bindOutlineViewportRefresh,
   buildOutlineLayerConfig,
   mountLoadedOutlineDataset,
   type OutlineLayerConfig,
-} from '@doppler-group/geokit/ui/layer-dataset-shared';
+} from '@geokit/core/ui/layer-dataset-shared';
 
 const CITY_VIEWPORT_SYNC_DEBOUNCE_MS = 400;
 
@@ -43,7 +43,7 @@ async function loadCityFeatures(ctx: LayerDatasetContext): Promise<GeoJSON.Featu
     return null;
   }
   const mode = options.mode ?? 'viewport';
-  const baseUrl = resolveGlobeCdnBaseUrl(datasetFetchBaseUrl(options));
+  const baseUrl = resolveShapesCdnBaseUrl(datasetFetchBaseUrl(options));
   const fetchOptions = { baseUrl, init: getRequestInit?.() ?? undefined };
   if (mode === 'slugs' && options.slugs?.length) {
     const features: GeoJSON.Feature[] = [];
@@ -66,7 +66,7 @@ async function loadCityFeatures(ctx: LayerDatasetContext): Promise<GeoJSON.Featu
 
 function cityViewportLoader(ctx: LayerDatasetContext): () => Promise<GeoJSON.FeatureCollection | null> {
   const state = datasetAttr(ctx.options, 'state')!.trim().toLowerCase();
-  const baseUrl = resolveGlobeCdnBaseUrl(datasetFetchBaseUrl(ctx.options));
+  const baseUrl = resolveShapesCdnBaseUrl(datasetFetchBaseUrl(ctx.options));
   const fetchOptions = { baseUrl, init: ctx.getRequestInit?.() ?? undefined };
   return async () => {
     const viewport = mapViewportBounds(ctx.map);

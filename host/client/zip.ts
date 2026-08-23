@@ -1,6 +1,6 @@
-import type { GlobeCdnFetchOptions } from './fetch';
-import { fetchGlobeCdnJson } from './fetch';
-import { resolveGlobeCdnBaseUrl } from './config';
+import type { ShapesCdnFetchOptions } from './fetch';
+import { fetchShapesCdnJson } from './fetch';
+import { resolveShapesCdnBaseUrl } from './config';
 import { zipIndexUrl, zipShapeUrl } from '../paths.js';
 
 export type ZipCatalogEntry = {
@@ -20,11 +20,11 @@ function normalizeZip(zip: string): string {
   return zip.trim();
 }
 
-export async function fetchZipCatalog(options?: GlobeCdnFetchOptions): Promise<ZipCatalogEntry[]> {
+export async function fetchZipCatalog(options?: ShapesCdnFetchOptions): Promise<ZipCatalogEntry[]> {
   if (catalogCache.entries) return catalogCache.entries;
 
-  const base = resolveGlobeCdnBaseUrl(options?.baseUrl);
-  const catalog = await fetchGlobeCdnJson<ZipCatalogIndex>(zipIndexUrl(base), options);
+  const base = resolveShapesCdnBaseUrl(options?.baseUrl);
+  const catalog = await fetchShapesCdnJson<ZipCatalogIndex>(zipIndexUrl(base), options);
   const entries: ZipCatalogEntry[] = [];
   for (const entry of catalog?.entries ?? []) {
     const slug = normalizeZip(entry.slug ?? '');
@@ -38,22 +38,22 @@ export async function fetchZipCatalog(options?: GlobeCdnFetchOptions): Promise<Z
 
 export async function fetchZipFeature(
   zipCode: string,
-  options?: GlobeCdnFetchOptions
+  options?: ShapesCdnFetchOptions
 ): Promise<GeoJSON.Feature | null> {
   const zip = normalizeZip(zipCode);
   if (!zip) return null;
 
-  const base = resolveGlobeCdnBaseUrl(options?.baseUrl);
+  const base = resolveShapesCdnBaseUrl(options?.baseUrl);
   const catalog = await fetchZipCatalog(options);
   const entry = catalog.find((item) => item.slug === zip);
   const url = entry?.url ?? zipShapeUrl(base, zip);
-  const feature = await fetchGlobeCdnJson<GeoJSON.Feature>(url, options);
+  const feature = await fetchShapesCdnJson<GeoJSON.Feature>(url, options);
   return feature?.geometry ? feature : null;
 }
 
 export async function fetchZipFeatures(
   zipCodes: readonly string[],
-  options?: GlobeCdnFetchOptions
+  options?: ShapesCdnFetchOptions
 ): Promise<GeoJSON.FeatureCollection> {
   const features: GeoJSON.Feature[] = [];
   for (const zip of zipCodes) {

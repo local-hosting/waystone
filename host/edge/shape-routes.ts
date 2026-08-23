@@ -3,7 +3,7 @@
  * Single source for path matching used by edge middleware and the shape viewer.
  */
 
-import { normalizeGlobeCdnPathname } from './edge-routes.js';
+import { normalizeShapesCdnPathname } from './edge-routes.js';
 import {
   isGlobeLogicalDivisionLayerCatalogPath,
   isGlobeLogicalCityShapePath,
@@ -12,7 +12,7 @@ import {
   resolveGlobeLogicalStoragePath,
 } from './logical-routes.js';
 
-export type GlobeCdnShapeRouteKind =
+export type ShapesCdnShapeRouteKind =
   | 'county'
   | 'zip'
   | 'city-shape'
@@ -20,13 +20,13 @@ export type GlobeCdnShapeRouteKind =
   | 'dma-market'
   | 'cell-crosswalk';
 
-export type GlobeCdnShapeRoute = {
-  kind: GlobeCdnShapeRouteKind;
+export type ShapesCdnShapeRoute = {
+  kind: ShapesCdnShapeRouteKind;
   match: RegExp;
   canonical: (match: RegExpExecArray) => string;
 };
 
-export const GLOBE_CDN_SHAPE_ROUTES: readonly GlobeCdnShapeRoute[] = [
+export const FW_SHAPES_SHAPE_ROUTES: readonly ShapesCdnShapeRoute[] = [
   {
     kind: 'county',
     match: /^\/(?:country\/us\/county|us\/county)\/(\d{5})$/,
@@ -68,98 +68,98 @@ export const GLOBE_CDN_SHAPE_ROUTES: readonly GlobeCdnShapeRoute[] = [
   },
 ] as const;
 
-export const GLOBE_CDN_STATE_COUNTY_FIPS_RE =
+export const FW_SHAPES_STATE_COUNTY_FIPS_RE =
   /^\/(?:country\/us\/state|us\/state)\/[a-z]{2}\/(\d{5})$/;
 
 /** Per-US-state dissolved boundary shard: `/us/state/{code}.json`. */
-export const GLOBE_CDN_STATE_BOUNDARY_JSON_RE =
+export const FW_SHAPES_STATE_BOUNDARY_JSON_RE =
   /^\/(?:country\/us\/state|us\/state)\/[a-z]{2}\.json$/;
 
 /** Per-Canada province or territory dissolved boundary shard. */
-export const GLOBE_CDN_CA_DIVISION_BOUNDARY_JSON_RE =
+export const FW_SHAPES_CA_DIVISION_BOUNDARY_JSON_RE =
   /^\/(?:country\/ca\/(?:province|territory)|ca\/(?:province|territory))\/[a-z]{2}\.json$/;
 
-/** @deprecated Use GLOBE_CDN_SHAPE_ROUTES */
-export const GLOBE_CDN_COUNTY_FIPS_RE = GLOBE_CDN_SHAPE_ROUTES[0]!.match;
+/** @deprecated Use FW_SHAPES_SHAPE_ROUTES */
+export const FW_SHAPES_COUNTY_FIPS_RE = FW_SHAPES_SHAPE_ROUTES[0]!.match;
 
-/** @deprecated Use GLOBE_CDN_SHAPE_ROUTES */
-export const GLOBE_CDN_ZIP_CODE_RE = GLOBE_CDN_SHAPE_ROUTES[1]!.match;
+/** @deprecated Use FW_SHAPES_SHAPE_ROUTES */
+export const FW_SHAPES_ZIP_CODE_RE = FW_SHAPES_SHAPE_ROUTES[1]!.match;
 
-export function matchGlobeCdnShapeRoute(pathname: string): GlobeCdnShapeRoute | null {
-  const normalized = normalizeGlobeCdnPathname(pathname);
-  for (const route of GLOBE_CDN_SHAPE_ROUTES) {
+export function matchShapesCdnShapeRoute(pathname: string): ShapesCdnShapeRoute | null {
+  const normalized = normalizeShapesCdnPathname(pathname);
+  for (const route of FW_SHAPES_SHAPE_ROUTES) {
     if (route.match.test(normalized)) return route;
   }
   return null;
 }
 
-export function resolveGlobeCdnShapeCanonicalPath(pathname: string): string | null {
-  const normalized = normalizeGlobeCdnPathname(pathname);
+export function resolveShapesCdnShapeCanonicalPath(pathname: string): string | null {
+  const normalized = normalizeShapesCdnPathname(pathname);
   const logical = resolveGlobeLogicalCanonicalPath(normalized);
   if (logical) return logical;
-  const route = matchGlobeCdnShapeRoute(normalized);
+  const route = matchShapesCdnShapeRoute(normalized);
   if (!route) return null;
   const match = route.match.exec(normalized);
   return match ? route.canonical(match) : null;
 }
 
-export function isGlobeCdnShapeRouteKind(
+export function isShapesCdnShapeRouteKind(
   pathname: string,
-  kind: GlobeCdnShapeRouteKind
+  kind: ShapesCdnShapeRouteKind
 ): boolean {
-  return matchGlobeCdnShapeRoute(pathname)?.kind === kind;
+  return matchShapesCdnShapeRoute(pathname)?.kind === kind;
 }
 
-export function isGlobeCdnSingleShapePath(pathname: string): boolean {
-  if (isGlobeCdnStateBoundaryShapePath(pathname)) return true;
+export function isShapesCdnSingleShapePath(pathname: string): boolean {
+  if (isShapesCdnStateBoundaryShapePath(pathname)) return true;
   if (isGlobeLogicalCityShapePath(pathname)) return true;
-  return matchGlobeCdnShapeRoute(pathname) !== null;
+  return matchShapesCdnShapeRoute(pathname) !== null;
 }
 
-export function resolveGlobeCdnStateBoundaryJsonPath(pathname: string): string | null {
-  const normalized = normalizeGlobeCdnPathname(pathname);
-  if (GLOBE_CDN_STATE_BOUNDARY_JSON_RE.test(normalized)) return normalized;
-  if (GLOBE_CDN_CA_DIVISION_BOUNDARY_JSON_RE.test(normalized)) return normalized;
+export function resolveShapesCdnStateBoundaryJsonPath(pathname: string): string | null {
+  const normalized = normalizeShapesCdnPathname(pathname);
+  if (FW_SHAPES_STATE_BOUNDARY_JSON_RE.test(normalized)) return normalized;
+  if (FW_SHAPES_CA_DIVISION_BOUNDARY_JSON_RE.test(normalized)) return normalized;
   return null;
 }
 
-export function isGlobeCdnStateBoundaryShapePath(pathname: string): boolean {
-  return resolveGlobeCdnStateBoundaryJsonPath(pathname) !== null;
+export function isShapesCdnStateBoundaryShapePath(pathname: string): boolean {
+  return resolveShapesCdnStateBoundaryJsonPath(pathname) !== null;
 }
 
-export function resolveGlobeCdnStateCountyPath(pathname: string): string | null {
-  const normalized = normalizeGlobeCdnPathname(pathname);
-  const match = GLOBE_CDN_STATE_COUNTY_FIPS_RE.exec(normalized);
+export function resolveShapesCdnStateCountyPath(pathname: string): string | null {
+  const normalized = normalizeShapesCdnPathname(pathname);
+  const match = FW_SHAPES_STATE_COUNTY_FIPS_RE.exec(normalized);
   if (!match?.[1]) return null;
   return `/country/us/county/${match[1]}`;
 }
 
-export function resolveGlobeCdnShapeStoragePath(canonicalShapePath: string): string {
+export function resolveShapesCdnShapeStoragePath(canonicalShapePath: string): string {
   const logicalDist = resolveGlobeLogicalDistPath(canonicalShapePath);
   if (logicalDist) return logicalDist;
   const logicalStorage = resolveGlobeLogicalStoragePath(canonicalShapePath);
   if (logicalStorage) return logicalStorage;
-  const route = matchGlobeCdnShapeRoute(canonicalShapePath);
+  const route = matchShapesCdnShapeRoute(canonicalShapePath);
   if (route?.kind === 'dma-market') {
     return `${canonicalShapePath}.json`;
   }
   return canonicalShapePath;
 }
 
-export function resolveGlobeCdnJsonShapePath(pathname: string): string | null {
+export function resolveShapesCdnJsonShapePath(pathname: string): string | null {
   if (!pathname.endsWith('.json')) return null;
-  const stateBoundary = resolveGlobeCdnStateBoundaryJsonPath(pathname);
+  const stateBoundary = resolveShapesCdnStateBoundaryJsonPath(pathname);
   if (stateBoundary) return stateBoundary;
   const withoutJson = pathname.slice(0, -'.json'.length);
   if (withoutJson.endsWith('/index')) {
     const catalogPath = withoutJson.slice(0, -'/index'.length);
     if (isGlobeLogicalDivisionLayerCatalogPath(catalogPath)) return null;
   }
-  const stateCountyPath = resolveGlobeCdnStateCountyPath(withoutJson);
-  if (stateCountyPath) return resolveGlobeCdnShapeStoragePath(stateCountyPath);
-  const canonical = resolveGlobeCdnShapeCanonicalPath(withoutJson);
+  const stateCountyPath = resolveShapesCdnStateCountyPath(withoutJson);
+  if (stateCountyPath) return resolveShapesCdnShapeStoragePath(stateCountyPath);
+  const canonical = resolveShapesCdnShapeCanonicalPath(withoutJson);
   if (!canonical) return null;
-  const route = matchGlobeCdnShapeRoute(canonical);
+  const route = matchShapesCdnShapeRoute(canonical);
   if (route?.kind === 'dma-market') return canonical;
-  return resolveGlobeCdnShapeStoragePath(canonical);
+  return resolveShapesCdnShapeStoragePath(canonical);
 }

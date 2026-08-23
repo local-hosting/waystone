@@ -2,21 +2,21 @@
  * Globe CDN URL schema (./host/paths).
  */
 
-import type { GlobeCdnCountry as GlobeCountry, GlobeCdnProvider as GlobeProvider } from './types/globe-cdn.js';
+import type { ShapesCdnCountry as GlobeCountry, ShapesCdnProvider as GlobeProvider } from './types/globe-cdn.js';
 import { canadaDivisionKind } from './client/canada-provinces.js';
-import { compactH3CellId, expandH3CellId } from '@doppler-group/geokit/h3';
+import { compactH3CellId, expandH3CellId } from '@geokit/core/h3';
 import { buildGlobeKvPath } from './edge/logical-routes.js';
 
 export { canonicalVenueH3CellId } from './h3-cell-id.js';
-export { compactH3CellId, expandH3CellId } from '@doppler-group/geokit/h3';
+export { compactH3CellId, expandH3CellId } from '@geokit/core/h3';
 
 export const CDN_NAMESPACE = '/' as const;
 export const GLOBE_DEFAULT_COUNTRY: GlobeCountry = 'us';
 
 /** @deprecated Use CDN_NAMESPACE */
-export const GLOBE_CDN_ROOT = CDN_NAMESPACE;
+export const FW_SHAPES_ROOT = CDN_NAMESPACE;
 
-/** @deprecated DMA boundary geo is on geo-catalog / geo-region lockers — not Globe CDN. */
+/** Nielsen DMA polygons — `/markets/dma/{slug}.json` on Globe CDN. */
 export const NIELSEN_DMA_PROVIDER: GlobeProvider = {
   id: 'dma',
   kind: 'market',
@@ -452,13 +452,13 @@ export function globeVenueGeopointsBrandTypeUrl(
 }
 
 /** Join CDN origin (no trailing slash) with a globe path from cdnUrl helpers. */
-export function resolveGlobeCdnUrl(baseUrl: string, path: string): string {
+export function resolveShapesCdnUrl(baseUrl: string, path: string): string {
   const base = baseUrl.trim().replace(/\/$/, '');
   const clean = path.startsWith('/') ? path : `/${path}`;
   return `${base}${clean}`;
 }
 
-export type GlobeCdnClient = {
+export type ShapesCdnClient = {
   readonly baseUrl: string;
   countiesMigrationUrl(): string;
   countyShapeUrl(fips: string): string;
@@ -485,27 +485,27 @@ export type GlobeCdnClient = {
 
 /** Join a deployment origin with relative globe path helpers. */
 export function countiesBulkUrl(baseUrl: string): string {
-  return resolveGlobeCdnUrl(baseUrl, globeCountiesBulkUrl());
+  return resolveShapesCdnUrl(baseUrl, globeCountiesBulkUrl());
 }
 
 export function statesBulkUrl(baseUrl: string): string {
-  return resolveGlobeCdnUrl(baseUrl, globeStatesBulkUrl());
+  return resolveShapesCdnUrl(baseUrl, globeStatesBulkUrl());
 }
 
 export function countyShapeUrl(baseUrl: string, fips: string): string {
-  return resolveGlobeCdnUrl(baseUrl, globeCountyShapeUrl(fips));
+  return resolveShapesCdnUrl(baseUrl, globeCountyShapeUrl(fips));
 }
 
 export function stateShapeUrl(baseUrl: string, state: string): string {
-  return resolveGlobeCdnUrl(baseUrl, globeStateShapeUrl(state));
+  return resolveShapesCdnUrl(baseUrl, globeStateShapeUrl(state));
 }
 
 export function zipShapeUrl(baseUrl: string, zip: string): string {
-  return resolveGlobeCdnUrl(baseUrl, globeZipShapeUrl(zip));
+  return resolveShapesCdnUrl(baseUrl, globeZipShapeUrl(zip));
 }
 
 export function zipIndexUrl(baseUrl: string): string {
-  return resolveGlobeCdnUrl(baseUrl, cdnUrl('us', 'zip', 'index.json'));
+  return resolveShapesCdnUrl(baseUrl, cdnUrl('us', 'zip', 'index.json'));
 }
 
 export function stateCitiesBulkUrl(
@@ -513,7 +513,7 @@ export function stateCitiesBulkUrl(
   state: string,
   country: GlobeCountry = GLOBE_DEFAULT_COUNTRY
 ): string {
-  return resolveGlobeCdnUrl(baseUrl, globeStateCitiesBulkUrl(state, country));
+  return resolveShapesCdnUrl(baseUrl, globeStateCitiesBulkUrl(state, country));
 }
 
 export function stateCitiesCatalogUrl(
@@ -521,7 +521,7 @@ export function stateCitiesCatalogUrl(
   state: string,
   country: GlobeCountry = GLOBE_DEFAULT_COUNTRY
 ): string {
-  return resolveGlobeCdnUrl(baseUrl, globeStateCitiesCatalogUrl(state, country));
+  return resolveShapesCdnUrl(baseUrl, globeStateCitiesCatalogUrl(state, country));
 }
 
 export function placeShapeUrl(
@@ -530,39 +530,39 @@ export function placeShapeUrl(
   placeSlug: string,
   country: GlobeCountry = GLOBE_DEFAULT_COUNTRY
 ): string {
-  return resolveGlobeCdnUrl(baseUrl, globePlaceShapeUrl(state, placeSlug, country));
+  return resolveShapesCdnUrl(baseUrl, globePlaceShapeUrl(state, placeSlug, country));
 }
 
 export function dmaMarketShapeUrl(baseUrl: string, slug: string): string {
-  return resolveGlobeCdnUrl(baseUrl, globeDmaMarketShapeUrl(slug));
+  return resolveShapesCdnUrl(baseUrl, globeDmaMarketShapeUrl(slug));
 }
 
 export function dmaMarketIndexUrl(baseUrl: string): string {
-  return resolveGlobeCdnUrl(baseUrl, cdnUrl(NIELSEN_DMA_PROVIDER.basePath, 'index.json'));
+  return resolveShapesCdnUrl(baseUrl, cdnUrl(NIELSEN_DMA_PROVIDER.basePath, 'index.json'));
 }
 
 export function dmaMarketBundleUrl(baseUrl: string): string {
-  return resolveGlobeCdnUrl(baseUrl, cdnUrl(NIELSEN_DMA_PROVIDER.basePath, 'all.json'));
+  return resolveShapesCdnUrl(baseUrl, cdnUrl(NIELSEN_DMA_PROVIDER.basePath, 'all.json'));
 }
 
 export function dmaRegionIndexUrl(baseUrl: string): string {
-  return resolveGlobeCdnUrl(baseUrl, globeDmaRegionIndexUrl());
+  return resolveShapesCdnUrl(baseUrl, globeDmaRegionIndexUrl());
 }
 
 export function dmaRegionShardUrl(baseUrl: string, regionId: string): string {
-  return resolveGlobeCdnUrl(baseUrl, globeDmaRegionShardUrl(regionId));
+  return resolveShapesCdnUrl(baseUrl, globeDmaRegionShardUrl(regionId));
 }
 
 export function stateCountiesShardUrl(baseUrl: string, state: string): string {
-  return resolveGlobeCdnUrl(baseUrl, globeStateCountiesShardUrl(state));
+  return resolveShapesCdnUrl(baseUrl, globeStateCountiesShardUrl(state));
 }
 
 export function countyClusterIndexUrl(baseUrl: string, resolution = 2): string {
-  return resolveGlobeCdnUrl(baseUrl, globeCountyClusterIndexUrl(resolution));
+  return resolveShapesCdnUrl(baseUrl, globeCountyClusterIndexUrl(resolution));
 }
 
 export function countyClusterShardUrl(baseUrl: string, cellId: string, resolution = 2): string {
-  return resolveGlobeCdnUrl(baseUrl, globeCountyClusterShardUrl(cellId, resolution));
+  return resolveShapesCdnUrl(baseUrl, globeCountyClusterShardUrl(cellId, resolution));
 }
 
 export const globeDmaMarketShapePath = globeDmaMarketShapeUrl;
@@ -572,36 +572,36 @@ export { globeDmaRegionIndexUrl as globeDmaRegionIndexPath, globeDmaRegionShardU
 
 
 /** Resolve full CDN URLs from a deployment origin (e.g. https://mapto.link). */
-export function createGlobeCdnClient(baseUrl: string): GlobeCdnClient {
+export function createShapesCdnClient(baseUrl: string): ShapesCdnClient {
   const base = baseUrl.trim().replace(/\/$/, '');
   return {
     baseUrl: base,
     countiesMigrationUrl: () =>
-      resolveGlobeCdnUrl(base, globeCountiesMigrationUrl()),
+      resolveShapesCdnUrl(base, globeCountiesMigrationUrl()),
     countyShapeUrl: (fips) =>
-      resolveGlobeCdnUrl(base, globeCountyShapeUrl(fips)),
+      resolveShapesCdnUrl(base, globeCountyShapeUrl(fips)),
     statesBulkUrl: () =>
-      resolveGlobeCdnUrl(base, globeStatesBulkUrl()),
-    zipShapeUrl: (zip) => resolveGlobeCdnUrl(base, globeZipShapeUrl(zip)),
-    zipDemographicsUrl: (zip) => resolveGlobeCdnUrl(base, globeZipShapeUrl(zip)),
-    cellCrosswalkCatalogUrl: () => resolveGlobeCdnUrl(base, globeCellIndexUrl()),
+      resolveShapesCdnUrl(base, globeStatesBulkUrl()),
+    zipShapeUrl: (zip) => resolveShapesCdnUrl(base, globeZipShapeUrl(zip)),
+    zipDemographicsUrl: (zip) => resolveShapesCdnUrl(base, globeZipShapeUrl(zip)),
+    cellCrosswalkCatalogUrl: () => resolveShapesCdnUrl(base, globeCellIndexUrl()),
     cellShardUrl: (resolution, cellId) =>
-      resolveGlobeCdnUrl(base, globeCellShardUrl(resolution, cellId)),
-    cellBundleUrl: (cellId) => resolveGlobeCdnUrl(base, globeCellBundleUrl(cellId)),
-    cellLayerCatalogUrl: () => resolveGlobeCdnUrl(base, globeCellLayerCatalogUrl()),
+      resolveShapesCdnUrl(base, globeCellShardUrl(resolution, cellId)),
+    cellBundleUrl: (cellId) => resolveShapesCdnUrl(base, globeCellBundleUrl(cellId)),
+    cellLayerCatalogUrl: () => resolveShapesCdnUrl(base, globeCellLayerCatalogUrl()),
     dmaMarketShapeUrl: (slug) =>
-      resolveGlobeCdnUrl(base, globeDmaMarketShapeUrl(slug)),
-    venuesIndexUrl: () => resolveGlobeCdnUrl(base, globeVenuesIndexUrl()),
+      resolveShapesCdnUrl(base, globeDmaMarketShapeUrl(slug)),
+    venuesIndexUrl: () => resolveShapesCdnUrl(base, globeVenuesIndexUrl()),
     venueGeopointsUrl: (brand) =>
-      resolveGlobeCdnUrl(base, globeVenueGeopointsUrl(brand)),
+      resolveShapesCdnUrl(base, globeVenueGeopointsUrl(brand)),
     venueTypesCatalogUrl: () =>
-      resolveGlobeCdnUrl(base, globeVenueTypesCatalogUrl()),
+      resolveShapesCdnUrl(base, globeVenueTypesCatalogUrl()),
     venueTypeCellsUrl: (type) =>
-      resolveGlobeCdnUrl(base, globeVenueTypeCellsUrl(type)),
-    venueH3CellUrl: (h3) => resolveGlobeCdnUrl(base, globeVenueH3CellUrl(h3)),
+      resolveShapesCdnUrl(base, globeVenueTypeCellsUrl(type)),
+    venueH3CellUrl: (h3) => resolveShapesCdnUrl(base, globeVenueH3CellUrl(h3)),
     venueGeopointsByTypeUrl: (type) =>
-      resolveGlobeCdnUrl(base, globeVenueGeopointsByTypeUrl(type)),
+      resolveShapesCdnUrl(base, globeVenueGeopointsByTypeUrl(type)),
     venueGeopointsBrandTypeUrl: (brand, type) =>
-      resolveGlobeCdnUrl(base, globeVenueGeopointsBrandTypeUrl(brand, type)),
+      resolveShapesCdnUrl(base, globeVenueGeopointsBrandTypeUrl(brand, type)),
   };
 }

@@ -2,94 +2,94 @@
  * Globe CDN shape paths and content negotiation helpers.
  */
 
-import type { GlobeCdnEdgeRoutes } from './edge-routes.js';
-import { isGlobeCdnBrowsePath } from './browse-view.js';
+import type { ShapesCdnEdgeRoutes } from './edge-routes.js';
+import { isShapesCdnBrowsePath } from './browse-view.js';
 import {
-  GLOBE_CDN_LEGACY_REWRITES,
+  FW_SHAPES_LEGACY_REWRITES,
   matchPatternRewrite,
-  normalizeGlobeCdnPathname,
-  resolveGlobeCdnIndexPath,
-  resolveGlobeCdnShortAliasPath,
+  normalizeShapesCdnPathname,
+  resolveShapesCdnIndexPath,
+  resolveShapesCdnShortAliasPath,
 } from './edge-routes.js';
 import {
-  GLOBE_CDN_COUNTY_FIPS_RE,
-  GLOBE_CDN_SHAPE_ROUTES,
-  GLOBE_CDN_STATE_COUNTY_FIPS_RE,
-  GLOBE_CDN_ZIP_CODE_RE,
-  isGlobeCdnShapeRouteKind,
-  isGlobeCdnSingleShapePath,
-  resolveGlobeCdnJsonShapePath,
-  resolveGlobeCdnShapeStoragePath,
-  resolveGlobeCdnShapeCanonicalPath,
-  resolveGlobeCdnStateCountyPath,
-  resolveGlobeCdnStateBoundaryJsonPath,
-  isGlobeCdnStateBoundaryShapePath,
+  FW_SHAPES_COUNTY_FIPS_RE,
+  FW_SHAPES_SHAPE_ROUTES,
+  FW_SHAPES_STATE_COUNTY_FIPS_RE,
+  FW_SHAPES_ZIP_CODE_RE,
+  isShapesCdnShapeRouteKind,
+  isShapesCdnSingleShapePath,
+  resolveShapesCdnJsonShapePath,
+  resolveShapesCdnShapeStoragePath,
+  resolveShapesCdnShapeCanonicalPath,
+  resolveShapesCdnStateCountyPath,
+  resolveShapesCdnStateBoundaryJsonPath,
+  isShapesCdnStateBoundaryShapePath,
 } from './shape-routes.js';
 import {
-  resolveGlobeCdnJsonVenueH3AtomPath,
-  isGlobeCdnVenueH3AtomPath,
-  resolveGlobeCdnVenueH3AtomPath,
+  resolveShapesCdnJsonVenueH3AtomPath,
+  isShapesCdnVenueH3AtomPath,
+  resolveShapesCdnVenueH3AtomPath,
 } from './venue-atom-routes.js';
 import { resolveGlobeLogicalCanonicalPath } from './logical-routes.js';
 import { isGlobeLogicalBrowsePath } from './logical-routes.js';
 
-export const GLOBE_CDN_VIEW_SHAPE_PATH = '/_view/shape.html';
+export const FW_SHAPES_VIEW_SHAPE_PATH = '/_view/shape.html';
 
 export {
-  GLOBE_CDN_COUNTY_FIPS_RE,
-  GLOBE_CDN_SHAPE_ROUTES,
-  GLOBE_CDN_STATE_COUNTY_FIPS_RE,
-  GLOBE_CDN_ZIP_CODE_RE,
-  resolveGlobeCdnJsonShapePath,
-  resolveGlobeCdnShapeStoragePath,
-  resolveGlobeCdnStateCountyPath,
-  resolveGlobeCdnStateBoundaryJsonPath,
-  isGlobeCdnStateBoundaryShapePath,
+  FW_SHAPES_COUNTY_FIPS_RE,
+  FW_SHAPES_SHAPE_ROUTES,
+  FW_SHAPES_STATE_COUNTY_FIPS_RE,
+  FW_SHAPES_ZIP_CODE_RE,
+  resolveShapesCdnJsonShapePath,
+  resolveShapesCdnShapeStoragePath,
+  resolveShapesCdnStateCountyPath,
+  resolveShapesCdnStateBoundaryJsonPath,
+  isShapesCdnStateBoundaryShapePath,
 };
 
-export function isGlobeCdnCountyShapePath(pathname: string): boolean {
-  return isGlobeCdnShapeRouteKind(pathname, 'county');
+export function isShapesCdnCountyShapePath(pathname: string): boolean {
+  return isShapesCdnShapeRouteKind(pathname, 'county');
 }
 
-export function isGlobeCdnZipDataPath(pathname: string): boolean {
-  return isGlobeCdnShapeRouteKind(pathname, 'zip');
+export function isShapesCdnZipDataPath(pathname: string): boolean {
+  return isShapesCdnShapeRouteKind(pathname, 'zip');
 }
 
-export function isGlobeCdnShapePath(pathname: string): boolean {
-  return isGlobeCdnSingleShapePath(pathname);
+export function isShapesCdnShapePath(pathname: string): boolean {
+  return isShapesCdnSingleShapePath(pathname);
 }
 
-export function resolveGlobeCdnShapeSrc(options: {
+export function resolveShapesCdnShapeSrc(options: {
   pathname: string;
   srcParam: string | null;
 }): string | null {
-  const toStorage = (shapePath: string): string => resolveGlobeCdnShapeStoragePath(shapePath);
+  const toStorage = (shapePath: string): string => resolveShapesCdnShapeStoragePath(shapePath);
 
   const fromQuery = options.srcParam?.trim();
   if (fromQuery) {
-    const normalized = normalizeGlobeCdnPathname(fromQuery);
-    const stateCounty = resolveGlobeCdnStateCountyPath(normalized);
+    const normalized = normalizeShapesCdnPathname(fromQuery);
+    const stateCounty = resolveShapesCdnStateCountyPath(normalized);
     if (stateCounty) return toStorage(stateCounty);
-    const canonical = resolveGlobeCdnShapeCanonicalPath(normalized);
+    const canonical = resolveShapesCdnShapeCanonicalPath(normalized);
     if (canonical) return toStorage(canonical);
     return normalized.startsWith('/') ? normalized : null;
   }
 
-  const path = normalizeGlobeCdnPathname(options.pathname);
-  if (path === GLOBE_CDN_VIEW_SHAPE_PATH) return null;
-  const stateCountyPath = resolveGlobeCdnStateCountyPath(path);
+  const path = normalizeShapesCdnPathname(options.pathname);
+  if (path === FW_SHAPES_VIEW_SHAPE_PATH) return null;
+  const stateCountyPath = resolveShapesCdnStateCountyPath(path);
   if (stateCountyPath) return toStorage(stateCountyPath);
 
-  const jsonVenueH3 = resolveGlobeCdnJsonVenueH3AtomPath(path);
+  const jsonVenueH3 = resolveShapesCdnJsonVenueH3AtomPath(path);
   if (jsonVenueH3) return jsonVenueH3;
 
-  const jsonShapePath = resolveGlobeCdnJsonShapePath(path);
+  const jsonShapePath = resolveShapesCdnJsonShapePath(path);
   if (jsonShapePath) return jsonShapePath;
 
-  const venueH3 = resolveGlobeCdnVenueH3AtomPath(path);
+  const venueH3 = resolveShapesCdnVenueH3AtomPath(path);
   if (venueH3) return venueH3;
 
-  const canonical = resolveGlobeCdnShapeCanonicalPath(path);
+  const canonical = resolveShapesCdnShapeCanonicalPath(path);
   return canonical ? toStorage(canonical) : null;
 }
 
@@ -103,34 +103,34 @@ export function prefersHtmlResponse(acceptHeader: string | null, pathname = '/')
   if (accept.includes('text/html')) return true;
   if (
     (!accept || accept.includes('*/*')) &&
-    (isGlobeCdnBrowsePath(pathname) ||
-      isGlobeCdnSingleShapePath(pathname) ||
-      isGlobeCdnVenueH3AtomPath(pathname))
+    (isShapesCdnBrowsePath(pathname) ||
+      isShapesCdnSingleShapePath(pathname) ||
+      isShapesCdnVenueH3AtomPath(pathname))
   ) {
     return true;
   }
   return false;
 }
 
-export type GlobeCdnMiddlewareRewrite =
+export type ShapesCdnMiddlewareRewrite =
   | { kind: 'view'; canonicalShapePath: string }
   | { kind: 'json'; canonicalShapePath: string }
   | { kind: 'path'; targetPath: string }
   | { kind: 'redirect'; targetPath: string };
 
-const GLOBE_CDN_DEPRECATED_CITIES_INDEX_RE =
+const FW_SHAPES_DEPRECATED_CITIES_INDEX_RE =
   /^\/(?:us\/state|ca\/(?:province|territory))\/[a-z]{2}\/cities-index$/;
 
-export function resolveGlobeCdnMiddlewareRewrite(options: {
+export function resolveShapesCdnMiddlewareRewrite(options: {
   pathname: string;
-  routes: Pick<GlobeCdnEdgeRoutes, 'legacy'>;
+  routes: Pick<ShapesCdnEdgeRoutes, 'legacy'>;
   prefersHtml: boolean;
-  legacy?: GlobeCdnEdgeRoutes['legacy'];
-}): GlobeCdnMiddlewareRewrite | null {
-  const legacy = options.legacy ?? GLOBE_CDN_LEGACY_REWRITES;
-  const requestPath = normalizeGlobeCdnPathname(options.pathname);
+  legacy?: ShapesCdnEdgeRoutes['legacy'];
+}): ShapesCdnMiddlewareRewrite | null {
+  const legacy = options.legacy ?? FW_SHAPES_LEGACY_REWRITES;
+  const requestPath = normalizeShapesCdnPathname(options.pathname);
 
-  if (options.prefersHtml && GLOBE_CDN_DEPRECATED_CITIES_INDEX_RE.test(requestPath)) {
+  if (options.prefersHtml && FW_SHAPES_DEPRECATED_CITIES_INDEX_RE.test(requestPath)) {
     const cityCatalog = requestPath.replace(/\/cities-index$/, '/city');
     const targetPath = resolveGlobeLogicalCanonicalPath(cityCatalog) ?? cityCatalog;
     return { kind: 'redirect', targetPath };
@@ -147,22 +147,22 @@ export function resolveGlobeCdnMiddlewareRewrite(options: {
     return { kind: 'redirect', targetPath: logicalCanonical };
   }
 
-  const shortAlias = resolveGlobeCdnShortAliasPath(path);
+  const shortAlias = resolveShapesCdnShortAliasPath(path);
   if (shortAlias) path = shortAlias;
 
-  const jsonVenueH3Path = resolveGlobeCdnJsonVenueH3AtomPath(path);
+  const jsonVenueH3Path = resolveShapesCdnJsonVenueH3AtomPath(path);
   if (jsonVenueH3Path) path = jsonVenueH3Path;
 
-  const jsonShapePath = resolveGlobeCdnJsonShapePath(path);
+  const jsonShapePath = resolveShapesCdnJsonShapePath(path);
   if (jsonShapePath) path = jsonShapePath;
 
-  const stateCountyPath = resolveGlobeCdnStateCountyPath(path);
+  const stateCountyPath = resolveShapesCdnStateCountyPath(path);
   if (stateCountyPath) path = stateCountyPath;
 
   const legacyTarget = matchPatternRewrite(path, legacy);
   const canonical = legacyTarget ?? path;
 
-  const venueH3Path = resolveGlobeCdnVenueH3AtomPath(canonical);
+  const venueH3Path = resolveShapesCdnVenueH3AtomPath(canonical);
   if (venueH3Path) {
     if (options.prefersHtml) {
       return { kind: 'view', canonicalShapePath: venueH3Path };
@@ -170,7 +170,7 @@ export function resolveGlobeCdnMiddlewareRewrite(options: {
     return { kind: 'json', canonicalShapePath: venueH3Path };
   }
 
-  if (isGlobeCdnSingleShapePath(canonical)) {
+  if (isShapesCdnSingleShapePath(canonical)) {
     const publicCanonical = resolveGlobeLogicalCanonicalPath(canonical) ?? canonical;
     if (options.prefersHtml && publicCanonical !== canonical) {
       return { kind: 'redirect', targetPath: publicCanonical };
@@ -181,15 +181,15 @@ export function resolveGlobeCdnMiddlewareRewrite(options: {
     return { kind: 'json', canonicalShapePath: publicCanonical };
   }
 
-  const publicPath = normalizeGlobeCdnPathname(options.pathname);
-  const indexTarget = resolveGlobeCdnIndexPath(path);
+  const publicPath = normalizeShapesCdnPathname(options.pathname);
+  const indexTarget = resolveShapesCdnIndexPath(path);
   if (indexTarget && indexTarget !== publicPath) {
     const logicalBrowse = resolveGlobeLogicalCanonicalPath(publicPath);
     const jsonCanonical =
       logicalBrowse && isGlobeLogicalBrowsePath(publicPath)
         ? `${logicalBrowse}/index.json`
         : indexTarget;
-    if (options.prefersHtml && isGlobeCdnBrowsePath(publicPath)) {
+    if (options.prefersHtml && isShapesCdnBrowsePath(publicPath)) {
       return { kind: 'view', canonicalShapePath: publicPath };
     }
     return { kind: 'json', canonicalShapePath: jsonCanonical };
@@ -197,15 +197,15 @@ export function resolveGlobeCdnMiddlewareRewrite(options: {
 
   if (
     options.prefersHtml &&
-    isGlobeCdnBrowsePath(normalizeGlobeCdnPathname(options.pathname))
+    isShapesCdnBrowsePath(normalizeShapesCdnPathname(options.pathname))
   ) {
     return {
       kind: 'view',
-      canonicalShapePath: normalizeGlobeCdnPathname(options.pathname),
+      canonicalShapePath: normalizeShapesCdnPathname(options.pathname),
     };
   }
 
-  if (jsonShapePath && jsonShapePath !== normalizeGlobeCdnPathname(options.pathname)) {
+  if (jsonShapePath && jsonShapePath !== normalizeShapesCdnPathname(options.pathname)) {
     return { kind: 'path', targetPath: jsonShapePath };
   }
 
@@ -216,8 +216,8 @@ export function resolveGlobeCdnMiddlewareRewrite(options: {
   return null;
 }
 
-export function globeCdnViewUrl(baseUrl: string, canonicalShapePath: string): URL {
-  const url = new URL(GLOBE_CDN_VIEW_SHAPE_PATH, baseUrl);
+export function shapesCdnViewUrl(baseUrl: string, canonicalShapePath: string): URL {
+  const url = new URL(FW_SHAPES_VIEW_SHAPE_PATH, baseUrl);
   url.searchParams.set('src', canonicalShapePath);
   return url;
 }

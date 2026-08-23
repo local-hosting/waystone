@@ -1,18 +1,18 @@
-/** @deprecated Import from `./globe-env.js` */
+/** @deprecated Import from `./fw-shapes-env.js` */
 export {
   readRuntimeEnv,
   firstEnv,
   stripTrailingSlash,
   resolveGeoCdnBaseUrlFromEnv,
   isGeoCdnConfiguredFromEnv,
-  resolveGlobeJwtFromEnv as resolveGlobeCdnJwtFromEnv,
-  resolveGlobeJwtSecretFromEnv as resolveGlobeCdnJwtSecretFromEnv,
+  resolveGlobeJwtFromEnv as resolveShapesCdnJwtFromEnv,
+  resolveGlobeJwtSecretFromEnv as resolveShapesCdnJwtSecretFromEnv,
   resolveCdnTokenSubFromEnv,
-  formatGlobeAuthHeader as formatGlobeCdnAuthHeader,
-  globeAuthHeaderFromEnv as globeCdnAuthHeaderFromEnv,
-  isGlobeJwtConfigured as isGlobeCdnJwtConfigured,
+  formatGlobeAuthHeader as formatShapesCdnAuthHeader,
+  globeAuthHeaderFromEnv as shapesCdnAuthHeaderFromEnv,
+  isGlobeJwtConfigured as isShapesCdnJwtConfigured,
   GEO_CDN_URL_KEYS,
   GEO_CDN_JWT_KEYS,
   GEO_CDN_JWT_SECRET_KEYS,
   type GlobeRuntimeEnv,
-} from './globe-env.js';
+} from './fw-shapes-env.js';

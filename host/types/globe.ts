@@ -3,7 +3,7 @@
  *
  * URL shape: `/{country}/{branch}/…` (no `/globe` prefix)
  *   county, state, city, zip — flat under /{country}/ (geo only)
- *   DMA boundaries and catalogs live on platform lockers, not this host
+ *   DMA boundaries live on this host under /markets/dma (Nielsen polygons)
  */
 
 export type GlobeCountry = 'us' | 'ca';

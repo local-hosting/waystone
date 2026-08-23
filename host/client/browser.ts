@@ -1,7 +1,7 @@
-import { resolveGlobeCdnBaseUrl } from './config';
+import { resolveShapesCdnBaseUrl } from './config';
 
-export function globeCdnOriginFromBaseUrl(baseUrl?: string): string | null {
-  const resolved = resolveGlobeCdnBaseUrl(baseUrl);
+export function shapesCdnOriginFromBaseUrl(baseUrl?: string): string | null {
+  const resolved = resolveShapesCdnBaseUrl(baseUrl);
   if (!resolved) return null;
   if (resolved.startsWith('/')) return null;
   return new URL(resolved).origin;
@@ -17,8 +17,8 @@ export function shouldInjectCrossOriginPreconnect(
   return true;
 }
 
-export function injectGlobeCdnPreconnect(baseUrl?: string): void {
-  const origin = globeCdnOriginFromBaseUrl(baseUrl);
+export function injectShapesCdnPreconnect(baseUrl?: string): void {
+  const origin = shapesCdnOriginFromBaseUrl(baseUrl);
   if (!origin || typeof document === 'undefined') return;
   if (document.querySelector(`link[rel="preconnect"][href="${origin}"]`)) return;
 

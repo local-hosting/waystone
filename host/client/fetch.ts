@@ -1,28 +1,28 @@
 import { isPublishedCellLayerId, resolvePublishedCellLayerId } from './cell-catalog-alias';
-import { compactH3CellId } from '@doppler-group/geokit/h3';
-import { resolveGlobeCdnBaseUrl } from './config';
+import { compactH3CellId } from '@geokit/core/h3';
+import { resolveShapesCdnBaseUrl } from './config';
 
-import type { GlobeCdnFetchOptions } from './fetch-options.js';
+import type { ShapesCdnFetchOptions } from './fetch-options.js';
 
-export type { GlobeCdnFetchOptions };
+export type { ShapesCdnFetchOptions };
 
-export type GlobeCdnBytesDetail = {
+export type ShapesCdnBytesDetail = {
   url: string;
   bytes: number;
 };
 
-export type GlobeCdnBytesObserver = (detail: GlobeCdnBytesDetail) => void;
+export type ShapesCdnBytesObserver = (detail: ShapesCdnBytesDetail) => void;
 
-const globeCdnBytesObservers = new Set<GlobeCdnBytesObserver>();
+const shapesCdnBytesObservers = new Set<ShapesCdnBytesObserver>();
 
-/** Host apps can observe JSON payload sizes from fetchGlobeCdnJson. */
-export function registerGlobeCdnBytesObserver(observer: GlobeCdnBytesObserver): () => void {
-  globeCdnBytesObservers.add(observer);
-  return () => globeCdnBytesObservers.delete(observer);
+/** Host apps can observe JSON payload sizes from fetchShapesCdnJson. */
+export function registerShapesCdnBytesObserver(observer: ShapesCdnBytesObserver): () => void {
+  shapesCdnBytesObservers.add(observer);
+  return () => shapesCdnBytesObservers.delete(observer);
 }
 
-function notifyGlobeCdnBytes(detail: GlobeCdnBytesDetail): void {
-  for (const observer of globeCdnBytesObservers) {
+function notifyShapesCdnBytes(detail: ShapesCdnBytesDetail): void {
+  for (const observer of shapesCdnBytesObservers) {
     try {
       observer(detail);
     } catch {
@@ -71,7 +71,7 @@ function rewriteCellBundlePath(pathOrUrl: string, publishedId: string): string {
   return pathOrUrl.replace(`/cell/${cellId}.json`, `/cell/${publishedId}.json`);
 }
 
-export function resolveGlobeCdnRequestUrl(pathOrUrl: string, base: string): string {
+export function resolveShapesCdnRequestUrl(pathOrUrl: string, base: string): string {
   if (pathOrUrl.startsWith('http://') || pathOrUrl.startsWith('https://')) {
     return pathOrUrl;
   }
@@ -85,7 +85,7 @@ export function resolveGlobeCdnRequestUrl(pathOrUrl: string, base: string): stri
   return `${trimmedBase}${clean}`;
 }
 
-export function mergeGlobeCdnInit(init?: RequestInit): RequestInit {
+export function mergeShapesCdnInit(init?: RequestInit): RequestInit {
   const headers = new Headers(init?.headers);
   if (!headers.has('Accept')) {
     headers.set('Accept', 'application/json');
@@ -93,12 +93,12 @@ export function mergeGlobeCdnInit(init?: RequestInit): RequestInit {
   return { ...init, headers };
 }
 
-export async function fetchGlobeCdn(
+export async function fetchShapesCdn(
   pathOrUrl: string,
-  options?: GlobeCdnFetchOptions
+  options?: ShapesCdnFetchOptions
 ): Promise<Response> {
-  const base = resolveGlobeCdnBaseUrl(options?.baseUrl);
-  let url = resolveGlobeCdnRequestUrl(pathOrUrl, base);
+  const base = resolveShapesCdnBaseUrl(options?.baseUrl);
+  let url = resolveShapesCdnRequestUrl(pathOrUrl, base);
   const cellId = parseCellBundleIdFromPath(url);
   if (cellId && publishedCellIds?.size) {
     const publishedId = resolvePublishedCellLayerId(cellId, publishedCellIds);
@@ -109,21 +109,21 @@ export async function fetchGlobeCdn(
   } else if (!shouldFetchCellBundlePath(url)) {
     return new Response(null, { status: 404, statusText: 'Not in cell layer catalog' });
   }
-  return fetch(url, mergeGlobeCdnInit(options?.init));
+  return fetch(url, mergeShapesCdnInit(options?.init));
 }
 
-export async function fetchGlobeCdnJson<T>(
+export async function fetchShapesCdnJson<T>(
   pathOrUrl: string,
-  options?: GlobeCdnFetchOptions
+  options?: ShapesCdnFetchOptions
 ): Promise<T | null> {
   try {
-    const res = await fetchGlobeCdn(pathOrUrl, options);
+    const res = await fetchShapesCdn(pathOrUrl, options);
     if (!res.ok) return null;
     const contentType = res.headers.get('content-type') ?? '';
     if (contentType.includes('text/html')) return null;
     const text = await res.text();
     if (text.length > 0) {
-      notifyGlobeCdnBytes({
+      notifyShapesCdnBytes({
         url: pathOrUrl,
         bytes: new TextEncoder().encode(text).byteLength,
       });

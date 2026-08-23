@@ -1,8 +1,8 @@
 import type { DmaMarketCatalogIndex } from '../types/dma.js';
 import { canonicalDmaCdnSlug } from './dma-slug.js';
-import type { GlobeCdnFetchOptions } from './fetch.js';
-import { fetchGlobeCdnJson } from './fetch.js';
-import { resolveGlobeCdnBaseUrl } from './config.js';
+import type { ShapesCdnFetchOptions } from './fetch.js';
+import { fetchShapesCdnJson } from './fetch.js';
+import { resolveShapesCdnBaseUrl } from './config.js';
 import { dmaMarketIndexUrl } from '../paths.js';
 
 export type DmaCatalogSlugMatch =
@@ -57,12 +57,12 @@ export function formatDmaCatalogSuggestions(match: DmaCatalogSlugMatch): string[
 }
 
 export async function fetchDmaMarketCatalog(
-  options?: GlobeCdnFetchOptions
+  options?: ShapesCdnFetchOptions
 ): Promise<DmaMarketCatalogIndex | null> {
   if (cachedCatalog !== undefined) return cachedCatalog;
 
-  const base = resolveGlobeCdnBaseUrl(options?.baseUrl);
-  const catalog = await fetchGlobeCdnJson<DmaMarketCatalogIndex>(dmaMarketIndexUrl(base), options);
+  const base = resolveShapesCdnBaseUrl(options?.baseUrl);
+  const catalog = await fetchShapesCdnJson<DmaMarketCatalogIndex>(dmaMarketIndexUrl(base), options);
   cachedCatalog = catalog?.entries?.length ? catalog : null;
   return cachedCatalog;
 }
@@ -73,7 +73,7 @@ export function clearDmaMarketCatalogCache(): void {
 
 export async function resolveDmaCatalogSlug(
   hint: string,
-  options?: GlobeCdnFetchOptions
+  options?: ShapesCdnFetchOptions
 ): Promise<DmaCatalogSlugMatch> {
   const catalog = await fetchDmaMarketCatalog(options);
   if (!catalog?.entries?.length) return { kind: 'none' };
@@ -104,7 +104,7 @@ function catalogEntryForSlug(
 /** Resolve a DMA hint to canonical CDN slug + georef region from `/markets/dma/index.json`. */
 export async function resolveDmaMarketFromCatalog(
   hint: string,
-  options?: GlobeCdnFetchOptions
+  options?: ShapesCdnFetchOptions
 ): Promise<ResolvedDmaMarketCatalogEntry | null> {
   const match = await resolveDmaCatalogSlug(hint, options);
   if (match.kind !== 'exact' && match.kind !== 'prefix') return null;
@@ -117,7 +117,7 @@ export async function resolveDmaMarketFromCatalog(
 
 export async function lookupDmaRegionForSlug(
   slug: string,
-  options?: GlobeCdnFetchOptions
+  options?: ShapesCdnFetchOptions
 ): Promise<string | undefined> {
   const resolved = await resolveDmaMarketFromCatalog(slug, options);
   return resolved?.region;

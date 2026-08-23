@@ -3,13 +3,13 @@
  */
 
 import { createCellLayerLoader } from './cell-layers';
-import type { CellLayerViewport } from '@doppler-group/geokit/h3';
-import type { GlobeCdnFetchOptions } from './fetch';
+import type { CellLayerViewport } from '@geokit/core/h3';
+import type { ShapesCdnFetchOptions } from './fetch';
 
 /** Minimum map zoom before county H3 shards load. */
 export const COUNTY_H3_MIN_ZOOM = 5;
 
-export type CountyH3ClusterLoaderOptions = GlobeCdnFetchOptions & {
+export type CountyH3ClusterLoaderOptions = ShapesCdnFetchOptions & {
   getRequestInit?: () => RequestInit;
 };
 

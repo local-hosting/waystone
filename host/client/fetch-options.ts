@@ -1,6 +1,6 @@
 import type { GlobeCountry } from '../types/globe.js';
 
-export type GlobeCdnFetchOptions = {
+export type ShapesCdnFetchOptions = {
   baseUrl?: string;
   init?: RequestInit;
   /** Country namespace for place shards (default `us`). */

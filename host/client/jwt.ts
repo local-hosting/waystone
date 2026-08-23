@@ -8,7 +8,7 @@ export type CdnJwtValidation = {
   reason?: string;
 };
 
-function normalizeGlobeCdnDmaSlug(slug: string): string {
+function normalizeShapesCdnDmaSlug(slug: string): string {
   return slug.trim().toLowerCase();
 }
 
@@ -32,7 +32,7 @@ function decodeJwtPayload(token: string): Record<string, unknown> | null {
 function hasDmaAccess(payload: Record<string, unknown>): boolean {
   if (payload.dma === true) return true;
   if (typeof payload.dma === 'string') {
-    return Boolean(normalizeGlobeCdnDmaSlug(payload.dma));
+    return Boolean(normalizeShapesCdnDmaSlug(payload.dma));
   }
   return false;
 }
@@ -40,7 +40,7 @@ function hasDmaAccess(payload: Record<string, unknown>): boolean {
 function readDmaClaim(payload: Record<string, unknown>): string | null {
   if (payload.dma === true) return null;
   if (typeof payload.dma !== 'string') return null;
-  const dma = normalizeGlobeCdnDmaSlug(payload.dma);
+  const dma = normalizeShapesCdnDmaSlug(payload.dma);
   return dma || null;
 }
 
@@ -78,7 +78,7 @@ export function validateDmaCdnJwt(jwt: string, marketSlug?: string): CdnJwtValid
     return { ok: false, reason: 'missing dma claim', payload: base.payload };
   }
   if (marketSlug) {
-    const requested = normalizeGlobeCdnDmaSlug(marketSlug);
+    const requested = normalizeShapesCdnDmaSlug(marketSlug);
     if (requested !== dma) {
       return { ok: false, reason: 'dma claim mismatch', payload: base.payload };
     }

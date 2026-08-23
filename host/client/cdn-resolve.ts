@@ -1,16 +1,16 @@
-import type { GlobeCdnFetchOptions } from '../client/fetch-options.js';
+import type { ShapesCdnFetchOptions } from '../client/fetch-options.js';
 import {
   globeAuthHeaderFromEnv,
   isGeoCdnConfiguredFromEnv,
   isGlobeJwtConfigured,
   readRuntimeEnv,
   type GlobeRuntimeEnv,
-} from '../client/globe-env.js';
+} from '../client/fw-shapes-env.js';
 
-export function resolveGlobeCdnFetchOptions(
+export function resolveShapesCdnFetchOptions(
   env: GlobeRuntimeEnv = readRuntimeEnv(),
   options?: { cdnBaseUrl?: string }
-): GlobeCdnFetchOptions {
+): ShapesCdnFetchOptions {
   const auth = globeAuthHeaderFromEnv(env);
   if (!auth) {
     return { baseUrl: options?.cdnBaseUrl };
@@ -24,5 +24,5 @@ export function resolveGlobeCdnFetchOptions(
 export function geoCdnStartupNote(env: GlobeRuntimeEnv = readRuntimeEnv()): string | undefined {
   if (!isGeoCdnConfiguredFromEnv(env)) return undefined;
   if (isGlobeJwtConfigured(env)) return undefined;
-  return 'GLOBE_CDN_URL is set but no globe CDN JWT — set GLOBE_CDN_JWT_SECRET when auth is required.';
+  return 'FW_SHAPES_CDN_URL is set but no globe CDN JWT — set FW_SHAPES_JWT_SECRET when auth is required.';
 }

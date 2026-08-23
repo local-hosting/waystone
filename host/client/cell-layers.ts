@@ -8,14 +8,14 @@ import type {
   CellLayerId,
 } from '../types/cell-layers.js';
 import { globeCellBundleUrl, globeCellLayerCatalogUrl } from '../paths.js';
-import { resolveGlobeCdnBaseUrl } from './config';
+import { resolveShapesCdnBaseUrl } from './config';
 import {
   clearPublishedCellLayerIdsCache,
-  fetchGlobeCdnJson,
+  fetchShapesCdnJson,
   syncPublishedCellLayerIds,
-  type GlobeCdnFetchOptions,
+  type ShapesCdnFetchOptions,
 } from './fetch';
-import { resolveGlobeCdnUrl } from '../paths.js';
+import { resolveShapesCdnUrl } from '../paths.js';
 import { resolvePublishedCellLayerId } from './cell-catalog-alias';
 import {
   compactH3CellId,
@@ -26,11 +26,11 @@ import {
   type ViewportBounds,
   h3GetResolution,
   h3ToBoundary,
-} from '@doppler-group/geokit/h3';
+} from '@geokit/core/h3';
 import {
   h3CellIdsForViewportLoad,
   loadFeatureCollectionShardsForH3Cells,
-} from '@doppler-group/geokit/geojson-loader';
+} from '@geokit/core/geojson-loader';
 import { countyH3ResolutionForZoom, COUNTY_H3_MAX_CELLS } from './county-h3-clusters';
 
 export type { CellLayerBundleV1, CellLayerId };
@@ -73,7 +73,7 @@ function notifyCellLayerBundleRequest(detail: CellLayerBundleRequestDetail): voi
   }
 }
 
-export type CellLayerLoaderOptions = GlobeCdnFetchOptions & {
+export type CellLayerLoaderOptions = ShapesCdnFetchOptions & {
   getRequestInit?: () => RequestInit;
   onCellBundleRequest?: CellLayerBundleRequestHook;
 };
@@ -255,15 +255,15 @@ export function clearCellLayerCatalogCache(): void {
 }
 
 export async function fetchCellLayerCatalog(
-  options: GlobeCdnFetchOptions = {}
+  options: ShapesCdnFetchOptions = {}
 ): Promise<CellLayerCatalogV1 | null> {
   if (cachedCellLayerCatalog !== undefined) {
     return cachedCellLayerCatalog;
   }
-  const baseUrl = resolveGlobeCdnBaseUrl(options.baseUrl);
-  const url = resolveGlobeCdnUrl(baseUrl, globeCellLayerCatalogUrl());
+  const baseUrl = resolveShapesCdnBaseUrl(options.baseUrl);
+  const url = resolveShapesCdnUrl(baseUrl, globeCellLayerCatalogUrl());
   try {
-    const catalog = await fetchGlobeCdnJson<CellLayerCatalogV1>(url, options);
+    const catalog = await fetchShapesCdnJson<CellLayerCatalogV1>(url, options);
     if (catalog?.version !== 1 || !catalog.urlPattern) {
       cachedCellLayerCatalog = null;
       cachedCellLayerCatalogIds = null;
@@ -282,7 +282,7 @@ export async function fetchCellLayerCatalog(
   }
 }
 
-export async function probeCellLayerCatalog(options: GlobeCdnFetchOptions = {}): Promise<boolean> {
+export async function probeCellLayerCatalog(options: ShapesCdnFetchOptions = {}): Promise<boolean> {
   const catalog = await fetchCellLayerCatalog(options);
   return catalog != null && catalog.count > 0;
 }
@@ -331,10 +331,10 @@ export function pickLayersFromBundle(
 }
 
 export function createCellLayerLoader(options: CellLayerLoaderOptions = {}) {
-  const baseUrl = resolveGlobeCdnBaseUrl(options.baseUrl);
+  const baseUrl = resolveShapesCdnBaseUrl(options.baseUrl);
   const cache = getCache(baseUrl);
 
-  function fetchOptions(): GlobeCdnFetchOptions {
+  function fetchOptions(): ShapesCdnFetchOptions {
     return {
       baseUrl: options.baseUrl,
       init: options.getRequestInit?.() ?? options.init,
@@ -342,7 +342,7 @@ export function createCellLayerLoader(options: CellLayerLoaderOptions = {}) {
   }
 
   function cellBundleUrl(cellId: string): string {
-    return resolveGlobeCdnUrl(baseUrl, globeCellBundleUrl(cellId));
+    return resolveShapesCdnUrl(baseUrl, globeCellBundleUrl(cellId));
   }
 
   function emitCellBundleRequest(detail: CellLayerBundleRequestDetail): void {
@@ -382,7 +382,7 @@ export function createCellLayerLoader(options: CellLayerLoaderOptions = {}) {
 
     const promise = (async () => {
       try {
-        const bundle = await fetchGlobeCdnJson<CellLayerBundleV1>(url, fetchOptions());
+        const bundle = await fetchShapesCdnJson<CellLayerBundleV1>(url, fetchOptions());
         if (bundle?.version !== 1 || !bundle.layers) {
           cache.missingBundleByCellId.add(publishedId);
           return null;
