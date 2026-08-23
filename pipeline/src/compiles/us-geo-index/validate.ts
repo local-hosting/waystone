@@ -2,10 +2,10 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { GEOREF_BUILD, GEO_PIPELINE_ROOT } from '../../repo-paths.js';
 import { shortPath, stepLog } from '../../pipeline/log.js';
-import type { StackContext } from '../../pipeline/types.js';
+import type { CompileContext } from '../../pipeline/types.js';
 import { assertCatalogExists } from '../validate-utils.js';
 
-export function validateGeorefConus(_ctx?: StackContext): void {
+export function validateGeorefConus(_ctx?: CompileContext): void {
   const log = stepLog('validate', 'us-geo-index');
   assertCatalogExists(GEOREF_BUILD, 'us-geo-index');
 

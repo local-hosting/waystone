@@ -14,7 +14,7 @@ import { stepLog } from '../../pipeline/log.js';
 export function extractGeorefConus(): void {
   const log = stepLog('extract', 'us-geo-index', {
     purpose:
-      'Geography stack — verify committed shapes and ZIP↔H3 index before crosswalk build.',
+      'Geography compile — verify committed shapes and ZIP↔H3 index before crosswalk build.',
   });
   const missing: string[] = [];
 

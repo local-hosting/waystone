@@ -4,7 +4,7 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { roundGeometry, type MultiPolygon, type Polygon } from '@doppler-group/geokit';
+import { roundGeometry, type MultiPolygon, type Polygon } from '@geokit/core';
 import {
   GEOREF_BUILD,
   GEOREF_COUNTIES_DIR,

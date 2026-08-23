@@ -13,8 +13,10 @@ import {
   globeCountiesBulkUrl,
   globeStateLayerIndexUrl,
   globeCountyShapeUrl,
+  globeZipH3IndexUrl,
+  globeGeorefCrosswalkUrl,
 } from '../../../../host/paths-node.js';
-import type { GeorefCatalogMeta, GeorefCatalogV3 } from '../../lockers/types/catalog.js';
+import type { GeorefCatalogMeta, GeorefCatalogV3 } from '../../types/georef-catalog.js';
 import { shortPath, stepLog } from '../../pipeline/log.js';
 import { buildDmaRegionMap, writeDmaRegionMap } from '../../georef/dma-region.js';
 import { GEOREF_US_REGIONS } from '../../types/georef-regions.js';
@@ -57,23 +59,18 @@ export function buildGeorefShapes(): void {
 
   const catalog: GeorefCatalogV3 = {
     packageId: 'us-geo-index',
-    version: 3,
+    version: 4,
     description:
-      'CONUS georef: geo-catalog maps H3 r5 → region; geo payloads in geo-region-{id} lockers.',
-    geokit: '@doppler-group/geokit',
+      'CONUS georef: crosswalks and county shapes on Globe CDN.',
+    geokit: '@geokit/core',
     regions: [...GEOREF_US_REGIONS],
-    lockerKeys: {
-      catalog: 'georef.catalog.v1',
-      crosswalks: 'georef.crosswalk.{name}',
-      h3RegionIndex: 'georef.index.h3-r5-region',
-      dmaMarketsIndex: 'georef.index.dma-markets.v1',
-      regionLocker: 'geo-region-{regionId}',
-      dmaPmtiles: 'georef.shape.dma.pmtiles',
-    },
     cdn: {
       countiesAll: globeCountiesBulkUrl(),
       countyByFips: globeCountyShapeUrl('{fips}'),
       statesIndex: globeStateLayerIndexUrl(),
+      zipH3Index: globeZipH3IndexUrl(),
+      crosswalkByStem: globeGeorefCrosswalkUrl('{stem}'),
+      cellCrosswalkIndex: '/cell/index.json',
     },
     crosswalks: [
       'h3-r5-to-zips',
