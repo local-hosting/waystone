@@ -11,6 +11,7 @@ import {
 } from '../../../src/export/export-cell-layers.js';
 import type { CountyFeature } from '../../../src/types/county-feature.js';
 import type { Geometry } from 'geojson';
+import { ingestPath } from '../../../src/pipeline/workspace/data-home.js';
 
 describe('exportCellLayerBundles', () => {
 
@@ -43,10 +44,7 @@ describe('exportCellLayerBundles', () => {
   });
 
   it('maps anchorage DMA to Alaska h3 cells when polygon tessellation is empty at r1', () => {
-    const anchoragePath = path.join(
-      process.cwd(),
-      'adapters/nielsen/data/anchorage.json'
-    );
+    const anchoragePath = path.join(ingestPath('nielsen'), 'anchorage.json');
     const raw = JSON.parse(fs.readFileSync(anchoragePath, 'utf8')) as {
       geometry: Geometry;
     };

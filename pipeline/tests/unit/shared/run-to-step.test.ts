@@ -21,23 +21,8 @@ describe('run-to-step', () => {
     ]);
   });
 
-  it('stepsThrough(10) includes deliver steps', () => {
-    expect(stepsThrough(10).map((s) => s.id)).toEqual([
-      'ingest',
-      'extract',
-      'normalize',
-      'crosswalk',
-      'shard',
-      'derive',
-      'validate',
-      'publish',
-      'announce',
-      'pack',
-    ]);
-  });
-
   it('rejects out-of-range max step', () => {
-    expect(() => assertValidMaxStep(0)).toThrow(/1–10/);
-    expect(() => assertValidMaxStep(11)).toThrow(/1–10/);
+    expect(() => assertValidMaxStep(0)).toThrow(/1–7/);
+    expect(() => assertValidMaxStep(8)).toThrow(/1–7/);
   });
 });

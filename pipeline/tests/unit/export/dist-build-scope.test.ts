@@ -59,7 +59,7 @@ describe('resolveDistBuildScope', () => {
     'auto-selects Canada when US counties are missing but adapter QC places exist',
     async () => {
       const countiesModule = await import('../../../src/export/counties-source.js');
-      vi.spyOn(countiesModule, 'tryResolveGlobeCdnCountiesSrc').mockReturnValue(null);
+      vi.spyOn(countiesModule, 'tryResolveShapesCdnCountiesSrc').mockReturnValue(null);
       const scope = resolveDistBuildScope({ georefBuild: path.join(os.tmpdir(), 'missing-georef') });
       vi.restoreAllMocks();
       expect(scope.includeUs).toBe(false);
@@ -68,12 +68,15 @@ describe('resolveDistBuildScope', () => {
     }
   );
 
-  it.skipIf(hasCanadaPlaceData())('throws when neither US nor Canada ingest is available', () => {
+  it.skipIf(hasCanadaPlaceData())('throws when neither US nor Canada ingest is available', async () => {
+    const countiesModule = await import('../../../src/export/counties-source.js');
+    vi.spyOn(countiesModule, 'tryResolveShapesCdnCountiesSrc').mockReturnValue(null);
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'scope-none-'));
     tmpDirs.push(root);
     expect(() => resolveDistBuildScope({ georefBuild: path.join(root, 'georef') })).toThrow(
       /no shapes to export/i
     );
+    vi.restoreAllMocks();
   });
 });
 

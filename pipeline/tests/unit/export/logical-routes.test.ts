@@ -11,7 +11,7 @@ import {
   resolveGlobeLogicalDistPath,
   splitGlobeKvPairs,
 } from '../../../../host/edge/logical-routes.js';
-import { resolveGlobeCdnShapeStoragePath } from '../../../../host/edge/shape-routes.js';
+import { resolveShapesCdnShapeStoragePath } from '../../../../host/edge/shape-routes.js';
 
 describe('globe logical routes', () => {
   it('treats country as the first KV pair', () => {
@@ -76,7 +76,7 @@ describe('globe logical routes', () => {
     expect(resolveGlobeLogicalStoragePath('/country/us/state/ar/city/alexander')).toBe(
       '/us/place/ar/alexander'
     );
-    expect(resolveGlobeCdnShapeStoragePath('/country/us/state/ar/city/alexander')).toBe(
+    expect(resolveShapesCdnShapeStoragePath('/country/us/state/ar/city/alexander')).toBe(
       '/us/place/ar/alexander'
     );
   });
@@ -116,7 +116,7 @@ describe('globe logical routes', () => {
     expect(resolveGlobeLogicalCanonicalPath('/ca/province/bc/city/index')).toBe(
       '/country/ca/province/bc/city'
     );
-    expect(resolveGlobeCdnShapeStoragePath('/country/ca/province/bc/city/index.json')).toBe(
+    expect(resolveShapesCdnShapeStoragePath('/country/ca/province/bc/city/index.json')).toBe(
       '/ca/province/bc/city/index.json'
     );
   });

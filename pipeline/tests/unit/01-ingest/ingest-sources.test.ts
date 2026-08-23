@@ -6,27 +6,23 @@ import {
 import { INGEST_SOURCE_ORDER } from '../../../src/ingest/types.js';
 
 describe('01-ingest sources', () => {
-  it('defines census → nielsen → fcc → enrichment order', () => {
-    expect(INGEST_SOURCE_ORDER).toEqual(['census', 'nielsen', 'fcc', 'enrichment']);
+  it('defines census → nielsen ingest order', () => {
+    expect(INGEST_SOURCE_ORDER).toEqual(['census', 'nielsen']);
   });
 
-  it('defaults to census + nielsen + fcc (enrichment is opt-in)', () => {
-    expect(resolveIngestSourceIds(undefined)).toEqual(['census', 'nielsen', 'fcc']);
+  it('defaults to census + nielsen', () => {
+    expect(resolveIngestSourceIds(undefined)).toEqual(['census', 'nielsen']);
   });
 
   it('all adds optional TIGER check on census', () => {
     const req = resolveIngestRequest('all');
-    expect(req.sources).toEqual(['census', 'nielsen', 'fcc']);
+    expect(req.sources).toEqual(['census', 'nielsen']);
     expect(req.passthrough).toContain('--optional-tiger');
   });
 
   it('maps legacy ingest aliases to source folders', () => {
-    expect(resolveIngestRequest('fcc').sources).toEqual(['fcc']);
     expect(resolveIngestRequest('demographics').sources).toEqual(['census']);
     expect(resolveIngestRequest('demographics').passthrough).toContain('--zips');
-    expect(resolveIngestRequest('platform-geo').passthrough).toContain('--tiger');
     expect(resolveIngestRequest('georef').sources).toEqual(['census']);
-    expect(resolveIngestRequest('enrichment').sources).toEqual(['enrichment']);
-    expect(resolveIngestRequest('ratings').sources).toEqual(['enrichment']);
   });
 });

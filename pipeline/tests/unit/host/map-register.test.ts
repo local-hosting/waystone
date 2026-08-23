@@ -2,8 +2,8 @@ import { describe, expect, it, beforeEach } from 'vitest';
 import {
   clearLayerDatasetMounts,
   resolveLayerDatasetMount,
-} from '@doppler-group/geokit/geojson-loader';
-import { registerGlobeCdnLayerDatasets } from '../../../../host/map/index.js';
+} from '@geokit/core/geojson-loader';
+import { registerShapesCdnLayerDatasets } from '../../../../host/map/index.js';
 
 describe('fieldwise-shapes map datasets', () => {
   beforeEach(() => {
@@ -11,7 +11,7 @@ describe('fieldwise-shapes map datasets', () => {
   });
 
   it('registers county/dma/state/city/zip mounts', () => {
-    registerGlobeCdnLayerDatasets();
+    registerShapesCdnLayerDatasets();
     expect(resolveLayerDatasetMount('county')).toBeTypeOf('function');
     expect(resolveLayerDatasetMount('dma')).toBeTypeOf('function');
     expect(resolveLayerDatasetMount('state')).toBeTypeOf('function');

@@ -4,28 +4,29 @@ import { fccAdapterPaths } from '../../../adapters/fcc/paths.js';
 import { nielsenAdapterPaths } from '../../../adapters/nielsen/paths.js';
 import { getAdapterPaths } from '../../../src/adapters/index.js';
 import { GEO_PIPELINE_ROOT } from '../../../src/repo-paths.js';
+import { resolveFieldwiseDataHome } from '../../../src/pipeline/workspace/data-home.js';
+
+const home = resolveFieldwiseDataHome();
 
 describe('adapter path APIs', () => {
-  it('colocates census data, staging, compile, and deliver under adapters/census', () => {
+  it('uses FIELDWISE_DATA_HOME for ingest, shapes compile, and CDN dist', () => {
     expect(censusAdapterPaths.root).toBe(`${GEO_PIPELINE_ROOT}/adapters/census`);
-    expect(censusAdapterPaths.data).toBe(`${censusAdapterPaths.root}/data`);
-    expect(censusAdapterPaths.staging).toBe(`${censusAdapterPaths.root}/staging`);
-    expect(censusAdapterPaths.tiger).toBe(`${censusAdapterPaths.staging}/tiger`);
-    expect(censusAdapterPaths.compileBuild).toBe(`${censusAdapterPaths.root}/build`);
-    expect(censusAdapterPaths.georefBuild).toBe(`${censusAdapterPaths.compileBuild}/us-geo-index`);
-    expect(censusAdapterPaths.demographicsBuild).toBe(
-      `${censusAdapterPaths.compileBuild}/demographics-conus`
-    );
-    expect(censusAdapterPaths.deliverBuild).toMatch(/(\/deliver\/build|fieldwise-shapes\/dist)$/);
+    expect(censusAdapterPaths.data).toBe(`${home}/ingest/census`);
+    expect(censusAdapterPaths.staging).toBe(`${home}/ingest/census/staging`);
+    expect(censusAdapterPaths.tiger).toBe(`${home}/ingest/census/staging/tiger`);
+    expect(censusAdapterPaths.compileBuild).toBe(`${home}/shapes/compile`);
+    expect(censusAdapterPaths.georefBuild).toBe(`${home}/shapes/compile/us-geo-index`);
+    expect(censusAdapterPaths.demographicsBuild).toBe(`${home}/shapes/compile/demographics-conus`);
+    expect(censusAdapterPaths.deliverBuild).toBe(`${home}/shapes/publish`);
   });
 
-  it('colocates fcc data and staging under adapters/fcc', () => {
-    expect(fccAdapterPaths.data).toBe(`${GEO_PIPELINE_ROOT}/adapters/fcc/data`);
-    expect(fccAdapterPaths.stagingFixed).toBe(`${fccAdapterPaths.staging}/fixed`);
+  it('colocates fcc data and staging under ingest/fcc', () => {
+    expect(fccAdapterPaths.data).toBe(`${home}/ingest/fcc`);
+    expect(fccAdapterPaths.stagingFixed).toBe(`${home}/ingest/fcc/staging/fixed`);
   });
 
-  it('colocates nielsen data and deliver under adapters/nielsen', () => {
-    expect(nielsenAdapterPaths.data).toBe(`${GEO_PIPELINE_ROOT}/adapters/nielsen/data`);
+  it('colocates nielsen data under ingest/nielsen', () => {
+    expect(nielsenAdapterPaths.data).toBe(`${home}/ingest/nielsen`);
     expect(nielsenAdapterPaths.deliverBuild).toBe(`${nielsenAdapterPaths.root}/deliver/dist`);
   });
 

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  GLOBE_CDN_MAPTILER_ALLOWLIST,
+  FW_SHAPES_MAPTILER_ALLOWLIST,
   verifyMaptilerAllowlist,
   verifyMaptilerKey,
 } from '../../../src/export/verify-maptiler-key.js';

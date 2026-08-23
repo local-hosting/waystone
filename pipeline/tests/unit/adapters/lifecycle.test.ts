@@ -10,6 +10,7 @@ import { nielsenAdapter } from '../../../adapters/nielsen/index.js';
 import { cleanFcc, FCC_CLEAN_TARGETS } from '../../../adapters/fcc/clean.js';
 import { CENSUS_CLEAN_TARGETS } from '../../../adapters/census/clean.js';
 import { NIELSEN_CLEAN_TARGETS } from '../../../adapters/nielsen/clean.js';
+import { shapesPublishPath } from '../../../src/pipeline/workspace/data-home.js';
 
 vi.mock('../../../src/export/export-globe.js', () => ({
   runGlobeCdn: vi.fn().mockResolvedValue(undefined),
@@ -69,6 +70,6 @@ describe('adapter lifecycle', () => {
   });
 
   it('census deliver path is on adapter paths', () => {
-    expect(censusAdapterPaths.deliverBuild).toMatch(/dist$/);
+    expect(censusAdapterPaths.deliverBuild).toBe(shapesPublishPath());
   });
 });

@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { COMPILE_STEP_ORDER, DELIVER_STEP_ORDER, PIPELINE_STEPS } from '../../../src/pipeline/order.js';
 
 describe('shared pipeline order', () => {
-  it('defines 10 numbered steps', () => {
-    expect(PIPELINE_STEPS).toHaveLength(10);
-    expect(PIPELINE_STEPS.map((s) => s.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  it('defines 7 numbered compile steps (deliver moved to fieldwise-feeds)', () => {
+    expect(PIPELINE_STEPS).toHaveLength(7);
+    expect(PIPELINE_STEPS.map((s) => s.n)).toEqual([1, 2, 3, 4, 5, 6, 7]);
   });
 
   it('maps compile steps 2–7', () => {
@@ -18,8 +18,8 @@ describe('shared pipeline order', () => {
     ]);
   });
 
-  it('maps deliver steps 8–10', () => {
-    expect(DELIVER_STEP_ORDER).toEqual(['publish', 'announce', 'pack']);
+  it('has no deliver steps in shapes repo', () => {
+    expect(DELIVER_STEP_ORDER).toEqual([]);
   });
 
   it('folder names match steps/ layout', () => {
@@ -31,9 +31,6 @@ describe('shared pipeline order', () => {
       '05-shard',
       '06-derive',
       '07-validate',
-      '08-publish',
-      '09-announce',
-      '10-pack',
     ]);
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildGlobeCdnUrlPreview } from '../../../src/export/globe-url-preview.js';
+import { buildShapesCdnUrlPreview } from '../../../src/export/globe-url-preview.js';
 import type { GlobeManifestV2 } from '../../../../host/types/globe.js';
 
 function sampleManifest(): GlobeManifestV2 {
@@ -27,7 +27,7 @@ function sampleManifest(): GlobeManifestV2 {
 
 describe('globe dist url preview', () => {
   it('lists catalogs and shape urls', () => {
-    const preview = buildGlobeCdnUrlPreview({
+    const preview = buildShapesCdnUrlPreview({
       manifest: sampleManifest(),
       countyFips: ['48453', '48113'],
       stateCodes: ['tx'],
@@ -47,7 +47,7 @@ describe('globe dist url preview', () => {
 
 
   it('lists canada catalogs when US is excluded', () => {
-    const preview = buildGlobeCdnUrlPreview({
+    const preview = buildShapesCdnUrlPreview({
       manifest: {
         ...sampleManifest(),
         browseIndex: '/ca',

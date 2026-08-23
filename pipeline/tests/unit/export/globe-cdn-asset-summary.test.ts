@@ -3,8 +3,8 @@ import * as os from 'os';
 import * as path from 'path';
 import { describe, expect, it } from 'vitest';
 import {
-  classifyGlobeCdnAssetPath,
-  summarizeGlobeCdnBuild,
+  classifyShapesCdnAssetPath,
+  summarizeShapesCdnBuild,
 } from '../../../src/export/globe-cdn-asset-summary.js';
 
 function touch(filePath: string, content = '{}'): void {
@@ -14,17 +14,17 @@ function touch(filePath: string, content = '{}'): void {
 
 describe('globe-cdn-asset-summary', () => {
   it('classifies CDN paths into asset groups', () => {
-    expect(classifyGlobeCdnAssetPath('us/indexes/counties.json')).toBe('counties');
-    expect(classifyGlobeCdnAssetPath('us/county/48453')).toBe('counties');
-    expect(classifyGlobeCdnAssetPath('us/indexes/states.json')).toBe('states');
-    expect(classifyGlobeCdnAssetPath('us/state/tx.json')).toBe('states');
-    expect(classifyGlobeCdnAssetPath('us/zip/90210')).toBe('zip');
-    expect(classifyGlobeCdnAssetPath('us/place/tx/austin')).toBe('city');
-    expect(classifyGlobeCdnAssetPath('cell/83444c.json')).toBe('cell-bundles');
-    expect(classifyGlobeCdnAssetPath('cell/layers/index.json')).toBe('cell-catalog');
-    expect(classifyGlobeCdnAssetPath('cell/r5/81267fffff')).toBe('h3-crosswalk');
-    expect(classifyGlobeCdnAssetPath('markets/dma/austin.json')).toBe('dma');
-    expect(classifyGlobeCdnAssetPath('index.json')).toBe('browse-meta');
+    expect(classifyShapesCdnAssetPath('us/indexes/counties.json')).toBe('counties');
+    expect(classifyShapesCdnAssetPath('us/county/48453')).toBe('counties');
+    expect(classifyShapesCdnAssetPath('us/indexes/states.json')).toBe('states');
+    expect(classifyShapesCdnAssetPath('us/state/tx.json')).toBe('states');
+    expect(classifyShapesCdnAssetPath('us/zip/90210')).toBe('zip');
+    expect(classifyShapesCdnAssetPath('us/place/tx/austin')).toBe('city');
+    expect(classifyShapesCdnAssetPath('cell/83444c.json')).toBe('cell-bundles');
+    expect(classifyShapesCdnAssetPath('cell/layers/index.json')).toBe('cell-catalog');
+    expect(classifyShapesCdnAssetPath('cell/r5/81267fffff')).toBe('h3-crosswalk');
+    expect(classifyShapesCdnAssetPath('markets/dma/austin.json')).toBe('dma');
+    expect(classifyShapesCdnAssetPath('index.json')).toBe('browse-meta');
   });
 
   it('summarizes build output bytes by asset group', () => {
@@ -37,7 +37,7 @@ describe('globe-cdn-asset-summary', () => {
     touch(path.join(tmp, 'cell/layers/index.json'), '{"count":1}');
     touch(path.join(tmp, 'index.json'), '{"version":2}');
 
-    const summary = summarizeGlobeCdnBuild(tmp);
+    const summary = summarizeShapesCdnBuild(tmp);
 
     expect(summary.totalFiles).toBe(6);
     expect(summary.totalBytes).toBeGreaterThan(0);

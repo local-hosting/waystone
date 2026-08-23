@@ -11,13 +11,13 @@ import { censusAdapter } from '../../../adapters/census/index.js';
 import { INGEST_SOURCE_ORDER } from '../../../src/types/ingest-adapter.js';
 
 describe('ingest adapter registry', () => {
-  it('registers census → nielsen → fcc in order', () => {
-    expect(INGEST_SOURCE_ORDER).toEqual(['census', 'nielsen', 'fcc', 'enrichment']);
-    expect(listIngestSources()).toEqual(['census', 'nielsen', 'fcc', 'enrichment']);
+  it('registers census → nielsen in order', () => {
+    expect(INGEST_SOURCE_ORDER).toEqual(['census', 'nielsen']);
+    expect(listIngestSources()).toEqual(['census', 'nielsen']);
   });
 
   it('exposes adapter metadata for each source', () => {
-    expect(INGEST_SOURCES.map((s) => s.id)).toEqual(['census', 'nielsen', 'fcc', 'enrichment']);
+    expect(INGEST_SOURCES.map((s) => s.id)).toEqual(['census', 'nielsen']);
     for (const adapter of INGEST_SOURCES) {
       expect(adapter).toBeInstanceOf(IngestSourceAdapter);
       expect(adapter.id).toBeTruthy();
@@ -29,7 +29,7 @@ describe('ingest adapter registry', () => {
 
   it('loads adapters by id', () => {
     expect(getIngestAdapter('census').id).toBe('census');
-    expect(getIngestAdapter('fcc').id).toBe('fcc');
+    expect(getIngestAdapter('nielsen').id).toBe('nielsen');
     expect(() => getIngestAdapter('unknown' as 'census')).toThrow(/unknown source/);
   });
 

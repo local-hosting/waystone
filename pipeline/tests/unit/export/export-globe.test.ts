@@ -3,7 +3,7 @@ import * as os from 'os';
 import * as path from 'path';
 import { describe, expect, it, vi } from 'vitest';
 
-import { exportGlobeCdn } from '../../../src/export/export-globe.js';
+import { exportShapesCdn } from '../../../src/export/export-globe.js';
 import { hasCanadaPlaceData } from '../../../src/export/dist-build-scope.js';
 import { resolveMaptilerKey } from '../../../src/export/write-view-assets.js';
 import {
@@ -14,6 +14,16 @@ import {
   globeProviderRelPath,
   NIELSEN_DMA_PROVIDER,
 } from '../../../../host/paths-node.js';
+
+
+async function mockNoCensusPlacesExport(): Promise<void> {
+  const censusExport = await import('../../../adapters/census/export.js');
+  vi.spyOn(censusExport, 'exportCensusPlaces').mockReturnValue({
+    stateCatalogs: [],
+    totalPlaces: 0,
+    shardCount: 0,
+  });
+}
 
 function writeJson(filePath: string, data: unknown): void {
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
@@ -71,10 +81,10 @@ describe('globe dist export', () => {
     'exports Canada when US county shapes are missing',
     async () => {
       const countiesModule = await import('../../../src/export/counties-source.js');
-      vi.spyOn(countiesModule, 'tryResolveGlobeCdnCountiesSrc').mockReturnValue(null);
+      vi.spyOn(countiesModule, 'tryResolveShapesCdnCountiesSrc').mockReturnValue(null);
 
       const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'globe-cdn-'));
-      const { manifest } = await exportGlobeCdn({
+      const { manifest } = await exportShapesCdn({
         georefBuild: path.join(tmp, 'georef'),
         destRoot: path.join(tmp, 'out'),
         countiesSrc: path.join(tmp, 'georef/shapes/counties/all.json'),
@@ -88,6 +98,7 @@ describe('globe dist export', () => {
   );
 
   it('exports counties without dma when includeMarkets is false', async () => {
+    await mockNoCensusPlacesExport();
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'globe-cdn-'));
     const destRoot = path.join(tmp, 'out');
     const countiesSrc = path.join(tmp, 'counties/all.json');
@@ -110,7 +121,7 @@ describe('globe dist export', () => {
       ],
     });
 
-    const { manifest, urlPreview } = await exportGlobeCdn({
+    const { manifest, urlPreview } = await exportShapesCdn({
       georefBuild: path.join(tmp, 'georef'),
       destRoot,
       countiesSrc,
@@ -197,7 +208,7 @@ describe('globe dist export', () => {
     writeJson(countiesSrc, { type: 'FeatureCollection', features: [] });
 
     await expect(
-      exportGlobeCdn({
+      exportShapesCdn({
         georefBuild: path.join(tmp, 'georef'),
         destRoot: path.join(tmp, 'out'),
         countiesSrc,
@@ -207,6 +218,7 @@ describe('globe dist export', () => {
   });
 
   it('exports dma market shapes when includeMarkets is true', async () => {
+    await mockNoCensusPlacesExport();
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'globe-cdn-'));
     const destRoot = path.join(tmp, 'out');
     const countiesSrc = path.join(tmp, 'counties/all.json');
@@ -225,7 +237,7 @@ describe('globe dist export', () => {
     process.env.NIELSEN_DATA_DIR = nielsenDir;
 
     try {
-      const { manifest } = await exportGlobeCdn({
+      const { manifest } = await exportShapesCdn({
         ...exportOptions,
         georefBuild,
         destRoot,
@@ -258,7 +270,7 @@ describe('globe dist export', () => {
 
     writeJson(countiesSrc, sampleCountyCollection());
 
-    const { manifest, urlPreview } = await exportGlobeCdn({
+    const { manifest, urlPreview } = await exportShapesCdn({
       georefBuild: path.join(tmp, 'georef'),
       destRoot,
       countiesSrc,

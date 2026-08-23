@@ -1,3 +1,4 @@
+import * as path from 'path';
 import { describe, expect, it } from 'vitest';
 import {
   applyCountyDmaFromIndex,
@@ -6,11 +7,9 @@ import {
   CT_PLANNING_REGION_FIPS,
   loadCountyDmaIndex,
 } from '../../../src/georef/county-dma-index.js';
+import { ingestPath } from '../../../src/pipeline/workspace/data-home.js';
 
-const indexPath = new URL(
-  '../../../adapters/census/data/counties/index.json',
-  import.meta.url
-);
+const indexPath = path.join(ingestPath('census'), 'counties', 'index.json');
 
 describe('county-dma-index', () => {
   it('canonicalizes retired slug aliases', () => {
@@ -20,7 +19,7 @@ describe('county-dma-index', () => {
   });
 
   it('maps Connecticut planning region FIPS to hartford-new-haven', () => {
-    const index = loadCountyDmaIndex(indexPath.pathname);
+    const index = loadCountyDmaIndex(indexPath);
     expect(index).not.toBeNull();
     const byFips = buildFipsToDmaMap(index!);
     for (const fips of CT_PLANNING_REGION_FIPS) {

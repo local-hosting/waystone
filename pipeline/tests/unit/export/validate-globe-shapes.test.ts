@@ -5,10 +5,10 @@ import { describe, expect, it } from 'vitest';
 import {
   assertGlobeGeoJsonGate,
   runGlobeGeoJsonGate,
-  validateGlobeCdnCountiesDocument,
-  validateGlobeCdnMarketDocument,
-  validateGlobeCdnStatesDocument,
-  validateGlobeCdnStateShardDocument,
+  validateShapesCdnCountiesDocument,
+  validateShapesCdnMarketDocument,
+  validateShapesCdnStatesDocument,
+  validateShapesCdnStateShardDocument,
   MAPLIBRE_RING_VERTEX_BUDGET,
 } from '../../../src/export/validate-globe-shapes.js';
 
@@ -23,7 +23,7 @@ const closedRing = [
 describe('globe dist geojson gate', () => {
   it('accepts county FeatureCollection polygons', () => {
     expect(
-      validateGlobeCdnCountiesDocument({
+      validateShapesCdnCountiesDocument({
         type: 'FeatureCollection',
         features: [
           {
@@ -38,7 +38,7 @@ describe('globe dist geojson gate', () => {
 
   it('rejects empty county collections', () => {
     expect(
-      validateGlobeCdnCountiesDocument({
+      validateShapesCdnCountiesDocument({
         type: 'FeatureCollection',
         features: [],
       })
@@ -47,7 +47,7 @@ describe('globe dist geojson gate', () => {
 
   it('accepts market wrapper documents', () => {
     expect(
-      validateGlobeCdnMarketDocument({
+      validateShapesCdnMarketDocument({
         slug: 'austin',
         name: 'Austin, TX',
         geometry: { type: 'Polygon', coordinates: [closedRing] },
@@ -57,7 +57,7 @@ describe('globe dist geojson gate', () => {
 
   it('rejects open polygon rings', () => {
     expect(
-      validateGlobeCdnMarketDocument({
+      validateShapesCdnMarketDocument({
         slug: 'bad',
         geometry: {
           type: 'Polygon',
@@ -94,7 +94,7 @@ describe('globe dist geojson gate', () => {
     hugeRing.push(hugeRing[0]!);
 
     expect(
-      validateGlobeCdnStatesDocument({
+      validateShapesCdnStatesDocument({
         type: 'FeatureCollection',
         features: [
           {
@@ -107,7 +107,7 @@ describe('globe dist geojson gate', () => {
     ).toMatch(/vertex budget/i);
 
     expect(
-      validateGlobeCdnStateShardDocument({
+      validateShapesCdnStateShardDocument({
         type: 'Feature',
         geometry: { type: 'Polygon', coordinates: [hugeRing] },
         properties: { stateCode: 'ak' },

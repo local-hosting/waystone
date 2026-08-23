@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, afterEach } from 'vitest';
 import {
-  fetchGlobeCdnJson,
-  resolveGlobeCdnRequestUrl,
+  fetchShapesCdnJson,
+  resolveShapesCdnRequestUrl,
 } from '../../../../host/client/fetch.js';
 
 describe('fieldwise-shapes client fetch', () => {
@@ -9,13 +9,13 @@ describe('fieldwise-shapes client fetch', () => {
     vi.unstubAllGlobals();
   });
 
-  it('resolveGlobeCdnRequestUrl joins base and path', () => {
-    expect(resolveGlobeCdnRequestUrl('/us/indexes/counties.json', 'https://mapto.link')).toBe(
+  it('resolveShapesCdnRequestUrl joins base and path', () => {
+    expect(resolveShapesCdnRequestUrl('/us/indexes/counties.json', 'https://mapto.link')).toBe(
       'https://mapto.link/us/indexes/counties.json'
     );
   });
 
-  it('fetchGlobeCdnJson parses JSON', async () => {
+  it('fetchShapesCdnJson parses JSON', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => ({
@@ -24,7 +24,7 @@ describe('fieldwise-shapes client fetch', () => {
         text: async () => JSON.stringify({ ok: true }),
       }))
     );
-    const data = await fetchGlobeCdnJson<{ ok: boolean }>('/us/indexes/states.json', {
+    const data = await fetchShapesCdnJson<{ ok: boolean }>('/us/indexes/states.json', {
       baseUrl: 'https://mapto.link',
     });
     expect(data.ok).toBe(true);

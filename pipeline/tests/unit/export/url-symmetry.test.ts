@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
-  emptyGlobeCdnEdgeRoutes,
-  isGlobeCdnBrowsePath,
+  emptyShapesCdnEdgeRoutes,
+  isShapesCdnBrowsePath,
   prefersHtmlResponse,
-  resolveGlobeCdnIndexPath,
-  resolveGlobeCdnMiddlewareRewrite,
+  resolveShapesCdnIndexPath,
+  resolveShapesCdnMiddlewareRewrite,
 } from '../../../../host/edge/index.js';
 
-const routes = emptyGlobeCdnEdgeRoutes();
+const routes = emptyShapesCdnEdgeRoutes();
 
 type CountryCatalog = {
   country: 'us' | 'ca';
@@ -28,21 +28,21 @@ describe('globe dist url symmetry (us/ca)', () => {
     const legacyBrowsePath = `/${country}/${layer}`;
 
     it(`${browsePath} is a browse path`, () => {
-      expect(isGlobeCdnBrowsePath(browsePath)).toBe(true);
+      expect(isShapesCdnBrowsePath(browsePath)).toBe(true);
     });
 
     it(`${browsePath} serves HTML in browsers and JSON for API clients`, () => {
       expect(prefersHtmlResponse('text/html,*/*', browsePath)).toBe(true);
       expect(prefersHtmlResponse('application/json', browsePath)).toBe(false);
       expect(
-        resolveGlobeCdnMiddlewareRewrite({
+        resolveShapesCdnMiddlewareRewrite({
           pathname: browsePath,
           routes,
           prefersHtml: true,
         })
       ).toEqual({ kind: 'view', canonicalShapePath: browsePath });
       expect(
-        resolveGlobeCdnMiddlewareRewrite({
+        resolveShapesCdnMiddlewareRewrite({
           pathname: browsePath,
           routes,
           prefersHtml: false,
@@ -51,13 +51,13 @@ describe('globe dist url symmetry (us/ca)', () => {
     });
 
     it(`${browsePath}.json resolves to the catalog index shard`, () => {
-      expect(resolveGlobeCdnIndexPath(browsePath)).toBe(resolveGlobeCdnIndexPath(legacyBrowsePath));
-      expect(resolveGlobeCdnIndexPath(`${browsePath}.json`)).toBe(resolveGlobeCdnIndexPath(`${legacyBrowsePath}.json`));
+      expect(resolveShapesCdnIndexPath(browsePath)).toBe(resolveShapesCdnIndexPath(legacyBrowsePath));
+      expect(resolveShapesCdnIndexPath(`${browsePath}.json`)).toBe(resolveShapesCdnIndexPath(`${legacyBrowsePath}.json`));
     });
 
     it(`legacy ${legacyBrowsePath} redirects to strict KV`, () => {
       expect(
-        resolveGlobeCdnMiddlewareRewrite({
+        resolveShapesCdnMiddlewareRewrite({
           pathname: legacyBrowsePath,
           routes,
           prefersHtml: true,
@@ -68,14 +68,14 @@ describe('globe dist url symmetry (us/ca)', () => {
 
   it('uses per-admin city catalog paths for US states and Canada provinces', () => {
     const usCityCatalog = '/country/us/state/ma/city';
-    expect(isGlobeCdnBrowsePath(usCityCatalog)).toBe(true);
-    expect(resolveGlobeCdnIndexPath(usCityCatalog)).toBe('/us/state/ma/city/index.json');
+    expect(isShapesCdnBrowsePath(usCityCatalog)).toBe(true);
+    expect(resolveShapesCdnIndexPath(usCityCatalog)).toBe('/us/state/ma/city/index.json');
 
     const caCityCatalog = '/country/ca/province/qc/city';
-    expect(isGlobeCdnBrowsePath(caCityCatalog)).toBe(true);
-    expect(resolveGlobeCdnIndexPath(caCityCatalog)).toBe('/ca/province/qc/city/index.json');
+    expect(isShapesCdnBrowsePath(caCityCatalog)).toBe(true);
+    expect(resolveShapesCdnIndexPath(caCityCatalog)).toBe('/ca/province/qc/city/index.json');
     expect(
-      resolveGlobeCdnMiddlewareRewrite({
+      resolveShapesCdnMiddlewareRewrite({
         pathname: caCityCatalog,
         routes,
         prefersHtml: true,
@@ -84,15 +84,15 @@ describe('globe dist url symmetry (us/ca)', () => {
   });
 
   it('maps legacy /{cc}/city/{admin} shortcuts to admin city catalogs', () => {
-    expect(resolveGlobeCdnIndexPath('/us/city/ma')).toBe('/us/state/ma/city/index.json');
-    expect(resolveGlobeCdnIndexPath('/ca/city/qc')).toBe('/ca/province/qc/city/index.json');
+    expect(resolveShapesCdnIndexPath('/us/city/ma')).toBe('/us/state/ma/city/index.json');
+    expect(resolveShapesCdnIndexPath('/ca/city/qc')).toBe('/ca/province/qc/city/index.json');
   });
 
   it('canonicalizes deprecated cities-index shards to city/index.json', () => {
-    expect(resolveGlobeCdnIndexPath('/us/state/tx/cities-index')).toBe(
+    expect(resolveShapesCdnIndexPath('/us/state/tx/cities-index')).toBe(
       '/us/state/tx/city/index.json'
     );
-    expect(resolveGlobeCdnIndexPath('/ca/province/qc/cities-index')).toBe(
+    expect(resolveShapesCdnIndexPath('/ca/province/qc/cities-index')).toBe(
       '/ca/province/qc/city/index.json'
     );
   });
@@ -100,9 +100,9 @@ describe('globe dist url symmetry (us/ca)', () => {
   it('documents US-only layers (county, zip)', () => {
     for (const layer of ['county', 'zip'] as const) {
       const browsePath = `/country/us/layer/${layer}`;
-      expect(isGlobeCdnBrowsePath(browsePath)).toBe(true);
-      expect(isGlobeCdnBrowsePath(`/ca/${layer}`)).toBe(false);
-      expect(isGlobeCdnBrowsePath(`/country/ca/layer/${layer}`)).toBe(false);
+      expect(isShapesCdnBrowsePath(browsePath)).toBe(true);
+      expect(isShapesCdnBrowsePath(`/ca/${layer}`)).toBe(false);
+      expect(isShapesCdnBrowsePath(`/country/ca/layer/${layer}`)).toBe(false);
     }
   });
 });

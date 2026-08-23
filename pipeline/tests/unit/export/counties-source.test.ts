@@ -3,7 +3,7 @@ import * as os from 'os';
 import * as path from 'path';
 import { describe, expect, it } from 'vitest';
 import { censusAdapterPaths } from '../../../adapters/census/paths.js';
-import { resolveGlobeCdnCountiesSrc } from '../../../src/export/counties-source.js';
+import { resolveShapesCdnCountiesSrc } from '../../../src/export/counties-source.js';
 
 function writeJson(filePath: string, data: unknown): void {
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
@@ -20,7 +20,7 @@ describe('globe dist counties source', () => {
     writeJson(compiled, { type: 'FeatureCollection', features: [{ id: 'compiled' }] });
     writeJson(ingest, { type: 'FeatureCollection', features: [{ id: 'ingest' }] });
 
-    expect(resolveGlobeCdnCountiesSrc(georefBuild)).toBe(compiled);
+    expect(resolveShapesCdnCountiesSrc(georefBuild)).toBe(compiled);
   });
 
   it('falls back to census data counties when compile output is missing', () => {
@@ -29,6 +29,6 @@ describe('globe dist counties source', () => {
     const ingest = censusAdapterPaths.countiesAll;
 
     expect(fs.existsSync(ingest)).toBe(true);
-    expect(resolveGlobeCdnCountiesSrc(georefBuild)).toBe(ingest);
+    expect(resolveShapesCdnCountiesSrc(georefBuild)).toBe(ingest);
   });
 });
