@@ -37,4 +37,24 @@ describe('shape-document', () => {
     expect(features.length).toBe(1);
     expect(shapeDocumentLabel('/cell/830c06.json', raw, features)).toContain('830c06');
   });
+
+  it('passes through feature collections', () => {
+    const raw = {
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          geometry: { type: 'Point', coordinates: [0, 0] },
+          properties: { id: 'x' },
+        },
+      ],
+    };
+    const features = toGeoJsonFeatures(raw);
+    expect(features.length).toBe(1);
+    expect(features[0]?.properties?.id).toBe('x');
+  });
+
+  it('rejects unsupported json payloads', () => {
+    expect(() => toGeoJsonFeatures({ foo: 'bar' })).toThrow(/unsupported shape json format/i);
+  });
 });

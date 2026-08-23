@@ -47,7 +47,7 @@ const BROWSE_HTML = `<!DOCTYPE html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Cache-Control" content="no-store" />
-${FAVICON_LINK}  <title>Globe CDN</title>
+${FAVICON_LINK}  <title>Shapes</title>
   <link rel="stylesheet" href="/_view/browse.css">
 </head>
 <body>
@@ -620,7 +620,7 @@ const SHAPE_HTML = `<!DOCTYPE html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="origin">
-${FAVICON_LINK}  <title>Globe CDN</title>
+${FAVICON_LINK}  <title>Shapes</title>
   <link rel="stylesheet" href="/_view/theme.css">
   <link rel="stylesheet" href="/_view/shape.css">
   <link rel="stylesheet" href="/_view/shape-shell.css">
