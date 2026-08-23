@@ -1,5 +1,5 @@
 /**
- * Convert Census TIGER/Line shapefile ZIPs → GeoJSON for platform-geo.
+ * Convert Census TIGER/Line shapefile ZIPs → GeoJSON for CDN export.
  *
  * Input:  adapters/census/staging/tiger/*.zip
  * Output: adapters/census/data/{zcta|tract}/all.json
@@ -20,7 +20,7 @@ import {
   type FeatureCollection,
   type MultiPolygon,
   type Polygon,
-} from '@doppler-group/geokit';
+} from '@geokit/core';
 import { convertToGeoJSONStream } from '../../../src/formats/index.js';
 import { relFromRoot } from '../../../src/adapters/root.js';
 import { censusAdapterPaths } from '../paths.js';
@@ -198,5 +198,5 @@ export async function ingestTigerGeo(options: IngestTigerGeoOptions = {}): Promi
     }
   }
 
-  printSuccess('tiger ingest complete', 'deprecated: yarn geo build geo (platform-geo) — prefer Globe CDN for shapes');
+  printSuccess('tiger ingest complete', 'run yarn build to export shapes to Globe CDN');
 }

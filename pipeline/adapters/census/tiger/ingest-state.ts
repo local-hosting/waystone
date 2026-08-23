@@ -7,14 +7,14 @@ import * as path from 'path';
 import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 import { open as openShapefile } from 'shapefile';
 import yauzl from 'yauzl';
-import { roundGeometry } from '@doppler-group/geokit';
+import { roundGeometry } from '@geokit/core';
 import { convertToGeoJSON } from '../../../src/formats/index.js';
 import { relFromRoot } from '../../../src/adapters/root.js';
 import { ensureDir, writeJson } from '../../../src/fs/io.js';
 import { printSectionBox, printSuccess } from '../../../src/pipeline/section-box.js';
 import { c } from '../../../src/pipeline/terminal-color.js';
 import { censusAdapterPaths } from '../paths.js';
-import { FIPS_TO_STATE } from '../../../src/stacks/platform-geo/platform-geo-shard.js';
+import { FIPS_TO_STATE } from '../../../src/census/fips-to-state.js';
 
 const GEO_PRECISION = 5;
 

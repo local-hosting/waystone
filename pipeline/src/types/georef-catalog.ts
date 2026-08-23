@@ -1,0 +1,31 @@
+/** CDN-only georef catalog written to `build/catalog.json` — no locker keys. */
+
+export type GeorefCatalogMeta = {
+  h3R5Resolution: number;
+  h3R4Resolution: number;
+  h3R5CellCount: number;
+  h3R4CellCount: number;
+  zipCount: number;
+  zipH3Index: string;
+};
+
+/** CDN-only geo-catalog — locker indexes live in fieldwise-feeds. */
+export interface GeorefCatalogV3 {
+  packageId: 'us-geo-index';
+  version: 4;
+  description: string;
+  geokit: string;
+  regions: string[];
+  cdn: {
+    countiesAll: string;
+    countyByFips: string;
+    statesIndex: string;
+    zipH3Index: string;
+    crosswalkByStem: string;
+    cellCrosswalkIndex: string;
+  };
+  crosswalks: string[];
+  shapes: string[];
+  syncShard: { resolution: number; cells: number };
+  meta: GeorefCatalogMeta;
+}

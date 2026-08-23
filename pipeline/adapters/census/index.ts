@@ -94,7 +94,7 @@ function verifyTigerLayers(log: ReturnType<typeof stepLog>, optional: boolean): 
   }
   const hasZips = hasTigerZip('zcta') || hasTigerZip('tract');
   if (optional) {
-    log.warn('ZCTA/tract GeoJSON missing — optional (deprecated platform-geo stack only)');
+    log.warn('ZCTA/tract GeoJSON missing — optional for ZCTA/tract CDN layers (yarn ingest:us:zcta)');
     if (hasZips) {
       log.line('TIGER ZIPs found — run: yarn geo sync tiger-zcta');
     }

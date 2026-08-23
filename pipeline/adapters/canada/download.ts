@@ -6,7 +6,7 @@
  */
 
 import * as fs from 'fs';
-import type { FeatureCollection } from '@doppler-group/geokit';
+import type { FeatureCollection } from '@geokit/core';
 import { canadaAdapterPaths, resolveCanadaCsdGeoJsonPath } from './paths.js';
 import { provincePruidFromCode } from './provinces.js';
 import { ensureDir, writeJson } from '../../src/fs/io.js';

@@ -1,21 +1,20 @@
 import * as path from 'path';
 import { adapterRoot } from '../../src/adapters/root.js';
 import type { AdapterWorkspace } from '../../src/adapters/types.js';
+import { ingestPath } from '../../src/pipeline/workspace/data-home.js';
 
 const root = adapterRoot('fcc');
 
 function resolveDataDir(): string {
   if (process.env.FCC_DATA_DIR) return path.resolve(process.env.FCC_DATA_DIR);
-  const legacy = process.env.GEO_PIPELINE_INGEST_ROOT ?? process.env.DOPPLER_INGEST_ROOT;
-  if (legacy) return path.join(path.resolve(legacy), 'fcc');
-  return path.join(root, 'data');
+  return ingestPath('fcc');
 }
 
 function resolveStagingDir(): string {
   if (process.env.FCC_STAGING_DIR) return path.resolve(process.env.FCC_STAGING_DIR);
-  const legacy = process.env.GEO_PIPELINE_STAGING_ROOT;
+  const legacy = process.env.GEO_PIPELINE_STAGING_ROOT?.trim();
   if (legacy) return path.join(path.resolve(legacy), 'fcc');
-  return path.join(root, 'staging');
+  return ingestPath('fcc', 'staging');
 }
 
 const data = resolveDataDir();

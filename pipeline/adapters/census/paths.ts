@@ -2,21 +2,20 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { adapterRoot, GEO_PIPELINE_ROOT } from '../../src/adapters/root.js';
 import type { AdapterCompileWorkspace, AdapterDeliverWorkspace } from '../../src/adapters/types.js';
+import { ingestPath, shapesCompilePath, shapesPublishPath } from '../../src/pipeline/workspace/data-home.js';
 
 const root = adapterRoot('census');
 
 function resolveDataDir(): string {
   if (process.env.CENSUS_DATA_DIR) return path.resolve(process.env.CENSUS_DATA_DIR);
-  const legacy = process.env.GEO_PIPELINE_INGEST_ROOT ?? process.env.DOPPLER_INGEST_ROOT;
-  if (legacy) return path.join(path.resolve(legacy), 'census');
-  return path.join(root, 'data');
+  return ingestPath('census');
 }
 
 function resolveTigerStagingDir(): string {
   if (process.env.PLATFORM_TIGER_DIR) return path.resolve(process.env.PLATFORM_TIGER_DIR);
-  const legacy = process.env.GEO_PIPELINE_STAGING_ROOT;
+  const legacy = process.env.GEO_PIPELINE_STAGING_ROOT?.trim();
   if (legacy) return path.join(path.resolve(legacy), 'tiger');
-  return path.join(root, 'staging', 'tiger');
+  return ingestPath('census', 'staging', 'tiger');
 }
 
 function resolveZctaDir(): string {
@@ -45,31 +44,19 @@ function georefCountiesMarker(compileRoot: string): string {
 }
 
 function resolveCompileBuildDir(): string {
-  const override =
-    process.env.CENSUS_COMPILE_BUILD_DIR ?? process.env.GEO_PIPELINE_BUILD_ROOT;
-  if (override) return path.resolve(override);
-
+  const dataHomeCompile = shapesCompilePath();
   const adapterBuild = path.join(root, 'build');
   const legacyBuild = path.join(GEO_PIPELINE_ROOT, 'build');
 
+  if (fs.existsSync(georefCountiesMarker(dataHomeCompile))) return dataHomeCompile;
   if (fs.existsSync(georefCountiesMarker(adapterBuild))) return adapterBuild;
   if (fs.existsSync(georefCountiesMarker(legacyBuild))) return legacyBuild;
 
-  return adapterBuild;
-}
-
-function resolveGlobeCdnAppRoot(): string {
-  const env = process.env.GLOBE_CDN_ROOT ?? process.env.DOPPLER_GLOBE_CDN_ROOT;
-  if (env) return path.resolve(env);
-
-  const inFieldwiseShapesHost = path.resolve(GEO_PIPELINE_ROOT, '..');
-  if (fs.existsSync(path.join(inFieldwiseShapesHost, 'vercel.json'))) return inFieldwiseShapesHost;
-
-  return path.join(root, 'deliver');
+  return dataHomeCompile;
 }
 
 const data = resolveDataDir();
-const deliver = resolveGlobeCdnAppRoot();
+const deliver = shapesPublishPath();
 const compileBuild = resolveCompileBuildDir();
 
 /** Census adapter workspace — talk to this instead of global path constants. */
@@ -92,12 +79,12 @@ export const censusAdapterPaths: AdapterDeliverWorkspace &
   id: 'census',
   root,
   data,
-  staging: path.join(root, 'staging'),
+  staging: ingestPath('census', 'staging'),
   compileBuild,
   georefBuild: path.join(compileBuild, 'us-geo-index'),
   demographicsBuild: path.join(compileBuild, 'demographics-conus'),
   deliver,
-  deliverBuild: path.join(deliver, 'dist'),
+  deliverBuild: shapesPublishPath(),
   acs: path.join(data, 'acs'),
   counties: path.join(data, 'counties'),
   states: path.join(data, 'states'),
