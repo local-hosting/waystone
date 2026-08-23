@@ -6,5 +6,8 @@
     "outDir": "dist/types",
     "rootDir": "src"
   },
-  "include": ["src/lockers/client.ts", "src/h3-resolution.ts", "types/**/*.d.ts"]
+  "include": [
+    "src/h3-resolution.ts",
+    "types/**/*.d.ts"
+  ]
 }

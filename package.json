@@ -79,17 +79,22 @@
       "types": "./host/types/place-properties.ts",
       "import": "./host/types/place-properties.ts",
       "default": "./host/types/place-properties.ts"
+    },
+    "./client/fw-shapes-env": {
+      "types": "./host/client/fw-shapes-env.ts",
+      "import": "./host/client/fw-shapes-env.ts",
+      "default": "./host/client/fw-shapes-env.ts"
     }
   },
   "scripts": {
     "dev": "tsx host/scripts/serve-local.ts",
     "dev:static": "PORT=${CDN_DEV_PORT:-3333} node host/scripts/dev-command.mjs",
-    "build": "yarn workspace @doppler-group/fieldwise-shapes-build dist --no-markets",
+    "pipeline": "yarn workspace @doppler-group/fieldwise-shapes-build dist",
     "build:all": "yarn workspace @doppler-group/fieldwise-shapes-build dist",
-    "build:dry": "yarn workspace @doppler-group/fieldwise-shapes-build dist --dry-run --no-markets",
-    "publish": "yarn workspace @doppler-group/fieldwise-shapes-build deploy:globe --no-markets",
+    "build:dry": "yarn workspace @doppler-group/fieldwise-shapes-build dist --dry-run",
+    "publish": "yarn workspace @doppler-group/fieldwise-shapes-build deploy:globe",
     "publish:all": "yarn workspace @doppler-group/fieldwise-shapes-build deploy:globe",
-    "publish:preview": "yarn workspace @doppler-group/fieldwise-shapes-build deploy:globe --preview --no-markets",
+    "publish:preview": "yarn workspace @doppler-group/fieldwise-shapes-build deploy:globe --preview",
     "deploy": "vercel --prod --archive=tgz",
     "deploy:preview": "vercel --archive=tgz",
     "ingest:canada:provinces": "yarn workspace @doppler-group/fieldwise-shapes-build sync:canada-pr",
@@ -109,7 +114,9 @@
     "export:markets": "yarn build:all"
   },
   "dependencies": {
-    "@doppler-group/geokit": "portal:../../packages/geokit",
+    "@geokit/api": "portal:../geokit/packages/api",
+    "@geokit/core": "portal:../geokit/packages/core",
+    "@geokit/geotypes": "portal:../geokit/packages/geotypes",
     "@vercel/functions": "^2.2.12",
     "dotenv": "^17.2.3",
     "h3-js": "^4.1.0",
@@ -125,10 +132,10 @@
     "vite": "^6.3.5"
   },
   "peerDependencies": {
-    "@doppler-group/geokit": ">=0.2.33"
+    "@geokit/core": ">=0.2.33"
   },
   "resolutions": {
-    "@doppler-group/geokit": "portal:../../packages/geokit",
-    "@doppler-group/geotypes": "portal:../../packages/geotypes"
+    "@geokit/core": "portal:../geokit/packages/core",
+    "@geokit/geotypes": "portal:../geokit/packages/geotypes"
   }
 }

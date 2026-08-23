@@ -23,9 +23,12 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@doppler-group/fieldwise-shapes-build@workspace:pipeline"
   dependencies:
-    "@doppler-group/geokit": "portal:../../../packages/geokit"
-    "@doppler-group/geotypes": "portal:../../../packages/geotypes"
+    "@doppler-group/fieldwise-shapes": "portal:.."
     "@fast-csv/parse": "npm:^5.0.5"
+    "@geokit/api": "portal:../../geokit/packages/api"
+    "@geokit/core": "portal:../../geokit/packages/core"
+    "@geokit/geotypes": "portal:../../geokit/packages/geotypes"
+    "@trustbase/core": "portal:../../../accord-labs/trustbase-ts/packages/core"
     "@turf/union": "npm:^7.3.5"
     "@types/geojson": "npm:^7946.0.16"
     "@types/node": "npm:^22.15.21"
@@ -34,6 +37,7 @@ __metadata:
     esbuild: "npm:^0.25.0"
     fflate: "npm:^0.8.2"
     h3-js: "npm:^4.4.0"
+    protobufjs: "npm:^7.4.0"
     shapefile: "npm:^0.6.6"
     tsx: "npm:^4.19.4"
     typescript: "npm:^5.8.3"
@@ -45,11 +49,29 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@doppler-group/fieldwise-shapes@portal:..::locator=%40doppler-group%2Ffieldwise-shapes-build%40workspace%3Apipeline":
+  version: 0.0.0-use.local
+  resolution: "@doppler-group/fieldwise-shapes@portal:..::locator=%40doppler-group%2Ffieldwise-shapes-build%40workspace%3Apipeline"
+  dependencies:
+    "@geokit/api": "portal:../geokit/packages/api"
+    "@geokit/core": "portal:../geokit/packages/core"
+    "@geokit/geotypes": "portal:../geokit/packages/geotypes"
+    "@vercel/functions": "npm:^2.2.12"
+    dotenv: "npm:^17.2.3"
+    h3-js: "npm:^4.1.0"
+    jose: "npm:^6.2.3"
+  peerDependencies:
+    "@geokit/core": ">=0.2.33"
+  languageName: node
+  linkType: soft
+
 "@doppler-group/fieldwise-shapes@workspace:.":
   version: 0.0.0-use.local
   resolution: "@doppler-group/fieldwise-shapes@workspace:."
   dependencies:
-    "@doppler-group/geokit": "portal:../../packages/geokit"
+    "@geokit/api": "portal:../geokit/packages/api"
+    "@geokit/core": "portal:../geokit/packages/core"
+    "@geokit/geotypes": "portal:../geokit/packages/geotypes"
     "@types/geojson": "npm:^7946.0.16"
     "@vercel/functions": "npm:^2.2.12"
     dotenv: "npm:^17.2.3"
@@ -62,56 +84,18 @@ __metadata:
     vercel: "npm:^59.1.3"
     vite: "npm:^6.3.5"
   peerDependencies:
-    "@doppler-group/geokit": ">=0.2.33"
+    "@geokit/core": ">=0.2.33"
   languageName: unknown
   linkType: soft
 
-"@doppler-group/geokit@portal:../../packages/geokit::locator=%40doppler-group%2Ffieldwise-shapes%40workspace%3A.":
-  version: 0.0.0-use.local
-  resolution: "@doppler-group/geokit@portal:../../packages/geokit::locator=%40doppler-group%2Ffieldwise-shapes%40workspace%3A."
-  dependencies:
-    "@maptiler/sdk": "npm:3.10.2"
-    "@turf/along": "npm:^7.3.0"
-    "@turf/area": "npm:^7.3.0"
-    "@turf/bbox": "npm:^7.3.0"
-    "@turf/bbox-polygon": "npm:^7.3.0"
-    "@turf/bearing": "npm:^7.3.0"
-    "@turf/boolean-contains": "npm:^7.3.0"
-    "@turf/boolean-point-in-polygon": "npm:^7.3.0"
-    "@turf/buffer": "npm:^7.3.0"
-    "@turf/center": "npm:^7.3.0"
-    "@turf/centroid": "npm:^7.3.0"
-    "@turf/convex": "npm:^7.3.0"
-    "@turf/destination": "npm:^7.3.0"
-    "@turf/difference": "npm:^7.3.1"
-    "@turf/helpers": "npm:^7.3.0"
-    "@turf/length": "npm:^7.3.0"
-    "@turf/line-intersect": "npm:^7.3.0"
-    "@turf/midpoint": "npm:^7.3.0"
-    "@turf/nearest-point-on-line": "npm:^7.3.0"
-    "@turf/point-to-line-distance": "npm:^7.3.0"
-    "@turf/simplify": "npm:^7.3.0"
-    "@turf/union": "npm:^7.3.1"
-    "@types/geojson": "npm:^7946.0.16"
-    h3-js: "npm:^4.3.0"
-    latlon-geohash: "npm:^2.0.0"
-    lru-cache: "npm:^11.2.4"
-    mapbox-gl: "npm:^3.17.0"
-    topojson-client: "npm:^3.1.0"
-    topojson-server: "npm:^3.0.1"
-    topojson-simplify: "npm:^3.0.3"
+"@ecies/ciphers@npm:^0.2.5":
+  version: 0.2.6
+  resolution: "@ecies/ciphers@npm:0.2.6"
+  peerDependencies:
+    "@noble/ciphers": ^1.0.0
+  checksum: 10c0/31cbfbaedae690e12344e49eb1b7fd0697f36cf4d03100df52b925e1f19d02a6f445834938ecdd1cd74154496a74fa9147cdda6209255512220e45eb9c693ca0
   languageName: node
-  linkType: soft
-
-"@doppler-group/geotypes@portal:../../packages/geotypes::locator=%40doppler-group%2Ffieldwise-shapes%40workspace%3A.":
-  version: 0.0.0-use.local
-  resolution: "@doppler-group/geotypes@portal:../../packages/geotypes::locator=%40doppler-group%2Ffieldwise-shapes%40workspace%3A."
-  dependencies:
-    "@bufbuild/protobuf": "npm:^2.6.0"
-    "@doppler-group/geokit": "portal:../../packages/geokit"
-    js-yaml: "npm:^4.1.0"
-  languageName: node
-  linkType: soft
+  linkType: hard
 
 "@edge-runtime/format@npm:2.2.1":
   version: 2.2.1
@@ -896,6 +880,145 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@geokit/api@portal:../../geokit/packages/api::locator=%40doppler-group%2Ffieldwise-shapes-build%40workspace%3Apipeline":
+  version: 0.0.0-use.local
+  resolution: "@geokit/api@portal:../../geokit/packages/api::locator=%40doppler-group%2Ffieldwise-shapes-build%40workspace%3Apipeline"
+  peerDependencies:
+    "@geokit/core": ">=0.2.33"
+    "@geokit/plugin-foursquare": ">=0.1.0"
+    "@geokit/plugin-google": ">=0.1.0"
+    "@geokit/plugin-mapbox": ">=0.1.0"
+    "@geokit/plugin-maptiler": ">=0.1.0"
+    "@geokit/plugin-osm": ">=0.1.0"
+  peerDependenciesMeta:
+    "@geokit/core":
+      optional: false
+    "@geokit/plugin-foursquare":
+      optional: true
+    "@geokit/plugin-google":
+      optional: true
+    "@geokit/plugin-mapbox":
+      optional: true
+    "@geokit/plugin-maptiler":
+      optional: true
+    "@geokit/plugin-osm":
+      optional: true
+  languageName: node
+  linkType: soft
+
+"@geokit/api@portal:../geokit/packages/api::locator=%40doppler-group%2Ffieldwise-shapes%40portal%3A..%3A%3Alocator%3D%2540doppler-group%252Ffieldwise-shapes-build%2540workspace%253Apipeline":
+  version: 0.0.0-use.local
+  resolution: "@geokit/api@portal:../geokit/packages/api::locator=%40doppler-group%2Ffieldwise-shapes%40portal%3A..%3A%3Alocator%3D%2540doppler-group%252Ffieldwise-shapes-build%2540workspace%253Apipeline"
+  peerDependencies:
+    "@geokit/core": ">=0.2.33"
+    "@geokit/plugin-foursquare": ">=0.1.0"
+    "@geokit/plugin-google": ">=0.1.0"
+    "@geokit/plugin-mapbox": ">=0.1.0"
+    "@geokit/plugin-maptiler": ">=0.1.0"
+    "@geokit/plugin-osm": ">=0.1.0"
+  peerDependenciesMeta:
+    "@geokit/core":
+      optional: false
+    "@geokit/plugin-foursquare":
+      optional: true
+    "@geokit/plugin-google":
+      optional: true
+    "@geokit/plugin-mapbox":
+      optional: true
+    "@geokit/plugin-maptiler":
+      optional: true
+    "@geokit/plugin-osm":
+      optional: true
+  languageName: node
+  linkType: soft
+
+"@geokit/api@portal:../geokit/packages/api::locator=%40doppler-group%2Ffieldwise-shapes%40workspace%3A.":
+  version: 0.0.0-use.local
+  resolution: "@geokit/api@portal:../geokit/packages/api::locator=%40doppler-group%2Ffieldwise-shapes%40workspace%3A."
+  peerDependencies:
+    "@geokit/core": ">=0.2.33"
+    "@geokit/plugin-foursquare": ">=0.1.0"
+    "@geokit/plugin-google": ">=0.1.0"
+    "@geokit/plugin-mapbox": ">=0.1.0"
+    "@geokit/plugin-maptiler": ">=0.1.0"
+    "@geokit/plugin-osm": ">=0.1.0"
+  peerDependenciesMeta:
+    "@geokit/core":
+      optional: false
+    "@geokit/plugin-foursquare":
+      optional: true
+    "@geokit/plugin-google":
+      optional: true
+    "@geokit/plugin-mapbox":
+      optional: true
+    "@geokit/plugin-maptiler":
+      optional: true
+    "@geokit/plugin-osm":
+      optional: true
+  languageName: node
+  linkType: soft
+
+"@geokit/core@portal:../geokit/packages/core::locator=%40doppler-group%2Ffieldwise-shapes%40workspace%3A.":
+  version: 0.0.0-use.local
+  resolution: "@geokit/core@portal:../geokit/packages/core::locator=%40doppler-group%2Ffieldwise-shapes%40workspace%3A."
+  dependencies:
+    "@maptiler/sdk": "npm:3.10.2"
+    "@turf/along": "npm:^7.3.0"
+    "@turf/area": "npm:^7.3.0"
+    "@turf/bbox": "npm:^7.3.0"
+    "@turf/bbox-polygon": "npm:^7.3.0"
+    "@turf/bearing": "npm:^7.3.0"
+    "@turf/boolean-contains": "npm:^7.3.0"
+    "@turf/boolean-point-in-polygon": "npm:^7.3.0"
+    "@turf/buffer": "npm:^7.3.0"
+    "@turf/center": "npm:^7.3.0"
+    "@turf/centroid": "npm:^7.3.0"
+    "@turf/convex": "npm:^7.3.0"
+    "@turf/destination": "npm:^7.3.0"
+    "@turf/difference": "npm:^7.3.1"
+    "@turf/helpers": "npm:^7.3.0"
+    "@turf/length": "npm:^7.3.0"
+    "@turf/line-intersect": "npm:^7.3.0"
+    "@turf/midpoint": "npm:^7.3.0"
+    "@turf/nearest-point-on-line": "npm:^7.3.0"
+    "@turf/point-to-line-distance": "npm:^7.3.0"
+    "@turf/simplify": "npm:^7.3.0"
+    "@turf/union": "npm:^7.3.1"
+    "@types/geojson": "npm:^7946.0.16"
+    h3-js: "npm:^4.3.0"
+    latlon-geohash: "npm:^2.0.0"
+    lru-cache: "npm:^11.2.4"
+    mapbox-gl: "npm:^3.17.0"
+    topojson-client: "npm:^3.1.0"
+    topojson-server: "npm:^3.0.1"
+    topojson-simplify: "npm:^3.0.3"
+  peerDependencies:
+    "@geokit/api": ">=0.1.0"
+    react: ">=18.0.0"
+    svelte: ">=4.0.0"
+    vue: ">=3.3.0"
+  peerDependenciesMeta:
+    "@geokit/api":
+      optional: true
+    react:
+      optional: true
+    svelte:
+      optional: true
+    vue:
+      optional: true
+  languageName: node
+  linkType: soft
+
+"@geokit/geotypes@portal:../geokit/packages/geotypes::locator=%40doppler-group%2Ffieldwise-shapes%40workspace%3A.":
+  version: 0.0.0-use.local
+  resolution: "@geokit/geotypes@portal:../geokit/packages/geotypes::locator=%40doppler-group%2Ffieldwise-shapes%40workspace%3A."
+  dependencies:
+    "@bufbuild/protobuf": "npm:^2.6.0"
+  peerDependencies:
+    "@geokit/api": ">=0.1.0"
+  languageName: node
+  linkType: soft
+
 "@isaacs/balanced-match@npm:^4.0.1":
   version: 4.0.1
   resolution: "@isaacs/balanced-match@npm:4.0.1"
@@ -1248,6 +1371,45 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@noble/ciphers@npm:^1.3.0":
+  version: 1.3.0
+  resolution: "@noble/ciphers@npm:1.3.0"
+  checksum: 10c0/3ba6da645ce45e2f35e3b2e5c87ceba86b21dfa62b9466ede9edfb397f8116dae284f06652c0cd81d99445a2262b606632e868103d54ecc99fd946ae1af8cd37
+  languageName: node
+  linkType: hard
+
+"@noble/curves@npm:2.2.0":
+  version: 2.2.0
+  resolution: "@noble/curves@npm:2.2.0"
+  dependencies:
+    "@noble/hashes": "npm:2.2.0"
+  checksum: 10c0/e545d3bb03ebedd5c04c2cab81342d64f5ce8a4c1019cfe207f3dc69174bc0ad7cfb50effc31bfa8616b8340900f445dd053da7454190428857c4eedd3b51413
+  languageName: node
+  linkType: hard
+
+"@noble/curves@npm:^1.9.7, @noble/curves@npm:~1.9.0":
+  version: 1.9.7
+  resolution: "@noble/curves@npm:1.9.7"
+  dependencies:
+    "@noble/hashes": "npm:1.8.0"
+  checksum: 10c0/150014751ebe8ca06a8654ca2525108452ea9ee0be23430332769f06808cddabfe84f248b6dbf836916bc869c27c2092957eec62c7506d68a1ed0a624017c2a3
+  languageName: node
+  linkType: hard
+
+"@noble/hashes@npm:1.8.0, @noble/hashes@npm:^1.8.0, @noble/hashes@npm:~1.8.0":
+  version: 1.8.0
+  resolution: "@noble/hashes@npm:1.8.0"
+  checksum: 10c0/06a0b52c81a6fa7f04d67762e08b2c476a00285858150caeaaff4037356dd5e119f45b2a530f638b77a5eeca013168ec1b655db41bae3236cb2e9d511484fc77
+  languageName: node
+  linkType: hard
+
+"@noble/hashes@npm:2.2.0":
+  version: 2.2.0
+  resolution: "@noble/hashes@npm:2.2.0"
+  checksum: 10c0/cad8630c504d6b9271984f685cd0af9101b40988fc2dfbe17ccdf068a9941f95cc5c9957d89e9ca4b7ca94c15cb35f93510c5d53a09fbcc83ee503b93d0a1034
+  languageName: node
+  linkType: hard
+
 "@nodelib/fs.scandir@npm:2.1.5":
   version: 2.1.5
   resolution: "@nodelib/fs.scandir@npm:2.1.5"
@@ -1428,6 +1590,71 @@ __metadata:
   version: 0.111.0
   resolution: "@oxc-transform/binding-win32-x64-msvc@npm:0.111.0"
   conditions: os=win32 & cpu=x64
+  languageName: node
+  linkType: hard
+
+"@protobufjs/aspromise@npm:^1.1.1, @protobufjs/aspromise@npm:^1.1.2":
+  version: 1.1.2
+  resolution: "@protobufjs/aspromise@npm:1.1.2"
+  checksum: 10c0/a83343a468ff5b5ec6bff36fd788a64c839e48a07ff9f4f813564f58caf44d011cd6504ed2147bf34835bd7a7dd2107052af755961c6b098fd8902b4f6500d0f
+  languageName: node
+  linkType: hard
+
+"@protobufjs/base64@npm:^1.1.2":
+  version: 1.1.2
+  resolution: "@protobufjs/base64@npm:1.1.2"
+  checksum: 10c0/eec925e681081af190b8ee231f9bad3101e189abbc182ff279da6b531e7dbd2a56f1f306f37a80b1be9e00aa2d271690d08dcc5f326f71c9eed8546675c8caf6
+  languageName: node
+  linkType: hard
+
+"@protobufjs/codegen@npm:^2.0.5":
+  version: 2.0.5
+  resolution: "@protobufjs/codegen@npm:2.0.5"
+  checksum: 10c0/1b8a2ae56ee60a56e9d205cd4b6072a1503c5069b8ebb905710f974ff0098a0d0700641c137e0a8d98dedf14423156a106a9433695cbf52574810f55000fdcab
+  languageName: node
+  linkType: hard
+
+"@protobufjs/eventemitter@npm:^1.1.1":
+  version: 1.1.1
+  resolution: "@protobufjs/eventemitter@npm:1.1.1"
+  checksum: 10c0/8e06193d4629c5e7c09d4f8c2ddba8fc4dfa739f0149f33a1d901568d35bb7b8b5277a4e8452baf3bdd0b302fd599cf255d193267aa93a0a4747e23cd073c4ac
+  languageName: node
+  linkType: hard
+
+"@protobufjs/fetch@npm:^1.1.1":
+  version: 1.1.1
+  resolution: "@protobufjs/fetch@npm:1.1.1"
+  dependencies:
+    "@protobufjs/aspromise": "npm:^1.1.1"
+  checksum: 10c0/a497ff5433854e8577f0427983ea39b9113b49a8120f94515291d763327061d2c3013e60e24ea436d091dafae01a0f6eb1867e3b1616045d96a31d8b3c646ed4
+  languageName: node
+  linkType: hard
+
+"@protobufjs/float@npm:^1.0.2":
+  version: 1.0.2
+  resolution: "@protobufjs/float@npm:1.0.2"
+  checksum: 10c0/18f2bdede76ffcf0170708af15c9c9db6259b771e6b84c51b06df34a9c339dbbeec267d14ce0bddd20acc142b1d980d983d31434398df7f98eb0c94a0eb79069
+  languageName: node
+  linkType: hard
+
+"@protobufjs/path@npm:^1.1.2":
+  version: 1.1.2
+  resolution: "@protobufjs/path@npm:1.1.2"
+  checksum: 10c0/cece0a938e7f5dfd2fa03f8c14f2f1cf8b0d6e13ac7326ff4c96ea311effd5fb7ae0bba754fbf505312af2e38500250c90e68506b97c02360a43793d88a0d8b4
+  languageName: node
+  linkType: hard
+
+"@protobufjs/pool@npm:^1.1.0":
+  version: 1.1.0
+  resolution: "@protobufjs/pool@npm:1.1.0"
+  checksum: 10c0/eda2718b7f222ac6e6ad36f758a92ef90d26526026a19f4f17f668f45e0306a5bd734def3f48f51f8134ae0978b6262a5c517c08b115a551756d1a3aadfcf038
+  languageName: node
+  linkType: hard
+
+"@protobufjs/utf8@npm:^1.1.1":
+  version: 1.1.2
+  resolution: "@protobufjs/utf8@npm:1.1.2"
+  checksum: 10c0/975c6e2c0319bd50c17531d186b537a88cb4d3205e3ca9297cd842b631d341da0ee3ff16be8656cd2660756dc753b29c8a6a14c0ad8ed602c1f91ddf22e7b3f3
   languageName: node
   linkType: hard
 
@@ -1834,6 +2061,48 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@scure/base@npm:2.2.0":
+  version: 2.2.0
+  resolution: "@scure/base@npm:2.2.0"
+  checksum: 10c0/30158ccf5da86b0f06928f1cfe24a29fbea22824adf6f8895222910cade1ad4fe7593958aacf563287e6b4c55746f47395178e7a4763b059c22d6ee8e6f76387
+  languageName: node
+  linkType: hard
+
+"@scure/base@npm:^2.0.0":
+  version: 2.3.0
+  resolution: "@scure/base@npm:2.3.0"
+  checksum: 10c0/538da122a8ef9a3f2951b912a8350ad73a1dd812fa99b0fc8617ace1a3200ccd6dfb6d3756c3f8fbc18780156baaf38a95c3e8512cb4af8d593b3bc4b8ee02e7
+  languageName: node
+  linkType: hard
+
+"@scure/base@npm:~1.2.5":
+  version: 1.2.6
+  resolution: "@scure/base@npm:1.2.6"
+  checksum: 10c0/49bd5293371c4e062cb6ba689c8fe3ea3981b7bb9c000400dc4eafa29f56814cdcdd27c04311c2fec34de26bc373c593a1d6ca6d754398a488d587943b7c128a
+  languageName: node
+  linkType: hard
+
+"@scure/bip32@npm:^1.7.0":
+  version: 1.7.0
+  resolution: "@scure/bip32@npm:1.7.0"
+  dependencies:
+    "@noble/curves": "npm:~1.9.0"
+    "@noble/hashes": "npm:~1.8.0"
+    "@scure/base": "npm:~1.2.5"
+  checksum: 10c0/e3d4c1f207df16abcd79babcdb74d36f89bdafc90bf02218a5140cc5cba25821d80d42957c6705f35210cc5769714ea9501d4ae34732cdd1c26c9ff182a219f7
+  languageName: node
+  linkType: hard
+
+"@scure/bip39@npm:2.2.0":
+  version: 2.2.0
+  resolution: "@scure/bip39@npm:2.2.0"
+  dependencies:
+    "@noble/hashes": "npm:2.2.0"
+    "@scure/base": "npm:2.2.0"
+  checksum: 10c0/932caf62a0eebf64a07801fcf735309b96a68f1605ecabed8d4b1a6533945180bea2e0f19eff49d95e206e68b7c55cca536a700f7593d758a2c824df299fceda
+  languageName: node
+  linkType: hard
+
 "@sinclair/typebox@npm:0.25.24":
   version: 0.25.24
   resolution: "@sinclair/typebox@npm:0.25.24"
@@ -1854,6 +2123,36 @@ __metadata:
   checksum: 10c0/073bfa548026b1ebaf1659eb8961e526be22fa77139b10d60e712f46d2f0f05f4e6c8bec62a087d41088ee9e29faa7f54838568e475ab2f776171003c3920858
   languageName: node
   linkType: hard
+
+"@trustbase/core@portal:../../../accord-labs/trustbase-ts/packages/core::locator=%40doppler-group%2Ffieldwise-shapes-build%40workspace%3Apipeline":
+  version: 0.0.0-use.local
+  resolution: "@trustbase/core@portal:../../../accord-labs/trustbase-ts/packages/core::locator=%40doppler-group%2Ffieldwise-shapes-build%40workspace%3Apipeline"
+  dependencies:
+    "@noble/curves": "npm:2.2.0"
+    "@noble/hashes": "npm:2.2.0"
+    "@scure/base": "npm:^2.0.0"
+    "@scure/bip32": "npm:^1.7.0"
+    "@scure/bip39": "npm:2.2.0"
+    angry-purple-tiger: "npm:^1.0.5"
+    buffer: "npm:^6.0.3"
+    chalk: "npm:^5.6.2"
+    chalk-dom: "npm:^1.1.1"
+    eciesjs: "npm:^0.4.15"
+    events: "npm:^3.3.0"
+    fast-equals: "npm:^6.0.0"
+    json-colorizer: "npm:^3.0.1"
+    nanoid: "npm:^5.1.16"
+    node-machine-id: "npm:^1.1.12"
+    p-retry: "npm:^8.0.0"
+    picomatch: "npm:^4.0.4"
+    platform-detect: "npm:^3.0.1"
+    quick-lru: "npm:^7.3.0"
+    yaml: "npm:^2.8.3"
+  peerDependencies:
+    "@trustbase/discovery": "*"
+    "@trustbase/host": "*"
+  languageName: node
+  linkType: soft
 
 "@ts-morph/common@npm:~0.11.0":
   version: 0.11.1
@@ -2384,7 +2683,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/node@npm:*":
+"@types/node@npm:*, @types/node@npm:>=13.7.0":
   version: 26.2.0
   resolution: "@types/node@npm:26.2.0"
   dependencies:
@@ -3074,6 +3373,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"angry-purple-tiger@npm:^1.0.5":
+  version: 1.0.5
+  resolution: "angry-purple-tiger@npm:1.0.5"
+  dependencies:
+    md5: "npm:^2.2.1"
+  checksum: 10c0/ff9210b4c251055b1dea068214b3bfa7ef3938f0fc1174feefec655275c8bef7304dc67860629614c748ef393b84c94adf2655e6df44deb6f75e7afa9b9e77d9
+  languageName: node
+  linkType: hard
+
 "any-promise@npm:^1.1.0, any-promise@npm:~1.3.0":
   version: 1.3.0
   resolution: "any-promise@npm:1.3.0"
@@ -3184,6 +3492,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"base64-js@npm:^1.3.1":
+  version: 1.5.1
+  resolution: "base64-js@npm:1.5.1"
+  checksum: 10c0/f23823513b63173a001030fae4f2dabe283b99a9d324ade3ad3d148e218134676f1ee8568c877cd79ec1c53158dcf2d2ba527a97c606618928ba99dd930102bf
+  languageName: node
+  linkType: hard
+
 "bignumber.js@npm:^9.1.0":
   version: 9.3.1
   resolution: "bignumber.js@npm:9.3.1"
@@ -3235,6 +3550,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"buffer@npm:^6.0.3":
+  version: 6.0.3
+  resolution: "buffer@npm:6.0.3"
+  dependencies:
+    base64-js: "npm:^1.3.1"
+    ieee754: "npm:^1.2.1"
+  checksum: 10c0/2a905fbbcde73cc5d8bd18d1caa23715d5f83a5935867c2329f0ac06104204ba7947be098fe1317fbd8830e26090ff8e764f08cd14fefc977bb248c3487bcbd0
+  languageName: node
+  linkType: hard
+
 "bytes@npm:3.1.0":
   version: 3.1.0
   resolution: "bytes@npm:3.1.0"
@@ -3246,6 +3571,27 @@ __metadata:
   version: 6.2.2
   resolution: "chai@npm:6.2.2"
   checksum: 10c0/e6c69e5f0c11dffe6ea13d0290936ebb68fcc1ad688b8e952e131df6a6d5797d5e860bc55cef1aca2e950c3e1f96daf79e9d5a70fb7dbaab4e46355e2635ed53
+  languageName: node
+  linkType: hard
+
+"chalk-dom@npm:^1.1.1":
+  version: 1.1.1
+  resolution: "chalk-dom@npm:1.1.1"
+  checksum: 10c0/3feb439f47dbce81c0a69aa079078757b9f9c594c7d417e06e6ccc72d432a26f4950520039f0f5c34c556b478f8caeb63389afccab7179075a3588ff0842ab0b
+  languageName: node
+  linkType: hard
+
+"chalk@npm:^5.6.2":
+  version: 5.6.2
+  resolution: "chalk@npm:5.6.2"
+  checksum: 10c0/99a4b0f0e7991796b1e7e3f52dceb9137cae2a9dfc8fc0784a550dc4c558e15ab32ed70b14b21b52beb2679b4892b41a0aa44249bcb996f01e125d58477c6976
+  languageName: node
+  linkType: hard
+
+"charenc@npm:0.0.2":
+  version: 0.0.2
+  resolution: "charenc@npm:0.0.2"
+  checksum: 10c0/a45ec39363a16799d0f9365c8dd0c78e711415113c6f14787a22462ef451f5013efae8a28f1c058f81fc01f2a6a16955f7a5fd0cd56247ce94a45349c89877d8
   languageName: node
   linkType: hard
 
@@ -3276,6 +3622,13 @@ __metadata:
   version: 10.1.1
   resolution: "code-block-writer@npm:10.1.1"
   checksum: 10c0/8573816797ac20256b22d0c9c72743f6dcbcef2cb7e08e7761b3f7a3f2cdd3abe1c66ed9dda123f7c1e5e3746a5528fe3c09473758f1d1555fe4c69add334b28
+  languageName: node
+  linkType: hard
+
+"colorette@npm:^2.0.20":
+  version: 2.0.20
+  resolution: "colorette@npm:2.0.20"
+  checksum: 10c0/e94116ff33b0ff56f3b83b9ace895e5bf87c2a7a47b3401b8c3f3226e050d5ef76cf4072fb3325f9dc24d1698f9b730baf4e05eeaf861d74a1883073f4c98a40
   languageName: node
   linkType: hard
 
@@ -3348,6 +3701,13 @@ __metadata:
     shebang-command: "npm:^2.0.0"
     which: "npm:^2.0.1"
   checksum: 10c0/053ea8b2135caff68a9e81470e845613e374e7309a47731e81639de3eaeb90c3d01af0e0b44d2ab9d50b43467223b88567dfeb3262db942dc063b9976718ffc1
+  languageName: node
+  linkType: hard
+
+"crypt@npm:0.0.2":
+  version: 0.0.2
+  resolution: "crypt@npm:0.0.2"
+  checksum: 10c0/adbf263441dd801665d5425f044647533f39f4612544071b1471962209d235042fb703c27eea2795c7c53e1dfc242405173003f83cf4f4761a633d11f9653f18
   languageName: node
   linkType: hard
 
@@ -3425,6 +3785,18 @@ __metadata:
   version: 3.2.3
   resolution: "earcut@npm:3.2.3"
   checksum: 10c0/38660ec1ce55eecbbbf11d5a0072934c9f33851527bf5e40923c6656c3a0c6b00bb449ae8f4b28f89a0b249fe18568e630a8ea9ee39ce2707a50a89531a2f995
+  languageName: node
+  linkType: hard
+
+"eciesjs@npm:^0.4.15":
+  version: 0.4.18
+  resolution: "eciesjs@npm:0.4.18"
+  dependencies:
+    "@ecies/ciphers": "npm:^0.2.5"
+    "@noble/ciphers": "npm:^1.3.0"
+    "@noble/curves": "npm:^1.9.7"
+    "@noble/hashes": "npm:^1.8.0"
+  checksum: 10c0/ecccb17b2fd33c143cf9b78014cca4cb00db1615ef8bd20fb6c835b62ef744ff772dd1545aff2cc215a2924bd9cadb2abd8c06a408e85c78b91efcb1712bc1eb
   languageName: node
   linkType: hard
 
@@ -3951,6 +4323,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"fast-equals@npm:^6.0.0":
+  version: 6.0.2
+  resolution: "fast-equals@npm:6.0.2"
+  checksum: 10c0/248e5c297d8aabdc785269a7ec869bae4ff5057c130200bd7250bdc046f9bd35176c66d7e920d8caaad8e98efa867eacec88f1a3cc98160f1813e57dcad55f50
+  languageName: node
+  linkType: hard
+
 "fast-fifo@npm:^1.2.0, fast-fifo@npm:^1.3.2":
   version: 1.3.2
   resolution: "fast-fifo@npm:1.3.2"
@@ -4226,6 +4605,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"ieee754@npm:^1.2.1":
+  version: 1.2.1
+  resolution: "ieee754@npm:1.2.1"
+  checksum: 10c0/b0782ef5e0935b9f12883a2e2aa37baa75da6e66ce6515c168697b42160807d9330de9a32ec1ed73149aea02e0d822e572bca6f1e22bdcbd2149e13b050b17bb
+  languageName: node
+  linkType: hard
+
 "inherits@npm:2.0.4":
   version: 2.0.4
   resolution: "inherits@npm:2.0.4"
@@ -4244,6 +4630,13 @@ __metadata:
   version: 2.0.5
   resolution: "is-buffer@npm:2.0.5"
   checksum: 10c0/e603f6fced83cf94c53399cff3bda1a9f08e391b872b64a73793b0928be3e5f047f2bcece230edb7632eaea2acdbfcb56c23b33d8a20c820023b230f1485679a
+  languageName: node
+  linkType: hard
+
+"is-buffer@npm:~1.1.6":
+  version: 1.1.6
+  resolution: "is-buffer@npm:1.1.6"
+  checksum: 10c0/ae18aa0b6e113d6c490ad1db5e8df9bdb57758382b313f5a22c9c61084875c6396d50bbf49315f5b1926d142d74dfb8d31b40d993a383e0a158b15fea7a82234
   languageName: node
   linkType: hard
 
@@ -4269,6 +4662,13 @@ __metadata:
   dependencies:
     is-extglob: "npm:^2.1.1"
   checksum: 10c0/17fb4014e22be3bbecea9b2e3a76e9e34ff645466be702f1693e8f1ee1adac84710d0be0bd9f967d6354036fd51ab7c2741d954d6e91dae6bb69714de92c197a
+  languageName: node
+  linkType: hard
+
+"is-network-error@npm:^1.3.0":
+  version: 1.3.2
+  resolution: "is-network-error@npm:1.3.2"
+  checksum: 10c0/37edc576497b21d022754b49203358ee80fdac4a11a71a09687f38ad789ec437dd930c223301df39f1c920566692b31345e0108ae720996e592cab3879eca74f
   languageName: node
   linkType: hard
 
@@ -4362,14 +4762,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"js-yaml@npm:^4.1.0":
-  version: 4.3.1
-  resolution: "js-yaml@npm:4.3.1"
+"json-colorizer@npm:^3.0.1":
+  version: 3.0.1
+  resolution: "json-colorizer@npm:3.0.1"
   dependencies:
-    argparse: "npm:^2.0.1"
-  bin:
-    js-yaml: bin/js-yaml.js
-  checksum: 10c0/13c500ca322e0c3f8c81686e6ecda96d2ea37b45247a420c17c7db36932d6965cc27391abc2d1a104501600e7f0d947a5f8b7be6db619c4fefa87901b3512807
+    colorette: "npm:^2.0.20"
+  checksum: 10c0/636623f30bab123f1e38a5a1816d5cff7bb8d51b724e48df6f68d65ca9570446cd8d33921ec5ce4a9687008ed238da1c127d1ffa8698ffd1ed812b795637d661
   languageName: node
   linkType: hard
 
@@ -4586,6 +4984,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"long@npm:^5.3.2":
+  version: 5.3.2
+  resolution: "long@npm:5.3.2"
+  checksum: 10c0/7130fe1cbce2dca06734b35b70d380ca3f70271c7f8852c922a7c62c86c4e35f0c39290565eca7133c625908d40e126ac57c02b1b1a4636b9457d77e1e60b981
+  languageName: node
+  linkType: hard
+
 "lru-cache@npm:^11.0.0, lru-cache@npm:^11.2.4":
   version: 11.5.2
   resolution: "lru-cache@npm:11.5.2"
@@ -4680,6 +5085,17 @@ __metadata:
     supercluster: "npm:^8.0.1"
     tinyqueue: "npm:^3.0.0"
   checksum: 10c0/48488999d06f14b694f24ef21913b9be211e194834543ef6c19246ec8b88f25e75c743a2ae6a349ea314a3dd586c2d2fe7357be31874d8b8852e92b356d7f439
+  languageName: node
+  linkType: hard
+
+"md5@npm:^2.2.1":
+  version: 2.3.0
+  resolution: "md5@npm:2.3.0"
+  dependencies:
+    charenc: "npm:0.0.2"
+    crypt: "npm:0.0.2"
+    is-buffer: "npm:~1.1.6"
+  checksum: 10c0/14a21d597d92e5b738255fbe7fe379905b8cb97e0a49d44a20b58526a646ec5518c337b817ce0094ca94d3e81a3313879c4c7b510d250c282d53afbbdede9110
   languageName: node
   linkType: hard
 
@@ -4846,6 +5262,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"nanoid@npm:^5.1.16":
+  version: 5.1.16
+  resolution: "nanoid@npm:5.1.16"
+  bin:
+    nanoid: bin/nanoid.js
+  checksum: 10c0/04b4f96237f5639716da0e98f453361b313bebaf458bb67dea2d384724fc8b3340a28f032a4373052150bcf3b801d122e291d81ae4fc522969f55c134f4401a3
+  languageName: node
+  linkType: hard
+
 "node-fetch@npm:2.6.7":
   version: 2.6.7
   resolution: "node-fetch@npm:2.6.7"
@@ -4916,6 +5341,13 @@ __metadata:
   bin:
     node-gyp: bin/node-gyp.js
   checksum: 10c0/424077bc9e9bbe953a8e86db473ba818cbc6a121714008c977fd589e21e5f0c811fbf22faac730dc7182450b5e52df301811d01ae3373898658d999b7710f4e6
+  languageName: node
+  linkType: hard
+
+"node-machine-id@npm:^1.1.12":
+  version: 1.1.12
+  resolution: "node-machine-id@npm:1.1.12"
+  checksum: 10c0/ab2fea5f75a6f1ce3c76c5e0ae3903b631230e0a99b003d176568fff8ddbdf7b2943be96cd8d220c497ca0f6149411831f8a450601929f326781cb1b59bab7f8
   languageName: node
   linkType: hard
 
@@ -5078,6 +5510,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"p-retry@npm:^8.0.0":
+  version: 8.0.0
+  resolution: "p-retry@npm:8.0.0"
+  dependencies:
+    is-network-error: "npm:^1.3.0"
+  checksum: 10c0/81a788f35888c3cdb36f97286577c8ba57ccd8e9347db3c6ded79b3e12e2838bcda733753e0c0bdaac77d4620ddfc7e230d3c9a4bcf2fda3a12ea57bcf9443d1
+  languageName: node
+  linkType: hard
+
 "parse-ms@npm:^2.1.0":
   version: 2.1.0
   resolution: "parse-ms@npm:2.1.0"
@@ -5211,6 +5652,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"platform-detect@npm:^3.0.1":
+  version: 3.0.1
+  resolution: "platform-detect@npm:3.0.1"
+  checksum: 10c0/7e3818c21cb044561eb18a7fb2fdaaf02d72bd41cfa71ef00ddfbc8897f55ca5bfe611f38e8051fd08485691027453262ccb4e9370692e0507f8a52780d93672
+  languageName: node
+  linkType: hard
+
 "playwright-core@npm:1.62.1":
   version: 1.62.1
   resolution: "playwright-core@npm:1.62.1"
@@ -5302,6 +5750,25 @@ __metadata:
   languageName: node
   linkType: hard
 
+"protobufjs@npm:^7.4.0":
+  version: 7.6.5
+  resolution: "protobufjs@npm:7.6.5"
+  dependencies:
+    "@protobufjs/aspromise": "npm:^1.1.2"
+    "@protobufjs/base64": "npm:^1.1.2"
+    "@protobufjs/codegen": "npm:^2.0.5"
+    "@protobufjs/eventemitter": "npm:^1.1.1"
+    "@protobufjs/fetch": "npm:^1.1.1"
+    "@protobufjs/float": "npm:^1.0.2"
+    "@protobufjs/path": "npm:^1.1.2"
+    "@protobufjs/pool": "npm:^1.1.0"
+    "@protobufjs/utf8": "npm:^1.1.1"
+    "@types/node": "npm:>=13.7.0"
+    long: "npm:^5.3.2"
+  checksum: 10c0/863eaca9c6f45bfcfb8787c545f53e9c6696507e328e3981b4643c12d35df7f2826021c10e3fd30bef342c13a8e9d306547bac9c0849ee3bf50f770a12f01dc5
+  languageName: node
+  linkType: hard
+
 "protocol-buffers-schema@npm:^3.3.1":
   version: 3.6.1
   resolution: "protocol-buffers-schema@npm:3.6.1"
@@ -5333,7 +5800,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"quick-lru@npm:^7.0.0":
+"quick-lru@npm:^7.0.0, quick-lru@npm:^7.3.0":
   version: 7.3.0
   resolution: "quick-lru@npm:7.3.0"
   checksum: 10c0/28dc8eaadcd489d26917f238ad27a6b09f8fe3a609152b0a4f399d5805094e07b56fe1e8c0d7ade0c11463c31bef329803672effc559601daf160a85f578fd05
@@ -6627,6 +7094,15 @@ __metadata:
   version: 5.0.0
   resolution: "yallist@npm:5.0.0"
   checksum: 10c0/a499c81ce6d4a1d260d4ea0f6d49ab4da09681e32c3f0472dee16667ed69d01dae63a3b81745a24bd78476ec4fcf856114cb4896ace738e01da34b2c42235416
+  languageName: node
+  linkType: hard
+
+"yaml@npm:^2.8.3":
+  version: 2.9.0
+  resolution: "yaml@npm:2.9.0"
+  bin:
+    yaml: bin.mjs
+  checksum: 10c0/f340718df45e97a9551b9bf9dac61c80050bc464513b710debfb5067c380c8472e3b67809cffacb4ab5ffb5e66ef9310816c88b05f371cec60abfedd8c88e0a2
   languageName: node
   linkType: hard
 

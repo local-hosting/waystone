@@ -1,3 +1,5 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
 const STEP_UNITS = [
@@ -8,8 +10,6 @@ const STEP_UNITS = [
   '05-shard',
   '06-derive',
   '07-validate',
-  '09-announce',
-  '10-pack',
 ] as const;
 
 const TEST_PROJECTS = [
@@ -26,9 +26,7 @@ const TEST_PROJECTS = [
     include: [
       'tests/unit/shared/**/*.test.ts',
       'tests/unit/adapters/**/*.test.ts',
-      'tests/unit/lockers/**/*.test.ts',
       'tests/unit/export/**/*.test.ts',
-      'tests/unit/publish/**/*.test.ts',
       'tests/unit/tenant/**/*.test.ts',
     ],
   },
@@ -38,7 +36,18 @@ const TEST_PROJECTS = [
   },
 ] as const;
 
+const root = path.dirname(fileURLToPath(import.meta.url));
+
 export default defineConfig({
+  resolve: {
+    conditions: ['source', 'import', 'module', 'browser', 'default'],
+    alias: {
+      '@geokit/api/types': path.resolve(
+        root,
+        '../../geokit/packages/api/src/providers/types.ts'
+      ),
+    },
+  },
   test: {
     projects: TEST_PROJECTS.map(({ name, include }) => ({
       test: {

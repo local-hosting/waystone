@@ -6,7 +6,7 @@
 
 ```text
 host/           CDN paths, client, edge middleware, types
-pipeline/       @doppler-group/fieldwise-shapes-build — ingest TIGER/Nielsen/Canada → dist/
+build/       @doppler-group/fieldwise-shapes-build — ingest TIGER/Nielsen/Canada → dist/
 dist/           built GeoJSON + indexes (gitignored output)
 ```
 
@@ -15,7 +15,7 @@ dist/           built GeoJSON + indexes (gitignored output)
 ## Commands
 
 ```bash
-yarn install          # workspace: pipeline/
+yarn install          # workspace: build/
 yarn build            # export shapes → dist/
 yarn deploy           # Vercel production
 yarn ingest:us:zcta   # download + stage TIGER ZCTA
