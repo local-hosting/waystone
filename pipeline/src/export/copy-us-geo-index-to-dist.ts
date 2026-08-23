@@ -14,6 +14,7 @@ const CROSSWALK_STEMS = [
   'dma-to-counties',
   'place-to-dma',
   'zip-to-h3-r5',
+  'h3-to-dma',
 ] as const;
 
 export type CopyUsGeoIndexToDistOptions = {

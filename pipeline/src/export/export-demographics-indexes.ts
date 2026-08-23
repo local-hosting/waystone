@@ -5,7 +5,8 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { censusAdapterPaths } from '../../adapters/census/paths.js';
-import { ensureDir, writeJson } from '../fs/io.js';
+import { ensureDir, readJson, writeJson } from '../fs/io.js';
+import { buildH3ToDmaMap } from '../georef/h3-dma-index.js';
 import { c } from '../pipeline/terminal-color.js';
 import { globeCountryRelPath } from '../../../host/paths-node.js';
 
@@ -52,6 +53,11 @@ export function exportGlobeDemographicsIndexes(
 
   if (marketCells) {
     console.log(`  ${c.dim('indexes')}   market-cells → /us/indexes/market-cells.json`);
+    const cells = readJson<Record<string, string[]>>(marketCellsDest);
+    const crosswalkDir = path.join(indexesDir, 'crosswalks');
+    ensureDir(crosswalkDir);
+    writeJson(path.join(crosswalkDir, 'h3-to-dma.json'), buildH3ToDmaMap(cells));
+    console.log(`  ${c.dim('indexes')}   h3-to-dma → /us/indexes/crosswalks/h3-to-dma.json`);
   } else {
     console.warn(
       `  ${c.dim('indexes')}   skipped market-cells — run demographics-conus shard`

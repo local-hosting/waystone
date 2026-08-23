@@ -15,8 +15,8 @@
  */
 
 import type { Polygon, MultiPolygon } from 'geojson';
-import { latLngToCell } from 'h3-js';
 import { pointInGeometry, getBounds, haversineMeters, GeoCache } from '@geokit/core';
+import { coordinatesToH3 } from '@geokit/core/h3';
 import { getProviderForCapability } from '@geokit/api/registry';
 import { ensureGeocodingRouterReady } from '@geokit/api/setup-capability-routers';
 import { polygonToH3 } from '@geokit/core';
@@ -216,7 +216,7 @@ function getPolygonH3Cells(polygon: Polygon | MultiPolygon): string[] {
     for (let i = 0; i < outerRing.length; i += sampleInterval) {
       const [lng, lat] = outerRing[i];
       try {
-        const cell = latLngToCell(lat, lng, H3_INDEX_RESOLUTION);
+        const cell = coordinatesToH3(H3_INDEX_RESOLUTION)([lat, lng]);
         if (!allCells.includes(cell)) {
           allCells.push(cell);
         }
@@ -294,7 +294,7 @@ export function findZipsInPolygonLocal(polygon: Polygon | MultiPolygon): string[
         const centroidLng = sumLng / outerRing.length;
 
         try {
-          const cell = latLngToCell(centroidLat, centroidLng, H3_INDEX_RESOLUTION);
+          const cell = coordinatesToH3(H3_INDEX_RESOLUTION)([centroidLat, centroidLng]);
           const cellZips = h3ZipIndex[cell];
           if (cellZips) {
             for (const zip of cellZips) {
