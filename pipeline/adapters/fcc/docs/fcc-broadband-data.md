@@ -73,7 +73,7 @@ We also have **totalPopulation** per ZIP from Census; household count (B11005_00
 The **FCC Form 477** census tract data reports **residential fixed internet access connections** by **census tract** and **provider** (e.g. ProviderName, DBAName). That lets us compute **major-provider group penetration** by geography and replace the fixed “55% addressable” assumption with **data-driven SAM**.
 
 - **Source:** [FCC Form 477 Census Tract Data on Internet Access Services](https://www.fcc.gov/form-477-census-tract-data-internet-access-services) — CSV files (by state or national) with rows per (tract, provider) and connection counts (e.g. connections per 1,000 households).
-- **Fields:** Provider name (or DBA), census tract FIPS (11-digit: state + county + tract), connections (or per-1,000-HH). Match provider names to **Provider A / Incumbent** and **Provider D** (e.g. “Provider A”, “Incumbent”, “Provider D”).
+- **Fields:** Provider name (or DBA), census tract FIPS (11-digit: state + county + tract), connections (or per-1,000-HH). Match provider names to **Provider A** and **Provider D** (e.g. “Provider A”, “Incumbent”, “Provider D”).
 - **Use:** By tract, sum connections for major-provider group and total connections → `majorProviderPct`. Map tract → ZIP using Census block→ZCTA (tract = first 11 digits of block FIPS). Aggregate tract-level penetration to ZCTA (e.g. average across tracts in that ZIP). Write **`geo-pipeline/ingest/fcc/fixed/by-zip/penetration.json`** → `{ [zcta5]: { majorProviderPct, addressablePct } }`. Then **SAM = sum over trade-area ZIPs of (addressablePct/100) × population** (or × households when available).
 
 **Note:** The Box.com Form 477 tract files are no longer available. Use NBM Data Download (see step 2 below) or the alternatives section.
@@ -119,7 +119,7 @@ The **Broadband Data Collection (BDC) Public Data API** allows programmatic down
 
 ### 2. National benchmark (no API, no file)
 
-Industry reports (e.g. merger filings, analyst estimates) put **Provider A+major-provider group** at roughly **26–30%** of U.S. fixed broadband connections. So **addressable share** (non–major-provider group) is about **70–74%** nationally.
+Industry reports (e.g. merger filings, analyst estimates) put **Provider A group** at roughly **26–30%** of U.S. fixed broadband connections. So **addressable share** (non-major-provider) is about **70–74%** nationally.
 
 - **In the report:** You can use a single assumed addressable share (e.g. **70%** or **74%**) instead of 55% when you have no geography-specific data. Set the constant in `ikea-top15-opportunity-report.ts` (`ADDRESSABLE_SHARE_PCT`) or override via env (see below), and label the report footnote as “National benchmark (major-provider group ~26–30% fixed broadband per industry reports).”
 - **Env override:** If the report script reads `SAM_ADDRESSABLE_PCT`, you can set e.g. `SAM_ADDRESSABLE_PCT=74` when running `yarn report:ikea-top15-opportunity` to use 74% without changing code.

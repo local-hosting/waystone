@@ -8,7 +8,7 @@ Reference rates for **national fixed broadband market share** (and related cover
 
 - **Subscription (penetration):** “What share of *existing* fixed broadband *customers* in this geography are major-provider group?”  
   - **Source:** Form 477 / BDC **subscription** data (connections by tract and provider).  
-  - **What we calculate:** `penetration-by-zip.json` — major-provider group % of subs per ZIP (and could add county from same tract data). Used for SAM (addressable = non–major-provider group).
+  - **What we calculate:** `penetration-by-zip.json` — major-provider group % of subs per ZIP (and could add county from same tract data). Used for SAM (addressable = non-major-provider).
 
 - **Coverage (availability):** “Where does each provider *offer* internet service?” (homes passed, blocks served).  
   - **Source:** FCC National Broadband Map **availability** data (which providers offer service in which census blocks), not Form 477.  
@@ -22,7 +22,7 @@ Reference rates for **national fixed broadband market share** (and related cover
 |--------|----------|--------|--------|
 | **Subscription share** (major-provider group % of subs) by ZIP | Yes | Form 477/BDC tract → `penetration-by-zip.json` | SAM, addressable share |
 | **Subscription share by county** | Yes | Same tract data → `penetration-by-county.json` (county FIPS = tract first 5 digits) | Analytics, DMA rollups |
-| **Coverage/availability** (where Incumbent/Provider E/etc. *offer* service) by geography | No | Would need NBM availability data | Would need new pipeline |
+| **Coverage/availability** (where major providers *offer* service) by geography | No | Would need NBM availability data | Would need new pipeline |
 
 ## Key providers (national share, ~2024)
 
@@ -35,11 +35,11 @@ Reference rates for **national fixed broadband market share** (and related cover
 | **Provider E** | ~10% | ~12.3M subs, ~15M homes passed | Fiber in 9 states + DC. |
 | **Provider F** | ~1.5% | ~1.6M locations | Fiber overbuilder. |
 | **Provider G** | ~5% | ~5.7M fiber locations | Fiber in rural/suburban. |
-| **Provider H (FWA)** | ~3% | — | Fixed wireless; fast growth. |
+| **Provider H** | ~3% | — | Fixed wireless; fast growth. |
 
 - **US fixed broadband households:** ~122M.
 - **Cable** still ~62% of residential subscriptions; **fiber** ~25% of fixed connections and growing.
-- **Addressable for non-incumbent, non–Provider D:** ~70–74% nationally (100% minus combined major-provider group ~26–30%). Use `SAM_ADDRESSABLE_PCT=74` in the IKEA report when no penetration-by-ZIP file exists.
+- **Addressable for non-incumbent, non-major-provider:** ~70–74% nationally (100% minus combined major-provider group ~26–30%). Use `SAM_ADDRESSABLE_PCT=74` in the IKEA report when no penetration-by-ZIP file exists.
 
 ## Sources
 
@@ -62,7 +62,7 @@ Reference rates for **national fixed broadband market share** (and related cover
 
 **Who uses which provider where (full picture):**
 
-- **`geo-pipeline/ingest/fcc/fixed/by-zip/provider-share.json`** — Share of fixed broadband connections by ISP per ZCTA: `{ [zcta5]: { incumbent, provider_d, provider_b, provider_c, provider_d, provider_e, provider_f, provider_g, other } }` (percentages). Built by the same sync; source is Form 477/BDC tract CSV with provider names.
+- **`geo-pipeline/ingest/fcc/fixed/by-zip/provider-share.json`** — Share of fixed broadband connections by ISP per ZCTA: `{ [zcta5]: { incumbent, provider_a, provider_b, provider_c, provider_d, provider_e, provider_f, provider_g, other } }` (percentages). Built by the same sync; source is Form 477/BDC tract CSV with provider names.
 - **`geo-pipeline/ingest/fcc/fixed/by-county/provider-share.json`** — Same by county (5-digit FIPS). Use for DMA rollups or county-level competitive view.
 
 **Divides between fixed-line, satellite, and mobile:**
