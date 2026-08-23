@@ -1,10 +1,15 @@
-import { describe, expect, it, vi, afterEach } from 'vitest';
+import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import {
+  clearPublishedCellLayerIdsCache,
   fetchShapesCdnJson,
   resolveShapesCdnRequestUrl,
 } from '../../../../host/client/fetch.js';
 
 describe('fieldwise-shapes client fetch', () => {
+  beforeEach(() => {
+    clearPublishedCellLayerIdsCache();
+  });
+
   afterEach(() => {
     vi.unstubAllGlobals();
   });
@@ -16,17 +21,18 @@ describe('fieldwise-shapes client fetch', () => {
   });
 
   it('fetchShapesCdnJson parses JSON', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => ({
-        ok: true,
-        headers: { get: () => 'application/json' },
-        text: async () => JSON.stringify({ ok: true }),
-      }))
-    );
+    const fetchMock = vi.fn(async () => ({
+      ok: true,
+      headers: { get: (name: string) => (name === 'content-type' ? 'application/json' : null) },
+      text: async () => JSON.stringify({ ok: true }),
+    }));
+    vi.stubGlobal('fetch', fetchMock);
+
     const data = await fetchShapesCdnJson<{ ok: boolean }>('/us/indexes/states.json', {
       baseUrl: 'https://mapto.link',
     });
-    expect(data.ok).toBe(true);
+
+    expect(fetchMock).toHaveBeenCalledOnce();
+    expect(data?.ok).toBe(true);
   });
 });

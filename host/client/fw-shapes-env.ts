@@ -85,3 +85,7 @@ export function isFwShapesJwtConfigured(env: FwShapesRuntimeEnv = readRuntimeEnv
 export const FW_SHAPES_CDN_URL_KEYS = URL_KEYS;
 export const FW_SHAPES_JWT_KEYS = JWT_KEYS;
 export const FW_SHAPES_JWT_SECRET_KEYS = JWT_SECRET_KEYS;
+
+export const resolveGeoCdnBaseUrlFromEnv = resolveFwShapesBaseUrlFromEnv;
+export const isGeoCdnConfiguredFromEnv = isFwShapesConfiguredFromEnv;
+export type GlobeRuntimeEnv = FwShapesRuntimeEnv;
