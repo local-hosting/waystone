@@ -17,42 +17,41 @@ describe('globe dist shape view', () => {
     expect(isShapesCdnCountyShapePath('/us/county/48453')).toBe(true);
     expect(isShapesCdnCountyShapePath('/us/county/all')).toBe(false);
     expect(isShapesCdnShapePath('/us/county/48453')).toBe(true);
-    expect(isShapesCdnShapePath('/markets/dma/austin')).toBe(true);
+    expect(isShapesCdnShapePath('/country/us/dma/austin')).toBe(true);
     expect(isShapesCdnShapePath('/us/state/index')).toBe(false);
   });
 
 
   it('serves dma market shapes as json or map viewer', () => {
-    expect(isShapesCdnShapePath('/markets/dma/tyler-longview-lufkin-nacogdoches')).toBe(true);
+    expect(isShapesCdnShapePath('/country/us/dma/tyler-longview-lufkin-nacogdoches')).toBe(true);
     expect(
       resolveShapesCdnMiddlewareRewrite({
-        pathname: '/markets/dma/austin',
+        pathname: '/country/us/dma/austin',
         routes,
         prefersHtml: false,
       })
-    ).toEqual({ kind: 'json', canonicalShapePath: '/markets/dma/austin' });
+    ).toEqual({ kind: 'json', canonicalShapePath: '/country/us/dma/austin' });
     expect(
       resolveShapesCdnMiddlewareRewrite({
-        pathname: '/markets/dma/austin',
+        pathname: '/country/us/dma/austin',
         routes,
         prefersHtml: true,
       })
-    ).toEqual({ kind: 'view', canonicalShapePath: '/markets/dma/austin' });
-    expect(resolveShapesCdnJsonShapePath('/markets/dma/austin.json')).toBe('/markets/dma/austin');
-    expect(prefersHtmlResponse('*/*', '/markets/dma/austin')).toBe(true);
+    ).toEqual({ kind: 'view', canonicalShapePath: '/country/us/dma/austin' });
+    expect(resolveShapesCdnJsonShapePath('/country/us/dma/austin.json')).toBe('/country/us/dma/austin');
+    expect(prefersHtmlResponse('*/*', '/country/us/dma/austin')).toBe(true);
   });
 
 
   it('does not treat dma catalog index as a market shape', () => {
-    expect(isShapesCdnShapePath('/markets/dma/index')).toBe(false);
-    expect(resolveShapesCdnJsonShapePath('/markets/dma/index.json')).toBeNull();
+    expect(resolveShapesCdnJsonShapePath('/country/us/dma/index.json')).toBeNull();
     expect(
       resolveShapesCdnMiddlewareRewrite({
-        pathname: '/markets/dma',
+        pathname: '/country/us/dma',
         routes,
         prefersHtml: false,
       })
-    ).toEqual({ kind: 'json', canonicalShapePath: '/markets/dma/index.json' });
+    ).toEqual({ kind: 'json', canonicalShapePath: '/country/us/dma/index.json' });
   });
 
   it('negotiates html vs json via Accept and .json suffix', () => {
@@ -116,9 +115,9 @@ describe('globe dist shape view', () => {
   });
 
   it('maps .json county suffixes to extensionless files', () => {
-    expect(resolveShapesCdnJsonShapePath('/us/county/48453.json')).toBe('/us/county/48453');
+    expect(resolveShapesCdnJsonShapePath('/us/county/48453.json')).toBe('/country/us/county/48453');
     expect(resolveShapesCdnJsonShapePath('/us/county/all.json')).toBeNull();
-    expect(resolveShapesCdnJsonShapePath('/us/zip/01003.json')).toBe('/us/zip/01003');
+    expect(resolveShapesCdnJsonShapePath('/us/zip/01003.json')).toBe('/country/us/zip/01003');
     const rewrite = resolveShapesCdnMiddlewareRewrite({
       pathname: '/us/county/48453.json',
       routes,
@@ -155,16 +154,16 @@ describe('globe dist shape view', () => {
   it('resolves shape src from pathname or query', () => {
     expect(
       resolveShapesCdnShapeSrc({ pathname: '/us/county/48453', srcParam: null })
-    ).toBe('/us/county/48453');
+    ).toBe('/country/us/county/48453');
     expect(
       resolveShapesCdnShapeSrc({ pathname: '/us/state/me/23009', srcParam: null })
-    ).toBe('/us/county/23009');
+    ).toBe('/country/us/county/23009');
     expect(
       resolveShapesCdnShapeSrc({
         pathname: '/us/county/48453',
         srcParam: '/us/county/48453',
       })
-    ).toBe('/us/county/48453');
+    ).toBe('/country/us/county/48453');
     expect(
       resolveShapesCdnShapeSrc({ pathname: '/_view/shape.html', srcParam: null })
     ).toBeNull();
@@ -173,13 +172,13 @@ describe('globe dist shape view', () => {
         pathname: '/_view/shape.html',
         srcParam: '/us/county/48453',
       })
-    ).toBe('/us/county/48453');
+    ).toBe('/country/us/county/48453');
     expect(
       resolveShapesCdnShapeSrc({ pathname: '/us/county/48453.json', srcParam: null })
-    ).toBe('/us/county/48453');
+    ).toBe('/country/us/county/48453');
     expect(
       resolveShapesCdnShapeSrc({ pathname: '/us/zip/01009', srcParam: null })
-    ).toBe('/us/zip/01009');
+    ).toBe('/country/us/zip/01009');
   });
 
   it('rewrites state-nested county paths to canonical county shapes', () => {
@@ -192,7 +191,7 @@ describe('globe dist shape view', () => {
       kind: 'redirect',
       targetPath: '/country/us/county/23009',
     });
-    expect(resolveShapesCdnJsonShapePath('/us/state/me/23009.json')).toBe('/us/county/23009');
+    expect(resolveShapesCdnJsonShapePath('/us/state/me/23009.json')).toBe('/country/us/county/23009');
   });
 
   it('uses the shared viewer path constant', () => {
@@ -272,4 +271,38 @@ describe('globe dist shape view', () => {
       })
     ).toEqual({ kind: 'json', canonicalShapePath: '/us/venues/h3/850c5557' });
   });
+  it('redirects short crosswalk paths to tier-canonical URLs', () => {
+    expect(
+      resolveShapesCdnMiddlewareRewrite({
+        pathname: '/h3/8122',
+        routes,
+        prefersHtml: true,
+      })
+    ).toEqual({ kind: 'redirect', targetPath: '/h3/r1/8122' });
+
+    expect(
+      resolveShapesCdnMiddlewareRewrite({
+        pathname: '/gh/dr5reg',
+        routes,
+        prefersHtml: true,
+      })
+    ).toEqual({ kind: 'redirect', targetPath: '/gh/p6/dr5reg' });
+
+    expect(
+      resolveShapesCdnMiddlewareRewrite({
+        pathname: '/gh/dr5reg.json',
+        routes,
+        prefersHtml: false,
+      })
+    ).toEqual({ kind: 'redirect', targetPath: '/gh/p6/dr5reg.json' });
+
+    expect(
+      resolveShapesCdnMiddlewareRewrite({
+        pathname: '/h3/r1/8122',
+        routes,
+        prefersHtml: true,
+      })
+    ).toEqual({ kind: 'view', canonicalShapePath: '/h3/r1/8122' });
+  });
+
 });

@@ -7,9 +7,9 @@ import {
 
 describe('shape json panel', () => {
   it('builds raw json href with .json suffix', () => {
-    expect(rawJsonHref('/us/zip/01585')).toBe('/us/zip/01585.json');
-    expect(rawJsonHref('/us/state/al/01007')).toBe('/us/state/al/01007.json');
-    expect(rawJsonHref('/us/zip/01585.json')).toBe('/us/zip/01585.json');
+    expect(rawJsonHref('/us/zip/01585')).toBe('/country/us/zip/01585.json');
+    expect(rawJsonHref('/us/state/al/01007')).toBe('/country/us/state/al/01007.json');
+    expect(rawJsonHref('/us/zip/01585.json')).toBe('/country/us/zip/01585.json');
   });
 
   it('color-codes json tokens', () => {

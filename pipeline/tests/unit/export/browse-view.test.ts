@@ -28,36 +28,36 @@ describe('globe dist browse view', () => {
     expect(isShapesCdnBrowsePath('/ca/territory')).toBe(true);
     expect(isShapesCdnBrowsePath('/ca/city')).toBe(true);
     expect(isShapesCdnBrowsePath('/ca/province/qc/cities-index')).toBe(true);
-    expect(isShapesCdnBrowsePath('/cell')).toBe(true);
-    expect(isShapesCdnBrowsePath('/cell/r2')).toBe(true);
-    expect(isShapesCdnBrowsePath('/cell/r5')).toBe(true);
-    expect(isShapesCdnBrowsePath('/cell/r2/820c0')).toBe(false);
+    expect(isShapesCdnBrowsePath('/h3')).toBe(true);
+    expect(isShapesCdnBrowsePath('/h3/r2')).toBe(true);
+    expect(isShapesCdnBrowsePath('/h3/r5')).toBe(true);
+    expect(isShapesCdnBrowsePath('/h3/r2/820c0')).toBe(false);
   });
 
   it('resolves browse paths to json indexes', () => {
     expect(resolveShapesCdnBrowseJsonPath('/')).toBe('/index.json');
-    expect(resolveShapesCdnBrowseJsonPath('/us')).toBe('/us/index.json');
-    expect(resolveShapesCdnBrowseJsonPath('/us/state/index')).toBe('/us/state/index.json');
-    expect(resolveShapesCdnBrowseJsonPath('/us/county')).toBe('/us/county/index.json');
-    expect(resolveShapesCdnBrowseJsonPath('/us/county.json')).toBe('/us/county/index.json');
-    expect(resolveShapesCdnBrowseJsonPath('/us/state/al')).toBe('/us/state/al/index.json');
-    expect(resolveShapesCdnBrowseJsonPath('/us/city')).toBe('/us/city/index.json');
-    expect(resolveShapesCdnBrowseJsonPath('/us/city/ca')).toBe('/us/state/ca/city/index.json');
-    expect(resolveShapesCdnBrowseJsonPath('/us/state/ca/cities-index')).toBe('/us/state/ca/city/index.json');
-    expect(resolveShapesCdnBrowseJsonPath('/us/state/ma/city')).toBe('/us/state/ma/city/index.json');
-    expect(resolveShapesCdnBrowseJsonPath('/us/state/ma/county')).toBe('/us/state/ma/county/index.json');
-    expect(resolveShapesCdnBrowseJsonPath('/us/state/ma/zip')).toBe('/us/state/ma/zip/index.json');
-    expect(resolveShapesCdnBrowseJsonPath('/us/city/ma')).toBe('/us/state/ma/city/index.json');
-    expect(resolveShapesCdnBrowseJsonPath('/ca/province')).toBe('/ca/province/index.json');
-    expect(resolveShapesCdnBrowseJsonPath('/ca/province.json')).toBe('/ca/province/index.json');
-    expect(resolveShapesCdnBrowseJsonPath('/ca/territory')).toBe('/ca/territory/index.json');
-    expect(resolveShapesCdnBrowseJsonPath('/ca/city')).toBe('/ca/city/index.json');
+    expect(resolveShapesCdnBrowseJsonPath('/us')).toBe('/country/us/index.json');
+    expect(resolveShapesCdnBrowseJsonPath('/us/state/index')).toBe('/country/us/state/index.json');
+    expect(resolveShapesCdnBrowseJsonPath('/us/county')).toBe('/country/us/county/index.json');
+    expect(resolveShapesCdnBrowseJsonPath('/us/county.json')).toBe('/country/us/county/index.json');
+    expect(resolveShapesCdnBrowseJsonPath('/us/state/al')).toBe('/country/us/state/al/index.json');
+    expect(resolveShapesCdnBrowseJsonPath('/us/city')).toBe('/country/us/city/index.json');
+    expect(resolveShapesCdnBrowseJsonPath('/us/city/ca')).toBe('/country/us/state/ca/city/index.json');
+    expect(resolveShapesCdnBrowseJsonPath('/us/state/ca/cities-index')).toBe('/country/us/state/ca/city/index.json');
+    expect(resolveShapesCdnBrowseJsonPath('/us/state/ma/city')).toBe('/country/us/state/ma/city/index.json');
+    expect(resolveShapesCdnBrowseJsonPath('/us/state/ma/county')).toBe('/country/us/state/ma/county/index.json');
+    expect(resolveShapesCdnBrowseJsonPath('/us/state/ma/zip')).toBe('/country/us/state/ma/zip/index.json');
+    expect(resolveShapesCdnBrowseJsonPath('/us/city/ma')).toBe('/country/us/state/ma/city/index.json');
+    expect(resolveShapesCdnBrowseJsonPath('/ca/province')).toBe('/country/ca/province/index.json');
+    expect(resolveShapesCdnBrowseJsonPath('/ca/province.json')).toBe('/country/ca/province/index.json');
+    expect(resolveShapesCdnBrowseJsonPath('/ca/territory')).toBe('/country/ca/territory/index.json');
+    expect(resolveShapesCdnBrowseJsonPath('/ca/city')).toBe('/country/ca/city/index.json');
     expect(resolveShapesCdnBrowseJsonPath('/ca/province/qc/cities-index')).toBe(
-      '/ca/province/qc/city/index.json'
+      '/country/ca/province/qc/city/index.json'
     );
-    expect(resolveShapesCdnBrowseJsonPath('/ca/city/qc')).toBe('/ca/province/qc/city/index.json');
-    expect(resolveShapesCdnBrowseJsonPath('/cell')).toBe('/cell/index.json');
-    expect(resolveShapesCdnBrowseJsonPath('/cell/r2')).toBe('/cell/r2/index.json');
+    expect(resolveShapesCdnBrowseJsonPath('/ca/city/qc')).toBe('/country/ca/province/qc/city/index.json');
+    expect(resolveShapesCdnBrowseJsonPath('/h3')).toBe('/h3/index.json');
+    expect(resolveShapesCdnBrowseJsonPath('/h3/r2')).toBe('/h3/r2/index.json');
   });
 
   it('uses the shared browse viewer path constant', () => {

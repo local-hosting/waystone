@@ -1,9 +1,18 @@
 import { expandH3CellId, h3ToPolygon } from '@geokit/core/h3';
+import { geohashToPolygon } from '@geokit/core/geohash';
 
 export type H3CrosswalkShardV1 = {
   version: 1;
   resolution: number;
   cellId: string;
+  zips: string[];
+};
+
+
+export type GeohashCrosswalkShardV1 = {
+  version: 1;
+  precision: number;
+  geohash: string;
   zips: string[];
 };
 
@@ -19,6 +28,16 @@ function isH3CrosswalkShard(raw: Record<string, unknown>): boolean {
     raw.version === 1 &&
     typeof raw.cellId === 'string' &&
     typeof raw.resolution === 'number' &&
+    Array.isArray(raw.zips)
+  );
+}
+
+
+function isGeohashCrosswalkShard(raw: Record<string, unknown>): boolean {
+  return (
+    raw.version === 1 &&
+    typeof raw.geohash === 'string' &&
+    typeof raw.precision === 'number' &&
     Array.isArray(raw.zips)
   );
 }
@@ -52,6 +71,26 @@ function h3CrosswalkFeatures(shard: H3CrosswalkShardV1): GeoJSON.Feature[] {
   ];
 }
 
+
+function geohashCrosswalkFeatures(shard: GeohashCrosswalkShardV1): GeoJSON.Feature[] {
+  const geometry = geohashToPolygon(shard.geohash);
+  if (!geometry) {
+    throw new Error(`Invalid geohash: ${shard.geohash}`);
+  }
+  return [
+    {
+      type: 'Feature',
+      geometry,
+      properties: {
+        geohash: shard.geohash,
+        precision: shard.precision,
+        zipCount: shard.zips.length,
+        zips: shard.zips.join(', '),
+      },
+    },
+  ];
+}
+
 function cellLayerBundleFeatures(bundle: CellLayerBundleV1): GeoJSON.Feature[] {
   const features: GeoJSON.Feature[] = [];
   for (const collection of Object.values(bundle.layers)) {
@@ -78,6 +117,10 @@ export function toGeoJsonFeatures(raw: unknown): GeoJSON.Feature[] {
 
   if (isH3CrosswalkShard(value)) {
     return h3CrosswalkFeatures(value as H3CrosswalkShardV1);
+  }
+
+  if (isGeohashCrosswalkShard(value)) {
+    return geohashCrosswalkFeatures(value as GeohashCrosswalkShardV1);
   }
 
   if (value.type === 'FeatureCollection' && Array.isArray(value.features)) {
@@ -118,6 +161,44 @@ export function toGeoJsonFeatures(raw: unknown): GeoJSON.Feature[] {
   throw new Error('Unsupported shape JSON format');
 }
 
+
+export type ShapeDocumentJsonPanelKind = 'geojson' | 'crosswalk' | 'catalog';
+
+export function shapeDocumentJsonPanelLabel(kind: ShapeDocumentJsonPanelKind): string {
+  switch (kind) {
+    case 'crosswalk':
+      return 'Crosswalk JSON';
+    case 'catalog':
+      return 'Catalog JSON';
+    case 'geojson':
+      return 'GeoJSON';
+    default: {
+      const neverKind: never = kind;
+      return neverKind;
+    }
+  }
+}
+
+/** Panel shows derived GeoJSON for crosswalk shards; raw crosswalk remains on the raw link. */
+export function shapeDocumentJsonPanelContent(
+  raw: unknown,
+  features: GeoJSON.Feature[]
+): { kind: ShapeDocumentJsonPanelKind; display: unknown } {
+  if (raw && typeof raw === 'object') {
+    const doc = raw as Record<string, unknown>;
+    if (isH3CrosswalkShard(doc) || isGeohashCrosswalkShard(doc)) {
+      return {
+        kind: 'geojson',
+        display:
+          features.length === 1
+            ? features[0]
+            : { type: 'FeatureCollection', features },
+      };
+    }
+  }
+  return { kind: 'geojson', display: raw };
+}
+
 export function shapeDocumentLabel(
   src: string,
   raw: unknown,
@@ -128,6 +209,10 @@ export function shapeDocumentLabel(
     if (isH3CrosswalkShard(doc)) {
       const shard = doc as H3CrosswalkShardV1;
       return `H3 r${shard.resolution} ${shard.cellId} (${shard.zips.length} ZIPs)`;
+    }
+    if (isGeohashCrosswalkShard(doc)) {
+      const shard = doc as GeohashCrosswalkShardV1;
+      return `Geohash p${shard.precision} ${shard.geohash} (${shard.zips.length} ZIPs)`;
     }
     if (isCellLayerBundle(doc)) {
       const bundle = doc as CellLayerBundleV1;
@@ -148,6 +233,7 @@ export function shapeDocumentLabel(
   const last = segments[segments.length - 1] ?? '';
   const parent = segments[segments.length - 2];
   if (parent?.startsWith('r') && last) return `H3 ${parent} ${last.replace(/\.json$/, '')}`;
+  if (parent?.startsWith('p') && last) return `Geohash ${parent} ${last.replace(/\.json$/, '')}`;
 
   return last.replace(/\.json$/, '') || src;
 }

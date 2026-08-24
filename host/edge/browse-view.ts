@@ -5,7 +5,8 @@
 import { isGlobeLogicalBrowsePath } from './logical-routes.js';
 import {
   FW_SHAPES_CATALOG_INDEX_PATHS,
-  isShapesCdnCellTierCatalogPath,
+  isShapesCdnH3TierCatalogPath,
+  isShapesCdnGeohashTierCatalogPath,
   isShapesCdnLegacyCaCityProvinceCatalogPath,
   isShapesCdnStateCatalogPath,
   isShapesCdnLegacyCityStateCatalogPath,
@@ -14,6 +15,11 @@ import {
   isShapesCdnStateZipCatalogPath,
   isShapesCdnVenueTypeCatalogPath,
   normalizeShapesCdnPathname,
+  resolveLegacyCountryScopedPath,
+  resolveLegacyGeohashPath,
+  resolveLegacyCellPath,
+  FW_SHAPES_LEGACY_GEOHASH_TIER_CATALOG_RE,
+  FW_SHAPES_LEGACY_CELL_TIER_CATALOG_RE,
   resolveShapesCdnIndexPath,
 } from './edge-routes.js';
 
@@ -22,23 +28,32 @@ export const FW_SHAPES_VIEW_BROWSE_PATH = '/_view/browse.html';
 /** Index and catalog paths that should render as HTML link pages in a browser. */
 export function isShapesCdnBrowsePath(pathname: string): boolean {
   const normalized = normalizeShapesCdnPathname(pathname);
+  const scoped =
+    resolveLegacyGeohashPath(normalized) ??
+    resolveLegacyCellPath(normalized) ??
+    resolveLegacyCountryScopedPath(normalized) ??
+    normalized;
   if (normalized.endsWith('.json')) return false;
   if (normalized === '/_view/browse.html') return false;
   if (normalized === '/') return true;
   if (isGlobeLogicalBrowsePath(normalized)) return true;
-  if (FW_SHAPES_CATALOG_INDEX_PATHS.has(normalized)) return true;
-  if (isShapesCdnStateCatalogPath(normalized)) return true;
-  if (isShapesCdnStateCitiesCatalogPath(normalized)) return true;
-  if (isShapesCdnStateCountyCatalogPath(normalized)) return true;
-  if (isShapesCdnStateZipCatalogPath(normalized)) return true;
+  if (FW_SHAPES_CATALOG_INDEX_PATHS.has(scoped)) return true;
+  if (isShapesCdnStateCatalogPath(scoped)) return true;
+  if (isShapesCdnStateCitiesCatalogPath(scoped)) return true;
+  if (isShapesCdnStateCountyCatalogPath(scoped)) return true;
+  if (isShapesCdnStateZipCatalogPath(scoped)) return true;
   if (isShapesCdnLegacyCityStateCatalogPath(normalized)) return true;
   if (isShapesCdnLegacyCaCityProvinceCatalogPath(normalized)) return true;
-  if (isShapesCdnVenueTypeCatalogPath(normalized)) return true;
-  if (isShapesCdnCellTierCatalogPath(normalized)) return true;
-  if (normalized.endsWith('/index')) return true;
+  if (isShapesCdnVenueTypeCatalogPath(scoped)) return true;
+  if (isShapesCdnH3TierCatalogPath(scoped) || isShapesCdnGeohashTierCatalogPath(scoped)) return true;
+  if (FW_SHAPES_LEGACY_GEOHASH_TIER_CATALOG_RE.test(normalized)) return true;
+  if (normalized === '/geohash') return true;
+  if (FW_SHAPES_LEGACY_CELL_TIER_CATALOG_RE.test(normalized)) return true;
+  if (normalized === '/cell') return true;
+  if (scoped.endsWith('/index')) return true;
 
-  const segments = normalized.split('/').filter(Boolean);
-  if (segments.length === 1 && !normalized.includes('.')) return true;
+  const segments = scoped.split('/').filter(Boolean);
+  if (segments.length === 1 && !scoped.includes('.')) return true;
 
   return false;
 }

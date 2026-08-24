@@ -270,7 +270,7 @@ function readBrowseSrc() {
   return path;
 }
 
-const CATALOG_INDEX_PATHS = new Set(['/us/county', '/us/state', '/us/city', '/us/zip', '/ca/province', '/ca/territory', '/ca/city', '/cell', '/us/venues', '/markets', '/markets/dma', '/markets/dma/regions']);
+const CATALOG_INDEX_PATHS = new Set(['/country/us/county', '/country/us/state', '/country/us/city', '/country/us/zip', '/country/ca/province', '/country/ca/territory', '/country/ca/city', '/h3', '/country/us/venues', '/country/us/dma', '/country/us/dma/regions']);
 
 function resolveJsonPath(src) {
   const path = normalizePath(src);
@@ -278,12 +278,12 @@ function resolveJsonPath(src) {
   if (path === '/') return '/index.json';
   if (path.endsWith('/index') && !path.endsWith('.json')) return \`\${path}.json\`;
   if (/^\\/us\\/venues\\/h3\\/[0-9a-f]+$/.test(path)) return path;
-  if (/^\\/cell\\/r\\d+$/.test(path)) return \`\${path}/index.json\`;
+  if (/^\\/h3\\/r\\d+$/.test(path)) return \`\${path}/index.json\`;
   if (CATALOG_INDEX_PATHS.has(path)) return \`\${path}/index.json\`;
-  if (path === '/us/county.json') return '/us/county/index.json';
-  if (path === '/us/state.json') return '/us/state/index.json';
-  if (path === '/us/city.json') return '/us/city/index.json';
-  if (path === '/us/zip.json') return '/us/zip/index.json';
+  if (path === '/us/county.json' || path === '/country/us/county.json') return '/country/us/county/index.json';
+  if (path === '/us/state.json' || path === '/country/us/state.json') return '/country/us/state/index.json';
+  if (path === '/us/city.json' || path === '/country/us/city.json') return '/country/us/city/index.json';
+  if (path === '/us/zip.json' || path === '/country/us/zip.json') return '/country/us/zip/index.json';
   const segments = path.split('/').filter(Boolean);
   if (segments.length === 1 && !path.includes('.')) return \`\${path}/index.json\`;
   if (path.endsWith('.json')) return path;
@@ -412,7 +412,7 @@ function collectLinks(data, src) {
     }
   }
   if (Array.isArray(data.entries)) {
-    for (const entry of data.entries.slice(0, 200)) {
+    for (const entry of data.entries) {
       links.push({
         href: entryBrowseHref(entry),
         label: entry.name ?? entry.slug,
@@ -420,18 +420,11 @@ function collectLinks(data, src) {
         note: entry.bytes ? \`\${Math.round(entry.bytes / 1024)} KB\` : undefined,
       });
     }
-    if (data.entries.length > 200) {
-      links.push({
-        href: resolveJsonPath(src),
-        label: \`… and \${data.entries.length - 200} more (view JSON)\`,
-        path: resolveJsonPath(src),
-      });
-    }
   }
   for (const section of ['types', 'brands']) {
     const nested = data[section];
     if (nested && Array.isArray(nested.entries)) {
-      for (const entry of nested.entries.slice(0, 200)) {
+      for (const entry of nested.entries) {
         links.push({
           href: entryBrowseHref(entry),
           label: entry.name ?? entry.slug,
@@ -452,9 +445,9 @@ function collectLinks(data, src) {
     }
   }
   if (Array.isArray(data.counties)) {
-    for (const county of data.counties.slice(0, 200)) {
+    for (const county of data.counties) {
       links.push({
-        href: county.url ?? \`/us/county/\${county.fips}\`,
+        href: county.url ?? \`/country/us/county/\${county.fips}\`,
         label: county.name ?? county.fips,
         path: county.url ?? county.fips,
       });
@@ -466,7 +459,7 @@ function collectLinks(data, src) {
       const href = index.endsWith('/index.json')
         ? index.slice(0, -'/index.json'.length)
         : typeof tier.resolution === 'number'
-          ? \`/cell/r\${tier.resolution}\`
+          ? \`/h3/r\${tier.resolution}\`
           : index;
       if (!href) continue;
       links.push({
@@ -478,7 +471,7 @@ function collectLinks(data, src) {
     }
   }
   if (Array.isArray(data.cells)) {
-    for (const cell of data.cells.slice(0, 200)) {
+    for (const cell of data.cells) {
       const href = cell.url ?? '';
       if (!href) continue;
       links.push({
@@ -486,13 +479,6 @@ function collectLinks(data, src) {
         label: cell.id ?? href,
         path: href,
         note: cell.zipCount ? \`\${cell.zipCount} zips\` : undefined,
-      });
-    }
-    if (data.cells.length > 200) {
-      links.push({
-        href: resolveJsonPath(src),
-        label: \`… and \${data.cells.length - 200} more (view JSON)\`,
-        path: resolveJsonPath(src),
       });
     }
   }
@@ -526,6 +512,41 @@ function collectLinks(data, src) {
     }
   }
   return links;
+}
+
+const BROWSE_LINKS_BATCH_SIZE = 25;
+
+function appendLinkRows(container, links, start, end) {
+  for (let index = start; index < end; index++) {
+    addRow(container, links[index]);
+  }
+}
+
+function setupInfiniteBrowseLinks(container, links) {
+  let renderedCount = 0;
+  const threshold = 32;
+
+  function appendBatch(targetCount) {
+    const end = Math.min(targetCount, links.length);
+    if (end <= renderedCount) return;
+    appendLinkRows(container, links, renderedCount, end);
+    renderedCount = end;
+  }
+
+  function onScroll() {
+    if (renderedCount >= links.length) return;
+    const scrollY = window.scrollY ?? document.documentElement.scrollTop;
+    const viewportBottom = scrollY + window.innerHeight;
+    const pageBottom = document.documentElement.scrollHeight;
+    if (viewportBottom >= pageBottom - threshold) {
+      appendBatch(renderedCount + BROWSE_LINKS_BATCH_SIZE);
+    }
+  }
+
+  appendBatch(BROWSE_LINKS_BATCH_SIZE);
+  if (renderedCount < links.length) {
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
 }
 
 async function loadJson(jsonPath) {
@@ -588,9 +609,8 @@ async function main() {
     .filter(Boolean)
     .join('  ');
 
-  for (const link of collectLinks(data, src)) {
-    addRow(links, link);
-  }
+  links.replaceChildren();
+  setupInfiniteBrowseLinks(links, collectLinks(data, src));
 
   if (isShapePath(src)) {
     addRow(links, {
@@ -632,12 +652,21 @@ ${FAVICON_LINK}  <title>Shapes</title>
         <section id="browse-panel" class="browse-panel" aria-label="Browse">
           <div id="browse-columns" class="browse-columns" role="navigation" aria-label="Browse hierarchy"></div>
         </section>
-        <section id="json-panel" class="json-panel" aria-label="GeoJSON">
-          <div class="json-panel-head">
-            <span class="json-panel-label">GeoJSON</span>
-            <a id="json-raw-link" class="json-panel-raw" href="#" target="_blank" rel="noopener">raw</a>
-          </div>
-          <pre id="json-code" class="json-code" tabindex="0"></pre>
+        <section id="json-panels" class="json-panels" aria-label="Data JSON">
+          <section id="json-panel-catalog" class="json-panel json-panel-split" hidden aria-label="Catalog JSON">
+            <div class="json-panel-head">
+              <span class="json-panel-label">Catalog JSON</span>
+              <a id="json-catalog-raw-link" class="json-panel-raw" href="#" target="_blank" rel="noopener">raw</a>
+            </div>
+            <pre id="json-catalog-code" class="json-code" tabindex="0"></pre>
+          </section>
+          <section id="json-panel-geojson" class="json-panel json-panel-split" aria-label="GeoJSON">
+            <div class="json-panel-head">
+              <span class="json-panel-label">GeoJSON</span>
+              <a id="json-geojson-raw-link" class="json-panel-raw" href="#" target="_blank" rel="noopener">raw</a>
+            </div>
+            <pre id="json-geojson-code" class="json-code" tabindex="0"></pre>
+          </section>
         </section>
       </aside>
       <div id="map-host" aria-label="Map preview"></div>
@@ -787,7 +816,7 @@ html, body {
   text-align: right;
 }
 
-.json-panel {
+.json-panels {
   flex: 1 1 45%;
   min-height: 8rem;
   display: flex;
@@ -795,6 +824,31 @@ html, body {
   min-height: 0;
   overflow: hidden;
   background: var(--bg);
+}
+
+.json-panels-split {
+  flex-direction: row;
+}
+
+.json-panels-split .json-panel-split + .json-panel-split {
+  border-left: 1px solid var(--line-dim);
+}
+
+.json-panel {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.json-panels:not(.json-panels-split) .json-panel-split {
+  flex: 1 1 auto;
+}
+
+.json-panels-split .json-panel-split {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 .json-panel-head {

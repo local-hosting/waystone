@@ -6,6 +6,8 @@ import type { ShapesCdnEdgeRoutes } from './edge-routes.js';
 import { isShapesCdnBrowsePath } from './browse-view.js';
 import {
   FW_SHAPES_LEGACY_REWRITES,
+  resolveLegacyGeohashPath,
+  resolveLegacyCellPath,
   matchPatternRewrite,
   normalizeShapesCdnPathname,
   resolveShapesCdnIndexPath,
@@ -21,6 +23,7 @@ import {
   resolveShapesCdnJsonShapePath,
   resolveShapesCdnShapeStoragePath,
   resolveShapesCdnShapeCanonicalPath,
+  resolveShapesCdnTierCanonicalRedirectPath,
   resolveShapesCdnStateCountyPath,
   resolveShapesCdnStateBoundaryJsonPath,
   isShapesCdnStateBoundaryShapePath,
@@ -132,6 +135,30 @@ export function resolveShapesCdnMiddlewareRewrite(options: {
     const cityCatalog = requestPath.replace(/\/cities-index$/, '/city');
     const targetPath = resolveGlobeLogicalCanonicalPath(cityCatalog) ?? cityCatalog;
     return { kind: 'redirect', targetPath };
+  }
+
+  const legacyCellTarget = resolveLegacyCellPath(requestPath);
+  if (
+    options.prefersHtml &&
+    legacyCellTarget &&
+    legacyCellTarget !== requestPath
+  ) {
+    return { kind: 'redirect', targetPath: legacyCellTarget };
+  }
+
+  const legacyGeohashTarget = resolveLegacyGeohashPath(requestPath);
+  if (
+    options.prefersHtml &&
+    legacyGeohashTarget &&
+    legacyGeohashTarget !== requestPath
+  ) {
+    return { kind: 'redirect', targetPath: legacyGeohashTarget };
+  }
+
+
+  const tierCanonicalTarget = resolveShapesCdnTierCanonicalRedirectPath(requestPath);
+  if (tierCanonicalTarget && tierCanonicalTarget !== requestPath) {
+    return { kind: 'redirect', targetPath: tierCanonicalTarget };
   }
 
   let path = requestPath;

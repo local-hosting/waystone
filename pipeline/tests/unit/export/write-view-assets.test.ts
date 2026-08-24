@@ -40,7 +40,7 @@ describe('writeShapesCdnViewAssets', () => {
 
     const indexHtml = fs.readFileSync(path.join(destRoot, 'index.html'), 'utf8');
     expect(indexHtml).toContain('id="globe-boot"');
-    expect(indexHtml).toContain('"id":"cell"');
+    expect(indexHtml).toContain('"id":"h3"');
     expect(fs.existsSync(path.join(destRoot, '_view/shape.js'))).toBe(true);
   });
 });

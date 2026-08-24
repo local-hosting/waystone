@@ -1,3 +1,8 @@
+import {
+  resolveLegacyCountryScopedPath,
+  resolveLegacyGeohashPath,
+} from '../../../../host/edge/edge-routes.js';
+
 export function normalizeShapePath(pathname: string): string {
   if (!pathname || pathname === '/') return '/';
   const trimmed = pathname.replace(/\/+$/, '') || '/';
@@ -7,8 +12,9 @@ export function normalizeShapePath(pathname: string): string {
 /** Canonical `.json` URL for a shape (extensionless paths serve HTML in browsers). */
 export function rawJsonHref(src: string): string {
   const path = normalizeShapePath(src);
-  if (path.endsWith('.json')) return path;
-  return `${path}.json`;
+  const scoped = resolveLegacyGeohashPath(path) ?? resolveLegacyCountryScopedPath(path) ?? path;
+  if (scoped.endsWith('.json')) return scoped;
+  return `${scoped}.json`;
 }
 
 function escapeHtml(value: string): string {

@@ -11,6 +11,11 @@ import {
   resolveShapeSrc,
 } from './globe-paths.js';
 import {
+  formatLocationHash,
+  parseLocationHash,
+  readBrowseTrailFromLocation,
+} from './browse-location-hash.js';
+import {
   browseHrefWithMapCamera,
   canonicalizeBrowsePath,
   collectBrowseLinks,
@@ -21,7 +26,6 @@ import {
   renderBrowseLinks,
   resolveBrowseJsonPath,
   resolveBrowseOutlineGeometryPath,
-  resolveDefaultBrowseTrail,
 } from './globe-browse-panel.js';
 import { setZipStateLookup } from '../../census/zip-state-lookup.js';
 import {
@@ -29,7 +33,13 @@ import {
   normalizeShapePath,
   rawJsonHref,
 } from './shape-json-panel.js';
-import { shapeDocumentLabel, toGeoJsonFeatures } from './shape-document.js';
+import {
+  shapeDocumentJsonPanelContent,
+  shapeDocumentJsonPanelLabel,
+  shapeDocumentLabel,
+  toGeoJsonFeatures,
+  type ShapeDocumentJsonPanelKind,
+} from './shape-document.js';
 import '@globe/polygon/register';
 
 const VIEW_LOG_PREFIX = '[globe-view]';
@@ -202,7 +212,7 @@ async function loadAdminBoundaryOutline(
 ): Promise<GeoJSON.Feature[] | null> {
   const jsonPath =
     admin.country === 'us'
-      ? `/us/state/${admin.code}.json`
+      ? `/country/us/state/${admin.code}.json`
       : `/ca/${admin.kind ?? 'province'}/${admin.code}.json`;
   try {
     const { features } = await loadShape(jsonPath);
@@ -365,18 +375,27 @@ function readHistoryState(): GlobeHistoryState | null {
   return history.state as GlobeHistoryState | null;
 }
 
+function resolveActiveBrowseTrail(pageSrc: string, explicit?: string[] | null): string[] {
+  const trail = explicit ?? readHistoryState()?.browseTrail ?? readBrowseTrailFromLocation();
+  return normalizeBrowseTrail(trail, pageSrc);
+}
+
 function updateBrowserUrl(src: string, options: NavigateOptions, browseTrail?: string[]): void {
   const path = src;
+  const trail = resolveActiveBrowseTrail(src, browseTrail);
+  const { map } = parseLocationHash(window.location.hash);
+  const hash = formatLocationHash({ map, browse: trail });
   const state: GlobeHistoryState = {
     globeSrc: src,
-    browseTrail: browseTrail ?? readHistoryState()?.browseTrail,
+    browseTrail: trail,
   };
+  const url = hash ? `${path}${hash}` : path;
   if (options.replaceState) {
-    history.replaceState(state, '', path);
+    history.replaceState(state, '', url);
     return;
   }
   if (options.pushState) {
-    history.pushState(state, '', path);
+    history.pushState(state, '', url);
   }
 }
 
@@ -386,7 +405,7 @@ function shouldInterceptLinkClick(event: MouseEvent, anchor: HTMLAnchorElement):
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return false;
   if (anchor.target === '_blank') return false;
   if (anchor.hasAttribute('download')) return false;
-  if (anchor.id === 'json-raw-link') return false;
+  if (anchor.classList.contains('json-panel-raw')) return false;
   if (anchor.closest('#browse-columns')) return false;
 
   const href = anchor.getAttribute('href');
@@ -451,7 +470,7 @@ async function resolveZipNeighbors(src: string): Promise<ShapeNeighbors | null> 
   const slug = parseZipSlug(src);
   if (!slug) return null;
 
-  const entries = await loadCatalogEntries('/us/zip/index.json');
+  const entries = await loadCatalogEntries('/country/us/zip/index.json');
   const index = findCatalogIndex(entries, slug);
   if (index < 0) return null;
 
@@ -607,36 +626,92 @@ async function loadConfig(): Promise<GlobeViewConfig> {
   }
 }
 
-function jsonPanelEl(): HTMLElement | null {
-  return document.getElementById('json-code');
+type JsonPanelSlot = 'catalog' | 'geojson';
+
+type BrowseOutlineLoad = {
+  features: GeoJSON.Feature[];
+  geometryPath: string;
+  raw: unknown;
+};
+
+function jsonPanelsContainer(): HTMLElement | null {
+  return document.getElementById('json-panels');
 }
 
-function setJsonPanelRawLink(src: string): void {
-  const rawLink = document.getElementById('json-raw-link');
+function jsonPanelSection(slot: JsonPanelSlot): HTMLElement | null {
+  return document.getElementById(slot === 'catalog' ? 'json-panel-catalog' : 'json-panel-geojson');
+}
+
+function jsonCodeEl(slot: JsonPanelSlot): HTMLElement | null {
+  return document.getElementById(slot === 'catalog' ? 'json-catalog-code' : 'json-geojson-code');
+}
+
+function setJsonPanelsLayout(mode: 'single' | 'split'): void {
+  const container = jsonPanelsContainer();
+  const catalogPanel = jsonPanelSection('catalog');
+  const geoPanel = jsonPanelSection('geojson');
+  if (!container || !catalogPanel || !geoPanel) return;
+  container.classList.toggle('json-panels-split', mode === 'split');
+  catalogPanel.hidden = mode !== 'split';
+}
+
+function setJsonPanelKind(slot: JsonPanelSlot, kind: ShapeDocumentJsonPanelKind): void {
+  const panel = jsonPanelSection(slot);
+  const label = panel?.querySelector('.json-panel-label');
+  const labelText = shapeDocumentJsonPanelLabel(kind);
+  if (label) label.textContent = labelText;
+  if (panel) panel.setAttribute('aria-label', labelText);
+}
+
+function setJsonPanelRawLink(slot: JsonPanelSlot, src: string): void {
+  const id = slot === 'catalog' ? 'json-catalog-raw-link' : 'json-geojson-raw-link';
+  const rawLink = document.getElementById(id);
   if (rawLink instanceof HTMLAnchorElement) {
     rawLink.href = rawJsonHref(src);
   }
 }
 
-function setJsonPanelLoading(src: string): void {
-  setJsonPanelRawLink(src);
-  const panel = jsonPanelEl();
-  if (panel) {
-    panel.textContent = 'Loading…';
-  }
+function setJsonPanelLoading(slot: JsonPanelSlot, src: string): void {
+  setJsonPanelRawLink(slot, src);
+  const panel = jsonCodeEl(slot);
+  if (panel) panel.textContent = 'Loading…';
 }
 
-function renderJsonPanel(src: string, raw: unknown): void {
-  setJsonPanelRawLink(src);
-  const panel = jsonPanelEl();
+function renderJsonPanelSlot(
+  slot: JsonPanelSlot,
+  src: string,
+  raw: unknown,
+  kind: ShapeDocumentJsonPanelKind
+): void {
+  setJsonPanelKind(slot, kind);
+  setJsonPanelRawLink(slot, src);
+  const panel = jsonCodeEl(slot);
   if (!panel) return;
   panel.innerHTML = formatHighlightedJson(raw);
 }
 
-function renderJsonPanelError(message: string): void {
-  const panel = jsonPanelEl();
-  if (!panel) return;
-  panel.textContent = message;
+function renderJsonPanel(
+  src: string,
+  raw: unknown,
+  kind: ShapeDocumentJsonPanelKind = 'geojson'
+): void {
+  setJsonPanelsLayout('single');
+  renderJsonPanelSlot('geojson', src, raw, kind);
+}
+
+function renderJsonPanelError(message: string, slot: JsonPanelSlot = 'geojson'): void {
+  setJsonPanelsLayout('single');
+  const panel = jsonCodeEl(slot);
+  if (panel) panel.textContent = message;
+}
+
+function browseGeometryDiffersFromCatalog(catalogJsonPath: string, geometryPath: string): boolean {
+  return normalizeShapePath(rawJsonHref(geometryPath)) !== normalizeShapePath(catalogJsonPath);
+}
+
+function geojsonPanelDisplay(features: GeoJSON.Feature[], raw: unknown): unknown {
+  if (features.length === 1) return features[0];
+  return { type: 'FeatureCollection', features };
 }
 
 async function loadShape(src: string): Promise<{
@@ -910,53 +985,57 @@ async function renderBrowsePanel(pageSrc: string, browseTrail?: string[] | null)
         });
       },
     });
-    updateBrowserUrl(pagePath, { replaceState: true }, result.trail);
   } catch (error) {
     columnsHost.textContent = error instanceof Error ? error.message : String(error);
   }
 }
 
-async function loadCatalogJsonPanel(pageSrc: string): Promise<void> {
-  const browsePath = normalizeShapePath(pageSrc);
-  const jsonPath = resolveBrowseJsonPath(browsePath);
-  setJsonPanelLoading(jsonPath);
-  try {
-    const data = await tryLoadBrowseCatalog(browsePath);
-    if (Object.keys(data).length === 0 && browsePath !== '/') {
-      throw new Error(`Browse catalog unavailable (${jsonPath})`);
-    }
-    renderJsonPanel(jsonPath, data);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    renderJsonPanelError(message);
-  }
-}
-
-
-async function loadBrowseOutlineFeatures(pageSrc: string): Promise<GeoJSON.Feature[] | null> {
+async function loadBrowseOutlineDocument(
+  pageSrc: string,
+  catalogData?: Record<string, unknown>
+): Promise<BrowseOutlineLoad | null> {
   const catalogPath = normalizeShapePath(pageSrc);
   viewDebug('browseOutline:start', { pageSrc, catalogPath });
 
   if (isStateCountyCatalogPath(catalogPath) || isAdminCitiesCatalogPath(catalogPath)) {
     const admin = resolveDivisionBoundaryFromBrowsePath(catalogPath);
     if (admin) {
+      const geometryPath =
+        admin.country === 'us'
+          ? `/country/us/state/${admin.code}`
+          : `/country/ca/${admin.kind ?? 'province'}/${admin.code}`;
       const boundary = await loadAdminBoundaryOutline(admin);
-      if (boundary) return boundary;
+      if (boundary?.length) {
+        return { features: boundary, geometryPath, raw: geojsonPanelDisplay(boundary, null) };
+      }
     }
   }
 
-  const data = await tryLoadBrowseCatalog(catalogPath);
+  const data = catalogData ?? (await tryLoadBrowseCatalog(catalogPath));
   const geometryPath = resolveBrowseOutlineGeometryPath(catalogPath, data);
   if (!geometryPath) {
     viewWarn('browseOutline:no-geometry', { catalogPath, keys: Object.keys(data) });
     const admin = resolveDivisionBoundaryFromBrowsePath(catalogPath);
-    return admin ? loadAdminBoundaryOutline(admin) : null;
+    if (!admin) return null;
+    const adminGeometryPath =
+      admin.country === 'us'
+        ? `/country/us/state/${admin.code}`
+        : `/country/ca/${admin.kind ?? 'province'}/${admin.code}`;
+    const boundary = await loadAdminBoundaryOutline(admin);
+    return boundary?.length
+      ? { features: boundary, geometryPath: adminGeometryPath, raw: geojsonPanelDisplay(boundary, null) }
+      : null;
   }
 
   try {
-    const { features } = await loadShape(geometryPath);
-    viewDebug('browseOutline:ok', { geometryPath, featureCount: features.length });
-    return features.length > 0 ? features : null;
+    const loaded = await loadShape(geometryPath);
+    viewDebug('browseOutline:ok', { geometryPath, featureCount: loaded.features.length });
+    if (loaded.features.length === 0) return null;
+    return {
+      features: loaded.features,
+      geometryPath,
+      raw: loaded.raw,
+    };
   } catch (error) {
     const admin = resolveDivisionBoundaryFromBrowsePath(catalogPath);
     if (!admin) {
@@ -964,7 +1043,52 @@ async function loadBrowseOutlineFeatures(pageSrc: string): Promise<GeoJSON.Featu
       return null;
     }
     viewWarn('browseOutline:geometry-fallback', { geometryPath, admin, error });
-    return loadAdminBoundaryOutline(admin);
+    const adminGeometryPath =
+      admin.country === 'us'
+        ? `/country/us/state/${admin.code}`
+        : `/country/ca/${admin.kind ?? 'province'}/${admin.code}`;
+    const boundary = await loadAdminBoundaryOutline(admin);
+    return boundary?.length
+      ? { features: boundary, geometryPath: adminGeometryPath, raw: geojsonPanelDisplay(boundary, null) }
+      : null;
+  }
+}
+
+async function loadBrowseJsonPanels(pageSrc: string): Promise<GeoJSON.Feature[] | null> {
+  const browsePath = normalizeShapePath(pageSrc);
+  const catalogJsonPath = resolveBrowseJsonPath(browsePath);
+  setJsonPanelsLayout('single');
+  setJsonPanelLoading('geojson', catalogJsonPath);
+
+  try {
+    const catalogData = await tryLoadBrowseCatalog(browsePath);
+    if (Object.keys(catalogData).length === 0 && browsePath !== '/') {
+      throw new Error(`Browse catalog unavailable (${catalogJsonPath})`);
+    }
+
+    const outline = await loadBrowseOutlineDocument(browsePath, catalogData);
+    const showSplit =
+      outline != null &&
+      browseGeometryDiffersFromCatalog(catalogJsonPath, outline.geometryPath);
+
+    if (showSplit && outline) {
+      setJsonPanelsLayout('split');
+      renderJsonPanelSlot('catalog', catalogJsonPath, catalogData, 'catalog');
+      renderJsonPanelSlot(
+        'geojson',
+        outline.geometryPath,
+        geojsonPanelDisplay(outline.features, outline.raw),
+        'geojson'
+      );
+      return outline.features;
+    }
+
+    renderJsonPanel(catalogJsonPath, catalogData, 'catalog');
+    return outline?.features ?? null;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    renderJsonPanelError(message, 'geojson');
+    return null;
   }
 }
 
@@ -1078,9 +1202,10 @@ async function navigateTo(
   const generation = ++navigateGeneration;
 
   if (options.pushState || options.replaceState) {
-    updateBrowserUrl(normalized, options, options.browseTrail ?? readHistoryState()?.browseTrail);
+    updateBrowserUrl(normalized, options, options.browseTrail);
   }
 
+  const activeTrail = resolveActiveBrowseTrail(normalized, options.browseTrail);
   const animate = options.animate ?? false;
 
   viewDebug('navigate:start', {
@@ -1091,17 +1216,18 @@ async function navigateTo(
   });
 
   renderShapeBreadcrumb(normalized);
-  void renderBrowsePanel(normalized, options.browseTrail ?? readHistoryState()?.browseTrail);
+  void renderBrowsePanel(normalized, activeTrail);
 
   try {
     if (isRenderableShapePath(normalized)) {
-      setJsonPanelLoading(normalized);
+      setJsonPanelLoading('geojson', normalized);
       setStatus('Loading…');
 
       const { features, label, raw } = await loadShape(normalized);
       if (isNavigateStale(generation)) return;
 
-      renderJsonPanel(normalized, raw);
+      const panelContent = shapeDocumentJsonPanelContent(raw, features);
+      renderJsonPanel(normalized, panelContent.display, panelContent.kind);
       renderShapeBreadcrumb(normalized, label);
       await renderZipNeighbors(normalized);
       if (isNavigateStale(generation)) return;
@@ -1119,10 +1245,8 @@ async function navigateTo(
 
     renderShapeNav(null);
     bindZipKeyboardNav(null);
-    await loadCatalogJsonPanel(normalized);
+    const outlineFeatures = await loadBrowseJsonPanels(normalized);
     if (isNavigateStale(generation)) return;
-
-    const outlineFeatures = await loadBrowseOutlineFeatures(normalized);
     if (isNavigateStale(generation)) return;
 
     viewDebug('navigate:browse-loaded', {
@@ -1156,10 +1280,13 @@ function setupClientNavigation(map: MapElement, initialSrc: string): void {
   history.replaceState(
     {
       globeSrc: normalizedInitial,
-      browseTrail: resolveDefaultBrowseTrail(normalizedInitial),
+      browseTrail: resolveActiveBrowseTrail(normalizedInitial),
     },
     '',
-    normalizedInitial + window.location.hash
+    normalizedInitial + formatLocationHash({
+      map: parseLocationHash(window.location.hash).map,
+      browse: resolveActiveBrowseTrail(normalizedInitial),
+    })
   );
 
   window.addEventListener('popstate', () => {
@@ -1170,7 +1297,7 @@ function setupClientNavigation(map: MapElement, initialSrc: string): void {
         : resolvePageSrc();
     void navigateTo(map, src, {
       animate: true,
-      browseTrail: fromState?.browseTrail ?? resolveDefaultBrowseTrail(src),
+      browseTrail: resolveActiveBrowseTrail(src, fromState?.browseTrail),
     });
   });
 
@@ -1179,7 +1306,7 @@ function setupClientNavigation(map: MapElement, initialSrc: string): void {
 
 async function loadZipStateLookup(): Promise<void> {
   try {
-    const response = await fetch('/us/indexes/zip-state.json');
+    const response = await fetch('/country/us/indexes/zip-state.json');
     if (!response.ok) return;
     const map = (await response.json()) as Record<string, string>;
     if (map && typeof map === 'object') setZipStateLookup(map);

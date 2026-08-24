@@ -7,7 +7,12 @@ import {
 import { canadaDivisionKind, provinceNameFromCode } from '../../../adapters/canada/provinces.js';
 import { stateAbbrFromCountyFips } from '../../census/county-state.js';
 import { stateAbbrFromZipCode } from '../../census/zip-state-lookup.js';
-import { padCompactH3CellIdForDisplay } from '../../../../host/h3-cell-id.js';
+import {
+  compactH3CrosswalkResolutionFromCellId,
+  padCompactH3CellIdForDisplay,
+} from '../../../../host/h3-cell-id.js';
+import { globeStatesBulkUrl } from '../../../../host/paths.js';
+import { mergeBrowseHrefHash, readBrowseTrailFromLocation } from './browse-location-hash.js';
 import { normalizeShapePath } from './shape-json-panel.js';
 import {
   canonicalizeGlobeBrowsePath,
@@ -29,8 +34,10 @@ export type BrowseLink = {
   count?: number;
 };
 
+/** Initial and incremental batch size for browse column infinite scroll. */
+export const BROWSE_LINKS_BATCH_SIZE = 25;
+
 /** Finder-style browse labels are always uppercase. */
-const CELL_BROWSE_COUNTRY = '/country/us';
 
 export function formatBrowseLabel(label: string): string {
   return label.trim().toUpperCase();
@@ -46,9 +53,9 @@ export function resolveBrowseJsonPath(src: string): string {
 
 export type BrowseOutlineCountry = 'us' | 'ca';
 
-/** Bulk dissolved state/province boundaries for map preview (`/{country}/indexes/states.json`). */
+/** Bulk dissolved state/province boundaries for map preview (`/country/{cc}/indexes/states.json`). */
 export function resolveStatesBulkGeometryPath(country: BrowseOutlineCountry): string {
-  return `/${country}/indexes/states.json`;
+  return globeStatesBulkUrl(country);
 }
 
 /**
@@ -122,20 +129,20 @@ export type BrowsePanelColumns = {
 
 /** Default Finder-style trail when history does not carry one (deep links). */
 export function resolveDefaultBrowseTrail(pageSrc: string): string[] {
-  const path = normalizeShapePath(pageSrc);
+  const path = canonicalizeBrowsePath(pageSrc);
   const logicalTrail = resolveGlobeLogicalBrowseTrail(path);
   if (logicalTrail) {
     const countyShape = /^\/(?:country\/us\/county|us\/county)\/(\d{5})$/.exec(path);
     if (countyShape?.[1]) {
       const state = stateAbbrFromCountyFips(countyShape[1]);
-      if (state && logicalTrail.length === 3) {
+      if (state && logicalTrail.length === 4) {
         return [...logicalTrail, `/country/us/state/${state}/county`];
       }
     }
     const zipShape = /^\/(?:country\/us\/zip|us\/zip)\/(\d{5})$/.exec(path);
     if (zipShape?.[1]) {
       const state = stateAbbrFromZipCode(zipShape[1]);
-      if (state && logicalTrail.length === 3) {
+      if (state && logicalTrail.length === 4) {
         return [...logicalTrail, `/country/us/state/${state}/zip`];
       }
     }
@@ -145,36 +152,65 @@ export function resolveDefaultBrowseTrail(pageSrc: string): string[] {
   const trail: string[] = ['/'];
   if (path === '/') return trail;
 
-  if (path === '/cell') {
-    trail.push(CELL_BROWSE_COUNTRY, path);
+  if (path === '/h3') {
+    trail.push('/h3');
     return trail;
   }
 
-  const cellTier = /^\/cell\/r\d+$/.exec(path);
+  const cellTier = /^\/(?:h3|cell)\/r\d+$/.exec(path);
   if (cellTier) {
-    trail.push(CELL_BROWSE_COUNTRY, '/cell', path);
+    trail.push('/h3', path);
     return trail;
   }
 
-  const cellShard = /^\/cell\/r\d+\/[0-9a-f]+$/.exec(path);
-  if (cellShard) {
+  const cellTierShard = /^\/(?:h3|cell)\/r\d+\/[0-9a-f]+$/.exec(path);
+  if (cellTierShard) {
     const tier = path.replace(/\/[^/]+$/, '');
-    trail.push(CELL_BROWSE_COUNTRY, '/cell', tier);
+    trail.push('/h3', tier);
     return trail;
   }
 
-  if (path === '/markets/dma') {
-    trail.push('/country/us', path);
+  const h3Canonical = /^\/h3\/(?!layers$|index$)([0-9a-f]+)$/.exec(path);
+  if (h3Canonical?.[1]) {
+    const resolution = compactH3CrosswalkResolutionFromCellId(h3Canonical[1]);
+    if (resolution !== null) {
+      trail.push('/h3', `/h3/r${resolution}`);
+      return trail;
+    }
+  }
+
+  if (path === '/gh') {
+    trail.push('/gh');
     return trail;
   }
 
-  if (/^\/markets\/dma\/[^/]+$/.test(path)) {
-    trail.push('/country/us', '/markets/dma');
+  const geohashTier = /^\/gh\/p\d+$/.exec(path);
+  if (geohashTier) {
+    trail.push('/gh', path);
+    return trail;
+  }
+
+  const geohashTierShard = /^\/gh\/p\d+\/[0-9b-hjkmnp-z]+$/.exec(path);
+  if (geohashTierShard) {
+    const tier = path.replace(/\/[^/]+$/, '');
+    trail.push('/gh', tier);
+    return trail;
+  }
+
+  const geohashShard = /^\/gh\/(?!p\d+$)([0-9b-hjkmnp-z]+)$/.exec(path);
+  if (geohashShard?.[1]) {
+    const tier = `/gh/p${geohashShard[1].length}`;
+    trail.push('/gh', tier);
+    return trail;
+  }
+
+  if (path === '/country/us/dma' || path.startsWith('/country/us/dma/')) {
+    trail.push('/country', '/country/us', '/country/us/dma');
     return trail;
   }
 
   if (/^\/us\/venues\/h3\/[0-9a-f]+$/.test(path)) {
-    trail.push('/us/venues');
+    trail.push('/country/us/venues');
     return trail;
   }
 
@@ -183,7 +219,9 @@ export function resolveDefaultBrowseTrail(pageSrc: string): string[] {
 }
 
 export function normalizeBrowseTrail(trail: string[] | null | undefined, pageSrc: string): string[] {
-  const normalized = (trail ?? [])
+  const fromHash = typeof window !== 'undefined' ? readBrowseTrailFromLocation() : null;
+  const source = trail ?? fromHash;
+  const normalized = (source ?? [])
     .map((entry) => canonicalizeBrowsePath(entry))
     .filter((entry, index, all) => entry === '/' || (isBrowsePath(entry) && all.indexOf(entry) === index));
   if (normalized[0] !== '/') normalized.unshift('/');
@@ -191,16 +229,12 @@ export function normalizeBrowseTrail(trail: string[] | null | undefined, pageSrc
   const defaultTrail = resolveDefaultBrowseTrail(path);
   if (normalized.length <= 1) return defaultTrail;
 
-  if (path.startsWith('/cell')) {
-    const shortDefaultTrail = defaultTrail.filter((entry) => entry !== CELL_BROWSE_COUNTRY);
+  if (path.startsWith('/h3') || path.startsWith('/gh')) {
     const trailMatches = (expected: string[]) =>
       expected.every((entry, index) => normalized[index] === entry) &&
       normalized.length <= expected.length + 1;
     if (trailMatches(defaultTrail)) {
       return normalized.slice(0, defaultTrail.length);
-    }
-    if (trailMatches(shortDefaultTrail)) {
-      return normalized.slice(0, shortDefaultTrail.length);
     }
     return defaultTrail;
   }
@@ -222,10 +256,14 @@ export function normalizeBrowseTrail(trail: string[] | null | undefined, pageSrc
   }
 
   if (isBrowsePath(path) && !normalized.includes(path)) {
+    if (normalized.length > defaultTrail.length) return normalized;
     return defaultTrail;
   }
 
-  if (!normalized.includes(last)) return defaultTrail;
+  if (!normalized.includes(last)) {
+    if (normalized.length > defaultTrail.length) return normalized;
+    return defaultTrail;
+  }
   return normalized;
 }
 
@@ -292,7 +330,12 @@ export function resolveBrowseColumnLabel(
   data: Record<string, unknown>
 ): string {
   const path = normalizeShapePath(catalogPath);
-  if (path === '/') return formatBrowseLabel('Countries');
+  if (path === '/') return formatBrowseLabel('Global');
+
+  if (path === '/country') return formatBrowseLabel('By Country');
+  if (path === '/h3') return formatBrowseLabel('By H3');
+  if (path === '/gh') return formatBrowseLabel('By Geohash');
+  if (path === '/country/us/dma') return formatBrowseLabel('Market (DMA)');
 
   const countryLayerCatalog = /^\/(us|ca)\/(county|city|zip|state|province|territory)$/.exec(path);
   if (countryLayerCatalog && Array.isArray(data.states)) {
@@ -341,6 +384,7 @@ export function resolveBrowseColumnLabel(
 
 export function parentBrowsePath(src: string): string | null {
   const path = normalizeShapePath(src);
+  if (path === '/country/us' || path === '/country/ca') return '/country';
   const logicalParent = resolveGlobeLogicalParentBrowsePath(path);
   if (logicalParent) return logicalParent;
   const stateCountyShape = /^\/(?:country\/us\/state|(?:us|ca)\/state)\/([a-z]{2})\/(\d{5})$/.exec(path);
@@ -355,12 +399,23 @@ export function parentBrowsePath(src: string): string | null {
     const state = stateAbbrFromZipCode(zipMatch[1]);
     return state ? `/country/us/state/${state}/zip` : '/country/us/layer/zip';
   }
-  if (/^\/markets\/dma\/[^/]+$/.test(path)) return '/markets/dma';
-  if (/^\/us\/venues\/h3\/[0-9a-f]+$/.test(path)) return '/us/venues';
-  if (/^\/cell\/r\d+\/[0-9a-f]+$/.test(path)) {
+  if (path.startsWith('/country/us/dma/')) return '/country/us/dma';
+  if (/^\/(?:country\/)?us\/venues\/h3\/[0-9a-f]+$/.test(path)) return '/country/us/venues';
+  if (/^\/(?:h3|cell)\/r\d+\/[0-9a-f]+$/.test(path)) {
     return path.replace(/\/[^/]+$/, '');
   }
-  if (/^\/cell\/r\d+$/.test(path)) return '/cell';
+  if (/^\/(?:h3|cell)\/r\d+$/.test(path)) return '/h3';
+  const h3Canonical = /^\/h3\/(?!layers$|index$)([0-9a-f]+)$/.exec(path);
+  if (h3Canonical?.[1]) {
+    const resolution = compactH3CrosswalkResolutionFromCellId(h3Canonical[1]);
+    if (resolution !== null) return `/h3/r${resolution}`;
+  }
+  if (/^\/gh\/p\d+\/[0-9b-hjkmnp-z]+$/.test(path)) {
+    return path.replace(/\/[^/]+$/, '');
+  }
+  if (/^\/gh\/p\d+$/.test(path)) return '/gh';
+  const geohashCanonical = /^\/gh\/(?!p\d+$)([0-9b-hjkmnp-z]+)$/.exec(path);
+  if (geohashCanonical?.[1]) return `/gh/p${geohashCanonical[1].length}`;
   if (/^\/country\/us\/state\/[a-z]{2}\/county$/.test(path)) return '/country/us/layer/county';
   if (/^\/country\/us\/state\/[a-z]{2}\/zip$/.test(path)) return '/country/us/layer/zip';
   if (/^\/country\/ca\/(?:province|territory)\/[a-z]{2}\/(?:city|cities-index)$/.test(path)) return '/country/ca/layer/city';
@@ -387,10 +442,19 @@ function cellTierBrowseHref(row: Record<string, unknown>): string {
   const index = String(row.index ?? '');
   const browseHref = indexStorageToBrowseHref(index);
   if (browseHref !== index) return browseHref;
+  if (typeof row.precision === 'number') {
+    return `/gh/p${row.precision}`;
+  }
   if (typeof row.resolution === 'number') {
-    return `/cell/r${row.resolution}`;
+    return `/h3/r${row.resolution}`;
   }
   return index;
+}
+
+function formatCrosswalkTierLabel(row: Record<string, unknown>, fallback: string): string {
+  if (typeof row.precision === 'number') return `P${row.precision}`;
+  if (typeof row.resolution === 'number') return `R${row.resolution}`;
+  return fallback;
 }
 
 function rowBrowseHref(row: Record<string, unknown>): string {
@@ -467,7 +531,11 @@ export function browseSelectionMatches(linkHref: string, activeHref: string | nu
   const active = normalizeShapePath(activeHref);
   if (link === active) return true;
   if (active.startsWith(`${link}/`) || link.startsWith(`${active}/`)) return true;
-  if (link === CELL_BROWSE_COUNTRY && active.startsWith('/cell')) return true;
+  if (link === '/country' && (active === '/country' || active.startsWith('/country/'))) return true;
+  if (link === '/h3' && active.startsWith('/h3')) return true;
+  if (link === '/gh' && active.startsWith('/gh')) return true;
+  if (link === '/country/us/dma' && (active === '/country/us/dma' || active.startsWith('/country/us/dma/'))) return true;
+  if (link === '/country/us' && (active === '/country/us/dma' || active.startsWith('/country/us/dma/'))) return true;
 
   const linkAdmin = /^\/(?:country\/(?:us\/state|ca\/(?:province|territory))|us\/state|ca\/(?:province|territory))\/([a-z]{2})$/.exec(link);
   if (linkAdmin) {
@@ -524,20 +592,13 @@ export function collectBrowseLinks(data: Record<string, unknown>, src: string): 
   }
 
   if (Array.isArray(data.entries)) {
-    for (const entry of data.entries.slice(0, 200)) {
+    for (const entry of data.entries) {
       if (!entry || typeof entry !== 'object') continue;
       const row = entry as Record<string, unknown>;
       links.push({
         href: rowBrowseHref(row),
         label: formatBrowseLabel(String(row.name ?? row.slug ?? '')),
         path: String(row.index ?? row.url ?? ''),
-      });
-    }
-    if (data.entries.length > 200) {
-      links.push({
-        href: resolveBrowseJsonPath(src),
-        label: formatBrowseLabel(`… and ${data.entries.length - 200} more (view JSON)`),
-        path: resolveBrowseJsonPath(src),
       });
     }
   }
@@ -547,7 +608,7 @@ export function collectBrowseLinks(data: Record<string, unknown>, src: string): 
     if (!nested || typeof nested !== 'object') continue;
     const nestedEntries = (nested as Record<string, unknown>).entries;
     if (!Array.isArray(nestedEntries)) continue;
-    for (const entry of nestedEntries.slice(0, 200)) {
+    for (const entry of nestedEntries) {
       if (!entry || typeof entry !== 'object') continue;
       const row = entry as Record<string, unknown>;
       links.push({
@@ -579,7 +640,7 @@ export function collectBrowseLinks(data: Record<string, unknown>, src: string): 
   }
 
   if (Array.isArray(data.counties)) {
-    for (const county of data.counties.slice(0, 200)) {
+    for (const county of data.counties) {
       if (!county || typeof county !== 'object') continue;
       const row = county as Record<string, unknown>;
       links.push({
@@ -599,9 +660,7 @@ export function collectBrowseLinks(data: Record<string, unknown>, src: string): 
       links.push({
         href,
         label: formatBrowseLabel(
-          typeof row.resolution === 'number'
-            ? `r${row.resolution}`
-            : String(row.index ?? href)
+          formatCrosswalkTierLabel(row, String(row.index ?? href))
         ),
         path: String(row.index ?? href),
         count: typeof row.cellCount === 'number' ? row.cellCount : undefined,
@@ -615,7 +674,8 @@ export function collectBrowseLinks(data: Record<string, unknown>, src: string): 
       const id = String((cell as Record<string, unknown>).id ?? '');
       return Math.max(max, id.length);
     }, 0);
-    for (const cell of data.cells.slice(0, 200)) {
+    const geohashTier = normalizeShapePath(src).startsWith('/gh/');
+    for (const cell of data.cells) {
       if (!cell || typeof cell !== 'object') continue;
       const row = cell as Record<string, unknown>;
       const href = String(row.url ?? '');
@@ -623,16 +683,11 @@ export function collectBrowseLinks(data: Record<string, unknown>, src: string): 
       const cellId = String(row.id ?? href);
       links.push({
         href,
-        label: formatH3CellBrowseLabel(cellId, tierMaxCellIdLength),
+        label: geohashTier
+          ? formatBrowseLabel(cellId)
+          : formatH3CellBrowseLabel(cellId, tierMaxCellIdLength),
         path: href,
         count: typeof row.zipCount === 'number' ? row.zipCount : undefined,
-      });
-    }
-    if (data.cells.length > 200) {
-      links.push({
-        href: resolveBrowseJsonPath(src),
-        label: formatBrowseLabel(`… and ${data.cells.length - 200} more (view JSON)`),
-        path: resolveBrowseJsonPath(src),
       });
     }
   }
@@ -650,7 +705,7 @@ export function collectBrowseLinks(data: Record<string, unknown>, src: string): 
     }
   }
 
-  if (Array.isArray(data.assets) && links.length === 0) {
+  if (Array.isArray(data.assets) && links.length === 0 && !Array.isArray(data.children)) {
     for (const asset of data.assets) {
       if (!asset || typeof asset !== 'object') continue;
       const row = asset as Record<string, unknown>;
@@ -692,12 +747,12 @@ export async function fetchBrowseDocument(src: string): Promise<Record<string, u
   return (await response.json()) as Record<string, unknown>;
 }
 
-/** Carry `#map=…` camera hash across full-page browse navigations. */
+/** Carry `#map=…` and `#browse=…` hash across browse navigations. */
 export function browseHrefWithMapCamera(href: string): string {
   if (typeof window === 'undefined') return href;
   const hash = window.location.hash;
-  if (!hash.startsWith('#map=')) return href;
-  return `${href}${hash}`;
+  if (!hash || hash === '#') return href;
+  return mergeBrowseHrefHash(href, hash);
 }
 
 function renderBrowseColumnHead(head: HTMLElement, label: string, itemCount: number): void {
@@ -712,14 +767,30 @@ function renderBrowseColumnHead(head: HTMLElement, label: string, itemCount: num
   head.appendChild(count);
 }
 
-export function renderBrowseLinks(
-  container: HTMLElement,
+export function resolveBrowseLinksInitialRenderCount(
   links: BrowseLink[],
   activeHref: string | null
-): void {
-  container.replaceChildren();
+): number {
+  if (links.length === 0) return 0;
+  if (!activeHref) return Math.min(links.length, BROWSE_LINKS_BATCH_SIZE);
+  const activeIndex = links.findIndex((link) =>
+    browseSelectionMatches(normalizeShapePath(link.href), activeHref)
+  );
+  if (activeIndex < 0) return Math.min(links.length, BROWSE_LINKS_BATCH_SIZE);
+  const batches = Math.ceil((activeIndex + 1) / BROWSE_LINKS_BATCH_SIZE);
+  return Math.min(links.length, batches * BROWSE_LINKS_BATCH_SIZE);
+}
+
+function appendBrowseLinkRows(
+  container: HTMLElement,
+  links: BrowseLink[],
+  activeHref: string | null,
+  start: number,
+  end: number
+): HTMLElement | null {
   let activeRow: HTMLElement | null = null;
-  for (const link of links) {
+  for (let index = start; index < end; index++) {
+    const link = links[index];
     const row = document.createElement('div');
     row.className = 'browse-row';
     const href = normalizeShapePath(link.href);
@@ -742,9 +813,49 @@ export function renderBrowseLinks(
 
     container.appendChild(row);
   }
+  return activeRow;
+}
+
+export function renderBrowseLinks(
+  container: HTMLElement,
+  links: BrowseLink[],
+  activeHref: string | null
+): void {
+  container.replaceChildren();
+  container.onscroll = null;
+
+  if (links.length === 0) return;
+
+  let renderedCount = 0;
+  let activeRow: HTMLElement | null = null;
+  const scrollThresholdPx = 32;
+
+  const appendRows = (targetCount: number): void => {
+    const end = Math.min(targetCount, links.length);
+    if (end <= renderedCount) return;
+    const row = appendBrowseLinkRows(container, links, activeHref, renderedCount, end);
+    if (row) activeRow = row;
+    renderedCount = end;
+  };
+
+  appendRows(resolveBrowseLinksInitialRenderCount(links, activeHref));
 
   if (activeRow) {
     activeRow.scrollIntoView({ block: 'nearest' });
+  }
+
+  const onScroll = (): void => {
+    if (renderedCount >= links.length) return;
+    if (
+      container.scrollTop + container.clientHeight >=
+      container.scrollHeight - scrollThresholdPx
+    ) {
+      appendRows(renderedCount + BROWSE_LINKS_BATCH_SIZE);
+    }
+  };
+
+  if (renderedCount < links.length) {
+    container.onscroll = onScroll;
   }
 }
 

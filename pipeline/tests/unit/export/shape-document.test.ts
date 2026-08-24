@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { shapeDocumentLabel, toGeoJsonFeatures } from '../../../src/export/view/shape-document.js';
+import {
+  shapeDocumentJsonPanelContent,
+  shapeDocumentLabel,
+  toGeoJsonFeatures,
+} from '../../../src/export/view/shape-document.js';
 
 describe('shape-document', () => {
   it('maps H3 crosswalk shards to a hex polygon', () => {
@@ -12,7 +16,7 @@ describe('shape-document', () => {
     const features = toGeoJsonFeatures(raw);
     expect(features.length).toBe(1);
     expect(features[0]?.geometry?.type).toBe('Polygon');
-    expect(shapeDocumentLabel('/cell/r3/830c06', raw, features)).toContain('830c06');
+    expect(shapeDocumentLabel('/h3/r3/830c06', raw, features)).toContain('830c06');
   });
 
   it('flattens unified cell layer bundles', () => {
@@ -35,7 +39,7 @@ describe('shape-document', () => {
     };
     const features = toGeoJsonFeatures(raw);
     expect(features.length).toBe(1);
-    expect(shapeDocumentLabel('/cell/830c06.json', raw, features)).toContain('830c06');
+    expect(shapeDocumentLabel('/h3/830c06.json', raw, features)).toContain('830c06');
   });
 
   it('passes through feature collections', () => {
@@ -52,6 +56,27 @@ describe('shape-document', () => {
     const features = toGeoJsonFeatures(raw);
     expect(features.length).toBe(1);
     expect(features[0]?.properties?.id).toBe('x');
+  });
+
+
+  it('shows derived GeoJSON in the panel for H3 crosswalk shards', () => {
+    const raw = {
+      version: 1,
+      resolution: 3,
+      cellId: '830c05',
+      zips: ['99741', '99754'],
+    };
+    const features = toGeoJsonFeatures(raw);
+    const panel = shapeDocumentJsonPanelContent(raw, features);
+    expect(panel.kind).toBe('geojson');
+    expect(panel.display).toMatchObject({
+      type: 'Feature',
+      geometry: { type: 'Polygon' },
+      properties: expect.objectContaining({
+        cellId: '830c05',
+        zipCount: 2,
+      }),
+    });
   });
 
   it('rejects unsupported json payloads', () => {
