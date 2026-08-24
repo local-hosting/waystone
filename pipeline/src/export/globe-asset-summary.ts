@@ -79,7 +79,7 @@ export function classifyGlobeAssetPath(relPath: string): GlobeAssetGroupId {
   if (rel.startsWith('country/us/venues/')) return 'venues';
   if (rel.startsWith('country/ca/')) return 'city';
   if (rel.startsWith('country/us/dma/')) return 'dma';
-  if (rel.startsWith('cell/layers/')) return 'cell-catalog';
+  if (rel.startsWith('cell/layers/') || rel.startsWith('h3/layers/')) return 'cell-catalog';
   if (
     /^h3\/r\d+\/[0-9a-f]+/.test(rel) ||
     rel === 'h3/index.json' ||

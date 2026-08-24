@@ -201,8 +201,8 @@ export function validateShapesCdnCellCrosswalkShard(raw: unknown): string | null
   if (!isRecord(raw)) {
     return 'cell crosswalk shard must be an object';
   }
-  if (raw.version !== 1) {
-    return 'cell crosswalk shard version must be 1';
+  if (raw.version !== 1 && raw.version !== 2) {
+    return 'cell crosswalk shard version must be 1 or 2';
   }
   if (typeof raw.resolution !== 'number' || !Number.isInteger(raw.resolution)) {
     return 'cell crosswalk resolution must be an integer';
@@ -210,13 +210,17 @@ export function validateShapesCdnCellCrosswalkShard(raw: unknown): string | null
   if (typeof raw.cellId !== 'string' || raw.cellId.trim().length === 0) {
     return 'cell crosswalk cellId must be a non-empty string';
   }
-  if (!Array.isArray(raw.zips)) {
-    return 'cell crosswalk zips must be an array';
-  }
-  for (let i = 0; i < raw.zips.length; i++) {
-    if (typeof raw.zips[i] !== 'string') {
-      return `cell crosswalk zips[${i}] must be a string`;
+  if (raw.zips !== undefined) {
+    if (!Array.isArray(raw.zips)) {
+      return 'cell crosswalk zips must be an array';
     }
+    for (let i = 0; i < raw.zips.length; i++) {
+      if (typeof raw.zips[i] !== 'string') {
+        return `cell crosswalk zips[${i}] must be a string`;
+      }
+    }
+  } else if (raw.version === 1) {
+    return 'cell crosswalk zips must be an array';
   }
   return null;
 }

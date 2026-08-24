@@ -3,7 +3,7 @@ import * as os from 'os';
 import * as path from 'path';
 import { describe, expect, it } from 'vitest';
 import { latLngToCell } from 'h3-js';
-import { compactH3CellId, globeH3BundleUrl } from '../../../../host/paths-node.js';
+import { compactH3CellId } from '../../../../host/paths-node.js';
 import {
   exportCellLayerBundles,
   groupCountyFeaturesByH3Cell,
@@ -109,17 +109,16 @@ describe('exportCellLayerBundles', () => {
     expect(result.bundleCount).toBe(1);
 
     const catalog = JSON.parse(
-      fs.readFileSync(path.join(destRoot, 'h3/layers/index.json'), 'utf8')
+      fs.readFileSync(path.join(destRoot, 'h3/index.json'), 'utf8')
     );
-    expect(catalog.cellIds).toEqual([cellId!]);
+    expect(catalog.geometry?.bundleCount).toBe(1);
 
-    const bundlePath = path.join(destRoot, 'h3', `${cellId}.json`);
+    const bundlePath = path.join(destRoot, 'h3', 'r4', `${cellId}.json`);
     expect(fs.existsSync(bundlePath)).toBe(true);
     const bundle = JSON.parse(fs.readFileSync(bundlePath, 'utf8'));
-    expect(bundle.version).toBe(1);
-    expect(bundle.layers.county.features).toHaveLength(1);
-    expect(bundle.layers.dma.features).toHaveLength(1);
-    expect(globeH3BundleUrl(cellId!)).toBe(`/h3/${cellId}.json`);
+    expect(bundle.version).toBe(2);
+    expect(bundle.county.features).toHaveLength(1);
+    expect(bundle.dma.features).toHaveLength(1);
 
     fs.rmSync(destRoot, { recursive: true, force: true });
   });

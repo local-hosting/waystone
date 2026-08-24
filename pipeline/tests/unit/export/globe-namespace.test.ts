@@ -20,6 +20,6 @@ describe('buildGlobeRootManifest', () => {
     });
 
     expect(manifest.children?.some((child) => child.id === 'h3')).toBe(false);
-    expect(manifest.children?.some((child) => child.id === 'us')).toBe(true);
+    expect(manifest.children?.some((child) => child.id === 'country')).toBe(true);
   });
 });
