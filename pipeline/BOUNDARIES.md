@@ -2,7 +2,7 @@
 
 | Concern | Package | Path |
 | --- | --- | --- |
-| TIGER / Canada / Nielsen shapes | `@doppler-group/fieldwise-shapes-build` | `services/fieldwise-shapes/pipeline` |
+| TIGER / Canada / Nielsen shapes | `@doppler-group/fieldwise-shapes` | `services/fieldwise-shapes/pipeline` |
 | GeoJSON CDN export (`yarn build`, `dist/`) | shapes-build | same |
 | Demographics / migration / weather lockers | `@doppler-group/fieldwise-feeds` | `pipelines/fieldwise-feeds` |
 | FCC / enrichment attribute ingest | fieldwise-feeds | same |

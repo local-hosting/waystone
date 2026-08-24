@@ -1,6 +1,6 @@
-# globe-shapes-build
+# pipeline
 
-Workspace package **`@doppler-group/fieldwise-shapes-build`** — ingest geographic sources and export **GeoJSON shapes** to `../dist/` for the Globe CDN.
+Shape ETL source tree for **`@doppler-group/fieldwise-shapes`** — ingest geographic sources and export **GeoJSON shapes** to `../dist/` for the Globe CDN.
 
 ## Commands (from repo root)
 

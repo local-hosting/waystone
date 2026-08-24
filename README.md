@@ -6,7 +6,7 @@
 
 ```text
 host/           CDN paths, client, edge middleware, types
-build/       @doppler-group/fieldwise-shapes-build — ingest TIGER/Nielsen/Canada → dist/
+pipeline/    ingest TIGER/Nielsen/Canada → publish tree
 dist/           built GeoJSON + indexes (gitignored output)
 ```
 
@@ -15,7 +15,7 @@ dist/           built GeoJSON + indexes (gitignored output)
 ## Commands
 
 ```bash
-yarn install          # workspace: build/
+yarn install
 yarn build            # export shapes → dist/
 yarn deploy           # Vercel production
 yarn ingest:us:zcta   # download + stage TIGER ZCTA
@@ -23,11 +23,10 @@ yarn ingest:us:zcta   # download + stage TIGER ZCTA
 
 ## Package exports
 
-`@doppler-group/fieldwise-shapes` exports only `host/` surfaces:
+`@doppler-group/fieldwise-shapes` exports host + pipeline surfaces:
 
 - `./paths`, `./client`, `./edge`, `./types`, `./map`
-
-No lockers. No demographics. No `@doppler-group/geo`.
+- `./h3-resolution`, `./geohash-resolution`, `./build`, `./build/paths` No demographics. No `@doppler-group/geo`.
 
 
 Crosswalk indexes export to `/us/indexes/zip-h3-index.json` and `/us/indexes/crosswalks/*.json` during `yarn build`.

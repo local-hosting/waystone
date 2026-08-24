@@ -36,14 +36,14 @@ const TEST_PROJECTS = [
   },
 ] as const;
 
-const root = path.dirname(fileURLToPath(import.meta.url));
+const pipelineRoot = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
   resolve: {
     conditions: ['source', 'import', 'module', 'browser', 'default'],
     alias: {
       '@geokit/api/types': path.resolve(
-        root,
+        pipelineRoot,
         '../../geokit/packages/api/src/providers/types.ts'
       ),
     },
@@ -52,7 +52,7 @@ export default defineConfig({
     projects: TEST_PROJECTS.map(({ name, include }) => ({
       test: {
         name,
-        root: '.',
+        root: pipelineRoot,
         include,
       },
     })),
