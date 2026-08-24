@@ -68,31 +68,31 @@ describe('writeCanadaNamespaceIndexes', () => {
     });
 
     const countryIndex = JSON.parse(
-      fs.readFileSync(path.join(destRoot, 'ca/index.json'), 'utf8')
+      fs.readFileSync(path.join(destRoot, 'country/ca/index.json'), 'utf8')
     ) as { children: { id: string; label: string }[] };
     expect(countryIndex.children.map((child) => child.id)).toEqual(['province', 'territory', 'city']);
     expect(countryIndex.children.find((child) => child.id === 'city')?.label).toBe('Cities');
 
     const provincesIndex = JSON.parse(
-      fs.readFileSync(path.join(destRoot, 'ca/province/index.json'), 'utf8')
+      fs.readFileSync(path.join(destRoot, 'country/ca/province/index.json'), 'utf8')
     ) as { count: number; states: { code: string }[] };
     expect(provincesIndex.count).toBe(2);
     expect(provincesIndex.states.map((state) => state.code)).toEqual(['on', 'qc']);
 
     const territoriesIndex = JSON.parse(
-      fs.readFileSync(path.join(destRoot, 'ca/territory/index.json'), 'utf8')
+      fs.readFileSync(path.join(destRoot, 'country/ca/territory/index.json'), 'utf8')
     ) as { count: number; states: { code: string }[] };
     expect(territoriesIndex.count).toBe(0);
 
     const cityIndex = JSON.parse(
-      fs.readFileSync(path.join(destRoot, 'ca/city/index.json'), 'utf8')
+      fs.readFileSync(path.join(destRoot, 'country/ca/city/index.json'), 'utf8')
     ) as { states: { code: string; placeCount: number }[] };
     expect(cityIndex.states.map((state) => state.code)).toEqual(['on', 'qc']);
     expect(cityIndex.states.find((state) => state.code === 'on')?.placeCount).toBe(0);
     expect(cityIndex.states.find((state) => state.code === 'qc')?.placeCount).toBe(2);
 
     const qcDetail = JSON.parse(
-      fs.readFileSync(path.join(destRoot, 'ca/province/qc/index.json'), 'utf8')
+      fs.readFileSync(path.join(destRoot, 'country/ca/province/qc/index.json'), 'utf8')
     ) as { children?: unknown; entries: { slug: string }[]; label: string };
     expect(qcDetail.children).toBeUndefined();
     expect(qcDetail.label).toBe('Quebec cities');

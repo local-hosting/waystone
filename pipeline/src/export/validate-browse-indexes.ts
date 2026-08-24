@@ -4,17 +4,17 @@ import * as path from 'path';
 /** Browse index files that must exist after every CDN export. */
 export const FW_SHAPES_REQUIRED_BROWSE_INDEXES = [
   '/index.json',
-  '/us/index.json',
-  '/us/county/index.json',
-  '/us/state/index.json',
-  '/us/city/index.json',
-  '/us/zip/index.json',
+  '/country/us/index.json',
+  '/country/us/county/index.json',
+  '/country/us/state/index.json',
+  '/country/us/city/index.json',
+  '/country/us/zip/index.json',
 ] as const;
 
 export const FW_SHAPES_CANADA_BROWSE_INDEXES = [
   '/index.json',
-  '/ca/index.json',
-  '/ca/city/index.json',
+  '/country/ca/index.json',
+  '/country/ca/city/index.json',
 ] as const;
 
 
@@ -26,12 +26,12 @@ export function resolveRequiredBrowseIndexes(options: {
 }): string[] {
   const indexes: string[] = ['/index.json'];
   if (options.includeUs) {
-    indexes.push('/us/index.json', '/us/county/index.json', '/us/state/index.json');
-    if (options.includeZips) indexes.push('/us/zip/index.json');
-    if (options.includeCities) indexes.push('/us/city/index.json');
+    indexes.push('/country/us/index.json', '/country/us/county/index.json', '/country/us/state/index.json');
+    if (options.includeZips) indexes.push('/country/us/zip/index.json');
+    if (options.includeCities) indexes.push('/country/us/city/index.json');
   }
   if (options.includeCanada) {
-    indexes.push('/ca/index.json', '/ca/city/index.json');
+    indexes.push('/country/ca/index.json', '/country/ca/city/index.json');
   }
   return indexes;
 }

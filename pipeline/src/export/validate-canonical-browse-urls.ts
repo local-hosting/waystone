@@ -4,6 +4,7 @@ import {
   canonicalizeGlobeBrowsePath,
   resolveGlobeLogicalCanonicalPath,
 } from '../../../host/edge/logical-routes.js';
+import { resolveShapesCdnShapeCanonicalPath } from '../../../host/edge/shape-routes.js';
 
 export type CanonicalBrowseUrlViolation = {
   file: string;
@@ -15,8 +16,10 @@ export type CanonicalBrowseUrlViolation = {
 const BROWSE_URL_KEYS = new Set(['url', 'index', 'indexUrl', 'browseIndex']);
 const EXEMPT_KEYS = new Set(['geometry', 'shardPattern']);
 
-export function canonicalizeBrowseUrl(value: string): string {
-  return canonicalizeGlobeBrowsePath(value);
+export function canonicalizeBrowseUrl(value: string): string | null {
+  const logical = canonicalizeGlobeBrowsePath(value);
+  if (logical) return logical;
+  return resolveShapesCdnShapeCanonicalPath(value);
 }
 
 function shouldValidateBrowseUrl(key: string, value: string): boolean {
@@ -29,9 +32,7 @@ function shouldValidateBrowseUrl(key: string, value: string): boolean {
 
 export function findCanonicalBrowseUrlViolation(value: string): string | null {
   const canonical = canonicalizeBrowseUrl(value);
-  if (!resolveGlobeLogicalCanonicalPath(value) && canonicalizeGlobeBrowsePath(value) === value) {
-    return null;
-  }
+  if (canonical === null) return null;
   if (canonical === value) return null;
   return canonical;
 }
@@ -105,7 +106,7 @@ function collectShortcutViolations(
 
 function collectIndexJsonFiles(destRoot: string): string[] {
   const results: string[] = [];
-  const skipDirs = new Set(['_view', 'node_modules']);
+  const skipDirs = new Set(['_view', 'node_modules', 'geohash', 'cell']);
 
   function walk(dir: string): void {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -169,7 +170,7 @@ function canonicalizeBrowseUrlsInValue(value: unknown): number {
     if (EXEMPT_KEYS.has(key)) continue;
     if (typeof child === 'string' && shouldValidateBrowseUrl(key, child)) {
       const canonical = canonicalizeBrowseUrl(child);
-      if (canonical !== child) {
+      if (canonical !== null && canonical !== child) {
         (value as Record<string, unknown>)[key] = canonical;
         changes += 1;
       }
@@ -189,7 +190,7 @@ function canonicalizeShortcutDestinations(shortcuts: unknown): number {
     const row = entry as { destination?: unknown };
     if (typeof row.destination !== 'string' || !row.destination.startsWith('/') || row.destination.includes(':')) continue;
     const canonical = canonicalizeBrowseUrl(row.destination);
-    if (canonical !== row.destination) {
+    if (canonical !== null && canonical !== row.destination) {
       row.destination = canonical;
       changes += 1;
     }

@@ -10,7 +10,7 @@
  * To enable fast mode, load the H3-to-ZIP index (from CDN, lockers, or pipeline):
  * ```typescript
  * loadH3ZipIndex(indexData);
- * // CDN: /cell/index.json + tier shards (/cell/r{N}/{cellId}); compile source stays r5
+ * // CDN: /h3/index.json + tier shards (/h3/r{N}/{cellId}); compile source stays r5
  * ```
  */
 
@@ -26,7 +26,7 @@ import { polygonToH3 } from '@geokit/core';
  * Loaded lazily when first needed
  */
 let h3ZipIndex: Record<string, string[]> | null = null;
-/** Native zip-h3-index resolution (r5); platform grid rolls up via @doppler-group/fieldwise-shapes-build. */
+/** Native zip-h3-index resolution (r5); platform grid rolls up via @doppler-group/fieldwise-shapes. */
 const H3_INDEX_RESOLUTION = 5;
 
 /**

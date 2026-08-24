@@ -9,6 +9,7 @@ import { resolveCountiesPathForBuild } from '../georef/paths.js';
 import { runCompileStepForTargets } from '../pipeline/run.js';
 import { printSectionBox } from '../pipeline/section-box.js';
 
+const GEO_INDEX_TARGET = 'geo-index';
 const GEOREF_TARGET = 'us-geo-index';
 
 const REQUIRED_GEOREF_ARTIFACTS = [
@@ -55,7 +56,9 @@ export async function ensureGeorefForCdn(
     return { ran: false };
   }
 
-  printSectionBox('Georef compile', 'crosswalk + derive for Globe CDN export');
+  printSectionBox('Georef compile', 'geo-index + us-geo-index for Globe CDN export');
+  await runCompileStepForTargets('crosswalk', [GEO_INDEX_TARGET]);
+  await runCompileStepForTargets('derive', [GEO_INDEX_TARGET]);
   await runCompileStepForTargets('crosswalk', [GEOREF_TARGET]);
   await runCompileStepForTargets('derive', [GEOREF_TARGET]);
   return { ran: true };

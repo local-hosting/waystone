@@ -46,11 +46,12 @@ describe('export venue geopoints', () => {
     expect(result.assets[0]?.url).toBe(globeVenueTypeCellsUrl('electronics_store'));
 
     expect(
-      fs.existsSync(path.join(destRoot, 'us', 'venues', 'retail', 'index.json'))
+      fs.existsSync(path.join(destRoot, 'country', 'us', 'venues', 'retail', 'index.json'))
     ).toBe(false);
 
     const cellsFile = path.join(
       destRoot,
+      'country',
       'us',
       'venues',
       'types',
@@ -71,6 +72,7 @@ describe('export venue geopoints', () => {
 
     const typeBrowse = path.join(
       destRoot,
+      'country',
       'us',
       'venues',
       'types',
@@ -104,7 +106,7 @@ describe('export venue geopoints', () => {
     expect(atom.features[0]?.geometry.coordinates).toHaveLength(2);
 
     const catalog = JSON.parse(
-      fs.readFileSync(path.join(destRoot, 'us', 'venues', 'index.json'), 'utf8')
+      fs.readFileSync(path.join(destRoot, 'country', 'us', 'venues', 'index.json'), 'utf8')
     ) as { version: number; count: number; entries: unknown[] };
     expect(catalog.version).toBe(4);
     expect(catalog.count).toBe(1);
@@ -145,7 +147,7 @@ describe('export venue geopoints', () => {
 
     const electronics = JSON.parse(
       fs.readFileSync(
-        path.join(destRoot, 'us', 'venues', 'types', 'electronics_store', 'cells.json'),
+        path.join(destRoot, 'country', 'us', 'venues', 'types', 'electronics_store', 'cells.json'),
         'utf8'
       )
     ) as { cells: unknown[] };

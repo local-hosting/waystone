@@ -54,8 +54,8 @@ describe('exportCanadaPlaces', () => {
     expect(result.totalPlaces).toBe(1);
     expect(globePlaceShapeUrl('qc', 'montreal', 'ca')).toBe('/country/ca/province/qc/city/montreal');
 
-    const shardPath = path.join(destRoot, 'ca/place/qc/montreal');
-    const catalogPath = path.join(destRoot, 'ca/province/qc/city/index.json');
+    const shardPath = path.join(destRoot, 'country/ca/province/qc/city/montreal');
+    const catalogPath = path.join(destRoot, 'country/ca/province/qc/city/index.json');
     expect(fs.existsSync(shardPath)).toBe(true);
     expect(fs.existsSync(catalogPath)).toBe(true);
 
@@ -90,7 +90,7 @@ describe('exportCanadaPlaces', () => {
     );
 
     exportCensusPlaces({ placesSrc, destRoot, country: 'ca' });
-    expect(fs.existsSync(path.join(destRoot, 'ca/place/qc/montreal'))).toBe(true);
+    expect(fs.existsSync(path.join(destRoot, 'country/ca/province/qc/city/montreal'))).toBe(true);
   });
 
 });

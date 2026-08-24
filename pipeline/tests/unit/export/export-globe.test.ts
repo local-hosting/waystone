@@ -1,6 +1,6 @@
 import * as fs from 'fs';
-import * as os from 'os';
 import * as path from 'path';
+import { useTempDirCleanup } from '../../helpers/temp-dirs.js';
 import { describe, expect, it, vi } from 'vitest';
 
 import { exportShapesCdn } from '../../../src/export/export-globe.js';
@@ -71,6 +71,9 @@ function sampleCountyCollection() {
 
 
 describe('globe dist export', () => {
+  const mkdtemp = useTempDirCleanup('globe-cdn-');
+
+
   const exportOptions = {
     skipMaptilerVerify: true as const,
     includeVenues: false as const,
@@ -83,7 +86,7 @@ describe('globe dist export', () => {
       const countiesModule = await import('../../../src/export/counties-source.js');
       vi.spyOn(countiesModule, 'tryResolveShapesCdnCountiesSrc').mockReturnValue(null);
 
-      const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'globe-cdn-'));
+      const tmp = mkdtemp();
       const { manifest } = await exportShapesCdn({
         georefBuild: path.join(tmp, 'georef'),
         destRoot: path.join(tmp, 'out'),
@@ -92,14 +95,14 @@ describe('globe dist export', () => {
       });
       vi.restoreAllMocks();
       expect(manifest.defaultCountry).toBe('ca');
-      expect(manifest.children?.map((child) => child.id)).toEqual(expect.arrayContaining(['ca']));
+      expect(manifest.children?.map((child) => child.id)).toEqual(expect.arrayContaining(['country']));
     },
     120000
   );
 
   it('exports counties without dma when includeMarkets is false', async () => {
     await mockNoCensusPlacesExport();
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'globe-cdn-'));
+    const tmp = mkdtemp();
     const destRoot = path.join(tmp, 'out');
     const countiesSrc = path.join(tmp, 'counties/all.json');
 
@@ -133,7 +136,7 @@ describe('globe dist export', () => {
     expect(manifest.defaultCountry).toBe('us');
     expect(manifest.providers).toEqual([]);
     expect(manifest.assetCount).toBeGreaterThan(3);
-    expect(manifest.children?.map((child) => child.id)).toEqual(expect.arrayContaining(['us']));
+    expect(manifest.children?.map((child) => child.id)).toEqual(expect.arrayContaining(['country']));
     expect(urlPreview.totalUrls).toBeGreaterThan(0);
     expect(fs.existsSync(path.join(destRoot, 'urls.json'))).toBe(true);
     expect(
@@ -176,10 +179,10 @@ describe('globe dist export', () => {
     expect(countyIndex.states?.some((state) => state.code === 'tx' && state.countyCount > 0)).toBe(
       true
     );
-    expect(countyIndex.states?.find((state) => state.code === 'tx')?.index).toBe('/us/state/tx/county/index.json');
-    expect(fs.existsSync(path.join(destRoot, 'us/markets/index.json'))).toBe(false);
+    expect(countyIndex.states?.find((state) => state.code === 'tx')?.index).toBe('/country/us/state/tx/county/index.json');
+    expect(fs.existsSync(path.join(destRoot, 'country/us/markets/index.json'))).toBe(false);
     expect(manifest.assets.find((a) => a.kind === 'counties')?.url).toBe(globeCountiesBulkUrl());
-    expect(manifest.assets.find((a) => a.kind === 'states' && a.slug === 'all')?.url).toBe('/us/indexes/states.json');
+    expect(manifest.assets.find((a) => a.kind === 'states' && a.slug === 'all')?.url).toBe('/country/us/indexes/states.json');
     expect(manifest.assets.find((a) => a.kind === 'states' && a.slug === 'tx')?.url).toBe(
       globeStateShapeUrl('tx')
     );
@@ -202,7 +205,7 @@ describe('globe dist export', () => {
 
 
   it('throws when geojson gate fails', async () => {
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'globe-cdn-'));
+    const tmp = mkdtemp();
     const countiesSrc = path.join(tmp, 'counties/all.json');
 
     writeJson(countiesSrc, { type: 'FeatureCollection', features: [] });
@@ -219,7 +222,7 @@ describe('globe dist export', () => {
 
   it('exports dma market shapes when includeMarkets is true', async () => {
     await mockNoCensusPlacesExport();
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'globe-cdn-'));
+    const tmp = mkdtemp();
     const destRoot = path.join(tmp, 'out');
     const countiesSrc = path.join(tmp, 'counties/all.json');
     const georefBuild = path.join(tmp, 'georef');
@@ -245,15 +248,14 @@ describe('globe dist export', () => {
         includeMarkets: true,
       });
 
-      expect(manifest.providers.map((provider) => provider.id)).toEqual(['dma']);
+      expect(manifest.providers).toEqual([]);
       expect(manifest.assets.some((asset) => asset.url === globeDmaMarketShapeUrl('austin'))).toBe(
         true
       );
       expect(
         fs.existsSync(path.join(destRoot, globeDmaMarketShapeUrl('austin').replace(/^\//, '')))
       ).toBe(true);
-      expect(fs.existsSync(path.join(destRoot, 'markets/index.json'))).toBe(true);
-      expect(fs.existsSync(path.join(destRoot, 'markets/dma/index.json'))).toBe(true);
+      expect(fs.existsSync(path.join(destRoot, 'country/us/dma/index.json'))).toBe(true);
     } finally {
       if (priorNielsenDir === undefined) {
         delete process.env.NIELSEN_DATA_DIR;
@@ -264,7 +266,7 @@ describe('globe dist export', () => {
   }, 30_000);
 
   it('dry-run populates manifest without writing files', async () => {
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'globe-cdn-'));
+    const tmp = mkdtemp();
     const destRoot = path.join(tmp, 'out');
     const countiesSrc = path.join(tmp, 'counties/all.json');
 

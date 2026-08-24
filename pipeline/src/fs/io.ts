@@ -29,6 +29,23 @@ export function readJson<T>(filePath: string): T {
   return JSON.parse(fs.readFileSync(filePath, 'utf8')) as T;
 }
 
+export function maxSourceMtimeMs(...paths: string[]): number {
+  let max = 0;
+  for (const filePath of paths) {
+    if (!fs.existsSync(filePath)) continue;
+    max = Math.max(max, fs.statSync(filePath).mtimeMs);
+  }
+  return max;
+}
+
+export function copyFileIfStale(src: string, dest: string): boolean {
+  if (!fs.existsSync(src)) return false;
+  const sourceMtimeMs = fs.statSync(src).mtimeMs;
+  if (!isDestOlderThan(dest, sourceMtimeMs)) return false;
+  copyFile(src, dest);
+  return true;
+}
+
 export function copyFile(src: string, dest: string): void {
   if (!fs.existsSync(src)) return;
   ensureDir(path.dirname(dest));

@@ -12,9 +12,10 @@ export type GlobeAssetGroupId =
   | 'states'
   | 'zip'
   | 'city'
-  | 'cell-bundles'
+  | 'h3-bundles'
   | 'cell-catalog'
   | 'h3-crosswalk'
+  | 'geohash-crosswalk'
   | 'dma'
   | 'venues'
   | 'browse-meta';
@@ -37,9 +38,10 @@ const GROUP_ORDER: GlobeAssetGroupId[] = [
   'states',
   'zip',
   'city',
-  'cell-bundles',
+  'h3-bundles',
   'cell-catalog',
   'h3-crosswalk',
+  'geohash-crosswalk',
   'dma',
   'venues',
   'browse-meta',
@@ -50,9 +52,10 @@ const GROUP_LABELS: Record<GlobeAssetGroupId, string> = {
   states: 'states',
   zip: 'zip',
   city: 'city',
-  'cell-bundles': 'cell bundles',
+  'h3-bundles': 'cell bundles',
   'cell-catalog': 'cell catalog',
   'h3-crosswalk': 'H3 crosswalk',
+  'geohash-crosswalk': 'geohash crosswalk',
   dma: 'dma',
   venues: 'venues',
   'browse-meta': 'browse / meta',
@@ -64,19 +67,36 @@ function normalizeRelPath(relPath: string): string {
 
 export function classifyGlobeAssetPath(relPath: string): GlobeAssetGroupId {
   const rel = normalizeRelPath(relPath);
-  if (rel.startsWith('us/indexes/counties') || rel.startsWith('us/county/')) {
+  if (rel.startsWith('country/us/indexes/counties') || rel.startsWith('country/us/county/')) {
     return 'counties';
   }
-  if (rel.startsWith('us/indexes/states') || rel.startsWith('us/state/')) {
+  if (/^country\/us\/state\/[a-z]{2}\/city\/[^/]+$/.test(rel)) return 'city';
+  if (/^country\/ca\/(?:province|territory)\/[a-z]{2}\/city\/[^/]+$/.test(rel)) return 'city';
+  if (rel.startsWith('country/us/indexes/states') || rel.startsWith('country/us/state/')) {
     return 'states';
   }
-  if (rel.startsWith('us/zip/')) return 'zip';
-  if (rel.startsWith('us/place/')) return 'city';
-  if (rel.startsWith('us/venues/')) return 'venues';
-  if (rel.startsWith('markets/dma/')) return 'dma';
+  if (rel.startsWith('country/us/zip/')) return 'zip';
+  if (rel.startsWith('country/us/venues/')) return 'venues';
+  if (rel.startsWith('country/ca/')) return 'city';
+  if (rel.startsWith('country/us/dma/')) return 'dma';
   if (rel.startsWith('cell/layers/')) return 'cell-catalog';
-  if (/^cell\/r\d+\/[0-9a-f]+\.json$/.test(rel) || /^cell\/r\d+\/[0-9a-f]+$/.test(rel) || rel === 'cell/index.json') return 'h3-crosswalk';
-  if (/^cell\/[^/]+\.json$/.test(rel)) return 'cell-bundles';
+  if (
+    /^h3\/r\d+\/[0-9a-f]+/.test(rel) ||
+    rel === 'h3/index.json' ||
+    /^cell\/r\d+\/[0-9a-f]+/.test(rel) ||
+    rel === 'cell/index.json'
+  ) {
+    return 'h3-crosswalk';
+  }
+  if (
+    /^gh\/p\d+\/[0-9b-hjkmnp-z]+/.test(rel) ||
+    rel === 'gh/index.json'
+  ) {
+    return 'geohash-crosswalk';
+  }
+  if (/^h3\/[0-9a-f]+\.json$/.test(rel) || /^cell\/[^/]+\.json$/.test(rel)) {
+    return 'h3-bundles';
+  }
   return 'browse-meta';
 }
 
@@ -138,7 +158,7 @@ export function printGlobeAssetSummary(destRoot: string): GlobeBuildSummary {
   console.log(`  ${c.cyan('size'.padEnd(18))}${summary.totalFiles.toLocaleString()} files · ${formatBytes(summary.totalBytes)}`);
   for (const group of summary.groups) {
     console.log(
-      `${' '.repeat(12)}${c.dim(group.label.padEnd(16))}${group.files.toLocaleString()} files · ${formatBytes(group.bytes)}`
+      `${' '.repeat(12)}${c.dim((group.label ?? group.id).padEnd(16))}${group.files.toLocaleString()} files · ${formatBytes(group.bytes)}`
     );
   }
   return summary;

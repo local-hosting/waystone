@@ -30,7 +30,7 @@ describe('exportStateBoundaries', () => {
     const result = exportStateBoundaries({ destRoot: tmp, statesCollection: collection });
     expect(result.bulkUrl).toBe(globeStatesBulkUrl());
     expect(result.shardUrls).toEqual([globeStateShapeUrl('tx')]);
-    expect(fs.existsSync(path.join(tmp, 'us/indexes/states.json'))).toBe(true);
-    expect(fs.existsSync(path.join(tmp, 'us/state/tx.json'))).toBe(true);
+    expect(fs.existsSync(path.join(tmp, 'country/us/indexes/states.json'))).toBe(true);
+    expect(fs.existsSync(path.join(tmp, 'country/us/state/tx.json'))).toBe(true);
   });
 });

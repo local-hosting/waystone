@@ -9,16 +9,16 @@ import {
 
 describe('globe dist browse index gate', () => {
   it('lists required catalog indexes', () => {
-    expect(FW_SHAPES_REQUIRED_BROWSE_INDEXES).toContain('/us/county/index.json');
-    expect(FW_SHAPES_REQUIRED_BROWSE_INDEXES).toContain('/us/state/index.json');
-    expect(FW_SHAPES_REQUIRED_BROWSE_INDEXES).toContain('/us/zip/index.json');
+    expect(FW_SHAPES_REQUIRED_BROWSE_INDEXES).toContain('/country/us/county/index.json');
+    expect(FW_SHAPES_REQUIRED_BROWSE_INDEXES).toContain('/country/us/state/index.json');
+    expect(FW_SHAPES_REQUIRED_BROWSE_INDEXES).toContain('/country/us/zip/index.json');
   });
 
   it('throws when a required browse index is missing', () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'browse-gate-'));
-    fs.mkdirSync(path.join(tmp, 'us'), { recursive: true });
+    fs.mkdirSync(path.join(tmp, 'country/us'), { recursive: true });
     fs.writeFileSync(path.join(tmp, 'index.json'), '{}');
-    fs.writeFileSync(path.join(tmp, 'us/index.json'), '{}');
+    fs.writeFileSync(path.join(tmp, 'country/us/index.json'), '{}');
 
     expect(() => assertShapesCdnBrowseIndexesExist(tmp)).toThrow(/missing indexes/);
   });

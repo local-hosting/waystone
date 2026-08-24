@@ -9,7 +9,7 @@ import { GEOREF_BUILD } from '../../src/repo-paths.js';
 import { resolveShapesCdnCountiesSrc } from '../../src/export/counties-source.js';
 import { toCdnCountyFeature } from '../../src/export/county-cdn-feature.js';
 import { writeGeoJsonFeatureShards } from '../../src/export/export-shards.js';
-import { ensureDir, writeJson } from '../../src/fs/io.js';
+import { ensureDir, isDestOlderThan, writeJson } from '../../src/fs/io.js';
 import type { CountyFeature } from '../../src/types/county-feature.js';
 import { stepLog } from '../../src/pipeline/log.js';
 import { censusAdapterPaths } from './paths.js';
@@ -49,21 +49,27 @@ export function exportCensusCounties(options: {
   }
 
   const destFile = path.join(destDir, extensionless ? 'all' : 'all.json');
+  const sourceMtimeMs = fs.statSync(countiesSrc).mtimeMs;
   let countyCount: number | undefined;
   if (!dryRun) {
     ensureDir(destDir);
-    if (writeBulk) {
+    if (writeBulk && isDestOlderThan(destFile, sourceMtimeMs)) {
       fs.copyFileSync(countiesSrc, destFile);
     }
     if (extensionless) {
-      countyCount = writeGeoJsonFeatureShards(
+      const shardResult = writeGeoJsonFeatureShards(
         destDir,
         readFeatureCollection(countiesSrc).map(toCdnCountyFeature),
         (properties) => {
           const fips = properties?.fips;
           return typeof fips === 'string' && fips.length > 0 ? fips : undefined;
-        }
+        },
+        { sourceMtimeMs }
       );
+      countyCount = shardResult.written + shardResult.skipped;
+      if (shardResult.skipped > 0) {
+        console.log(`  ${shardResult.skipped.toLocaleString()} county shards preserved (source unchanged)`);
+      }
     }
   }
 
@@ -103,10 +109,19 @@ export function exportCensusZips(options: {
   zipCodes.sort();
 
   if (!dryRun && features.length > 0) {
-    writeGeoJsonFeatureShards(destDir, features, (properties) => {
-      const zip = properties?.zip;
-      return typeof zip === 'string' && zip.length === 5 ? zip : undefined;
-    });
+    const sourceMtimeMs = fs.statSync(zctaSrc).mtimeMs;
+    const shardResult = writeGeoJsonFeatureShards(
+      destDir,
+      features,
+      (properties) => {
+        const zip = properties?.zip;
+        return typeof zip === 'string' && zip.length === 5 ? zip : undefined;
+      },
+      { sourceMtimeMs }
+    );
+    if (shardResult.skipped > 0) {
+      console.log(`  ${shardResult.skipped.toLocaleString()} ZIP shards preserved (source unchanged)`);
+    }
   }
 
   return { zipCount: features.length, zipCodes };

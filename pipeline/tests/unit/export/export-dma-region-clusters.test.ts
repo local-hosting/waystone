@@ -85,6 +85,6 @@ describe('exportDmaRegionClusters', () => {
     ]);
     expect(index.entries[0]?.bbox).toHaveLength(4);
     expect(Object.keys(index.h3CellRegions).length).toBeGreaterThan(0);
-    expect(globeDmaRegionShardUrl('texas-la')).toBe('/markets/dma/regions/texas-la.json');
+    expect(globeDmaRegionShardUrl('texas-la')).toBe('/country/us/dma/regions/texas-la.json');
   });
 });

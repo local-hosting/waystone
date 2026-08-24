@@ -25,6 +25,7 @@ import {
   globeProviderRelPath,
   NIELSEN_DMA_PROVIDER,
 } from '../../../host/paths-node.js';
+import { createProgressBar, progressEnabled } from '../cli/progress.js';
 
 const BOUNDARY_GEOMETRY_TYPES = new Set(['Polygon', 'MultiPolygon']);
 
@@ -220,6 +221,31 @@ export function validateShapesCdnCellCrosswalkShard(raw: unknown): string | null
   return null;
 }
 
+
+export function validateShapesCdnGeohashCrosswalkShard(raw: unknown): string | null {
+  if (!isRecord(raw)) {
+    return 'geohash crosswalk shard must be an object';
+  }
+  if (raw.version !== 1) {
+    return 'geohash crosswalk shard version must be 1';
+  }
+  if (typeof raw.precision !== 'number' || !Number.isInteger(raw.precision)) {
+    return 'geohash crosswalk precision must be an integer';
+  }
+  if (typeof raw.geohash !== 'string' || raw.geohash.trim().length === 0) {
+    return 'geohash crosswalk geohash must be a non-empty string';
+  }
+  if (!Array.isArray(raw.zips)) {
+    return 'geohash crosswalk zips must be an array';
+  }
+  for (let i = 0; i < raw.zips.length; i++) {
+    if (typeof raw.zips[i] !== 'string') {
+      return `geohash crosswalk zips[${i}] must be a string`;
+    }
+  }
+  return null;
+}
+
 export function validateShapesCdnMarketDocument(
   raw: unknown,
   options: ValidateShapesCdnShapeOptions = {}
@@ -263,8 +289,10 @@ function validateShapeFile(
   const message =
     kind === 'market'
       ? validateShapesCdnMarketDocument(raw, options)
-      : kind === 'cell-crosswalk'
+      : kind === 'h3-crosswalk'
         ? validateShapesCdnCellCrosswalkShard(raw)
+        : kind === 'geohash-crosswalk'
+        ? validateShapesCdnGeohashCrosswalkShard(raw)
         : kind === 'states'
           ? validateShapesCdnStatesDocument(raw, options)
           : kind === 'state-shard'
@@ -302,11 +330,27 @@ function dmaMarketBundleFile(destRoot: string): string {
 
 function listCellCrosswalkFiles(destRoot: string): string[] {
   const files: string[] = [];
-  const cellRoot = path.join(destRoot, 'cell');
+  const cellRoot = path.join(destRoot, 'h3');
   if (!fs.existsSync(cellRoot)) return files;
   for (const name of fs.readdirSync(cellRoot)) {
     if (!/^r\d+$/.test(name)) continue;
     const tierDir = path.join(cellRoot, name);
+    for (const entry of fs.readdirSync(tierDir)) {
+      if (entry === 'index.json' || entry.startsWith('.')) continue;
+      files.push(path.join(tierDir, entry));
+    }
+  }
+  return files;
+}
+
+
+function listGeohashCrosswalkFiles(destRoot: string): string[] {
+  const files: string[] = [];
+  const geohashRoot = path.join(destRoot, 'gh');
+  if (!fs.existsSync(geohashRoot)) return files;
+  for (const name of fs.readdirSync(geohashRoot)) {
+    if (!/^p\d+$/.test(name)) continue;
+    const tierDir = path.join(geohashRoot, name);
     for (const entry of fs.readdirSync(tierDir)) {
       if (entry === 'index.json' || entry.startsWith('.')) continue;
       files.push(path.join(tierDir, entry));
@@ -375,13 +419,41 @@ export function runGlobeGeoJsonGate(options: {
   return { ok: errors.length === 0, checked, errors };
 }
 
+function verifyShapeFileBatch(
+  label: string,
+  filePaths: string[],
+  kind: GlobeShapeKind,
+  errors: GlobeGeoJsonGateError[],
+  maxErrors: number
+): number {
+  const bar =
+    filePaths.length > 0 && progressEnabled()
+      ? createProgressBar({ label, total: filePaths.length, mode: 'count' })
+      : null;
+  let checked = 0;
+
+  for (let index = 0; index < filePaths.length; index++) {
+    if (errors.length >= maxErrors) break;
+    const filePath = filePaths[index]!;
+    const shapeError = validateShapeFile(filePath, kind);
+    checked += 1;
+    if (shapeError) errors.push(shapeError);
+    if (bar) bar.set(index + 1);
+  }
+
+  if (bar) bar.done(`${checked.toLocaleString()} verified`);
+  return checked;
+}
+
 export function runGlobeGeoJsonGateForBuild(
   destRoot: string,
-  options: { maxErrors?: number } = {}
+  options: { maxErrors?: number; skipCrosswalkShards?: boolean } = {}
 ): GlobeGeoJsonGateResult {
   const countiesFile = path.join(destRoot, globeCountryRelPath('us', 'indexes', 'counties.json'));
   const statesFile = path.join(destRoot, globeCountryRelPath('us', 'indexes', 'states.json'));
-  const cellCrosswalkFiles = listCellCrosswalkFiles(destRoot);
+  const skipCrosswalkShards = options.skipCrosswalkShards ?? false;
+  const cellCrosswalkFiles = skipCrosswalkShards ? [] : listCellCrosswalkFiles(destRoot);
+  const geohashCrosswalkFiles = skipCrosswalkShards ? [] : listGeohashCrosswalkFiles(destRoot);
   const dmaMarketFiles = listDmaMarketShapeFiles(destRoot);
   const errors: GlobeGeoJsonGateError[] = [];
   let checked = 0;
@@ -396,12 +468,14 @@ export function runGlobeGeoJsonGateForBuild(
   errors.push(...baseGate.errors);
   checked += baseGate.checked;
 
-  for (const filePath of cellCrosswalkFiles) {
-    if (errors.length >= maxErrors) break;
-    const cellError = validateShapeFile(filePath, 'cell-crosswalk');
-    checked += 1;
-    if (cellError) errors.push(cellError);
-  }
+  checked += verifyShapeFileBatch('gate h3', cellCrosswalkFiles, 'h3-crosswalk', errors, maxErrors);
+  checked += verifyShapeFileBatch(
+    'gate geohash',
+    geohashCrosswalkFiles,
+    'geohash-crosswalk',
+    errors,
+    maxErrors
+  );
 
   for (const filePath of dmaMarketFiles) {
     if (errors.length >= maxErrors) break;

@@ -28,6 +28,19 @@ describe('cli progress', () => {
     expect(line).toContain('4 KB');
   });
 
+  it('formats determinate bar with count mode', () => {
+    const line = formatProgressBar({
+      label: 'h3 r5',
+      current: 1250,
+      total: 5000,
+      width: 10,
+      mode: 'count',
+    });
+    expect(line).toContain('h3 r5');
+    expect(line).toContain('25%');
+    expect(line).toContain('1,250 / 5,000');
+  });
+
   it('disables progress when GEO_NO_PROGRESS=1', () => {
     vi.stubEnv('GEO_NO_PROGRESS', '1');
     expect(progressEnabled()).toBe(false);

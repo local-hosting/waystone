@@ -101,6 +101,51 @@ describe('validate-canonical-browse-urls', () => {
 
     expect(() => assertCanonicalBrowseUrlsInDist(destRoot)).not.toThrow();
   });
+  it('migrates legacy H3 crosswalk browse URLs in tier catalogs', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'globe-h3-canonical-migrate-'));
+    tmpDirs.push(root);
+    const destRoot = path.join(root, 'dest');
+    fs.mkdirSync(path.join(destRoot, 'h3', 'r0'), { recursive: true });
+    fs.writeFileSync(
+      path.join(destRoot, 'h3', 'r0', 'index.json'),
+      JSON.stringify({
+        version: 1,
+        resolution: 0,
+        cellCount: 1,
+        cells: [{ id: '800d', url: '/h3/800d', zipCount: 3 }],
+      })
+    );
+
+    const result = canonicalizeBrowseUrlsInDist(destRoot);
+    expect(result).toEqual({ files: 1, changes: 1 });
+    const tierIndex = JSON.parse(
+      fs.readFileSync(path.join(destRoot, 'h3', 'r0', 'index.json'), 'utf8')
+    ) as { cells: { url: string }[] };
+    expect(tierIndex.cells[0]?.url).toBe('/h3/r0/800d');
+    expect(() => assertCanonicalBrowseUrlsInDist(destRoot)).not.toThrow();
+  });
+
+  it('does not null browse URLs that are already canonical', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'globe-canonical-keep-'));
+    tmpDirs.push(root);
+    const destRoot = path.join(root, 'dest');
+    fs.mkdirSync(destRoot, { recursive: true });
+    fs.writeFileSync(
+      path.join(destRoot, 'index.json'),
+      JSON.stringify({
+        children: [{ id: 'country', label: 'By Country', url: '/country', index: '/country' }],
+      })
+    );
+
+    const result = canonicalizeBrowseUrlsInDist(destRoot);
+    expect(result).toEqual({ files: 0, changes: 0 });
+    const manifest = JSON.parse(fs.readFileSync(path.join(destRoot, 'index.json'), 'utf8')) as {
+      children: { url: string; index: string }[];
+    };
+    expect(manifest.children[0]?.url).toBe('/country');
+    expect(manifest.children[0]?.index).toBe('/country');
+  });
+
   it('migrates legacy browse URLs in dist catalogs', () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'globe-canonical-migrate-'));
     tmpDirs.push(root);

@@ -18,7 +18,7 @@ afterEach(() => {
 });
 
 describe('exportCensusPlaces', () => {
-  it('writes per-place shards and catalog under /us/place/{st}/{slug}', () => {
+  it('writes city shards under /country/us/state/{st}/city/{slug}', () => {
     const placesSrc = fs.mkdtempSync(path.join(os.tmpdir(), 'places-src-'));
     const destRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'cdn-dest-'));
     tempDirs.push(placesSrc, destRoot);
@@ -67,9 +67,9 @@ describe('exportCensusPlaces', () => {
     expect(result.shardCount).toBe(1);
     expect(result.stateCatalogs[0]?.state).toBe('tx');
     expect(globePlaceShapeUrl('tx', 'austin')).toBe('/country/us/state/tx/city/austin');
-    expect(globeStateCityCatalogUrl('tx')).toBe('/us/state/tx/city/index.json');
+    expect(globeStateCityCatalogUrl('tx')).toBe('/country/us/state/tx/city/index.json');
 
-    const shardPath = path.join(destRoot, globeCountryRelPath('us', 'place', 'tx', 'austin'));
+    const shardPath = path.join(destRoot, globeCountryRelPath('us', 'state', 'tx', 'city', 'austin'));
     const catalogPath = path.join(
       destRoot,
       globeCountryRelPath('us', 'state', 'tx', 'city', 'index.json')

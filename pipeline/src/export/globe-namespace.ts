@@ -4,7 +4,7 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { writeJson } from '../fs/io.js';
+import { isDestOlderThan, writeJson, writeJsonIfStale } from '../fs/io.js';
 import type { CountyFeature } from '../types/county-feature.js';
 import type {
   GlobeAssetEntry,
@@ -35,12 +35,11 @@ import {
   globeCountryRelPath,
   globeCountryUrl,
   globeDmaMarketShapeUrl,
-  globeMarketsIndexUrl,
-  globeMarketsRelPath,
   globeMarketIndexUrl,
   globeMarketRelPath,
   globeProviderRelPath,
-  globeCellIndexUrl,
+  globeH3IndexUrl,
+  globeGeohashIndexUrl,
   globeStatesBulkUrl,
   globeVenuesIndexUrl,
   NIELSEN_DMA_PROVIDER,
@@ -78,7 +77,8 @@ function writeCatalogIndex(
   destRoot: string,
   relPath: string,
   label: string,
-  entries: GlobeCatalogIndex['entries']
+  entries: GlobeCatalogIndex['entries'],
+  sourceMtimeMs?: number
 ): void {
   const index: GlobeCatalogIndex = {
     version: 1,
@@ -86,7 +86,28 @@ function writeCatalogIndex(
     count: entries.length,
     entries: entries.sort((a, b) => a.slug.localeCompare(b.slug)),
   };
-  writeJson(path.join(destRoot, `${relPath}.json`), index);
+  const filePath = path.join(destRoot, `${relPath}.json`);
+  if (sourceMtimeMs != null && sourceMtimeMs > 0) {
+    writeJsonIfStale(filePath, index, sourceMtimeMs);
+    return;
+  }
+  writeJson(filePath, index);
+}
+
+export type WriteGlobeNamespaceIndexesResult = {
+  preserved: boolean;
+};
+
+function writeNamespaceJson(
+  filePath: string,
+  data: unknown,
+  sourceMtimeMs?: number
+): void {
+  if (sourceMtimeMs != null && sourceMtimeMs > 0) {
+    writeJsonIfStale(filePath, data, sourceMtimeMs);
+    return;
+  }
+  writeJson(filePath, data);
 }
 
 export function writeGlobeNamespaceIndexes(options: {
@@ -97,11 +118,13 @@ export function writeGlobeNamespaceIndexes(options: {
   zctaSrc?: string;
   venueBrandSlugs?: string[];
   includeH3?: boolean;
+  includeGeohash?: boolean;
   cityStateCatalogs?: StatePlaceCatalog[];
   includeMarkets?: boolean;
   dmaMarketSlugs?: string[];
   statesSrc?: string;
-}): void {
+  catalogSourceMtimeMs?: number;
+}): WriteGlobeNamespaceIndexesResult {
   const {
     destRoot,
     assets,
@@ -110,12 +133,30 @@ export function writeGlobeNamespaceIndexes(options: {
     zctaSrc,
     venueBrandSlugs = [],
     includeH3 = false,
+    includeGeohash = false,
     cityStateCatalogs = [],
     includeMarkets = false,
     dmaMarketSlugs = [],
     statesSrc,
+    catalogSourceMtimeMs = 0,
   } = options;
   const country = GLOBE_DEFAULT_COUNTRY;
+  const countryIndexPath = path.join(destRoot, globeCountryRelPath(country, 'index.json'));
+  const dmaCatalogPath =
+    includeMarkets && dmaMarketSlugs.length > 0
+      ? path.join(destRoot, `${globeProviderRelPath(NIELSEN_DMA_PROVIDER, 'index')}.json`)
+      : null;
+  const dmaCatalogMissing = dmaCatalogPath !== null && !fs.existsSync(dmaCatalogPath);
+  if (
+    catalogSourceMtimeMs > 0 &&
+    fs.existsSync(countryIndexPath) &&
+    !isDestOlderThan(countryIndexPath, catalogSourceMtimeMs) &&
+    !dmaCatalogMissing
+  ) {
+    return { preserved: true };
+  }
+  const writeIndex = (filePath: string, data: unknown) =>
+    writeNamespaceJson(filePath, data, catalogSourceMtimeMs);
   const countryChildren: GlobeIndex['children'] = [
     {
       id: 'county',
@@ -136,7 +177,7 @@ export function writeGlobeNamespaceIndexes(options: {
       label: 'Cities',
       url: globeCountryUrl(country, 'layer', 'city'),
       index: globeCityLayerIndexUrl(country),
-      description: 'Cities by state at /us/place/{state}/{slug}',
+      description: 'Cities by state at /country/us/state/{state}/city/{slug}',
     },
     {
       id: 'zip',
@@ -147,15 +188,6 @@ export function writeGlobeNamespaceIndexes(options: {
     },
   ];
 
-  if (includeH3) {
-    countryChildren.push({
-      id: 'cell',
-      label: 'H3 cells',
-      url: globeCellIndexUrl(country),
-      index: globeCellIndexUrl(country),
-      description: 'H3 cell → ZIP crosswalk (r2–r5 tiers)',
-    });
-  }
 
   if (venueBrandSlugs.length > 0) {
     countryChildren.push({
@@ -169,8 +201,8 @@ export function writeGlobeNamespaceIndexes(options: {
 
   if (includeMarkets && dmaMarketSlugs.length > 0) {
     countryChildren.push({
-      id: 'dma',
-      label: 'DMA',
+      id: 'market',
+      label: 'Market (DMA)',
       url: globeMarketIndexUrl(NIELSEN_DMA_PROVIDER, country),
       index: globeMarketIndexUrl(NIELSEN_DMA_PROVIDER, country),
       description: 'Nielsen DMA boundaries by market slug',
@@ -184,14 +216,14 @@ export function writeGlobeNamespaceIndexes(options: {
     geometry: globeStatesBulkUrl(country),
     children: countryChildren,
   };
-  writeJson(
+  writeIndex(
     path.join(destRoot, globeCountryRelPath(country, 'index.json')),
     countryIndex
   );
 
   const { statesIndex, stateDetails } = buildStateIndexesFromCounties(countiesFeatures, country);
 
-  writeJson(path.join(destRoot, globeCountryRelPath(country, 'county', 'index.json')), {
+  writeIndex(path.join(destRoot, globeCountryRelPath(country, 'county', 'index.json')), {
     version: 1,
     title: 'Counties by state',
     url: globeCountryUrl(country, 'layer', 'county'),
@@ -201,19 +233,19 @@ export function writeGlobeNamespaceIndexes(options: {
       index: globeStateCountyCatalogUrl(state.code, country),
     })),
   } satisfies GlobeIndex & { count: number; states: typeof statesIndex.states });
-  writeJson(
+  writeIndex(
     path.join(destRoot, globeCountryRelPath(country, 'state', 'index.json')),
     statesIndex
   );
   for (const detail of stateDetails) {
-    writeJson(
+    writeIndex(
       path.join(
         destRoot,
         globeCountryRelPath(country, 'state', detail.state, 'index.json')
       ),
       detail
     );
-    writeJson(
+    writeIndex(
       path.join(
         destRoot,
         globeCountryRelPath(country, 'state', detail.state, 'county', 'index.json')
@@ -235,7 +267,7 @@ export function writeGlobeNamespaceIndexes(options: {
   );
   const totalCityCount = cityStateCatalogs.reduce((sum, catalog) => sum + catalog.featureCount, 0);
 
-  writeJson(path.join(destRoot, globeCountryRelPath(country, 'city', 'index.json')), {
+  writeIndex(path.join(destRoot, globeCountryRelPath(country, 'city', 'index.json')), {
     version: 1,
     label: 'Cities by state',
     count: totalCityCount,
@@ -253,7 +285,7 @@ export function writeGlobeNamespaceIndexes(options: {
   });
   for (const state of statesIndex.states) {
     if (cityCatalogByState.has(state.code)) continue;
-    writeJson(
+    writeIndex(
       path.join(
         destRoot,
         globeCountryRelPath(country, 'state', state.code, 'city', 'index.json')
@@ -277,13 +309,13 @@ export function writeGlobeNamespaceIndexes(options: {
       : { byState: new Map<string, string[]>(), zipState: {} as Record<string, string> };
 
     if (Object.keys(zipState).length > 0) {
-      writeJson(
+      writeIndex(
         path.join(destRoot, globeCountryRelPath(country, 'indexes', 'zip-state.json')),
         zipState
       );
     }
 
-    writeJson(path.join(destRoot, globeCountryRelPath(country, 'zip', 'index.json')), {
+    writeIndex(path.join(destRoot, globeCountryRelPath(country, 'zip', 'index.json')), {
       version: 1,
       label: 'ZIP codes',
       count: zipCodes.length,
@@ -301,7 +333,7 @@ export function writeGlobeNamespaceIndexes(options: {
 
     for (const state of statesIndex.states) {
       const stateZips = zipsByState.get(state.code) ?? [];
-      writeJson(
+      writeIndex(
         path.join(
           destRoot,
           globeCountryRelPath(country, 'state', state.code, 'zip', 'index.json')
@@ -323,21 +355,6 @@ export function writeGlobeNamespaceIndexes(options: {
   }
 
   if (includeMarkets && dmaMarketSlugs.length > 0) {
-    writeJson(path.join(destRoot, globeMarketsRelPath('index.json')), {
-      version: 1,
-      title: 'Markets',
-      url: globeMarketsIndexUrl(country),
-      providers: [
-        {
-          id: NIELSEN_DMA_PROVIDER.id,
-          label: NIELSEN_DMA_PROVIDER.label,
-          url: globeMarketIndexUrl(NIELSEN_DMA_PROVIDER, country),
-          index: `${globeMarketIndexUrl(NIELSEN_DMA_PROVIDER, country)}.json`,
-        },
-      ],
-    } satisfies GlobeIndex & {
-      providers: { id: string; label: string; url: string; index: string }[];
-    });
     let dmaRegionMap: Record<string, string> = {};
     try {
       dmaRegionMap = readDmaRegionMap();
@@ -347,12 +364,13 @@ export function writeGlobeNamespaceIndexes(options: {
     writeCatalogIndex(
       destRoot,
       globeProviderRelPath(NIELSEN_DMA_PROVIDER, 'index'),
-      'DMA markets',
+      'Market (DMA)',
       dmaMarketSlugs.map((slug) => ({
         slug,
         url: globeDmaMarketShapeUrl(slug, country),
         region: dmaRegionMap[slug],
-      }))
+      })),
+      catalogSourceMtimeMs
     );
   }
 
@@ -480,29 +498,14 @@ export function writeCanadaNamespaceIndexes(options: {
 }
 
 
-export function buildGlobeRootManifest(
-  assets: GlobeAssetEntry[],
-  builtAt: string,
-  providers: GlobeManifestV2['providers'] = [],
-  options: {
-    includeVenues?: boolean;
-    includeMarkets?: boolean;
-    includeUs?: boolean;
-    includeCanada?: boolean;
-    includeH3?: boolean;
-  } = {}
-): GlobeManifestV2 {
+
+export function buildGlobeBrowseByCountryCatalog(options: {
+  includeUs?: boolean;
+  includeCanada?: boolean;
+}): { version: 1; label: string; children: GlobeNavNode[] } {
+  const children: GlobeNavNode[] = [];
   const includeUs = options.includeUs ?? true;
   const includeCanada = options.includeCanada ?? false;
-  const includeH3 = (options.includeH3 ?? false) && includeUs;
-  const includeMarkets = (options.includeMarkets ?? false) && includeUs;
-  const manifestProviders =
-    providers.length > 0
-      ? providers
-      : includeMarkets
-        ? [NIELSEN_DMA_PROVIDER]
-        : [];
-  const children: GlobeNavNode[] = [];
 
   if (includeUs) {
     children.push({
@@ -510,9 +513,7 @@ export function buildGlobeRootManifest(
       label: 'United States',
       url: globeCountryUrl('us'),
       index: globeCountryUrl('us'),
-      description: includeMarkets
-        ? 'County, state, ZIP shapes, H3 crosswalk, and DMA regions'
-        : 'County, state, ZIP shapes, and H3 crosswalk',
+      description: 'County, state, ZIP, cities, and census place shapes',
     });
   }
 
@@ -526,15 +527,63 @@ export function buildGlobeRootManifest(
     });
   }
 
-  if (includeH3) {
+  return {
+    version: 1,
+    label: 'By Country',
+    children,
+  };
+}
+
+export function buildGlobeRootManifest(
+  assets: GlobeAssetEntry[],
+  builtAt: string,
+  providers: GlobeManifestV2['providers'] = [],
+  options: {
+    includeVenues?: boolean;
+    includeMarkets?: boolean;
+    includeUs?: boolean;
+    includeCanada?: boolean;
+    includeH3?: boolean;
+  includeGeohash?: boolean;
+  } = {}
+): GlobeManifestV2 {
+  const includeUs = options.includeUs ?? true;
+  const includeCanada = options.includeCanada ?? false;
+  const includeH3 = (options.includeH3 ?? false) && includeUs;
+  const includeGeohash = (options.includeGeohash ?? false) && includeUs;
+  const manifestProviders = providers;
+  const children: GlobeNavNode[] = [];
+
+  if (includeUs || includeCanada) {
     children.push({
-      id: 'cell',
-      label: 'H3 cells',
-      url: globeCellIndexUrl(),
-      index: globeCellIndexUrl(),
-      description: 'H3 cell → ZIP crosswalk (r1–r5 tiers)',
+      id: 'country',
+      label: 'By Country',
+      url: '/country',
+      index: '/country',
+      description: 'United States and Canada administrative shapes',
     });
   }
+
+  if (includeH3) {
+    children.push({
+      id: 'h3',
+      label: 'By H3',
+      url: globeH3IndexUrl(),
+      index: globeH3IndexUrl(),
+      description: 'H3 → ZIP crosswalk (r0–r15 tiers)',
+    });
+  }
+
+  if (includeGeohash) {
+    children.push({
+      id: 'geohash',
+      label: 'By Geohash',
+      url: globeGeohashIndexUrl(),
+      index: globeGeohashIndexUrl(),
+      description: 'Geohash → ZIP crosswalk (p1–p12 tiers)',
+    });
+  }
+
 
   const defaultCountry = !includeUs && includeCanada ? 'ca' : GLOBE_DEFAULT_COUNTRY;
 

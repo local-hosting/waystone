@@ -16,7 +16,8 @@ export type GlobeBuildStepId =
   | 'zips'
   | 'cities'
   | 'venues'
-  | 'cell-crosswalk'
+  | 'h3-crosswalk'
+  | 'geohash-crosswalk'
   | 'dma-markets'
   | 'dma-regions'
   | 'manifest';
@@ -69,17 +70,17 @@ function canadaPlaceSteps(): GlobeBuildStep[] {
     {
       id: 'canada-admin',
       label: 'Canada province and territory boundaries',
-      paths: ['/ca/province/{code}.json', '/ca/territory/{code}.json'],
+      paths: ['/country/ca/province/{code}.json', '/country/ca/territory/{code}.json'],
     },
     {
       id: 'canada-places',
       label: 'Canada census subdivision (CSD) shapes',
-      paths: ['/ca/place/{province}/{slug}', '/ca/province/{code}/city/index.json'],
+      paths: ['/country/ca/province/{code}/city/{slug}', '/country/ca/province/{code}/city/index.json'],
     },
     {
       id: 'manifest',
       label: 'Package manifest, edge routes, browse indexes',
-      paths: ['/index.json', '/urls.json', '/_edge/routes.json', '/ca/index.json'],
+      paths: ['/index.json', '/urls.json', '/_edge/routes.json', '/country/ca/index.json'],
     },
   ];
 }
@@ -103,51 +104,56 @@ function allSteps(input: {
     {
       id: 'counties',
       label: 'County shapes',
-      paths: ['/us/indexes/counties.json', '/us/county/{fips}'],
+      paths: ['/country/us/indexes/counties.json', '/country/us/county/{fips}'],
     },
     {
       id: 'states',
       label: 'State boundaries (vertex-capped bulk + shards)',
-      paths: ['/us/indexes/states.json', '/us/state/{code}.json'],
+      paths: ['/country/us/indexes/states.json', '/country/us/state/{code}.json'],
     },
     {
       id: 'cell-layers',
       label: 'Unified H3 cell bundles (county + dma viewport)',
-      paths: ['/cell/layers/index.json', '/cell/{cellId}.json'],
+      paths: ['/h3/index.json', '/h3/r{resolution}/{cellId}.json'],
     },
     {
       id: 'zips',
       label: 'ZCTA zip polygons',
-      paths: ['/us/zip/{zip}.json'],
+      paths: ['/country/us/zip/{zip}.json'],
       skipReason: hasZcta ? undefined : 'missing ZCTA ingest (yarn ingest:us:zcta)',
     },
     {
       id: 'cities',
       label: 'Census place shapes',
-      paths: ['/us/place/{state}/{slug}', '/us/state/{code}/cities-index.json'],
+      paths: ['/country/us/state/{state}/city/{slug}', '/country/us/state/{code}/city/index.json'],
       skipReason: hasPlaces ? undefined : 'missing places ingest (yarn ingest:us:places)',
     },
     {
       id: 'venues',
       label: 'Venue geopoint indexes',
-      paths: ['/us/venues/{brand}/index.json'],
+      paths: ['/country/us/venues/{brand}/index.json'],
       skipReason: input.includeVenues ? undefined : 'venues export disabled',
     },
     {
-      id: 'cell-crosswalk',
+      id: 'h3-crosswalk',
       label: 'H3 ZIP crosswalk tiers',
-      paths: ['/cell/index.json', '/cell/r{N}/{cellId}'],
+      paths: ['/h3/index.json', '/h3/r{N}/{cellId}'],
+    },
+    {
+      id: 'geohash-crosswalk',
+      label: 'Geohash ZIP crosswalk tiers',
+      paths: ['/gh/index.json', '/gh/p{N}/{geohash}'],
     },
     {
       id: 'dma-markets',
       label: 'Nielsen DMA per-market shapes',
-      paths: ['/markets/dma/{slug}.json'],
+      paths: ['/country/us/dma/{slug}.json'],
       skipReason: input.includeMarkets ? undefined : 'pass --markets or omit --no-markets',
     },
     {
       id: 'dma-regions',
       label: 'DMA macro-region shards + cluster index',
-      paths: ['/markets/dma/regions/index.json', '/markets/dma/regions/{regionId}.json'],
+      paths: ['/country/us/dma/regions/index.json', '/country/us/dma/regions/{regionId}.json'],
       skipReason: input.includeMarkets ? undefined : 'pass --markets or omit --no-markets',
     },
     {

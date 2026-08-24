@@ -48,6 +48,7 @@ export const GEOREF_TRACT_DIR = CENSUS_TRACT_DIR;
 
 /** Shared compile output under shapes/compile. */
 export const BUILD_DIR = resolveBuildRoot();
+export const GEO_INDEX_BUILD = shapesCompilePath('geo-index');
 export const GEOREF_BUILD = censusAdapterPaths.georefBuild;
 export const GEOREF_NORMALIZED_DIR = path.join(GEOREF_BUILD, 'normalized');
 

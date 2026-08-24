@@ -4,6 +4,7 @@
 
 import { c } from '../pipeline/terminal-color.js';
 import type { ExportH3CrosswalkResult } from './export-h3-crosswalk.js';
+import type { ExportGeohashCrosswalkResult } from './export-geohash-crosswalk.js';
 import type { GlobeCountry } from '../../../host/types/globe.js';
 import type { StatePlaceCatalog } from './export-census-places.js';
 import type { ExportStateBoundariesResult } from './export-state-boundaries.js';
@@ -53,44 +54,78 @@ export function logCityExport(
   cont(`per ${regionLabel} ${min.toLocaleString()}–${max.toLocaleString()} places (avg ${avg.toLocaleString()})`);
   cont(
     country === 'ca'
-      ? 'shards /ca/place/{province}/{slug} + /ca/city/index.json'
-      : 'shards /us/place/{state}/{slug} + cities-index.json catalogs'
+      ? 'shards /country/ca/province/{code}/city/{slug} + /ca/city/index.json'
+      : 'shards /country/us/state/{state}/city/{slug} + cities-index.json catalogs'
   );
 }
 
 export function logH3CrosswalkExport(h3: ExportH3CrosswalkResult): void {
+  if (h3.preserved) {
+    line('h3', 'ZIP↔H3 crosswalk preserved (source unchanged)');
+    return;
+  }
   const tiers = Object.entries(h3.tierCounts)
     .sort(([a], [b]) => Number(a) - Number(b))
     .map(([res, count]) => `r${res} ${count.toLocaleString()}`)
     .join(' · ');
 
   line(
-    'cell',
+    'h3',
     `ZIP↔H3 crosswalk · ${h3.shardCount.toLocaleString()} shards · ${Object.keys(h3.tierCounts).length} resolution tiers`
   );
   cont(`platform map grid (r1): ${h3.cellCount.toLocaleString()} cells · native ZIP index (r5)`);
   if (tiers) cont(tiers);
-  cont('catalog /cell/index.json · shards /cell/r{N}/{cellId}');
+  cont('catalog /h3/index.json · shards /h3/r{N}/{cellId}');
 }
 
 export function logDmaExport(perMarketCount: number): void {
   line('dma', `${perMarketCount.toLocaleString()} Nielsen DMA shapes (per-market files)`);
-  cont('/markets/dma/{slug}.json — slug mode & lookup');
-  cont('viewport choropleth via /cell/{cellId}.json layers.dma');
+  cont('/country/us/dma/{slug}.json — slug mode & lookup');
+  cont('viewport choropleth via /h3/{cellId}.json layers.dma');
 }
 
 
 export function logDmaRegionExport(regionCount: number): void {
   line('dma', `${regionCount} macro-region DMA shards`);
-  cont('/markets/dma/regions/index.json — slug→region catalog + viewport routing');
-  cont('/markets/dma/regions/{regionId}.json — regional shape bundles');
+  cont('/country/us/dma/regions/index.json — slug→region catalog + viewport routing');
+  cont('/country/us/dma/regions/{regionId}.json — regional shape bundles');
 }
 
 
-export function logCellLayerExport(bundleCount: number, totalBytes: number, catalogUrl: string): void {
+export function logCellLayerExport(
+  bundleCount: number,
+  totalBytes: number,
+  catalogUrl: string,
+  preserved = false
+): void {
+  if (preserved) {
+    line('h3', `${bundleCount.toLocaleString()} unified cell bundles preserved (source unchanged)`);
+    cont(`${catalogUrl}`);
+    return;
+  }
   line(
-    'cell',
+    'h3',
     `${bundleCount.toLocaleString()} unified cell bundles · ${(totalBytes / 1_000_000).toFixed(2)} MB`
   );
-  cont(`${catalogUrl} · /cell/{cellId}.json (layers.county, layers.dma)`);
+  cont(`${catalogUrl} · /h3/{cellId}.json (layers.county, layers.dma)`);
+}
+
+
+export function logGeohashCrosswalkExport(geohash: ExportGeohashCrosswalkResult): void {
+  if (geohash.preserved) {
+    line('geohash', 'ZIP↔geohash crosswalk preserved (source unchanged)');
+    return;
+  }
+  const tiers = Object.entries(geohash.tierCounts)
+    .sort(([a], [b]) => Number(a) - Number(b))
+    .map(([precision, count]) => `p${precision} ${count.toLocaleString()}`)
+    .join(' · ');
+
+  line(
+    'geohash',
+    `ZIP↔geohash crosswalk · ${geohash.shardCount.toLocaleString()} shards · ${Object.keys(geohash.tierCounts).length} precision tiers`
+  );
+  cont(`platform map grid (p6): ${geohash.cellCount.toLocaleString()} cells · native ZIP index (p8)`);
+  if (tiers) cont(tiers);
+  cont('catalog /gh/index.json · shards /gh/p{N}/{geohash}');
 }

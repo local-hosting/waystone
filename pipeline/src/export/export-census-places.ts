@@ -1,7 +1,7 @@
 /**
  * Export Census place (city/CDP) GeoJSON to Globe CDN.
  *
- * Per-place shards at `/us/place/{state}/{slug}`; state catalogs at
+ * Per-city shards under `/country/{cc}/…/city/{slug}`; state catalogs at
  * `/us/state/{st}/city/index.json` (legacy `cities-index.json` copy). Bulk `/us/state/{st}/cities` is opt-in.
  */
 
@@ -152,12 +152,12 @@ export function exportCensusPlaces(options: {
           ? [canadaDivisionKind(stateCode), stateCode]
           : ['state', stateCode];
       const adminDir = path.join(destRoot, globeCountryRelPath(country, ...adminRelSegments));
-      const placeShardDir = path.join(destRoot, globeCountryRelPath(country, 'place', stateCode));
+      const cityShardDir = path.join(adminDir, 'city');
       ensureDir(adminDir);
-      ensureDir(placeShardDir);
+      ensureDir(cityShardDir);
 
       const shardResult = writeGeoJsonFeatureShards(
-        placeShardDir,
+        cityShardDir,
         features,
         (properties) => {
           const slug = properties?.slug;
@@ -181,7 +181,7 @@ export function exportCensusPlaces(options: {
         state: stateCode,
         label: `${stateCode.toUpperCase()} cities`,
         count: entries.length,
-        shardPattern: `/${country}/place/{state}/{slug}`,
+        shardPattern: country === 'ca' ? '/country/ca/{province|territory}/{code}/city/{slug}' : '/country/us/state/{state}/city/{slug}',
         index: globeStateCityCatalogUrl(stateCode, country),
         entries,
       };

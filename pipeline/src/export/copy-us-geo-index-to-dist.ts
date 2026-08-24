@@ -4,11 +4,11 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { GEOREF_BUILD } from '../repo-paths.js';
-import { ensureDir, readJson, writeJson } from '../fs/io.js';
+import { GEOREF_BUILD, GEO_INDEX_BUILD } from '../repo-paths.js';
+import { copyFileIfStale, ensureDir, readJson, writeJson } from '../fs/io.js';
 import { globeCountryRelPath } from '../../../host/paths-node.js';
 
-const CROSSWALK_STEMS = [
+const US_CROSSWALK_STEMS = [
   'county-to-dma',
   'dma-region',
   'dma-to-counties',
@@ -28,9 +28,16 @@ export type CopyUsGeoIndexToDistResult = {
   skipped: string[];
 };
 
-function copyJsonFile(src: string, dest: string): void {
-  ensureDir(path.dirname(dest));
-  fs.copyFileSync(src, dest);
+function copyJsonFile(src: string, dest: string): boolean {
+  return copyFileIfStale(src, dest);
+}
+
+function resolveH3R5ToZipsSource(georefBuild: string): string | null {
+  const geoH3Src = path.join(GEO_INDEX_BUILD, 'crosswalks', 'h3-r5-to-zips.json');
+  if (fs.existsSync(geoH3Src)) return geoH3Src;
+  const legacyH3Src = path.join(georefBuild, 'crosswalks', 'h3-r5-to-zips.json');
+  if (fs.existsSync(legacyH3Src)) return legacyH3Src;
+  return null;
 }
 
 export function copyUsGeoIndexToDist(
@@ -38,25 +45,22 @@ export function copyUsGeoIndexToDist(
 ): CopyUsGeoIndexToDistResult {
   const georefBuild = options.georefBuild ?? GEOREF_BUILD;
   const crosswalksDir = path.join(georefBuild, 'crosswalks');
-  const indexesDir = path.join(
-    options.destRoot,
-    globeCountryRelPath('us', 'indexes')
-  );
+  const indexesDir = path.join(options.destRoot, globeCountryRelPath('us', 'indexes'));
   const crosswalkDestDir = path.join(indexesDir, 'crosswalks');
   ensureDir(crosswalkDestDir);
 
   const skipped: string[] = [];
   const crosswalkPaths: string[] = [];
 
-  const h3Src = path.join(crosswalksDir, 'h3-r5-to-zips.json');
   const zipH3Dest = path.join(indexesDir, 'zip-h3-index.json');
-  if (fs.existsSync(h3Src)) {
-    copyJsonFile(h3Src, zipH3Dest);
+  const h3Source = resolveH3R5ToZipsSource(georefBuild);
+  if (h3Source) {
+    copyFileIfStale(h3Source, zipH3Dest);
   } else {
     skipped.push('h3-r5-to-zips.json');
   }
 
-  for (const stem of CROSSWALK_STEMS) {
+  for (const stem of US_CROSSWALK_STEMS) {
     const src = path.join(crosswalksDir, `${stem}.json`);
     const dest = path.join(crosswalkDestDir, `${stem}.json`);
     if (!fs.existsSync(src)) {
@@ -74,7 +78,6 @@ export function copyUsGeoIndexToDist(
   };
 }
 
-/** Validate copied zip-h3 index is a non-empty object map. */
 export function assertZipH3IndexCopied(zipH3IndexPath: string): void {
   if (!fs.existsSync(zipH3IndexPath)) {
     throw new Error(`missing zip-h3 index at ${zipH3IndexPath}`);
@@ -90,9 +93,10 @@ export function writeZipH3IndexFromBuild(
   destRoot: string
 ): string {
   const result = copyUsGeoIndexToDist({ destRoot, georefBuild });
-  if (!fs.existsSync(result.zipH3IndexPath)) {
-    throw new Error('us-geo-index crosswalk build missing h3-r5-to-zips.json');
+  const h3Source = resolveH3R5ToZipsSource(georefBuild);
+  if (!h3Source) {
+    throw new Error('geo-index crosswalk build missing h3-r5-to-zips.json');
   }
-  writeJson(result.zipH3IndexPath, readJson(path.join(georefBuild, 'crosswalks/h3-r5-to-zips.json')));
+  writeJson(result.zipH3IndexPath, readJson(h3Source));
   return result.zipH3IndexPath;
 }

@@ -17,7 +17,7 @@ export type GlobeCdnProvider = {
   id: string;
   kind: GlobeCdnProviderKind;
   label: string;
-  /** Path under country without leading slash, e.g. `markets/dma`. */
+  /** Path under country without leading slash, e.g. `country/us/dma`. */
   basePath: string;
   indexUrl: string;
 };

@@ -20,14 +20,16 @@ import {
   printSectionDivider,
 } from '../pipeline/section-box.js';
 import { c } from '../pipeline/terminal-color.js';
-import { CDN_BUILD, GEOREF_BUILD } from '../repo-paths.js';
-import { ensureDir, writeJson } from '../fs/io.js';
+import { CDN_BUILD, GEO_INDEX_BUILD, GEOREF_BUILD } from '../repo-paths.js';
+import { ensureDir, maxSourceMtimeMs, writeJson, writeJsonIfStale } from '../fs/io.js';
 import { deployShapesCdn } from './deploy.js';
 import { resolveDistBuildScope } from './dist-build-scope.js';
+import { removeLegacyGlobeCdnNamespaces } from './remove-legacy-globe-cdn-namespaces.js';
 import { resolveShapesCdnCountiesSrc } from './counties-source.js';
 import type { CountyFeature } from '../types/county-feature.js';
 import type { GlobeAssetEntry, GlobeManifestV2 } from '../../../host/types/globe.js';
 import {
+  buildGlobeBrowseByCountryCatalog,
   buildGlobeRootManifest,
   writeGlobeNamespaceIndexes,
   writeCanadaNamespaceIndexes,
@@ -54,6 +56,8 @@ import {
   resolvePlacesDataVenuesDir,
 } from './export-venue-geopoints.js';
 import { exportH3Crosswalk } from './export-h3-crosswalk.js';
+import { exportGeohashCrosswalk } from './export-geohash-crosswalk.js';
+import { copyGeoIndexToDist } from './copy-geo-index-to-dist.js';
 import { copyUsGeoIndexToDist } from './copy-us-geo-index-to-dist.js';
 import { writeShapesCdnViewAssets, resolveMaptilerKey } from './write-view-assets.js';
 import { verifyMaptilerAllowlist } from './verify-maptiler-key.js';
@@ -72,6 +76,7 @@ import {
   logDmaExport,
   logDmaRegionExport,
   logH3CrosswalkExport,
+  logGeohashCrosswalkExport,
   logStatesExport,
   logZipExport,
 } from './export-globe-log.js';
@@ -79,6 +84,7 @@ import {
   buildGlobeBuildPlan,
   printGlobeBuildPlan,
 } from './globe-build-plan.js';
+import { createDistExportProgress, runDistExportStep } from './dist-export-progress.js';
 import { printGlobeAssetSummary } from './globe-asset-summary.js';
 import {
   globeCountiesBulkUrl,
@@ -92,7 +98,10 @@ import {
   assertShapesCdnBrowseIndexesExist,
   resolveRequiredBrowseIndexes,
 } from './validate-browse-indexes.js';
-import { assertCanonicalBrowseUrlsInDist } from './validate-canonical-browse-urls.js';
+import {
+  assertCanonicalBrowseUrlsInDist,
+  canonicalizeBrowseUrlsInDist,
+} from './validate-canonical-browse-urls.js';
 
 export type ExportShapesCdnOptions = {
   georefBuild?: string;
@@ -108,7 +117,7 @@ export type ExportShapesCdnOptions = {
   requireMaptilerAllowlist?: boolean;
   /** Copy public venue geopoints from places-data (opt-in; venues belong on platform lockers). */
   includeVenues?: boolean;
-  /** Export Nielsen DMA market shapes (`/markets/dma/{slug}`). */
+  /** Export Nielsen DMA market shapes (`/country/us/dma/{slug}`). */
   includeMarkets?: boolean;
   /** Included in build plan banner only. */
   publish?: boolean;
@@ -269,6 +278,7 @@ export async function exportShapesCdn(
     publish: options.publish,
   });
   printGlobeBuildPlan(buildPlan);
+  const distProgress = dryRun ? null : createDistExportProgress(buildPlan);
 
   const countyFeatures = includeUs && countiesSrc ? readCountyFeatures(countiesSrc) : [];
   const dmaRegionBySlug = includeUs
@@ -279,6 +289,7 @@ export async function exportShapesCdn(
   let zctaSrcPath: string | undefined;
   let dmaMarketSlugs: string[] = [];
   let includeH3Crosswalk = false;
+  let includeGeohashCrosswalk = false;
   let canadaProvinceCatalogs: import('./export-census-places.js').StatePlaceCatalog[] = [];
   const assets: GlobeAssetEntry[] = [];
   const builtAt = new Date().toISOString();
@@ -322,14 +333,44 @@ export async function exportShapesCdn(
       console.log(`  ${c.dim('dist')}     preserving existing output (yarn build --clean to wipe)`);
     }
     ensureDir(destRoot);
+    removeLegacyGlobeCdnNamespaces(destRoot);
 
     let cityStateCatalogs: import('./export-census-places.js').StatePlaceCatalog[] = [];
     let venueBrandSlugs: string[] = [];
-    const h3Export = includeUs
-      ? exportH3Crosswalk({ destRoot, georefBuild })
-      : { skipped: true as const };
+    let h3Export: Awaited<ReturnType<typeof exportH3Crosswalk>> = { skipped: true as const };
+    let geohashExport: Awaited<ReturnType<typeof exportGeohashCrosswalk>> = { skipped: true as const };
+
+    if (includeUs) {
+      await runDistExportStep(
+        distProgress,
+        'h3-crosswalk',
+        () => {
+          h3Export = exportH3Crosswalk({ destRoot, georefBuild });
+        },
+        () =>
+          h3Export.skipped
+            ? undefined
+            : h3Export.preserved
+              ? 'preserved'
+              : `${h3Export.shardCount.toLocaleString()} shards`
+      );
+      await runDistExportStep(
+        distProgress,
+        'geohash-crosswalk',
+        () => {
+          geohashExport = exportGeohashCrosswalk({ destRoot, georefBuild });
+        },
+        () =>
+          geohashExport.skipped
+            ? undefined
+            : geohashExport.preserved
+              ? 'preserved'
+              : `${geohashExport.shardCount.toLocaleString()} shards`
+      );
+    }
+
     const geoIndexExport = includeUs
-      ? copyUsGeoIndexToDist({ destRoot, georefBuild })
+      ? (copyGeoIndexToDist({ destRoot, geoIndexBuild: GEO_INDEX_BUILD }), copyUsGeoIndexToDist({ destRoot, georefBuild }))[1]
       : null;
     if (geoIndexExport?.skipped.length) {
       console.log(
@@ -338,130 +379,219 @@ export async function exportShapesCdn(
     }
 
     if (includeUs && countiesSrc) {
-        const countiesDir = path.join(destRoot, globeCountryRelPath('us', 'county'));
-    const indexesDir = path.join(destRoot, globeCountryRelPath('us', 'indexes'));
-    ensureDir(indexesDir);
-    writeJson(path.join(indexesDir, 'counties.json'), toCdnCountyCollection(countyFeatures, { dmaRegionBySlug }));
-    const statesSrc = resolveShapesCdnStatesSrc(georefBuild);
-    const statesSourceMtimeMs = fs.statSync(statesSrc).mtimeMs;
-    const statesCollection = buildCdnStatesCollection(readStateFeatures(statesSrc));
-    const stateExport = exportStateBoundaries({
-      destRoot,
-      statesCollection,
-      sourceMtimeMs: statesSourceMtimeMs,
-    });
-    exportCensusCounties({
-      georefBuild,
-      destDir: countiesDir,
-      extensionless: true,
-      writeBulk: false,
-      countiesSrc,
-    });
+      const countiesDir = path.join(destRoot, globeCountryRelPath('us', 'county'));
+      const indexesDir = path.join(destRoot, globeCountryRelPath('us', 'indexes'));
+      const countiesSourceMtimeMs = fs.statSync(countiesSrc).mtimeMs;
+      const statesSrc = resolveShapesCdnStatesSrc(georefBuild);
+      const statesSourceMtimeMs = fs.statSync(statesSrc).mtimeMs;
+      let statesCollection!: ReturnType<typeof buildCdnStatesCollection>;
+      let stateExport!: ReturnType<typeof exportStateBoundaries>;
+      let cellLayerExport: Awaited<ReturnType<typeof exportCellLayerBundles>> = {
+        bundleCount: 0,
+        totalBytes: 0,
+        catalogUrl: '',
+      };
+      const logStep = !distProgress;
 
-    assets.push({
-      kind: 'counties',
-      country: 'us',
-      slug: 'all',
-      url: countiesUrl,
-      bytes: fs.statSync(path.join(indexesDir, 'counties.json')).size,
-    });
-
-    assets.push({
-      kind: 'states',
-      country: 'us',
-      slug: 'all',
-      url: stateExport.bulkUrl,
-      bytes: stateExport.bulkBytes,
-    });
-    for (const shardUrl of stateExport.shardUrls) {
-      const code = shardUrl.split('/').pop()?.replace('.json', '') ?? '';
-      const shardPath = path.join(destRoot, globeCountryRelPath('us', 'state', `${code}.json`));
-      assets.push({
-        kind: 'states',
-        country: 'us',
-        slug: code,
-        url: shardUrl,
-        bytes: fs.existsSync(shardPath) ? fs.statSync(shardPath).size : 0,
-      });
-    }
-    const cellLayerExport = exportCellLayerBundles({
-      destRoot,
-      countyFeatures: cdnCountyFeatures,
-    });
-    assets.push({
-      kind: 'counties',
-      country: 'us',
-      slug: 'cell-layers-index',
-      url: cellLayerExport.catalogUrl,
-      bytes: fs.existsSync(path.join(destRoot, 'cell/layers/index.json'))
-        ? fs.statSync(path.join(destRoot, 'cell/layers/index.json')).size
-        : 0,
-    });
-    logCellLayerExport(cellLayerExport.bundleCount, cellLayerExport.totalBytes, cellLayerExport.catalogUrl);
-    logCountyExport(cdnCountyFeatures.length, countiesUrl);
-    logStatesExport(statesCollection.features.length, stateExport);
-
-    zctaSrcPath = options.zctaSrc ?? censusAdapterPaths.zctaAll;
-    if (fs.existsSync(zctaSrcPath)) {
-      const zipExport = exportCensusZips({
-        zctaSrc: zctaSrcPath,
-        destDir: path.join(destRoot, globeCountryRelPath('us', 'zip')),
-      });
-      zipCodes = zipExport.zipCodes;
-      if (zipExport.zipCount > 0) {
-        logZipExport(zipExport.zipCount);
-      }
-    } else {
-      console.warn(
-        `  ${c.dim('zip')}     skipped — ingest ZCTA shapes (yarn ingest:us:zcta)`
+      await runDistExportStep(
+        distProgress,
+        'counties',
+        () => {
+          ensureDir(indexesDir);
+          writeJsonIfStale(
+            path.join(indexesDir, 'counties.json'),
+            toCdnCountyCollection(countyFeatures, { dmaRegionBySlug }),
+            countiesSourceMtimeMs
+          );
+          exportCensusCounties({
+            georefBuild,
+            destDir: countiesDir,
+            extensionless: true,
+            writeBulk: false,
+            countiesSrc,
+          });
+          assets.push({
+            kind: 'counties',
+            country: 'us',
+            slug: 'all',
+            url: countiesUrl,
+            bytes: fs.statSync(path.join(indexesDir, 'counties.json')).size,
+          });
+          if (logStep) logCountyExport(cdnCountyFeatures.length, countiesUrl);
+        },
+        () => `${cdnCountyFeatures.length.toLocaleString()} counties`
       );
-    }
 
-    if (fs.existsSync(censusAdapterPaths.places)) {
-      const placeExport = exportCensusPlaces({ destRoot, writeBulk: true });
-      cityStateCatalogs = placeExport.stateCatalogs;
-      if (placeExport.totalPlaces > 0) {
-        logCityExport(placeExport.totalPlaces, placeExport.stateCatalogs);
-      }
-    } else {
-      console.warn(
-        `  ${c.dim('city')}    skipped — ingest places (yarn ingest:us:places)`
+      await runDistExportStep(
+        distProgress,
+        'states',
+        () => {
+          statesCollection = buildCdnStatesCollection(readStateFeatures(statesSrc));
+          stateExport = exportStateBoundaries({
+            destRoot,
+            statesCollection,
+            sourceMtimeMs: statesSourceMtimeMs,
+          });
+          assets.push({
+            kind: 'states',
+            country: 'us',
+            slug: 'all',
+            url: stateExport.bulkUrl,
+            bytes: stateExport.bulkBytes,
+          });
+          for (const shardUrl of stateExport.shardUrls) {
+            const code = shardUrl.split('/').pop()?.replace('.json', '') ?? '';
+            const shardPath = path.join(destRoot, globeCountryRelPath('us', 'state', `${code}.json`));
+            assets.push({
+              kind: 'states',
+              country: 'us',
+              slug: code,
+              url: shardUrl,
+              bytes: fs.existsSync(shardPath) ? fs.statSync(shardPath).size : 0,
+            });
+          }
+          if (logStep) logStatesExport(statesCollection.features.length, stateExport);
+        },
+        () => `${statesCollection.features.length} states`
       );
-    }
 
-    if (includeMarkets) {
-      const dmaDir = path.join(destRoot, globeProviderRelPath(NIELSEN_DMA_PROVIDER));
-      try {
-        const dmaExport = exportNielsenDma({
-          destDir: dmaDir,
-          extensionless: false,
-          writeBundleAll: false,
-        });
-        const dmaAssets = collectDmaMarketAssets(destRoot, true);
-        assets.push(...dmaAssets.assets);
-        dmaMarketSlugs = dmaAssets.slugs;
+      await runDistExportStep(
+        distProgress,
+        'cell-layers',
+        () => {
+          const cellLayerSourceMtimeMs = maxSourceMtimeMs(
+            countiesSrc,
+            path.join(nielsenAdapterPaths.data)
+          );
+          cellLayerExport = exportCellLayerBundles({
+            destRoot,
+            countyFeatures: cdnCountyFeatures,
+            sourceMtimeMs: cellLayerSourceMtimeMs,
+          });
+          assets.push({
+            kind: 'counties',
+            country: 'us',
+            slug: 'cell-layers-index',
+            url: cellLayerExport.catalogUrl,
+            bytes: fs.existsSync(path.join(destRoot, 'h3/index.json'))
+              ? fs.statSync(path.join(destRoot, 'h3/index.json')).size
+              : 0,
+          });
+          if (logStep) {
+            logCellLayerExport(
+              cellLayerExport.bundleCount,
+              cellLayerExport.totalBytes,
+              cellLayerExport.catalogUrl,
+              cellLayerExport.preserved
+            );
+          }
+        },
+        () =>
+          cellLayerExport.preserved
+            ? 'preserved'
+            : `${cellLayerExport.bundleCount.toLocaleString()} bundles`
+      );
 
-        logDmaExport(dmaExport.count);
-
-        const regionExport = exportDmaRegionClusters({
-          destDir: dmaDir,
-          dmaRegionMap: dmaRegionBySlug,
-          dryRun,
-        });
-        logDmaRegionExport(regionExport.regionCount);
-      } catch (err) {
-        console.warn(
-          `  ${c.dim('dma')}       skipped — ${err instanceof Error ? err.message : String(err)}`
+      zctaSrcPath = options.zctaSrc ?? censusAdapterPaths.zctaAll;
+      if (fs.existsSync(zctaSrcPath)) {
+        await runDistExportStep(
+          distProgress,
+          'zips',
+          () => {
+            const zipExport = exportCensusZips({
+              zctaSrc: zctaSrcPath!,
+              destDir: path.join(destRoot, globeCountryRelPath('us', 'zip')),
+            });
+            zipCodes = zipExport.zipCodes;
+            if (zipExport.zipCount > 0 && logStep) logZipExport(zipExport.zipCount);
+          },
+          () => `${zipCodes.length.toLocaleString()} zips`
         );
+      } else {
+        if (distProgress?.isActive('zips')) {
+          distProgress.skip(distProgress.stepLabel('zips'), 'missing ZCTA ingest (yarn ingest:us:zcta)');
+        } else {
+          console.warn(`  ${c.dim('zip')}     skipped — ingest ZCTA shapes (yarn ingest:us:zcta)`);
+        }
       }
-    }
+
+      if (fs.existsSync(censusAdapterPaths.places)) {
+        await runDistExportStep(
+          distProgress,
+          'cities',
+          () => {
+            const placeExport = exportCensusPlaces({ destRoot, writeBulk: true });
+            cityStateCatalogs = placeExport.stateCatalogs;
+            if (placeExport.totalPlaces > 0 && logStep) {
+              logCityExport(placeExport.totalPlaces, placeExport.stateCatalogs);
+            }
+          },
+          () => {
+            const total = cityStateCatalogs.reduce((sum, catalog) => sum + catalog.featureCount, 0);
+            return `${total.toLocaleString()} places`;
+          }
+        );
+      } else {
+        if (distProgress?.isActive('cities')) {
+          distProgress.skip(distProgress.stepLabel('cities'), 'missing places ingest (yarn ingest:us:places)');
+        } else {
+          console.warn(`  ${c.dim('city')}    skipped — ingest places (yarn ingest:us:places)`);
+        }
+      }
+
+      if (includeMarkets) {
+        try {
+          await runDistExportStep(
+            distProgress,
+            'dma-markets',
+            () => {
+              const dmaDir = path.join(destRoot, globeProviderRelPath(NIELSEN_DMA_PROVIDER));
+              const dmaExport = exportNielsenDma({
+                destDir: dmaDir,
+                extensionless: false,
+                writeBundleAll: false,
+              });
+              const dmaAssets = collectDmaMarketAssets(destRoot, true);
+              assets.push(...dmaAssets.assets);
+              dmaMarketSlugs = dmaAssets.slugs;
+              if (logStep) logDmaExport(dmaExport.count);
+            },
+            () => `${dmaMarketSlugs.length} markets`
+          );
+
+          await runDistExportStep(
+            distProgress,
+            'dma-regions',
+            () => {
+              const dmaDir = path.join(destRoot, globeProviderRelPath(NIELSEN_DMA_PROVIDER));
+              const regionExport = exportDmaRegionClusters({
+                destDir: dmaDir,
+                dmaRegionMap: dmaRegionBySlug,
+                dryRun,
+              });
+              if (logStep) logDmaRegionExport(regionExport.regionCount);
+            }
+          );
+        } catch (err) {
+          console.warn(
+            `  ${c.dim('dma')}       skipped — ${err instanceof Error ? err.message : String(err)}`
+          );
+        }
+      }
     }
 
     if (includeUs && !h3Export.skipped) {
       includeH3Crosswalk = true;
-      logH3CrosswalkExport(h3Export);
+      if (!distProgress) logH3CrosswalkExport(h3Export);
     } else if (!includeUs) {
-      console.log(`  ${c.dim('cell')}    skipped — Canada-only build`);
+      console.log(`  ${c.dim('h3')}    skipped — Canada-only build`);
+    }
+
+    if (includeUs && !geohashExport.skipped) {
+      includeGeohashCrosswalk = true;
+      if (!distProgress) logGeohashCrosswalkExport(geohashExport);
+    } else if (!includeUs) {
+      console.log(`  ${c.dim('geohash')} skipped — Canada-only build`);
     }
 
     let canadaProvinceFeatures: import('geojson').Feature<
@@ -470,146 +600,263 @@ export async function exportShapesCdn(
 
     if (scope.includeCanada) {
       if (fs.existsSync(canadaAdapterPaths.statesAll)) {
-        const canadaStatesCollection = buildCanadaProvinceCdnCollection(
-          readStateFeatures(canadaAdapterPaths.statesAll)
+        await runDistExportStep(
+          distProgress,
+          'canada-admin',
+          () => {
+            const canadaStatesCollection = buildCanadaProvinceCdnCollection(
+              readStateFeatures(canadaAdapterPaths.statesAll)
+            );
+            const canadaStatesSourceMtimeMs = fs.statSync(canadaAdapterPaths.statesAll).mtimeMs;
+            const canadaStateExport = exportStateBoundaries({
+              destRoot,
+              statesCollection: canadaStatesCollection,
+              country: 'ca',
+              sourceMtimeMs: canadaStatesSourceMtimeMs,
+            });
+            canadaProvinceFeatures = canadaStatesCollection.features;
+            assets.push({
+              kind: 'states',
+              country: 'ca',
+              slug: 'all',
+              url: canadaStateExport.bulkUrl,
+              bytes: canadaStateExport.bulkBytes,
+            });
+            for (const shardUrl of canadaStateExport.shardUrls) {
+              const code = shardUrl.split('/').pop()?.replace('.json', '') ?? '';
+              const kind = canadaDivisionKind(code);
+              const shardPath = path.join(
+                destRoot,
+                globeCountryRelPath('ca', kind, `${code}.json`)
+              );
+              assets.push({
+                kind: 'states',
+                country: 'ca',
+                slug: code,
+                url: shardUrl,
+                bytes: fs.existsSync(shardPath) ? fs.statSync(shardPath).size : 0,
+              });
+            }
+            if (!distProgress) {
+              logStatesExport(canadaStatesCollection.features.length, canadaStateExport);
+            }
+          },
+          () => `${canadaProvinceFeatures.length} provinces`
         );
-        const canadaStatesSourceMtimeMs = fs.statSync(canadaAdapterPaths.statesAll).mtimeMs;
-        const canadaStateExport = exportStateBoundaries({
-          destRoot,
-          statesCollection: canadaStatesCollection,
-          country: 'ca',
-          sourceMtimeMs: canadaStatesSourceMtimeMs,
-        });
-        canadaProvinceFeatures = canadaStatesCollection.features;
-        assets.push({
-          kind: 'states',
-          country: 'ca',
-          slug: 'all',
-          url: canadaStateExport.bulkUrl,
-          bytes: canadaStateExport.bulkBytes,
-        });
-        for (const shardUrl of canadaStateExport.shardUrls) {
-          const code = shardUrl.split('/').pop()?.replace('.json', '') ?? '';
-          const kind = canadaDivisionKind(code);
-          const shardPath = path.join(
-            destRoot,
-            globeCountryRelPath('ca', kind, `${code}.json`)
-          );
-          assets.push({
-            kind: 'states',
-            country: 'ca',
-            slug: code,
-            url: shardUrl,
-            bytes: fs.existsSync(shardPath) ? fs.statSync(shardPath).size : 0,
-          });
-        }
-        logStatesExport(canadaStatesCollection.features.length, canadaStateExport);
       } else {
-        console.warn(
-          `  ${c.dim('ca')}      provinces skipped — ingest Canada PR (yarn ingest:canada:provinces)`
-        );
+        if (distProgress?.isActive('canada-admin')) {
+          distProgress.skip(
+            distProgress.stepLabel('canada-admin'),
+            'ingest Canada PR (yarn ingest:canada:provinces)'
+          );
+        } else {
+          console.warn(
+            `  ${c.dim('ca')}      provinces skipped — ingest Canada PR (yarn ingest:canada:provinces)`
+          );
+        }
       }
 
       const canadaPlacesSrc = options.canadaPlacesSrc ?? canadaAdapterPaths.places;
       if (fs.existsSync(canadaPlacesSrc)) {
-        const canadaExport = exportCensusPlaces({
-          destRoot,
-          placesSrc: canadaPlacesSrc,
-          country: 'ca',
-          writeBulk: true,
-        });
-        canadaProvinceCatalogs = canadaExport.stateCatalogs;
-        if (canadaExport.totalPlaces > 0) {
-          logCityExport(canadaExport.totalPlaces, canadaExport.stateCatalogs, 'ca');
-        }
-      } else {
-        console.warn(
-          `  ${c.dim('ca')}      places skipped — ingest Canada CSD (yarn ingest:canada:places)`
+        await runDistExportStep(
+          distProgress,
+          'canada-places',
+          () => {
+            const canadaExport = exportCensusPlaces({
+              destRoot,
+              placesSrc: canadaPlacesSrc,
+              country: 'ca',
+              writeBulk: true,
+            });
+            canadaProvinceCatalogs = canadaExport.stateCatalogs;
+            if (canadaExport.totalPlaces > 0 && !distProgress) {
+              logCityExport(canadaExport.totalPlaces, canadaExport.stateCatalogs, 'ca');
+            }
+          },
+          () => {
+            const total = canadaProvinceCatalogs.reduce(
+              (sum, catalog) => sum + catalog.featureCount,
+              0
+            );
+            return `${total.toLocaleString()} places`;
+          }
         );
+      } else {
+        if (distProgress?.isActive('canada-places')) {
+          distProgress.skip(
+            distProgress.stepLabel('canada-places'),
+            'ingest Canada CSD (yarn ingest:canada:places)'
+          );
+        } else {
+          console.warn(
+            `  ${c.dim('ca')}      places skipped — ingest Canada CSD (yarn ingest:canada:places)`
+          );
+        }
       }
     }
 
     if (includeUs && venuesSrc) {
-      const venueExport = exportVenueGeopoints({ sourceDir: venuesSrc, destRoot });
-      assets.push(...venueExport.assets);
-      venueBrandSlugs = venueExport.brands.map((brand) => brand.slug);
-      console.log(
-        `  ${c.dim('venues')}    ${venueExport.brands.length} brands, ${venueExport.geotypes.length} types, ${venueExport.brands.reduce((sum, b) => sum + b.featureCount, 0).toLocaleString()} geopoints`
+      await runDistExportStep(
+        distProgress,
+        'venues',
+        () => {
+          const venueExport = exportVenueGeopoints({ sourceDir: venuesSrc, destRoot });
+          assets.push(...venueExport.assets);
+          venueBrandSlugs = venueExport.brands.map((brand) => brand.slug);
+          if (!distProgress) {
+            console.log(
+              `  ${c.dim('venues')}    ${venueExport.brands.length} brands, ${venueExport.geotypes.length} types, ${venueExport.brands.reduce((sum, b) => sum + b.featureCount, 0).toLocaleString()} geopoints`
+            );
+          }
+        },
+        () => `${venueBrandSlugs.length} brands`
       );
     }
 
-    if (scope.includeCanada && canadaProvinceFeatures.length > 0) {
-      writeCanadaNamespaceIndexes({
-        destRoot,
-        provinceCatalogs: canadaProvinceCatalogs,
-        provinceFeatures: canadaProvinceFeatures,
-      });
-    }
+    await runDistExportStep(
+      distProgress,
+      'manifest',
+      () => {
+        if (scope.includeCanada && canadaProvinceFeatures.length > 0) {
+          writeCanadaNamespaceIndexes({
+            destRoot,
+            provinceCatalogs: canadaProvinceCatalogs,
+            provinceFeatures: canadaProvinceFeatures,
+          });
+        }
 
-    if (includeUs) {
-      writeGlobeNamespaceIndexes({
-        destRoot,
-        assets,
-        countiesFeatures: cdnCountyFeatures,
-        zipCodes,
-        zctaSrc: zctaSrcPath && fs.existsSync(zctaSrcPath) ? zctaSrcPath : undefined,
-        statesSrc: resolveShapesCdnStatesSrc(georefBuild),
-        venueBrandSlugs,
-        includeH3: includeH3Crosswalk,
-        cityStateCatalogs,
-        includeMarkets: includeMarkets && dmaMarketSlugs.length > 0,
-        dmaMarketSlugs,
-      });
-    }
+        if (includeUs) {
+          const catalogSourceMtimeMs = maxSourceMtimeMs(
+            countiesSrc!,
+            resolveShapesCdnStatesSrc(georefBuild),
+            ...(zctaSrcPath && fs.existsSync(zctaSrcPath) ? [zctaSrcPath] : []),
+            ...(fs.existsSync(censusAdapterPaths.places) ? [censusAdapterPaths.places] : []),
+            ...(fs.existsSync(nielsenAdapterPaths.data) ? [nielsenAdapterPaths.data] : [])
+          );
+          const namespaceIndexes = writeGlobeNamespaceIndexes({
+            destRoot,
+            assets,
+            countiesFeatures: cdnCountyFeatures,
+            zipCodes,
+            zctaSrc: zctaSrcPath && fs.existsSync(zctaSrcPath) ? zctaSrcPath : undefined,
+            statesSrc: resolveShapesCdnStatesSrc(georefBuild),
+            venueBrandSlugs,
+            includeH3: includeH3Crosswalk,
+            includeGeohash: includeGeohashCrosswalk,
+            cityStateCatalogs,
+            includeMarkets: includeMarkets && dmaMarketSlugs.length > 0,
+            dmaMarketSlugs,
+            catalogSourceMtimeMs,
+          });
+          if (!distProgress) {
+            if (namespaceIndexes.preserved) {
+              console.log(`  ${c.dim('indexes')}  browse catalogs preserved (sources unchanged)`);
+            } else {
+              console.log(`  ${c.dim('indexes')}  browse catalogs written`);
+            }
+          }
+        }
 
-    const edgeRoutesPath = path.join(destRoot, '_edge', 'routes.json');
-    const edgeRoutes = buildShapesCdnEdgeRoutes();
-    ensureDir(path.dirname(edgeRoutesPath));
-    writeJson(edgeRoutesPath, edgeRoutes);
+        const edgeRoutesPath = path.join(destRoot, '_edge', 'routes.json');
+        const edgeRoutes = buildShapesCdnEdgeRoutes();
+        ensureDir(path.dirname(edgeRoutesPath));
+        writeJson(edgeRoutesPath, edgeRoutes);
 
-    if (!skipGeoJsonGate && includeUs) {
-      const buildGate = runGlobeGeoJsonGateForBuild(destRoot);
-      assertGlobeGeoJsonGate(buildGate);
-      console.log(`  ${c.dim('gate')}      ${buildGate.checked} shapes verified GeoJSON`);
-    }
+        const crosswalkOutputsPreserved =
+          includeUs &&
+          !h3Export.skipped &&
+          !geohashExport.skipped &&
+          h3Export.preserved === true &&
+          geohashExport.preserved === true;
 
-    const manifest = buildGlobeRootManifest(assets, builtAt, [], {
-      includeVenues: Boolean(venuesSrc),
-      includeMarkets: includeMarkets && dmaMarketSlugs.length > 0,
-      includeUs: scope.includeUs,
-      includeCanada: scope.includeCanada,
-      includeH3: includeH3Crosswalk,
-    });
+        if (!skipGeoJsonGate && includeUs) {
+          if (!distProgress && crosswalkOutputsPreserved) {
+            console.log(
+              `  ${c.dim('gate')}      skipping crosswalk GeoJSON verification (outputs preserved)`
+            );
+          } else if (!distProgress) {
+            console.log(`  ${c.dim('gate')}      verifying GeoJSON shapes…`);
+          }
+          const buildGate = runGlobeGeoJsonGateForBuild(destRoot, {
+            skipCrosswalkShards: crosswalkOutputsPreserved,
+          });
+          assertGlobeGeoJsonGate(buildGate);
+          if (!distProgress) {
+            console.log(`  ${c.dim('gate')}      ${buildGate.checked} shapes verified GeoJSON`);
+          }
+        }
 
-    writeShapesCdnViewAssets(destRoot, { rootManifest: manifest });
-    writeJson(path.join(destRoot, 'index.json'), manifest);
+        if (scope.includeUs || scope.includeCanada) {
+          const browseCountryDir = path.join(destRoot, 'country');
+          ensureDir(browseCountryDir);
+          writeJson(
+            path.join(browseCountryDir, 'index.json'),
+            buildGlobeBrowseByCountryCatalog({
+              includeUs: scope.includeUs,
+              includeCanada: scope.includeCanada,
+            })
+          );
+        }
 
-    const urlPreview = buildExportUrlPreview(manifest, countyFeatures, zipCodes, scope, canadaProvinceCatalogs.map((catalog) => catalog.state));
-    writeJson(path.join(destRoot, 'urls.json'), urlPreview);
-    console.log(
-      `  ${c.dim('urls')}      ${urlPreview.totalUrls.toLocaleString()} paths → urls.json`
+        const manifest = buildGlobeRootManifest(assets, builtAt, [], {
+          includeVenues: Boolean(venuesSrc),
+          includeMarkets: includeMarkets && dmaMarketSlugs.length > 0,
+          includeUs: scope.includeUs,
+          includeCanada: scope.includeCanada,
+          includeH3: includeH3Crosswalk,
+          includeGeohash: includeGeohashCrosswalk,
+        });
+
+        writeShapesCdnViewAssets(destRoot, { rootManifest: manifest });
+        writeJson(path.join(destRoot, 'index.json'), manifest);
+
+        const urlPreview = buildExportUrlPreview(
+          manifest,
+          countyFeatures,
+          zipCodes,
+          scope,
+          canadaProvinceCatalogs.map((catalog) => catalog.state)
+        );
+        writeJson(path.join(destRoot, 'urls.json'), urlPreview);
+        if (!distProgress) {
+          console.log(
+            `  ${c.dim('urls')}      ${urlPreview.totalUrls.toLocaleString()} paths → urls.json`
+          );
+        }
+
+        if (!skipGeoJsonGate) {
+          const extraBrowseIndexes = [
+            ...(scope.includeUs || scope.includeCanada ? ['/country/index.json'] : []),
+            ...(h3Export.skipped ? [] : ['/h3/index.json']),
+            ...(geohashExport.skipped ? [] : ['/gh/index.json']),
+            ...(includeMarkets && dmaMarketSlugs.length > 0
+              ? ['/country/us/dma/index.json', '/h3/index.json']
+              : []),
+          ];
+          assertShapesCdnBrowseIndexesExist(destRoot, extraBrowseIndexes, {
+            requiredIndexes: resolveRequiredBrowseIndexes({
+              includeUs,
+              includeCanada: scope.includeCanada,
+              includeZips: zipCodes.length > 0,
+              includeCities: cityStateCatalogs.length > 0,
+            }),
+          });
+          const browseUrlMigration = canonicalizeBrowseUrlsInDist(destRoot);
+          if (!distProgress && browseUrlMigration.changes > 0) {
+            console.log(
+              `  ${c.dim('gate')}      migrated ${browseUrlMigration.changes.toLocaleString()} legacy browse URL(s) in ${browseUrlMigration.files.toLocaleString()} catalog(s)`
+            );
+          }
+          assertCanonicalBrowseUrlsInDist(destRoot);
+          if (!distProgress) {
+            console.log(`  ${c.dim('gate')}      canonical browse URLs verified`);
+          }
+        }
+      },
+      () => `${assets.length.toLocaleString()} assets`
     );
 
-    if (!skipGeoJsonGate) {
-      const extraBrowseIndexes = [
-        ...(h3Export.skipped ? [] : ['/cell/index.json']),
-        ...(includeMarkets && dmaMarketSlugs.length > 0
-          ? ['/markets/index.json', '/markets/dma/index.json', '/cell/layers/index.json']
-          : []),
-      ];
-      assertShapesCdnBrowseIndexesExist(destRoot, extraBrowseIndexes, {
-        requiredIndexes: resolveRequiredBrowseIndexes({
-          includeUs,
-          includeCanada: scope.includeCanada,
-          includeZips: zipCodes.length > 0,
-          includeCities: cityStateCatalogs.length > 0,
-        }),
-      });
-      assertCanonicalBrowseUrlsInDist(destRoot);
-      console.log(`  ${c.dim('gate')}      canonical browse URLs verified`);
-    }
-
-
+    distProgress?.finish();
     const maptilerKey = resolveMaptilerKey();
     const skipMaptilerVerify = options.skipMaptilerVerify ?? false;
     if (maptilerKey && !skipMaptilerVerify) {

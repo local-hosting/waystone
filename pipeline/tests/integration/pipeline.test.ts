@@ -4,7 +4,7 @@ import { getCompileTarget } from '../../src/compiles/definitions.js';
 
 describe('pipeline integration', () => {
   it('registers us-geo-index only for CDN compile', () => {
-    expect(COMPILE_ADAPTER_ORDER).toEqual(['us-geo-index']);
+    expect(COMPILE_ADAPTER_ORDER).toEqual(['geo-index', 'us-geo-index']);
   });
 
   it('us-geo-index target has georef compile steps', () => {

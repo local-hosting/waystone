@@ -8,7 +8,7 @@ describe('buildGlobeRootManifest', () => {
       includeH3: true,
     });
 
-    expect(manifest.children?.some((child) => child.id === 'cell' && child.url === '/cell')).toBe(
+    expect(manifest.children?.some((child) => child.id === 'h3' && child.url === '/h3')).toBe(
       true
     );
   });
@@ -19,7 +19,7 @@ describe('buildGlobeRootManifest', () => {
       includeH3: false,
     });
 
-    expect(manifest.children?.some((child) => child.id === 'cell')).toBe(false);
+    expect(manifest.children?.some((child) => child.id === 'h3')).toBe(false);
     expect(manifest.children?.some((child) => child.id === 'us')).toBe(true);
   });
 });
