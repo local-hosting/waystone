@@ -9,8 +9,8 @@ import {
 
 describe('compile registry', () => {
   it('registers CDN compile targets only (attribute layers: fieldwise-feeds)', () => {
-    expect(COMPILE_ADAPTER_ORDER).toEqual(['us-geo-index']);
-    expect(listCompileAdapters()).toHaveLength(1);
+    expect(COMPILE_ADAPTER_ORDER).toEqual(['geo-index', 'us-geo-index']);
+    expect(listCompileAdapters()).toHaveLength(2);
   });
 
   it('exposes a handler for every compile step on each target', () => {

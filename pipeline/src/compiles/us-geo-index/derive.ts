@@ -61,7 +61,7 @@ export function buildGeorefShapes(): void {
     packageId: 'us-geo-index',
     version: 4,
     description:
-      'CONUS georef: crosswalks and county shapes on Globe CDN.',
+      'US georef: ZIP/DMA/county crosswalks and shapes on Globe CDN (H3 rollups in geo-index).',
     geokit: '@geokit/core',
     regions: [...GEOREF_US_REGIONS],
     cdn: {
@@ -70,12 +70,11 @@ export function buildGeorefShapes(): void {
       statesIndex: globeStateLayerIndexUrl(),
       zipH3Index: globeZipH3IndexUrl(),
       crosswalkByStem: globeGeorefCrosswalkUrl('{stem}'),
-      cellCrosswalkIndex: '/cell/index.json',
+      cellCrosswalkIndex: '/h3/index.json',
     },
+    dependsOn: ['geo-index'],
     crosswalks: [
-      'h3-r5-to-zips',
       'zip-to-h3-r5',
-      'h3-r4-to-zips',
       'dma-to-counties',
       'county-to-dma',
       'dma-region',

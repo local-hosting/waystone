@@ -16,6 +16,7 @@ export interface GeorefCatalogV3 {
   description: string;
   geokit: string;
   regions: string[];
+  dependsOn?: string[];
   cdn: {
     countiesAll: string;
     countyByFips: string;

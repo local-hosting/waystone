@@ -10,7 +10,7 @@ export function validateGeorefConus(_ctx?: CompileContext): void {
   assertCatalogExists(GEOREF_BUILD, 'us-geo-index');
 
   const crosswalksDir = path.join(GEOREF_BUILD, 'crosswalks');
-  const requiredCrosswalks = ['h3-r5-to-zips.json', 'zip-to-h3-r5.json'];
+  const requiredCrosswalks = ['zip-to-h3-r5.json'];
   for (const name of requiredCrosswalks) {
     const file = path.join(crosswalksDir, name);
     if (!fs.existsSync(file)) {

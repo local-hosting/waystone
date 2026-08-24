@@ -12,10 +12,18 @@ export type PlatformDomain = {
 
 export const PLATFORM_DOMAINS: PlatformDomain[] = [
   {
-    targetId: 'us-geo-index',
-    description: 'CONUS georef — ZIP↔H3 r5 crosswalks, county/DMA shapes for CDN export',
+    targetId: 'geo-index',
+    description: 'Global H3 cell crosswalk rollups for CDN /h3',
     dataRoot: 'census',
     defaultCompile: true,
+    compile: ['crosswalk', 'derive', 'validate'],
+  },
+  {
+    targetId: 'us-geo-index',
+    description: 'US georef — ZIP/DMA/county crosswalks and CONUS shapes for CDN export',
+    dataRoot: 'census',
+    defaultCompile: true,
+    dependsOn: ['geo-index'],
     compile: ['extract', 'normalize', 'crosswalk', 'derive', 'validate'],
   },
 ];
@@ -31,6 +39,7 @@ export function getDomainByTarget(targetId: string): PlatformDomain | undefined 
 export const DOMAIN_ALIASES: Record<string, string> = {
   georef: 'us-geo-index',
   census: 'us-geo-index',
+  h3: 'geo-index',
 };
 
 export function resolveCompileIds(arg: string | undefined): string[] {

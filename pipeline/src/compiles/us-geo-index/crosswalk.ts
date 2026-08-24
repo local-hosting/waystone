@@ -1,5 +1,5 @@
 /**
- * Crosswalk us-geo-index — H3/ZIP/county/DMA relationship JSON (no shapes).
+ * Crosswalk us-geo-index — US ZIP/DMA/county JSON (H3 rollups in geo-index).
  */
 
 import * as fs from 'fs';
@@ -7,14 +7,14 @@ import * as path from 'path';
 import {
   GEOREF_BUILD,
   GEOREF_COUNTIES_DIR,
-  ZIP_H3_INDEX,
+  GEO_INDEX_BUILD,
   H3_RES_GEOREF,
   H3_RES_REFERENCE,
   GEO_PIPELINE_ROOT,
 } from '../../repo-paths.js';
 import { ensureDir, readJson, writeJson } from '../../fs/io.js';
 import { buildDmaToCountiesFromIndex } from '../../georef/county-dma-index.js';
-import { invertH3ToZips, rollupH3ToZips, type H3ToZips } from '../../georef/crosswalks.js';
+import { invertH3ToZips, type H3ToZips } from '../../georef/crosswalks.js';
 import { resolveCountiesPathForBuild } from '../../georef/paths.js';
 import type { CountyFeature } from '../../types/county-feature.js';
 import { shortPath, stepLog } from '../../pipeline/log.js';
@@ -59,34 +59,31 @@ export function buildGeorefCrosswalks(): void {
   const crosswalksDir = path.join(GEOREF_BUILD, 'crosswalks');
   log.line(`output: ${shortPath(crosswalksDir, GEO_PIPELINE_ROOT)}`);
 
-  if (!fs.existsSync(ZIP_H3_INDEX)) {
-    throw new Error(`Missing ZIP↔H3 index: ${ZIP_H3_INDEX}`);
+  const geoH3Path = path.join(GEO_INDEX_BUILD, 'crosswalks/h3-r5-to-zips.json');
+  const geoMetaPath = path.join(GEO_INDEX_BUILD, 'crosswalks/meta.json');
+  if (!fs.existsSync(geoH3Path) || !fs.existsSync(geoMetaPath)) {
+    throw new Error(
+      `Missing geo-index crosswalks — run: yarn shapes compile geo-index crosswalk (${geoH3Path})`
+    );
   }
 
   ensureDir(crosswalksDir);
 
-  const h3R5ToZips = readJson<H3ToZips>(ZIP_H3_INDEX);
-  writeJson(path.join(crosswalksDir, 'h3-r5-to-zips.json'), h3R5ToZips);
+  const h3R5ToZips = readJson<H3ToZips>(geoH3Path);
   const zipToH3R5 = invertH3ToZips(h3R5ToZips);
   writeJson(path.join(crosswalksDir, 'zip-to-h3-r5.json'), zipToH3R5);
 
-  const h3R3ToZips = rollupH3ToZips(h3R5ToZips, 3);
-  writeJson(path.join(crosswalksDir, 'h3-r3-to-zips.json'), h3R3ToZips);
+  const meta = readJson<{
+    h3R5Resolution: number;
+    h3R4Resolution: number;
+    h3R5CellCount: number;
+    h3R4CellCount: number;
+    zipCount: number;
+    zipH3Index: string;
+  }>(geoMetaPath);
+  writeJson(path.join(crosswalksDir, 'meta.json'), { ...meta, geoIndexBuild: GEO_INDEX_BUILD });
 
-  const h3R4ToZips = rollupH3ToZips(h3R5ToZips, H3_RES_REFERENCE);
-  writeJson(path.join(crosswalksDir, 'h3-r4-to-zips.json'), h3R4ToZips);
-
-  const meta = {
-    h3R5Resolution: H3_RES_GEOREF,
-    h3R4Resolution: H3_RES_REFERENCE,
-    h3R5CellCount: Object.keys(h3R5ToZips).length,
-    h3R4CellCount: Object.keys(h3R4ToZips).length,
-    zipCount: Object.keys(zipToH3R5).length,
-    zipH3Index: ZIP_H3_INDEX,
-  };
-  writeJson(path.join(crosswalksDir, 'meta.json'), meta);
-
-  const crosswalkStems = ['h3-r5-to-zips', 'zip-to-h3-r5', 'h3-r3-to-zips', 'h3-r4-to-zips', 'meta'];
+  const crosswalkStems = ['zip-to-h3-r5', 'meta'];
 
   const countiesIndex = path.join(GEOREF_COUNTIES_DIR, 'index.json');
   if (fs.existsSync(countiesIndex)) {

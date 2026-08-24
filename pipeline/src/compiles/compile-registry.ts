@@ -1,9 +1,10 @@
+import { geoIndexCompileAdapter } from './geo-index/adapter.js';
 import { georefConusCompileAdapter } from './us-geo-index/adapter.js';
 import type { CompileStepId, CompileContext } from '../pipeline/types.js';
 import type { CompileAdapter, CompileStepRunner } from './types.js';
 
 /** GeoJSON / CDN compile targets — attribute layers: fieldwise-feeds */
-export const COMPILE_ADAPTERS: CompileAdapter[] = [georefConusCompileAdapter];
+export const COMPILE_ADAPTERS: CompileAdapter[] = [geoIndexCompileAdapter, georefConusCompileAdapter];
 
 export const COMPILE_ADAPTER_ORDER = COMPILE_ADAPTERS.map((adapter) => adapter.targetId);
 
@@ -54,6 +55,7 @@ export {
   zipToH3ParentCell,
   type H3ToZips,
 } from '../georef/crosswalks.js';
+export { buildGeoIndexCrosswalks } from './geo-index/crosswalk.js';
 export { buildGeorefCrosswalks } from './us-geo-index/crosswalk.js';
 export { buildGeorefShapes } from './us-geo-index/derive.js';
 export {

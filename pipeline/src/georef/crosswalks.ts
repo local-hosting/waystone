@@ -3,7 +3,9 @@
  * Shared across crosswalk, shard, and related compile steps.
  */
 
-import { h3ToParent, validateH3 } from '@geokit/core';
+import { h3ToChildren, h3ToParent, validateH3 } from '@geokit/core';
+import { buildGeohashNativeFromH3 } from './geohash-native.js';
+import { rollupGeohashMap } from '@geokit/core/geohash';
 
 export type H3ToZips = Record<string, string[]>;
 
@@ -55,4 +57,65 @@ export function zipToH3ParentCell(
   } catch {
     return null;
   }
+}
+
+
+export type GeohashToZips = Record<string, string[]>;
+
+export function rollupGeohashToZips(
+  geohashToZips: GeohashToZips,
+  parentPrecision: number
+): Record<string, string[]> {
+  return rollupGeohashMap(geohashToZips, parentPrecision);
+}
+
+/** Roll up or refine native H3 cell→ZIP index to any h3-js resolution. */
+export function resolveH3ToZipsAtResolution(
+  nativeH3ToZips: H3ToZips,
+  resolution: number,
+  nativeResolution: number
+): H3ToZips {
+  if (resolution === nativeResolution) return nativeH3ToZips;
+  if (resolution < nativeResolution) {
+    return rollupH3ToZips(nativeH3ToZips, resolution);
+  }
+
+  const byCell = new Map<string, Set<string>>();
+  for (const [h3, zips] of Object.entries(nativeH3ToZips)) {
+    if (!validateH3(h3) || zips.length === 0) continue;
+    let children: string[];
+    try {
+      children = h3ToChildren(h3, resolution);
+    } catch {
+      continue;
+    }
+    for (const child of children) {
+      let bucket = byCell.get(child);
+      if (!bucket) {
+        bucket = new Set<string>();
+        byCell.set(child, bucket);
+      }
+      for (const zip of zips) bucket.add(zip);
+    }
+  }
+
+  const out: H3ToZips = {};
+  for (const [cell, bucket] of byCell) {
+    out[cell] = [...bucket].sort();
+  }
+  return out;
+}
+
+/** Roll up or refine native geohash cell→ZIP index to any geokit precision. */
+export function resolveGeohashToZipsAtPrecision(
+  h3ToZips: H3ToZips,
+  nativeGeohashToZips: GeohashToZips,
+  precision: number,
+  nativePrecision: number
+): GeohashToZips {
+  if (precision === nativePrecision) return nativeGeohashToZips;
+  if (precision < nativePrecision) {
+    return rollupGeohashToZips(nativeGeohashToZips, precision);
+  }
+  return buildGeohashNativeFromH3(h3ToZips, precision);
 }
