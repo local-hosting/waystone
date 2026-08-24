@@ -2,7 +2,7 @@
   "name": "@doppler-group/fieldwise-shapes",
   "version": "0.1.0",
   "private": true,
-  "description": "Doppler Globe — Vercel host, CDN paths, edge routing, and shape ETL pipeline",
+  "description": "Doppler Globe \u2014 Vercel host, CDN paths, edge routing, and shape ETL pipeline",
   "license": "UNLICENSED",
   "packageManager": "yarn@4.14.1",
   "type": "module",
@@ -124,8 +124,8 @@
     "publish:all": "yarn deploy:globe",
     "publish:preview": "yarn deploy:globe --preview",
     "deploy:globe": "node --import tsx pipeline/src/cli.ts deploy",
-    "deploy": "vercel --prod --archive=tgz",
-    "deploy:preview": "vercel --archive=tgz",
+    "deploy": "yarn sync:dist && yarn verify:dist --strict && vercel --prod --archive=tgz",
+    "deploy:preview": "yarn sync:dist && yarn verify:dist --strict && vercel --archive=tgz",
     "globe": "node --import tsx pipeline/src/cli.ts",
     "shapes": "yarn globe",
     "download:tiger-zcta": "yarn globe download tiger-zcta",
@@ -167,7 +167,11 @@
     "dev:vercel": "VERCEL_SCOPE=doppler-group node host/scripts/run-local.mjs",
     "export": "yarn dist",
     "export:markets": "yarn dist",
-    "typecheck:host": "tsc -p host/tsconfig.json --noEmit"
+    "typecheck:host": "tsc -p host/tsconfig.json --noEmit",
+    "verify:dist": "node --import tsx host/scripts/verify-dist-for-deploy.mjs",
+    "sync:dist": "node --import tsx host/scripts/sync-dist.mjs",
+    "hooks:install": "git config core.hooksPath .githooks",
+    "prepare": "yarn hooks:install || true"
   },
   "dependencies": {
     "@fast-csv/parse": "^5.0.5",

@@ -43,6 +43,7 @@ import { readStateFeatures, resolveShapesCdnStatesSrc } from './states-source.js
 import { exportStateBoundaries } from './export-state-boundaries.js';
 import { buildCanadaProvinceCdnCollection } from './canada-province-cdn-feature.js';
 import { exportCellLayerBundles } from './export-cell-layers.js';
+import { writeLegacyCompatDistAssets } from './write-legacy-compat-assets.js';
 import {
   buildShapesCdnUrlPreview,
   printShapesCdnUrlPreview,
@@ -483,6 +484,12 @@ export async function exportShapesCdn(
               cellLayerExport.totalBytes,
               cellLayerExport.catalogUrl,
               cellLayerExport.preserved
+            );
+          }
+          const legacyCompat = writeLegacyCompatDistAssets(destRoot);
+          if (logStep && (legacyCompat.wroteCellLayersCatalog || legacyCompat.wroteMarketsIndex)) {
+            console.log(
+              `  ${c.dim('legacy')}    compat assets: cell/layers=${legacyCompat.wroteCellLayersCatalog}, markets=${legacyCompat.wroteMarketsIndex}`
             );
           }
         },

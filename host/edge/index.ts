@@ -75,6 +75,14 @@ export {
   verifyShapesCdnIdentityJwt,
 } from './dma-auth.js';
 export {
+  FW_SHAPES_LEGACY_COMPAT_ENV,
+  FW_SHAPES_LEGACY_COMPAT_TAG,
+  FW_SHAPES_LEGACY_MARKETS_DMA_PATH_RE,
+  isShapesCdnLegacyCompatEnabled,
+  isLegacyCellLayersDistPath,
+  resolveLegacyMarketsDmaPath,
+} from './legacy-compat.js';
+export {
   buildGlobeKvPath,
   buildGlobeLogicalBrowsePath,
   isGlobeLogicalDivisionLayerCatalogPath,

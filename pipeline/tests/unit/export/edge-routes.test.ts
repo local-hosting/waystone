@@ -48,7 +48,9 @@ describe('globe dist edge routes', () => {
     expect(resolveShapesCdnPath('/country/ca/province/qc/city', routes)).toBe(
       '/country/ca/province/qc/city/index.json'
     );
-    expect(resolveShapesCdnPath('/markets/dma/regions', routes)).toBeNull();
+    expect(resolveShapesCdnPath('/markets/dma/regions', routes)).toBe(
+      '/country/us/dma/regions/index.json'
+    );
   });
 
   it('maps legacy browse paths via logical dist resolution', () => {

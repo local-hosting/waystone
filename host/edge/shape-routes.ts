@@ -6,6 +6,10 @@
 import { canadaDivisionKind } from '../client/canada-provinces.js';
 import { normalizeShapesCdnPathname, resolveLegacyGeohashPath, resolveLegacyCellPath } from './edge-routes.js';
 import {
+  isShapesCdnLegacyCompatEnabled,
+  resolveLegacyMarketsDmaPath,
+} from './legacy-compat.js';
+import {
   isGlobeLogicalDivisionLayerCatalogPath,
   isGlobeLogicalCityShapePath,
   resolveGlobeLogicalCanonicalPath,
@@ -160,7 +164,11 @@ export function matchShapesCdnShapeRoute(pathname: string): ShapesCdnShapeRoute 
 
 export function resolveShapesCdnShapeCanonicalPath(pathname: string): string | null {
   const normalized = normalizeShapesCdnPathname(pathname);
-  const scoped = resolveLegacyGeohashPath(normalized) ?? resolveLegacyCellPath(normalized) ?? normalized;
+  let scoped = resolveLegacyGeohashPath(normalized) ?? resolveLegacyCellPath(normalized) ?? normalized;
+  if (isShapesCdnLegacyCompatEnabled()) {
+    const legacyMarkets = resolveLegacyMarketsDmaPath(scoped);
+    if (legacyMarkets) scoped = legacyMarkets;
+  }
   const logical = resolveGlobeLogicalCanonicalPath(scoped);
   if (logical) return logical;
   const route = matchShapesCdnShapeRoute(scoped);
@@ -246,7 +254,11 @@ export function resolveShapesCdnShapeStoragePath(canonicalShapePath: string): st
   }
   if (route?.kind === 'h3-bundle') {
     const bundleMatch = /^\/h3\/([0-9a-f]+)$/.exec(canonicalShapePath);
-    if (bundleMatch) return `/h3/${bundleMatch[1]}.json`;
+    if (bundleMatch) {
+      const crosswalk = globeH3CrosswalkStoragePath(bundleMatch[1]!);
+      if (crosswalk) return crosswalk;
+      return `/h3/${bundleMatch[1]}.json`;
+    }
     return `${canonicalShapePath}.json`;
   }
   if (route?.kind === 'dma-market') {

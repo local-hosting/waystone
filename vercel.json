@@ -133,5 +133,11 @@
       ]
     }
   ],
-  "buildCommand": "echo 'Using pre-built dist/ — run yarn build locally, then yarn deploy'"
+  "buildCommand": "echo 'Using pre-built dist/ \u2014 run yarn build locally, then yarn deploy'",
+  "ignoreCommand": "bash host/scripts/vercel-should-build.sh",
+  "git": {
+    "deploymentEnabled": {
+      "main": false
+    }
+  }
 }

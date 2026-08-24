@@ -5,6 +5,14 @@
 
 import { globeCanadaDivisionCityBrowseUrl } from '../paths.js';
 import { resolveGlobeLogicalDistPath } from './logical-routes.js';
+import {
+  FW_SHAPES_LEGACY_COMPAT_CATALOG_JSON_ALIASES,
+  FW_SHAPES_LEGACY_COMPAT_CATALOG_INDEX_PATHS,
+  isShapesCdnDmaSubcatalogPath,
+  isLegacyCellLayersDistPath,
+  isShapesCdnLegacyCompatEnabled,
+  resolveLegacyMarketsDmaPath,
+} from './legacy-compat.js';
 
 export type EdgePatternRewrite = {
   source: string;
@@ -164,6 +172,7 @@ export const FW_SHAPES_LEGACY_CELL_TIER_CATALOG_RE = /^\/cell\/r\d+$/;
 /** Map legacy `/cell/…` browse paths to `/h3/…`. */
 export function resolveLegacyCellPath(pathname: string): string | null {
   const normalized = normalizeShapesCdnPathname(pathname);
+  if (isLegacyCellLayersDistPath(normalized)) return null;
   if (normalized === '/cell') return '/h3';
   if (FW_SHAPES_LEGACY_CELL_TIER_CATALOG_RE.test(normalized)) {
     return normalized.replace(/^\/cell/, '/h3');
@@ -278,7 +287,10 @@ export const FW_SHAPES_CATALOG_JSON_ALIASES: Record<string, string> = {
 
 /** Extensionless browse paths → on-disk `.json` indexes. */
 export function resolveShapesCdnIndexPath(pathname: string): string | null {
+  const legacyMarketsScoped =
+    isShapesCdnLegacyCompatEnabled() ? resolveLegacyMarketsDmaPath(pathname) : null;
   const scoped =
+    legacyMarketsScoped ??
     resolveLegacyGeohashPath(pathname) ??
     resolveLegacyCellPath(pathname) ??
     resolveLegacyCountryScopedPath(pathname) ??
@@ -292,11 +304,25 @@ export function resolveShapesCdnIndexPath(pathname: string): string | null {
     if (boundaryDist) return boundaryDist;
   }
 
+  if (isShapesCdnLegacyCompatEnabled()) {
+    const legacyAlias = FW_SHAPES_LEGACY_COMPAT_CATALOG_JSON_ALIASES[scoped];
+    if (legacyAlias) return legacyAlias;
+  }
+
   const alias = FW_SHAPES_CATALOG_JSON_ALIASES[scoped];
   if (alias) return alias;
 
   if (FW_SHAPES_CATALOG_INDEX_PATHS.has(scoped)) {
     return `${scoped}/index.json`;
+  }
+
+  if (isShapesCdnLegacyCompatEnabled()) {
+    if (FW_SHAPES_LEGACY_COMPAT_CATALOG_INDEX_PATHS.has(scoped)) {
+      return `${scoped}/index.json`;
+    }
+    if (isShapesCdnDmaSubcatalogPath(scoped)) {
+      return `${scoped}/index.json`;
+    }
   }
 
   if (scoped.endsWith('/index') && !scoped.endsWith('.json')) {
@@ -370,6 +396,14 @@ export function resolveShapesCdnPath(
   const legacyTarget = matchPatternRewrite(normalized, routes.legacy);
   if (legacyTarget && legacyTarget !== normalized) return legacyTarget;
 
+  if (isShapesCdnLegacyCompatEnabled()) {
+    const legacyMarkets = resolveLegacyMarketsDmaPath(normalized);
+    if (legacyMarkets && legacyMarkets !== normalized) {
+      const marketsIndex = resolveShapesCdnIndexPath(legacyMarkets);
+      if (marketsIndex && marketsIndex !== normalized) return marketsIndex;
+    }
+  }
+
   const legacyCell = resolveLegacyCellPath(normalized);
   if (legacyCell && legacyCell !== normalized) {
     const legacyIndex = resolveShapesCdnIndexPath(legacyCell);
@@ -399,7 +433,10 @@ export function resolveShapesCdnPath(
 
 export function buildShapesCdnEdgeRoutes(options?: {
   legacy?: EdgePatternRewrite[];
+  /** @legacy-compat — when false, skips flag-gated dist manifest (runtime uses env). */
+  legacyCompat?: boolean;
 }): ShapesCdnEdgeRoutes {
+  void (options?.legacyCompat ?? isShapesCdnLegacyCompatEnabled());
   return {
     version: 1,
     legacy: options?.legacy ?? FW_SHAPES_LEGACY_REWRITES,

@@ -9,6 +9,7 @@ import { printSectionBox } from '../pipeline/section-box.js';
 import { CDN_BUILD, GEOREF_BUILD } from '../repo-paths.js';
 import { exportStateBoundaries } from './export-state-boundaries.js';
 import { exportCellLayerBundles } from './export-cell-layers.js';
+import { writeLegacyCompatDistAssets } from './write-legacy-compat-assets.js';
 import { buildCdnStatesCollection } from './state-cdn-feature.js';
 import { readStateFeatures, resolveShapesCdnStatesSrc } from './states-source.js';
 import { resolveShapesCdnCountiesSrc } from './counties-source.js';
@@ -71,6 +72,12 @@ export async function runShapesCdnPartial(options: {
       const features = readCountyFeaturesForExport(georefBuild, options.countiesSrc);
       const result = exportCellLayerBundles({ destRoot, countyFeatures: features });
       logCellLayerExport(result.bundleCount, result.totalBytes, result.catalogUrl);
+      const legacyCompat = writeLegacyCompatDistAssets(destRoot);
+      if (legacyCompat.wroteCellLayersCatalog || legacyCompat.wroteMarketsIndex) {
+        console.log(
+          `  legacy compat: cell/layers=${legacyCompat.wroteCellLayersCatalog}, markets=${legacyCompat.wroteMarketsIndex}`
+        );
+      }
       break;
     }
     default:

@@ -7,6 +7,7 @@ import { exportCellLayerBundles } from './export-cell-layers.js';
 import { resolveShapesCdnCountiesSrc } from './counties-source.js';
 import type { CountyFeature } from '../types/county-feature.js';
 import { CDN_BUILD } from '../repo-paths.js';
+import { writeLegacyCompatDistAssets } from './write-legacy-compat-assets.js';
 
 export function exportCellLayerBundlesOnly(options: {
   destRoot: string;
@@ -21,6 +22,7 @@ export function exportCellLayerBundlesOnly(options: {
     throw new Error(`cell layers export: no features in ${countiesSrc}`);
   }
   const result = exportCellLayerBundles({ destRoot: options.destRoot, countyFeatures: features });
+  writeLegacyCompatDistAssets(options.destRoot);
   return { bundleCount: result.bundleCount, totalBytes: result.totalBytes };
 }
 

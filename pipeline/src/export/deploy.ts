@@ -13,7 +13,30 @@ export type DeployShapesCdnOptions = {
   production?: boolean;
 };
 
+
+function runShapesCdnPreDeploySync(): void {
+  const syncScript = path.resolve(SHAPES_CDN_DEPLOY_ROOT, 'host/scripts/sync-dist.mjs');
+  const verifyScript = path.resolve(SHAPES_CDN_DEPLOY_ROOT, 'host/scripts/verify-dist-for-deploy.mjs');
+  const sync = spawnSync(process.execPath, ['--import', 'tsx', syncScript], {
+    cwd: SHAPES_CDN_DEPLOY_ROOT,
+    stdio: 'inherit',
+    env: process.env,
+  });
+  if (sync.status !== 0) {
+    throw new Error('cdn deploy: sync:dist failed');
+  }
+  const verify = spawnSync(process.execPath, ['--import', 'tsx', verifyScript, '--strict'], {
+    cwd: SHAPES_CDN_DEPLOY_ROOT,
+    stdio: 'inherit',
+    env: process.env,
+  });
+  if (verify.status !== 0) {
+    throw new Error('cdn deploy: verify:dist failed');
+  }
+}
+
 export function deployShapesCdn(options: DeployShapesCdnOptions = {}): void {
+  runShapesCdnPreDeploySync();
   const production = options.production !== false;
   const args = production ? ['--prod', '--archive=tgz'] : ['--archive=tgz'];
 
