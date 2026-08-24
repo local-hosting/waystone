@@ -1,6 +1,6 @@
 /**
  * Export DMA boundaries as H3 r2 spatial clusters on Globe CDN.
- * Each shard: `/markets/dma/r2/{cellId}.json` — DMA polygons indexed to that r2 cell.
+ * Each shard: `/country/us/dma/r2/{cellId}.json` — DMA polygons indexed to that r2 cell.
  */
 
 import * as fs from 'fs';

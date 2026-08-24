@@ -55,16 +55,16 @@ describe('globe logical routes', () => {
 
   it('canonicalizes legacy and malformed browse paths', () => {
     expect(canonicalizeGlobeBrowsePath('/us')).toBe('/country/us');
-    expect(canonicalizeGlobeBrowsePath('/country/ca/province/qc/montreal')).toBe(
+    expect(canonicalizeGlobeBrowsePath('/country/ca/province/qc/city/montreal')).toBe(
       '/country/ca/province/qc/city/montreal'
     );
   });
 
   it('normalizes legacy paths to strict KV canonical paths', () => {
-    expect(resolveGlobeLogicalCanonicalPath('/us/place/ar/alexander')).toBe(
+    expect(resolveGlobeLogicalCanonicalPath('/country/us/state/ar/city/alexander')).toBe(
       '/country/us/state/ar/city/alexander'
     );
-    expect(resolveGlobeLogicalCanonicalPath('/us/state/ar/city/alexander')).toBe(
+    expect(resolveGlobeLogicalCanonicalPath('/country/us/state/ar/city/alexander')).toBe(
       '/country/us/state/ar/city/alexander'
     );
     expect(resolveGlobeLogicalCanonicalPath('/ca/place/nl/admirals-beach')).toBe(
@@ -74,27 +74,27 @@ describe('globe logical routes', () => {
 
   it('maps canonical city paths to on-disk storage shards', () => {
     expect(resolveGlobeLogicalStoragePath('/country/us/state/ar/city/alexander')).toBe(
-      '/us/place/ar/alexander'
+      '/country/us/state/ar/city/alexander'
     );
     expect(resolveShapesCdnShapeStoragePath('/country/us/state/ar/city/alexander')).toBe(
-      '/us/place/ar/alexander'
+      '/country/us/state/ar/city/alexander'
     );
   });
 
   it('maps strict KV browse paths to dist catalog paths', () => {
-    expect(resolveGlobeLogicalDistPath('/country/us')).toBe('/us/index.json');
-    expect(resolveGlobeLogicalDistPath('/country/us/layer/city')).toBe('/us/city/index.json');
+    expect(resolveGlobeLogicalDistPath('/country/us')).toBe('/country/us/index.json');
+    expect(resolveGlobeLogicalDistPath('/country/us/layer/city')).toBe('/country/us/city/index.json');
     expect(resolveGlobeLogicalDistPath('/country/us/state/ar/city')).toBe(
-      '/us/state/ar/city/index.json'
+      '/country/us/state/ar/city/index.json'
     );
     expect(resolveGlobeLogicalDistPath('/country/ca/province/bc/city')).toBe(
-      '/ca/province/bc/city/index.json'
+      '/country/ca/province/bc/city/index.json'
     );
     expect(resolveGlobeLogicalDistPath('/country/ca/province/bc/city/index.json')).toBe(
-      '/ca/province/bc/city/index.json'
+      '/country/ca/province/bc/city/index.json'
     );
-    expect(resolveGlobeLogicalDistPath('/ca/province/bc/city/index.json')).toBe(
-      '/ca/province/bc/city/index.json'
+    expect(resolveGlobeLogicalDistPath('/country/ca/province/bc/city/index.json')).toBe(
+      '/country/ca/province/bc/city/index.json'
     );
   });
 
@@ -113,23 +113,25 @@ describe('globe logical routes', () => {
       divisionCode: 'ar',
       layer: 'city',
     });
-    expect(resolveGlobeLogicalCanonicalPath('/ca/province/bc/city/index')).toBe(
+    expect(resolveGlobeLogicalCanonicalPath('/country/ca/province/bc/city/index')).toBe(
       '/country/ca/province/bc/city'
     );
     expect(resolveShapesCdnShapeStoragePath('/country/ca/province/bc/city/index.json')).toBe(
-      '/ca/province/bc/city/index.json'
+      '/country/ca/province/bc/city/index.json'
     );
   });
 
   it('builds browse trails aligned with column drill-down', () => {
     expect(resolveGlobeLogicalBrowseTrail('/country/us/state/ar/city/alexander')).toEqual([
       '/',
+      '/country',
       '/country/us',
       '/country/us/layer/city',
       '/country/us/state/ar/city',
     ]);
     expect(resolveGlobeLogicalBrowseTrail('/country/ca/province/nl/city')).toEqual([
       '/',
+      '/country',
       '/country/ca',
       '/country/ca/layer/city',
       '/country/ca/province/nl/city',

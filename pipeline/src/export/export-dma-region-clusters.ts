@@ -1,6 +1,6 @@
 /**
  * Export DMA boundaries grouped by GEOREF_US_REGIONS macro-region.
- * Index: `/markets/dma/regions/index.json` — viewport routing + admin color catalog.
+ * Index: `/country/us/dma/regions/index.json` — viewport routing + admin color catalog.
  */
 
 import * as fs from 'fs';
@@ -16,7 +16,7 @@ import { censusAdapterPaths } from '../../adapters/census/paths.js';
 import { readDmaRegionMap, type DmaRegionMap } from '../georef/dma-region.js';
 import { buildRegionShapeCollection } from './build-region-geo.js';
 import { placeGeometryBbox } from './place-cdn-feature.js';
-import { ensureDir, readJson, writeJson } from '../fs/io.js';
+import { ensureDir, maxSourceMtimeMs, readJson, writeJsonIfStale } from '../fs/io.js';
 import { compactH3CellId } from '@geokit/core/h3';
 import { PLATFORM_H3_RESOLUTION } from '../h3-resolution.js';
 import { GEOREF_US_REGIONS } from '../types/georef-regions.js';
@@ -114,8 +114,15 @@ export function exportDmaRegionClusters(options: {
     throw new Error('dma region export: no Nielsen DMA shapes');
   }
 
+  const dmaSourcePaths = fs.existsSync(sourceDir)
+    ? fs
+        .readdirSync(sourceDir)
+        .filter((name) => name.endsWith('.json') && name !== 'index.json')
+        .map((name) => path.join(sourceDir, name))
+    : [];
+  const sourceMtimeMs = maxSourceMtimeMs(...dmaSourcePaths, marketCellsPath);
+
   if (!dryRun) {
-    if (fs.existsSync(regionsDir)) fs.rmSync(regionsDir, { recursive: true, force: true });
     ensureDir(regionsDir);
   }
 
@@ -140,7 +147,7 @@ export function exportDmaRegionClusters(options: {
     const bbox = collectionBbox(collection);
 
     if (!dryRun) {
-      writeJson(filePath, collection);
+      writeJsonIfStale(filePath, collection, sourceMtimeMs);
     }
 
     const entry: DmaRegionClusterIndexEntry = {
@@ -163,7 +170,7 @@ export function exportDmaRegionClusters(options: {
   };
 
   if (!dryRun) {
-    writeJson(path.join(regionsDir, 'index.json'), index);
+    writeJsonIfStale(path.join(regionsDir, 'index.json'), index, sourceMtimeMs);
   }
 
   const marketCount = new Set(entries.flatMap((entry) => entry.markets ?? [])).size;

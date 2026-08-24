@@ -5,7 +5,8 @@ export type GlobeShapeKind =
   | 'states'
   | 'state-shard'
   | 'market'
-  | 'cell-crosswalk';
+  | 'h3-crosswalk'
+  | 'geohash-crosswalk';
 
 export type GlobeGeoJsonGateError = {
   path: string;

@@ -1,5 +1,5 @@
 /**
- * County outline helpers — viewport loads via `/cell/{cellId}.json` (`layers.county`).
+ * County outline helpers — viewport loads via `/h3/{cellId}.json` (`layers.county`).
  */
 
 import type { ViewportBounds } from '@geokit/core/h3';

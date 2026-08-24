@@ -1,7 +1,7 @@
 import { datasetFetchBaseUrl } from '../dataset-options.js';
 import { applyBoundaryOutlineFill } from '../boundary-outline-fill.js';
 /**
- * County outline preset — H3 cell bundles (`/cell/{cellId}.json`).
+ * County outline preset — H3 cell bundles (`/h3/{cellId}.json`).
  */
 
 import {

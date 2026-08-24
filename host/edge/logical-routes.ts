@@ -3,11 +3,11 @@
  *
  * Country is the first pair: `/country/us/...`
  * City geometry: `/country/us/state/ar/city/alexander` (layer `city`, not type `place`).
- * On-disk shard: `/us/place/ar/alexander` (see resolveGlobeLogicalStoragePath).
+ * On-disk shard: `/country/us/state/ar/city/alexander` (see resolveGlobeLogicalStoragePath).
  */
 
 import { canadaDivisionKind } from '../client/canada-provinces.js';
-import { normalizeShapesCdnPathname } from './edge-routes.js';
+import { normalizeShapesCdnPathname, resolveLegacyGeohashPath, resolveLegacyCellPath } from './edge-routes.js';
 
 export type GlobeCountryCode = 'us' | 'ca';
 export type GlobeDivisionKind = 'state' | 'province' | 'territory';
@@ -95,7 +95,17 @@ export function normalizeGlobeKvSegments(pathname: string): string[] | null {
   const segments = path.split('/').filter(Boolean);
   if (segments.length === 0) return [];
 
-  if (segments[0] === 'country') return segments;
+  if (segments[0] === 'country') {
+    if (segments.length === 5 && segments[2] === 'place') {
+      const cc = segments[1]!;
+      if (cc !== 'us' && cc !== 'ca') return null;
+      const divisionCode = segments[3]!.toLowerCase();
+      const slug = segments[4]!.toLowerCase();
+      const divisionKind = cc === 'us' ? 'state' : canadaDivisionKind(divisionCode);
+      return ['country', cc, divisionKind, divisionCode, 'city', slug];
+    }
+    return segments;
+  }
 
   const cc = segments[0];
   if (cc !== 'us' && cc !== 'ca') return null;
@@ -154,6 +164,12 @@ export function normalizeGlobeKvSegments(pathname: string): string[] | null {
   if (rest.length === 3 && rest[0] === 'state' && /^\d{5}$/.test(rest[2]!)) {
     return [...out, 'county', rest[2]!];
   }
+
+  const legacyCell = resolveLegacyCellPath(path);
+  if (legacyCell) return legacyCell;
+
+  const legacyGeohash = resolveLegacyGeohashPath(path);
+  if (legacyGeohash) return legacyGeohash;
 
   return null;
 }
@@ -296,7 +312,7 @@ export function resolveGlobeLogicalCanonicalPath(pathname: string): string | nul
 export function resolveGlobeLogicalStoragePath(canonicalPath: string): string | null {
   const route = parseGlobeLogicalRoute(canonicalPath);
   if (route?.kind !== 'division-layer-shape' || route.layer !== 'city') return null;
-  return `/${route.country}/place/${route.divisionCode}/${route.slug}`;
+  return `/country/${route.country}/${route.divisionKind}/${route.divisionCode}/city/${route.slug}`;
 }
 
 export function resolveGlobeLogicalDistPath(pathname: string): string | null {
@@ -305,7 +321,7 @@ export function resolveGlobeLogicalDistPath(pathname: string): string | null {
   const stateBoundaryJson =
     /^\/country\/(us|ca)\/(state|province|territory)\/([a-z]{2})\.json$/.exec(path);
   if (stateBoundaryJson) {
-    return `/${stateBoundaryJson[1]}/${stateBoundaryJson[2]}/${stateBoundaryJson[3]}.json`;
+    return `/country/${stateBoundaryJson[1]}/${stateBoundaryJson[2]}/${stateBoundaryJson[3]}.json`;
   }
 
   const route = parseGlobeLogicalRoute(path);
@@ -315,21 +331,21 @@ export function resolveGlobeLogicalDistPath(pathname: string): string | null {
     case 'root':
       return '/index.json';
     case 'country':
-      return `/${route.country}/index.json`;
+      return `/country/${route.country}/index.json`;
     case 'layer-catalog':
-      return `/${route.country}/${route.layer}/index.json`;
+      return `/country/${route.country}/${route.layer}/index.json`;
     case 'division':
-      return `/${route.country}/${route.divisionKind}/${route.divisionCode}/index.json`;
+      return `/country/${route.country}/${route.divisionKind}/${route.divisionCode}/index.json`;
     case 'division-layer-catalog':
-      return `/${route.country}/${route.divisionKind}/${route.divisionCode}/${route.layer}/index.json`;
+      return `/country/${route.country}/${route.divisionKind}/${route.divisionCode}/${route.layer}/index.json`;
     case 'division-layer-shape':
       if (route.layer === 'city') {
-        return `/${route.country}/place/${route.divisionCode}/${route.slug}`;
+        return `/country/${route.country}/${route.divisionKind}/${route.divisionCode}/city/${route.slug}`;
       }
       return null;
     case 'layer-shape':
-      if (route.layer === 'county') return `/us/county/${route.id}`;
-      if (route.layer === 'zip') return `/us/zip/${route.id}`;
+      if (route.layer === 'county') return `/country/us/county/${route.id}`;
+      if (route.layer === 'zip') return `/country/us/zip/${route.id}`;
       return null;
     default:
       return null;
@@ -374,7 +390,7 @@ function divisionLayerCatalogTrail(
   divisionCode: string,
   layer: GlobeLayerKind
 ): string[] {
-  const trail: string[] = ['/', buildGlobeKvPath('country', country)];
+  const trail: string[] = ['/', '/country', buildGlobeKvPath('country', country)];
   if (layer === 'city' || layer === 'county' || layer === 'zip') {
     trail.push(nationalLayerTrailSegment(country, layer));
   }
@@ -390,16 +406,18 @@ export function resolveGlobeLogicalBrowseTrail(pathname: string): string[] | nul
     case 'root':
       return ['/'];
     case 'country':
-      return ['/', buildGlobeKvPath('country', route.country)];
+      return ['/', '/country', buildGlobeKvPath('country', route.country)];
     case 'layer-catalog':
       return [
         '/',
+        '/country',
         buildGlobeKvPath('country', route.country),
         buildGlobeKvPath('country', route.country, 'layer', route.layer),
       ];
     case 'division':
       return [
         '/',
+        '/country',
         buildGlobeKvPath('country', route.country),
         buildGlobeKvPath('country', route.country, 'layer', route.divisionKind),
         buildGlobeLogicalBrowsePath(route),
@@ -411,6 +429,7 @@ export function resolveGlobeLogicalBrowseTrail(pathname: string): string[] | nul
     case 'layer-shape':
       return [
         '/',
+        '/country',
         buildGlobeKvPath('country', route.country),
         nationalLayerTrailSegment(route.country, route.layer),
       ];
@@ -474,6 +493,9 @@ export function canonicalizeGlobeBrowsePath(pathname: string): string | null {
       malformedUs[2]!
     );
   }
+
+  const legacyGeohash = resolveLegacyGeohashPath(path);
+  if (legacyGeohash) return legacyGeohash;
 
   return null;
 }

@@ -12,7 +12,7 @@ export type CreateShapesCdnCellLayerLoaderOptions = ShapesCdnFetchOptions & {
   getFeatureId: (feature: GeoJSON.Feature) => string | null;
 };
 
-/** GeoJsonLoader backed by Globe CDN H3 cell bundles (`/cell/{id}.json`). */
+/** GeoJsonLoader backed by Globe CDN H3 cell bundles (`/h3/{id}.json`). */
 export function createShapesCdnCellLayerLoader(
   options: CreateShapesCdnCellLayerLoaderOptions
 ): GeoJsonLoader {

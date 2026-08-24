@@ -39,7 +39,7 @@ function shouldServeShapesCdnPath(pathname) {
   }
   return (
     pathname.startsWith('/markets/') ||
-    pathname.startsWith('/cell/') ||
+    pathname.startsWith('/h3/') ||
     pathname.startsWith('/us/') ||
     pathname.startsWith('/_edge/') ||
     pathname.startsWith('/_view/') ||

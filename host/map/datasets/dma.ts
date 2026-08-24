@@ -1,6 +1,6 @@
 import { datasetAttr, datasetFetchBaseUrl, datasetHasAttr } from '../dataset-options.js';
 /**
- * DMA CDN choropleth preset — `/cell/{cellId}.json` + per-market slugs.
+ * DMA CDN choropleth preset — `/h3/{cellId}.json` + per-market slugs.
  */
 
 import {
@@ -127,8 +127,8 @@ export async function mountDmaDataset(
         }))
       : [];
 
-  // Cell viewport bundles ship DMA polygons under /cell/{id}.json — skip legacy
-  // /markets/dma/regions/index.json when cell layers are published (common local dev).
+  // Cell viewport bundles ship DMA polygons under /h3/{id}.json — skip legacy
+  // /country/us/dma/regions/index.json when cell layers are published (common local dev).
   if (catalog.length === 0 && mode === 'viewport' && !useCellLayers) {
     catalog = await fetchShapesCdnDmaColorCatalog({
       cdnBase: datasetFetchBaseUrl(options),

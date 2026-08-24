@@ -9,7 +9,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import type { AdapterPhaseContext } from '../../src/types/adapter-lifecycle.js';
-import { ensureDir, writeJson } from '../../src/fs/io.js';
+import { ensureDir, isDestOlderThan, writeJson } from '../../src/fs/io.js';
 import { relFromRoot } from '../../src/adapters/root.js';
 import { stepLog } from '../../src/pipeline/log.js';
 import { nielsenAdapterPaths } from './paths.js';
@@ -81,20 +81,27 @@ export function exportNielsenDma(options: {
   }
 
   if (!dryRun) {
-    if (fs.existsSync(destDir)) fs.rmSync(destDir, { recursive: true, force: true });
     ensureDir(destDir);
   }
 
   const allFeatures: GeoJSON.Feature[] = [];
   let count = 0;
+  let preserved = 0;
   
   for (const name of files) {
-    const parsed = parseNielsenDma(path.join(sourceDir, name));
+    const srcPath = path.join(sourceDir, name);
+    const parsed = parseNielsenDma(srcPath);
     if (!parsed) continue;
     
     if (!dryRun) {
       const destName = extensionless ? parsed.slug : `${parsed.slug}.json`;
-      writeJson(path.join(destDir, destName), parsed);
+      const destPath = path.join(destDir, destName);
+      const sourceMtimeMs = fs.statSync(srcPath).mtimeMs;
+      if (!isDestOlderThan(destPath, sourceMtimeMs)) {
+        preserved += 1;
+      } else {
+        writeJson(destPath, parsed);
+      }
     }
     
     if (writeBundleAll) {
@@ -115,6 +122,10 @@ export function exportNielsenDma(options: {
       features: allFeatures,
     };
     writeJson(path.join(destDir, 'all.json'), bundle);
+  }
+
+  if (!dryRun && preserved > 0) {
+    console.log(`  ${preserved.toLocaleString()} DMA shapes preserved (source unchanged)`);
   }
 
   return { count, destDir };

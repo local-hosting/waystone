@@ -18,7 +18,7 @@ function sampleManifest(): GlobeManifestV2 {
         kind: 'counties',
         country: 'us',
         slug: 'all',
-        url: '/us/indexes/counties.json',
+        url: '/country/us/indexes/counties.json',
         bytes: 100,
       },
     ],
@@ -39,7 +39,7 @@ describe('globe dist url preview', () => {
       '/country/us/county/48113',
       '/country/us/county/48453',
     ]);
-    expect(preview.groups.find((group) => group.id === 'zip-shapes')?.pattern).toBe('/us/zip/{zip}');
+    expect(preview.groups.find((group) => group.id === 'zip-shapes')?.pattern).toBe('/country/us/zip/{zip}');
     expect(preview.shortcuts.some((rule) => rule.source === '/zip/:zip')).toBe(true);
     expect(preview.shortcuts.length).toBeGreaterThan(0);
   });

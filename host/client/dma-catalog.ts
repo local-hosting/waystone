@@ -101,7 +101,7 @@ function catalogEntryForSlug(
   };
 }
 
-/** Resolve a DMA hint to canonical CDN slug + georef region from `/markets/dma/index.json`. */
+/** Resolve a DMA hint to canonical CDN slug + georef region from `/country/us/dma/index.json`. */
 export async function resolveDmaMarketFromCatalog(
   hint: string,
   options?: ShapesCdnFetchOptions

@@ -13,7 +13,7 @@ describe('fieldwise-shapes paths', () => {
       'https://mapto.link/country/us/county/36047'
     );
     expect(resolveShapesCdnUrl(base, globeStatesBulkUrl())).toBe(
-      'https://mapto.link/us/indexes/states.json'
+      'https://mapto.link/country/us/indexes/states.json'
     );
   });
 });

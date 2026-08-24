@@ -19,7 +19,7 @@ export type ShapesCdnEdgeRoutes = {
 /** Optional extra rewrites merged into `_edge/routes.json` (empty by default). */
 export const FW_SHAPES_LEGACY_REWRITES: EdgePatternRewrite[] = [];
 
-/** Singular shortcuts → canonical /us/… paths (entity + nested city browse). */
+/** Singular shortcuts → canonical browse paths (entity + nested city browse). */
 export const FW_SHAPES_SHORT_ALIAS_REWRITES: EdgePatternRewrite[] = [
   { source: '/state/:code', destination: '/country/us/state/:code' },
   { source: '/county/:state/:city', destination: '/country/us/layer/city' },
@@ -48,6 +48,21 @@ export function normalizeShapesCdnPathname(pathname: string): string {
   const decoded = decodeURIComponent(pathname);
   const trimmed = decoded.replace(/\/+$/, '') || '/';
   return trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+}
+
+/** Map legacy `/us/…` and `/ca/…` storage paths to `/country/{cc}/…`. */
+export function resolveLegacyCountryScopedPath(pathname: string): string | null {
+  const normalized = normalizeShapesCdnPathname(pathname);
+  if (normalized.startsWith('/country/')) return null;
+  if (normalized === '/us' || normalized.startsWith('/us/')) {
+    const rest = normalized === '/us' ? '' : normalized.slice(4);
+    return rest ? `/country/us/${rest}` : '/country/us';
+  }
+  if (normalized === '/ca' || normalized.startsWith('/ca/')) {
+    const rest = normalized === '/ca' ? '' : normalized.slice(4);
+    return rest ? `/country/ca/${rest}` : '/country/ca';
+  }
+  return null;
 }
 
 function splitPatternSegments(pattern: string): string[] {
@@ -90,45 +105,99 @@ export function matchPatternRewrite(
 
 /** Catalog browse roots that ship `index.json` shards (not `{path}.json`). */
 export const FW_SHAPES_CATALOG_INDEX_PATHS = new Set([
-  '/us/county',
-  '/us/state',
-  '/us/city',
-  '/us/zip',
-  '/ca/province',
-  '/ca/territory',
-  '/ca/city',
-  '/cell',
-  '/us/venues',
-  '/markets',
-  '/markets/dma',
+  '/country',
+  '/country/us/county',
+  '/country/us/state',
+  '/country/us/city',
+  '/country/us/zip',
+  '/country/ca/province',
+  '/country/ca/territory',
+  '/country/ca/city',
+  '/h3',
+  '/gh',
+  '/country/us/venues',
+  '/country/us/dma',
 ]);
 
-/** Venue type browse catalogs: `/us/venues/types/{type}` → `…/index.json`. */
-export const FW_SHAPES_VENUE_TYPE_CATALOG_RE = /^\/us\/venues\/types\/[^/]+$/;
+/** Venue type browse catalogs: `/country/us/venues/types/{type}` → `…/index.json`. */
+export const FW_SHAPES_VENUE_TYPE_CATALOG_RE = /^\/(?:country\/)?us\/venues\/types\/[^/]+$/;
 
 export function isShapesCdnVenueTypeCatalogPath(pathname: string): boolean {
   return FW_SHAPES_VENUE_TYPE_CATALOG_RE.test(pathname);
 }
-/** Cell crosswalk tier catalogs: `/cell/r2` → `/cell/r2/index.json`. */
+
+/** Cell crosswalk tier catalogs: `/h3/r2` → `/h3/r2/index.json`. */
+export const FW_SHAPES_H3_TIER_CATALOG_RE = /^\/h3\/r\d+$/;
+/** @deprecated Use FW_SHAPES_H3_TIER_CATALOG_RE */
 export const FW_SHAPES_CELL_TIER_CATALOG_RE = /^\/cell\/r\d+$/;
 
-export function isShapesCdnCellTierCatalogPath(pathname: string): boolean {
-  return FW_SHAPES_CELL_TIER_CATALOG_RE.test(pathname);
+export function isShapesCdnH3TierCatalogPath(pathname: string): boolean {
+  return FW_SHAPES_H3_TIER_CATALOG_RE.test(pathname) || FW_SHAPES_CELL_TIER_CATALOG_RE.test(pathname);
+}
+
+/** Geohash crosswalk tier catalogs: `/gh/p6` → `/gh/p6/index.json`. */
+export const FW_SHAPES_GEOHASH_TIER_CATALOG_RE = /^\/gh\/p\d+$/;
+
+/** Legacy geohash tier catalogs: `/geohash/p6` → `/gh/p6`. */
+export const FW_SHAPES_LEGACY_GEOHASH_TIER_CATALOG_RE = /^\/geohash\/p\d+$/;
+
+/** Map legacy `/geohash/…` browse paths to `/gh/…`. */
+
+export function resolveLegacyGeohashPath(pathname: string): string | null {
+  const normalized = normalizeShapesCdnPathname(pathname);
+  if (normalized === '/geohash') return '/gh';
+  if (FW_SHAPES_LEGACY_GEOHASH_TIER_CATALOG_RE.test(normalized)) {
+    return normalized.replace(/^\/geohash/, '/gh');
+  }
+  if (/^\/geohash\/p\d+\//.test(normalized)) {
+    return normalized.replace(/^\/geohash/, '/gh');
+  }
+  if (normalized.startsWith('/geohash/')) {
+    return `/gh${normalized.slice('/geohash'.length)}`;
+  }
+  return null;
+}
+
+/** Legacy cell tier catalogs: `/cell/r2` → `/h3/r2`. */
+export const FW_SHAPES_LEGACY_CELL_TIER_CATALOG_RE = /^\/cell\/r\d+$/;
+
+/** Map legacy `/cell/…` browse paths to `/h3/…`. */
+export function resolveLegacyCellPath(pathname: string): string | null {
+  const normalized = normalizeShapesCdnPathname(pathname);
+  if (normalized === '/cell') return '/h3';
+  if (FW_SHAPES_LEGACY_CELL_TIER_CATALOG_RE.test(normalized)) {
+    return normalized.replace(/^\/cell/, '/h3');
+  }
+  if (/^\/cell\/r\d+\//.test(normalized)) {
+    return normalized.replace(/^\/cell/, '/h3');
+  }
+  if (normalized.startsWith('/cell/')) {
+    return `/h3${normalized.slice('/cell'.length)}`;
+  }
+  return null;
 }
 
 
-/** Per-US-state catalogs: `/us/state/{code}` → `…/index.json`. */
-export const FW_SHAPES_STATE_CATALOG_RE = /^\/us\/state\/[a-z]{2}$/;
+export function isShapesCdnGeohashTierCatalogPath(pathname: string): boolean {
+  return FW_SHAPES_GEOHASH_TIER_CATALOG_RE.test(pathname);
+}
+
+/** @deprecated Use isShapesCdnH3TierCatalogPath */
+export function isShapesCdnCellTierCatalogPath(pathname: string): boolean {
+  return isShapesCdnH3TierCatalogPath(pathname);
+}
+
+/** Per-US-state catalogs: `/country/us/state/{code}` → `…/index.json`. */
+export const FW_SHAPES_STATE_CATALOG_RE = /^\/(?:country\/)?us\/state\/[a-z]{2}$/;
 
 /** Per-Canada province or territory catalogs. */
-export const FW_SHAPES_CA_DIVISION_CATALOG_RE = /^\/ca\/(?:province|territory)\/[a-z]{2}$/;
-
+export const FW_SHAPES_CA_DIVISION_CATALOG_RE = /^\/(?:country\/)?ca\/(?:province|territory)\/[a-z]{2}$/;
 
 /** Legacy city state list: `/us/city/ca` (national index links to /us/state). */
-export const FW_SHAPES_LEGACY_CITY_STATE_CATALOG_RE = /^\/us\/city\/[a-z]{2}$/;
+export const FW_SHAPES_LEGACY_CITY_STATE_CATALOG_RE = /^\/(?:country\/)?us\/city\/[a-z]{2}$/;
 
-/** Legacy province subdivision list: `/ca/city/qc` → `/ca/province/qc/city/index.json`. */
-export const FW_SHAPES_LEGACY_CA_CITY_PROVINCE_CATALOG_RE = /^\/ca\/city\/[a-z]{2}$/;
+/** Legacy province subdivision list: `/ca/city/qc` → `/country/ca/province/qc/city/index.json`. */
+export const FW_SHAPES_LEGACY_CA_CITY_PROVINCE_CATALOG_RE = /^\/(?:country\/)?ca\/city\/[a-z]{2}$/;
 
 export function isShapesCdnLegacyCityStateCatalogPath(pathname: string): boolean {
   return FW_SHAPES_LEGACY_CITY_STATE_CATALOG_RE.test(pathname);
@@ -140,17 +209,17 @@ export function isShapesCdnLegacyCaCityProvinceCatalogPath(pathname: string): bo
 
 /** State or Canada division place catalog. */
 export const FW_SHAPES_STATE_CITY_CATALOG_RE =
-  /^\/(?:us\/state|ca\/(?:province|territory))\/[a-z]{2}\/city$/;
+  /^\/(?:country\/)?(?:us\/state|ca\/(?:province|territory))\/[a-z]{2}\/city$/;
 
-/** State county catalog: `/us/state/{st}/county` → `…/county/index.json`. */
-export const FW_SHAPES_STATE_COUNTY_CATALOG_RE = /^\/us\/state\/[a-z]{2}\/county$/;
+/** State county catalog: `/country/us/state/{st}/county` → `…/county/index.json`. */
+export const FW_SHAPES_STATE_COUNTY_CATALOG_RE = /^\/(?:country\/)?us\/state\/[a-z]{2}\/county$/;
 
 /** State ZIP catalog: `/{cc}/state/{st}/zip` → `…/zip/index.json`. */
-export const FW_SHAPES_STATE_ZIP_CATALOG_RE = /^\/us\/state\/[a-z]{2}\/zip$/;
+export const FW_SHAPES_STATE_ZIP_CATALOG_RE = /^\/(?:country\/)?us\/state\/[a-z]{2}\/zip$/;
 
 /** @deprecated Prefer `/{cc}/state/{st}/city` or `/ca/{province|territory}/{code}/city` */
 export const FW_SHAPES_STATE_CITIES_INDEX_RE =
-  /^\/(?:us\/state\/[a-z]{2}|ca\/(?:province|territory)\/[a-z]{2})\/cities-index$/;
+  /^\/(?:country\/)?(?:us\/state\/[a-z]{2}|ca\/(?:province|territory)\/[a-z]{2})\/cities-index$/;
 
 export function isShapesCdnStateCityCatalogPath(pathname: string): boolean {
   return FW_SHAPES_STATE_CITY_CATALOG_RE.test(pathname);
@@ -181,93 +250,109 @@ export function isShapesCdnCaDivisionCatalogPath(pathname: string): boolean {
 
 /** Singular catalog `.json` aliases → `index.json`. */
 export const FW_SHAPES_CATALOG_JSON_ALIASES: Record<string, string> = {
-  '/us.json': '/us/index.json',
-  '/us/county.json': '/us/county/index.json',
-  '/us/state.json': '/us/state/index.json',
-  '/us/city.json': '/us/city/index.json',
-  '/us/zip.json': '/us/zip/index.json',
-  '/ca.json': '/ca/index.json',
-  '/ca/province.json': '/ca/province/index.json',
-  '/ca/territory.json': '/ca/territory/index.json',
-  '/ca/city.json': '/ca/city/index.json',
-  '/cell.json': '/cell/index.json',
-  '/us/venues.json': '/us/venues/index.json',
-  '/markets.json': '/markets/index.json',
-  '/markets/dma.json': '/markets/dma/index.json',
+  '/us.json': '/country/us/index.json',
+  '/country/us.json': '/country/us/index.json',
+  '/us/county.json': '/country/us/county/index.json',
+  '/country/us/county.json': '/country/us/county/index.json',
+  '/us/state.json': '/country/us/state/index.json',
+  '/country/us/state.json': '/country/us/state/index.json',
+  '/us/city.json': '/country/us/city/index.json',
+  '/country/us/city.json': '/country/us/city/index.json',
+  '/us/zip.json': '/country/us/zip/index.json',
+  '/country/us/zip.json': '/country/us/zip/index.json',
+  '/ca.json': '/country/ca/index.json',
+  '/country/ca.json': '/country/ca/index.json',
+  '/ca/province.json': '/country/ca/province/index.json',
+  '/country/ca/province.json': '/country/ca/province/index.json',
+  '/ca/territory.json': '/country/ca/territory/index.json',
+  '/country/ca/territory.json': '/country/ca/territory/index.json',
+  '/ca/city.json': '/country/ca/city/index.json',
+  '/country/ca/city.json': '/country/ca/city/index.json',
+  '/h3.json': '/h3/index.json',
+  '/gh.json': '/gh/index.json',
+  '/geohash.json': '/gh/index.json',
+  '/us/venues.json': '/country/us/venues/index.json',
+  '/country/us/venues.json': '/country/us/venues/index.json',
+  '/country/us/dma.json': '/country/us/dma/index.json',
 };
 
 /** Extensionless browse paths → on-disk `.json` indexes. */
 export function resolveShapesCdnIndexPath(pathname: string): string | null {
-  if (pathname === '/') return '/index.json';
+  const scoped =
+    resolveLegacyGeohashPath(pathname) ??
+    resolveLegacyCellPath(pathname) ??
+    resolveLegacyCountryScopedPath(pathname) ??
+    pathname;
+  if (scoped === '/') return '/index.json';
 
   const divisionBoundaryJson =
-    /^\/country\/(us|ca)\/(state|province|territory)\/[a-z]{2}\.json$/.test(pathname);
+    /^\/country\/(us|ca)\/(state|province|territory)\/[a-z]{2}\.json$/.test(scoped);
   if (divisionBoundaryJson) {
-    const boundaryDist = resolveGlobeLogicalDistPath(pathname);
+    const boundaryDist = resolveGlobeLogicalDistPath(scoped);
     if (boundaryDist) return boundaryDist;
   }
 
-  const browsePath = pathname.endsWith('.json') ? pathname.slice(0, -5) : pathname;
+  const alias = FW_SHAPES_CATALOG_JSON_ALIASES[scoped];
+  if (alias) return alias;
+
+  if (FW_SHAPES_CATALOG_INDEX_PATHS.has(scoped)) {
+    return `${scoped}/index.json`;
+  }
+
+  if (scoped.endsWith('/index') && !scoped.endsWith('.json')) {
+    return `${scoped}.json`;
+  }
+
+  const browsePath = scoped.endsWith('.json') ? scoped.slice(0, -5) : scoped;
   const logicalDist = resolveGlobeLogicalDistPath(browsePath);
   if (logicalDist) {
     if (logicalDist.endsWith('.json')) return logicalDist;
     return `${logicalDist}/index.json`;
   }
 
-  const alias = FW_SHAPES_CATALOG_JSON_ALIASES[pathname];
-  if (alias) return alias;
-
-  if (FW_SHAPES_CATALOG_INDEX_PATHS.has(pathname)) {
-    return `${pathname}/index.json`;
+  if (isShapesCdnStateCatalogPath(scoped)) {
+    return `${scoped}/index.json`;
   }
 
-  if (pathname.endsWith('/index') && !pathname.endsWith('.json')) {
-    return `${pathname}.json`;
+  if (isShapesCdnStateCityCatalogPath(scoped)) {
+    return `${scoped}/index.json`;
   }
 
-  if (isShapesCdnStateCatalogPath(pathname)) {
-    return `${pathname}/index.json`;
+  if (FW_SHAPES_STATE_CITIES_INDEX_RE.test(scoped)) {
+    return scoped.replace(/\/cities-index$/, '/city/index.json');
   }
 
-  if (isShapesCdnStateCityCatalogPath(pathname)) {
-    return `${pathname}/index.json`;
+  if (isShapesCdnLegacyCityStateCatalogPath(scoped)) {
+    const state = scoped.split('/').pop();
+    if (state) return `/country/us/state/${state}/city/index.json`;
+    return `${scoped}/index.json`;
   }
 
-  if (FW_SHAPES_STATE_CITIES_INDEX_RE.test(pathname)) {
-    return pathname.replace(/\/cities-index$/, '/city/index.json');
-  }
-
-  if (isShapesCdnLegacyCityStateCatalogPath(pathname)) {
-    const state = pathname.split('/')[3];
-    if (state) return `/us/state/${state}/city/index.json`;
-    return `${pathname}/index.json`;
-  }
-
-  if (isShapesCdnLegacyCaCityProvinceCatalogPath(pathname)) {
-    const province = pathname.split('/')[3];
+  if (isShapesCdnLegacyCaCityProvinceCatalogPath(scoped)) {
+    const province = scoped.split('/').pop();
     if (province) return resolveShapesCdnIndexPath(globeCanadaDivisionCityBrowseUrl(province));
-    return `${pathname}/index.json`;
+    return `${scoped}/index.json`;
   }
 
-  if (isShapesCdnStateCountyCatalogPath(pathname)) {
-    return `${pathname}/index.json`;
+  if (isShapesCdnStateCountyCatalogPath(scoped)) {
+    return `${scoped}/index.json`;
   }
 
-  if (isShapesCdnStateZipCatalogPath(pathname)) {
-    return `${pathname}/index.json`;
+  if (isShapesCdnStateZipCatalogPath(scoped)) {
+    return `${scoped}/index.json`;
   }
 
-  if (isShapesCdnVenueTypeCatalogPath(pathname)) {
-    return `${pathname}/index.json`;
+  if (isShapesCdnVenueTypeCatalogPath(scoped)) {
+    return `${scoped}/index.json`;
   }
 
-  if (isShapesCdnCellTierCatalogPath(pathname)) {
-    return `${pathname}/index.json`;
+  if (isShapesCdnH3TierCatalogPath(scoped) || isShapesCdnGeohashTierCatalogPath(scoped)) {
+    return `${scoped}/index.json`;
   }
 
-  const segments = pathname.split('/').filter(Boolean);
-  if (segments.length === 1 && !pathname.includes('.')) {
-    return `${pathname}/index.json`;
+  const segments = scoped.split('/').filter(Boolean);
+  if (segments.length === 1 && !scoped.includes('.')) {
+    return `${scoped}/index.json`;
   }
 
   return null;
@@ -284,6 +369,27 @@ export function resolveShapesCdnPath(
 
   const legacyTarget = matchPatternRewrite(normalized, routes.legacy);
   if (legacyTarget && legacyTarget !== normalized) return legacyTarget;
+
+  const legacyCell = resolveLegacyCellPath(normalized);
+  if (legacyCell && legacyCell !== normalized) {
+    const legacyIndex = resolveShapesCdnIndexPath(legacyCell);
+    if (legacyIndex && legacyIndex !== normalized) return legacyIndex;
+    return legacyCell;
+  }
+
+  const legacyGeohash = resolveLegacyGeohashPath(normalized);
+  if (legacyGeohash && legacyGeohash !== normalized) {
+    const legacyIndex = resolveShapesCdnIndexPath(legacyGeohash);
+    if (legacyIndex && legacyIndex !== normalized) return legacyIndex;
+    return legacyGeohash;
+  }
+
+  const legacyCountry = resolveLegacyCountryScopedPath(normalized);
+  if (legacyCountry && legacyCountry !== normalized) {
+    const legacyIndex = resolveShapesCdnIndexPath(legacyCountry);
+    if (legacyIndex && legacyIndex !== normalized) return legacyIndex;
+    return legacyCountry;
+  }
 
   const indexTarget = resolveShapesCdnIndexPath(normalized);
   if (indexTarget && indexTarget !== normalized) return indexTarget;

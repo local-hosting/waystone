@@ -26,7 +26,7 @@ export type DmaCatalogEntry = {
   region: string;
 };
 
-/** Globe CDN `/markets/dma/index.json` — Nielsen market menu. */
+/** Globe CDN `/country/us/dma/index.json` — Nielsen market menu. */
 export type DmaMarketCatalogIndex = {
   count?: number;
   entries: Array<{

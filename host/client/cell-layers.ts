@@ -1,5 +1,5 @@
 /**
- * Unified H3 cell layer bundles — `/cell/{cellId}.json?layers=county,dma` (client-side filter).
+ * Unified H3 cell layer bundles — `/h3/{cellId}.json?layers=county,dma` (client-side filter).
  */
 
 import type {
@@ -7,7 +7,7 @@ import type {
   CellLayerCatalogV1,
   CellLayerId,
 } from '../types/cell-layers.js';
-import { globeCellBundleUrl, globeCellLayerCatalogUrl } from '../paths.js';
+import { globeH3BundleUrl, globeH3LayerCatalogUrl } from '../paths.js';
 import { resolveShapesCdnBaseUrl } from './config';
 import {
   clearPublishedCellLayerIdsCache,
@@ -78,12 +78,15 @@ export type CellLayerLoaderOptions = ShapesCdnFetchOptions & {
   onCellBundleRequest?: CellLayerBundleRequestHook;
 };
 
-/** Platform grid resolution — keep in sync with @doppler-group/fieldwise-shapes-build PLATFORM_H3_RESOLUTION. */
+/** Platform grid resolution — keep in sync with @doppler-group/fieldwise-shapes PLATFORM_H3_RESOLUTION. */
 export const DMA_CELL_LAYER_RESOLUTION = 1;
 
+/** Low-zoom hero DMA uses r0 when published on CDN. */
+export const DMA_CELL_LAYER_HERO_RESOLUTION = 0;
+
 /** DMA always uses {@link DMA_CELL_LAYER_RESOLUTION}; zoom does not step up resolution. */
-export function dmaCellLayerResolutionForZoom(_zoom: number): number {
-  return DMA_CELL_LAYER_RESOLUTION;
+export function dmaCellLayerResolutionForZoom(zoom: number): number {
+  return zoom < 4 ? DMA_CELL_LAYER_HERO_RESOLUTION : DMA_CELL_LAYER_RESOLUTION;
 }
 
 /** DMA fixed r1; county uses zoom ladder (r3 @ z5–11, r4 @ z12+). */
@@ -101,6 +104,8 @@ export const CELL_LAYER_MAX_CELLS: Record<number, number> = {
 
 /** DMA loads use coarse platform cells and allow more shards per viewport. */
 export const DMA_CELL_LAYER_MAX_CELLS: Record<number, number> = {
+  /** r0 global hero — few coarse cells cover CONUS at min zoom. */
+  0: 16,
   /** r1 CONUS hero zoom intersects up to ~39 catalog cells on large viewports. */
   1: 40,
   2: 40,
@@ -263,7 +268,7 @@ export async function fetchCellLayerCatalog(
     return cachedCellLayerCatalog;
   }
   const baseUrl = resolveShapesCdnBaseUrl(options.baseUrl);
-  const url = resolveShapesCdnUrl(baseUrl, globeCellLayerCatalogUrl());
+  const url = resolveShapesCdnUrl(baseUrl, globeH3LayerCatalogUrl());
   try {
     const catalog = await fetchShapesCdnJson<CellLayerCatalogV1>(url, options);
     if (catalog?.version !== 1 || !catalog.urlPattern) {
@@ -344,7 +349,7 @@ export function createCellLayerLoader(options: CellLayerLoaderOptions = {}) {
   }
 
   function cellBundleUrl(cellId: string): string {
-    return resolveShapesCdnUrl(baseUrl, globeCellBundleUrl(cellId));
+    return resolveShapesCdnUrl(baseUrl, globeH3BundleUrl(cellId));
   }
 
   function emitCellBundleRequest(detail: CellLayerBundleRequestDetail): void {

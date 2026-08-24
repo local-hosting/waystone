@@ -22,7 +22,6 @@ import {
   globeCountryUrl,
   globeCountyShapeUrl,
   globeMarketIndexUrl,
-  globeMarketsIndexUrl,
   globeVenueTypesCatalogUrl,
   globeVenuesIndexUrl,
   globePlaceShapeUrl,
@@ -172,7 +171,7 @@ function pushUsUrlPreviewGroups(
       shapeGroup(
         'zip-shapes',
         'ZIP shapes',
-        '/us/zip/{zip}',
+        '/country/us/zip/{zip}',
         zipCodes.map((zip) => globeZipShapeUrl(zip))
       )
     );
@@ -267,8 +266,6 @@ export function buildShapesCdnUrlPreview(options: {
       id: 'markets-catalog',
       label: 'Markets catalogs',
       urls: uniqueSorted([
-        globeMarketsIndexUrl(),
-        `${globeMarketsIndexUrl()}.json`,
         globeMarketIndexUrl(NIELSEN_DMA_PROVIDER),
         `${globeMarketIndexUrl(NIELSEN_DMA_PROVIDER)}.json`,
       ]),
@@ -279,7 +276,7 @@ export function buildShapesCdnUrlPreview(options: {
         shapeGroup(
           'market-shapes',
           'Market shapes',
-          '/markets/dma/{slug}',
+          '/country/us/dma/{slug}',
           marketSlugAssets.map((asset) => asset.url)
         )
       );

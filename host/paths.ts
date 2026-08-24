@@ -16,22 +16,38 @@ export const GLOBE_DEFAULT_COUNTRY: GlobeCountry = 'us';
 /** @deprecated Use CDN_NAMESPACE */
 export const FW_SHAPES_ROOT = CDN_NAMESPACE;
 
-/** Nielsen DMA polygons — `/markets/dma/{slug}.json` on Globe CDN. */
+/** US DMA browse + storage root (`/country/us/dma`). */
+export const GLOBE_US_DMA_BROWSE_PATH = '/country/us/dma';
+
+/** Nielsen DMA polygons — `/country/us/dma/{slug}.json` on Globe CDN. */
 export const NIELSEN_DMA_PROVIDER: GlobeProvider = {
   id: 'dma',
   kind: 'market',
-  label: 'DMA',
-  basePath: 'markets/dma',
-  indexUrl: '/markets/dma',
+  label: 'Market (DMA)',
+  basePath: 'country/us/dma',
+  indexUrl: GLOBE_US_DMA_BROWSE_PATH,
 };
 
+const GLOBE_COUNTRY_CODES = new Set<GlobeCountry>(['us', 'ca']);
+
+/** CDN path under namespace root; US/CA data lives under `/country/{cc}/`. */
 export function cdnUrl(...segments: string[]): string {
-  return `/${segments.filter(Boolean).join('/')}`;
+  const parts = segments.filter((segment) => segment.length > 0);
+  if (parts.length > 0 && GLOBE_COUNTRY_CODES.has(parts[0] as GlobeCountry)) {
+    parts.unshift('country');
+  }
+  return `/${parts.join('/')}`;
 }
 
 /** @deprecated Use cdnUrl */
 export function globeUrl(...segments: string[]): string {
   return cdnUrl(...segments);
+}
+
+
+/** Finder-style country browse hub (`/country`). */
+export function globeBrowseByCountryUrl(): string {
+  return '/country';
 }
 
 export function globeCountryUrl(
@@ -276,13 +292,13 @@ export function globePlaceShapeUrl(
   return globeCountryUrl(country, 'state', code, 'city', slug);
 }
 
-/** On-disk place shard (`/us/place/{st}/{slug}`). */
+/** On-disk city shard (`/country/{cc}/state|province/{code}/city/{slug}`). */
 export function globePlaceStorageUrl(
   state: string,
   placeSlug: string,
   country: GlobeCountry = GLOBE_DEFAULT_COUNTRY
 ): string {
-  return cdnUrl(country, 'place', state.toLowerCase(), placeSlug.toLowerCase());
+  return globePlaceShapeUrl(state, placeSlug, country);
 }
 
 /** Logical place id — loads per-place shard geometry. */
@@ -316,7 +332,7 @@ export function globeMarketIndexUrl(
   return cdnUrl(provider.basePath);
 }
 
-/** Single DMA boundary (`/markets/dma/{slug}.json`). Extensionless `/markets/dma/{slug}` is for Globe browser UI. */
+/** Single DMA boundary (`/country/us/dma/{slug}.json`). Extensionless path is for Globe browser UI. */
 export function globeDmaMarketShapeUrl(
   slug: string,
   _country?: GlobeCountry
@@ -324,12 +340,12 @@ export function globeDmaMarketShapeUrl(
   return `${globeMarketUrl(NIELSEN_DMA_PROVIDER, slug.trim().toLowerCase())}.json`;
 }
 
-/** H3 r2 DMA cluster catalog (`/markets/dma/r2/index.json`). @deprecated Use regions. */
+/** H3 r2 DMA cluster catalog under US market DMA. @deprecated Use regions. */
 export function globeDmaR2IndexUrl(_country?: GlobeCountry): string {
   return cdnUrl(NIELSEN_DMA_PROVIDER.basePath, 'r2', 'index.json');
 }
 
-/** DMA polygons for one H3 r2 cell (`/markets/dma/r2/{cellId}.json`). @deprecated Use regions. */
+/** DMA polygons for one H3 r2 cell under US market DMA. @deprecated Use regions. */
 export function globeDmaR2ClusterUrl(
   cellId: string,
   _country?: GlobeCountry
@@ -338,12 +354,12 @@ export function globeDmaR2ClusterUrl(
   return cdnUrl(NIELSEN_DMA_PROVIDER.basePath, 'r2', `${id}.json`);
 }
 
-/** GEOREF_US_REGIONS DMA catalog (`/markets/dma/regions/index.json`). */
+/** GEOREF_US_REGIONS DMA catalog (`/country/us/dma/regions/index.json`). */
 export function globeDmaRegionIndexUrl(_country?: GlobeCountry): string {
   return cdnUrl(NIELSEN_DMA_PROVIDER.basePath, 'regions', 'index.json');
 }
 
-/** DMA polygons for one macro-region (`/markets/dma/regions/{regionId}.json`). */
+/** DMA polygons for one macro-region (`/country/us/dma/regions/{regionId}.json`). */
 export function globeDmaRegionShardUrl(
   regionId: string,
   _country?: GlobeCountry
@@ -353,31 +369,68 @@ export function globeDmaRegionShardUrl(
 }
 
 
-/** Platform H3 cell crosswalk catalog (`/cell/index.json`). */
-export function globeCellIndexUrl(
+/** Platform H3 cell crosswalk catalog (`/h3/index.json`). */
+export function globeH3IndexUrl(
   _country?: GlobeCountry
 ): string {
-  return cdnUrl('cell');
+  return cdnUrl('h3');
 }
 
-/** Crosswalk shard at a resolution tier (`/cell/r2/{cellId}`, …). */
-export function globeCellShardUrl(resolution: number, cellId: string): string {
+/** @deprecated Use globeH3IndexUrl */
+export function globeH3CatalogUrl(...args: Parameters<typeof globeH3IndexUrl>): string {
+  return globeH3IndexUrl(...args);
+}
+
+/** Canonical crosswalk shard URL (`/h3/r{N}/{cellId}`). */
+export function globeH3ShardUrl(resolution: number, cellId: string): string {
   const id = cellId.trim().toLowerCase();
-  return cdnUrl('cell', `r${resolution}`, id);
+  return cdnUrl('h3', `r${resolution}`, id);
 }
 
-/** Unified H3 cell bundle — county, dma, … (`/cell/{cellId}.json`). */
-export function globeCellBundleUrl(cellId: string): string {
+/** Unified H3 cell bundle — county, dma, … (`/h3/{cellId}.json`). */
+export function globeH3BundleUrl(cellId: string): string {
   const id = cellId.trim().toLowerCase();
-  return cdnUrl('cell', `${id}.json`);
+  return cdnUrl('h3', `${id}.json`);
 }
 
-/** Catalog for viewport cell layer bundles (`/cell/layers/index.json`). */
-export function globeCellLayerCatalogUrl(): string {
-  return cdnUrl('cell', 'layers', 'index.json');
+/** Catalog for viewport cell layer bundles (`/h3/layers/index.json`). */
+export function globeH3LayerCatalogUrl(): string {
+  return cdnUrl('h3', 'layers', 'index.json');
+}
+
+
+/** Platform geohash crosswalk catalog (`/gh/index.json`). */
+export function globeGeohashIndexUrl(
+  _country?: GlobeCountry
+): string {
+  return cdnUrl('gh');
+}
+
+/** Canonical crosswalk shard URL (`/gh/p{N}/{geohash}`). */
+export function globeGeohashShardUrl(precision: number, geohash: string): string {
+  const id = geohash.trim().toLowerCase();
+  return cdnUrl('gh', `p${precision}`, id);
 }
 
 /** Browse catalog for anonymous venue H3 cells by POI type. */
+
+/** @deprecated Use globeH3IndexUrl */
+export function globeCellIndexUrl(...args: Parameters<typeof globeH3IndexUrl>): string {
+  return globeH3IndexUrl(...args);
+}
+/** @deprecated Use globeH3ShardUrl */
+export function globeCellShardUrl(resolution: number, cellId: string): string {
+  return globeH3ShardUrl(resolution, cellId);
+}
+/** @deprecated Use globeH3BundleUrl */
+export function globeCellBundleUrl(cellId: string): string {
+  return globeH3BundleUrl(cellId);
+}
+/** @deprecated Use globeH3LayerCatalogUrl */
+export function globeCellLayerCatalogUrl(): string {
+  return globeH3LayerCatalogUrl();
+}
+
 export function globeVenuesIndexUrl(
   country: GlobeCountry = GLOBE_DEFAULT_COUNTRY
 ): string {
@@ -584,11 +637,11 @@ export function createShapesCdnClient(baseUrl: string): ShapesCdnClient {
       resolveShapesCdnUrl(base, globeStatesBulkUrl()),
     zipShapeUrl: (zip) => resolveShapesCdnUrl(base, globeZipShapeUrl(zip)),
     zipDemographicsUrl: (zip) => resolveShapesCdnUrl(base, globeZipShapeUrl(zip)),
-    cellCrosswalkCatalogUrl: () => resolveShapesCdnUrl(base, globeCellIndexUrl()),
+    cellCrosswalkCatalogUrl: () => resolveShapesCdnUrl(base, globeH3IndexUrl()),
     cellShardUrl: (resolution, cellId) =>
-      resolveShapesCdnUrl(base, globeCellShardUrl(resolution, cellId)),
-    cellBundleUrl: (cellId) => resolveShapesCdnUrl(base, globeCellBundleUrl(cellId)),
-    cellLayerCatalogUrl: () => resolveShapesCdnUrl(base, globeCellLayerCatalogUrl()),
+      resolveShapesCdnUrl(base, globeH3ShardUrl(resolution, cellId)),
+    cellBundleUrl: (cellId) => resolveShapesCdnUrl(base, globeH3BundleUrl(cellId)),
+    cellLayerCatalogUrl: () => resolveShapesCdnUrl(base, globeH3LayerCatalogUrl()),
     dmaMarketShapeUrl: (slug) =>
       resolveShapesCdnUrl(base, globeDmaMarketShapeUrl(slug)),
     venuesIndexUrl: () => resolveShapesCdnUrl(base, globeVenuesIndexUrl()),

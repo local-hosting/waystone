@@ -31,7 +31,7 @@ function notifyShapesCdnBytes(detail: ShapesCdnBytesDetail): void {
   }
 }
 
-const CELL_BUNDLE_PATH = /^\/cell\/([^/]+)\.json$/;
+const H3_BUNDLE_PATH = /^\/h3\/([^/]+)\.json$/;
 
 let publishedCellIds: Set<string> | null | undefined;
 
@@ -48,7 +48,7 @@ export function parseCellBundleIdFromPath(pathOrUrl: string): string | null {
     const path = pathOrUrl.startsWith('http')
       ? new URL(pathOrUrl).pathname
       : (pathOrUrl.split('?')[0] ?? pathOrUrl);
-    const match = path.match(CELL_BUNDLE_PATH);
+    const match = path.match(H3_BUNDLE_PATH);
     if (!match?.[1]) return null;
     return compactH3CellId(match[1]);
   } catch {
@@ -68,7 +68,7 @@ export function shouldFetchCellBundlePath(pathOrUrl: string): boolean {
 function rewriteCellBundlePath(pathOrUrl: string, publishedId: string): string {
   const cellId = parseCellBundleIdFromPath(pathOrUrl);
   if (!cellId || cellId === publishedId) return pathOrUrl;
-  return pathOrUrl.replace(`/cell/${cellId}.json`, `/cell/${publishedId}.json`);
+  return pathOrUrl.replace(`/h3/${cellId}.json`, `/h3/${publishedId}.json`);
 }
 
 export function resolveShapesCdnRequestUrl(pathOrUrl: string, base: string): string {

@@ -1,5 +1,5 @@
 /**
- * County viewport loader — `/cell/{cellId}.json` (`layers.county`).
+ * County viewport loader — `/h3/{cellId}.json` (`layers.county`).
  */
 
 import { createCellLayerLoader } from './cell-layers';

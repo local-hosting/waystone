@@ -49,6 +49,7 @@ export {
   isShapesCdnSingleShapePath,
   isShapesCdnShapeRouteKind,
   resolveShapesCdnShapeCanonicalPath,
+  resolveShapesCdnTierCanonicalRedirectPath,
   resolveShapesCdnShapeStoragePath,
   resolveShapesCdnStateCountyPath,
   resolveShapesCdnStateBoundaryJsonPath,

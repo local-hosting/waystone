@@ -13,7 +13,7 @@ export type CellLayerBundleV1 = {
 export type CellLayerCatalogV1 = {
   version: 1;
   /** Static bundle path — resolution is encoded in `{cellId}`. */
-  urlPattern: '/cell/{cellId}.json';
+  urlPattern: '/h3/r{resolution}/{cellId}.json';
   /** Client-side layer filter (no edge rewrite required). */
   queryLayers: readonly CellLayerId[];
   layerKeys: readonly CellLayerId[];

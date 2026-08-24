@@ -47,10 +47,12 @@ export {
   globeMarketsIndexUrl,
   globeMarketUrl,
   globeMarketIndexUrl,
-  globeCellIndexUrl,
-  globeCellShardUrl,
-  globeCellBundleUrl,
-  globeCellLayerCatalogUrl,
+  globeH3IndexUrl,
+  globeH3ShardUrl,
+  globeH3BundleUrl,
+  globeH3CatalogUrl,
+  globeGeohashIndexUrl,
+  globeGeohashShardUrl,
   globeDmaMarketShapeUrl,
   globeDmaR2ClusterUrl,
   globeDmaR2IndexUrl,
@@ -76,7 +78,7 @@ export function globeCountryRelPath(
   country: GlobeCountry = 'us',
   ...segments: string[]
 ): string {
-  return path.join(country, ...segments.filter(Boolean));
+  return path.join('country', country, ...segments.filter(Boolean));
 }
 
 export function globeMarketsRelPath(...segments: string[]): string {

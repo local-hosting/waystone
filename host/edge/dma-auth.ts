@@ -1,13 +1,13 @@
 /**
- * Globe CDN DMA path auth — paid market shapes under /markets/dma/**.
+ * Globe CDN DMA path auth — paid market shapes under /country/us/dma/**.
  * Public geo (county/state/zip) stays open; DMA requires identity JWT with dma: true.
  * Package entitlements on account locker control whether user has DMA access.
  */
 
 import { SignJWT, jwtVerify } from 'jose';
 
-export const FW_SHAPES_DMA_PATH_RE = /^\/markets\/dma(\/|$)/;
-export const FW_SHAPES_DMA_MARKET_SLUG_RE = /^\/markets\/dma\/(?!index$)([a-z0-9][a-z0-9-]*)$/;
+export const FW_SHAPES_DMA_PATH_RE = /^\/country\/us\/dma(\/|$)/;
+export const FW_SHAPES_DMA_MARKET_SLUG_RE = /^\/country\/us\/dma\/(?!index$)([a-z0-9][a-z0-9-]*)$/;
 
 export function normalizeShapesCdnAuthPathname(pathname: string): string {
   if (!pathname || pathname === '/') return '/';
@@ -17,7 +17,7 @@ export function normalizeShapesCdnAuthPathname(pathname: string): string {
 
 export function isShapesCdnDmaProtectedPath(pathname: string): boolean {
   const normalized = normalizeShapesCdnAuthPathname(pathname);
-  if (normalized === '/markets/dma.json') return true;
+  if (normalized === '/country/us/dma.json') return true;
   return FW_SHAPES_DMA_PATH_RE.test(normalized);
 }
 
@@ -28,7 +28,7 @@ export function normalizeShapesCdnDmaSlug(slug: string): string {
   return slug.trim().toLowerCase();
 }
 
-/** Slug for `/markets/dma/{slug}`; null for catalog/index paths. */
+/** Slug for `/country/us/dma/{slug}`; null for catalog/index paths. */
 export function extractShapesCdnDmaMarketSlug(pathname: string): string | null {
   const normalized = normalizeShapesCdnAuthPathname(pathname);
   const match = FW_SHAPES_DMA_MARKET_SLUG_RE.exec(normalized);

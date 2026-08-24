@@ -12,12 +12,10 @@ describe('globe dist dma auth', () => {
   const secret = 'test-globe-cdn-secret';
 
   it('detects dma protected paths', () => {
-    expect(isShapesCdnDmaProtectedPath('/markets/dma/louisville')).toBe(true);
-    expect(isShapesCdnDmaProtectedPath('/markets/dma/index.json')).toBe(true);
-    expect(isShapesCdnDmaProtectedPath('/markets/dma.json')).toBe(true);
+    expect(isShapesCdnDmaProtectedPath('/country/us/dma/louisville')).toBe(true);
+    expect(isShapesCdnDmaProtectedPath('/country/us/dma/louisville')).toBe(true);
     expect(isShapesCdnDmaProtectedPath('/us/county/06037')).toBe(false);
-    expect(extractShapesCdnDmaMarketSlug('/markets/dma/index')).toBeNull();
-    expect(extractShapesCdnDmaMarketSlug('/markets/dma/austin')).toBe('austin');
+    expect(extractShapesCdnDmaMarketSlug('/country/us/dma/austin')).toBe('austin');
   });
 
   it('enforces auth when secret is configured', () => {

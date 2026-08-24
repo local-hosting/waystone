@@ -3,7 +3,8 @@
  * Single source for path matching used by edge middleware and the shape viewer.
  */
 
-import { normalizeShapesCdnPathname } from './edge-routes.js';
+import { canadaDivisionKind } from '../client/canada-provinces.js';
+import { normalizeShapesCdnPathname, resolveLegacyGeohashPath, resolveLegacyCellPath } from './edge-routes.js';
 import {
   isGlobeLogicalDivisionLayerCatalogPath,
   isGlobeLogicalCityShapePath,
@@ -11,6 +12,23 @@ import {
   resolveGlobeLogicalDistPath,
   resolveGlobeLogicalStoragePath,
 } from './logical-routes.js';
+import {
+  compactH3CrosswalkResolutionFromCellId,
+  globeH3CrosswalkStoragePath,
+} from '../h3-cell-id.js';
+
+function canonicalH3CrosswalkPath(cellId: string, resolution?: string): string {
+  const id = cellId.toLowerCase();
+  if (resolution) return `/h3/r${resolution}/${id}`;
+  const tier = compactH3CrosswalkResolutionFromCellId(id);
+  if (tier === null) return `/h3/${id}`;
+  return `/h3/r${tier}/${id}`;
+}
+
+function canonicalGeohashCrosswalkPath(geohash: string): string {
+  const id = geohash.toLowerCase();
+  return `/gh/p${id.length}/${id}`;
+}
 
 export type ShapesCdnShapeRouteKind =
   | 'county'
@@ -18,8 +36,9 @@ export type ShapesCdnShapeRouteKind =
   | 'city-shape'
   | 'state-cities'
   | 'dma-market'
-  | 'cell-crosswalk'
-  | 'cell-bundle';
+  | 'h3-crosswalk'
+  | 'h3-bundle'
+  | 'geohash-crosswalk';
 
 export type ShapesCdnShapeRoute = {
   kind: ShapesCdnShapeRouteKind;
@@ -40,37 +59,77 @@ export const FW_SHAPES_SHAPE_ROUTES: readonly ShapesCdnShapeRoute[] = [
   },
   {
     kind: 'city-shape',
-    match: /^\/us\/place\/([a-z]{2})\/([a-z0-9][a-z0-9-]*)$/,
+    match: /^\/(?:country\/us\/place|us\/place)\/([a-z]{2})\/([a-z0-9][a-z0-9-]*)$/,
     canonical: (m) =>
-      resolveGlobeLogicalCanonicalPath(`/us/place/${m[1]}/${m[2]}`) ??
-      `/us/place/${m[1]}/${m[2]}`,
+      resolveGlobeLogicalCanonicalPath(`/country/us/place/${m[1]}/${m[2]}`) ??
+      `/country/us/state/${m[1]}/city/${m[2]}`,
   },
   {
     kind: 'city-shape',
-    match: /^\/ca\/place\/([a-z]{2})\/([a-z0-9][a-z0-9-]*)$/,
+    match: /^\/(?:country\/ca\/place|ca\/place)\/([a-z]{2})\/([a-z0-9][a-z0-9-]*)$/,
     canonical: (m) =>
-      resolveGlobeLogicalCanonicalPath(`/ca/place/${m[1]}/${m[2]}`) ??
-      `/ca/place/${m[1]}/${m[2]}`,
+      resolveGlobeLogicalCanonicalPath(`/country/ca/place/${m[1]}/${m[2]}`) ??
+      `/country/ca/${canadaDivisionKind(m[1])}/${m[1]}/city/${m[2]}`
   },
   {
     kind: 'state-cities',
-    match: /^\/us\/state\/([a-z]{2})\/cities$/,
-    canonical: (m) => `/us/state/${m[1]}/cities`,
+    match: /^\/(?:country\/us\/state|us\/state)\/([a-z]{2})\/cities$/,
+    canonical: (m) => `/country/us/state/${m[1]}/cities`,
   },
   {
     kind: 'dma-market',
-    match: /^\/markets\/dma\/(?!index$)([a-z0-9][a-z0-9-]*)$/,
-    canonical: (m) => `/markets/dma/${m[1]}`,
+    match: /^\/country\/us\/dma\/(?!index$)([a-z0-9][a-z0-9-]*)$/,
+    canonical: (m) => `/country/us/dma/${m[1]}`,
   },
   {
-    kind: 'cell-crosswalk',
-    match: /^\/cell\/(r\d+)\/([0-9a-f]+)$/,
-    canonical: (m) => `/cell/${m[1]}/${m[2]}`,
+    kind: 'h3-crosswalk',
+    match: /^\/h3\/r(\d+)\/([0-9a-f]+)$/,
+    canonical: (m) => `/h3/r${m[1]}/${m[2]}`,
   },
   {
-    kind: 'cell-bundle',
-    match: /^\/cell\/(?!index$|layers$)([0-9a-f]+)$/,
-    canonical: (m) => `/cell/${m[1]}`,
+    kind: 'h3-crosswalk',
+    match: /^\/h3\/(?!index$|layers$|r\d+\/)([0-9a-f]+)$/,
+    canonical: (m) => canonicalH3CrosswalkPath(m[1]!),
+  },
+  {
+    kind: 'h3-crosswalk',
+    match: /^\/cell\/r(\d+)\/([0-9a-f]+)$/,
+    canonical: (m) => `/h3/r${m[1]}/${m[2]}`,
+  },
+  {
+    kind: 'h3-crosswalk',
+    match: /^\/cell\/(?!index$|layers$|r\d+\/)([0-9a-f]+)$/,
+    canonical: (m) => canonicalH3CrosswalkPath(m[1]!),
+  },
+  {
+    kind: 'h3-bundle',
+    match: /^\/h3\/(?!index$|layers$)([0-9a-f]+)\.json$/,
+    canonical: (m) => `/h3/${m[1]}`,
+  },
+  {
+    kind: 'h3-bundle',
+    match: /^\/cell\/(?!index$|layers$)([0-9a-f]+)\.json$/,
+    canonical: (m) => `/h3/${m[1]}`,
+  },
+  {
+    kind: 'geohash-crosswalk',
+    match: /^\/gh\/p(\d+)\/([0-9b-hjkmnp-z]+)$/,
+    canonical: (m) => `/gh/p${m[1]}/${m[2]}`,
+  },
+  {
+    kind: 'geohash-crosswalk',
+    match: /^\/gh\/(?!p\d+\/)([0-9b-hjkmnp-z]+)$/,
+    canonical: (m) => canonicalGeohashCrosswalkPath(m[1]!),
+  },
+  {
+    kind: 'geohash-crosswalk',
+    match: /^\/geohash\/p(\d+)\/([0-9b-hjkmnp-z]+)$/,
+    canonical: (m) => `/gh/p${m[1]}/${m[2]}`,
+  },
+  {
+    kind: 'geohash-crosswalk',
+    match: /^\/geohash\/(?!p\d+\/)([0-9b-hjkmnp-z]+)$/,
+    canonical: (m) => canonicalGeohashCrosswalkPath(m[1]!),
   },
 ] as const;
 
@@ -101,14 +160,36 @@ export function matchShapesCdnShapeRoute(pathname: string): ShapesCdnShapeRoute 
 
 export function resolveShapesCdnShapeCanonicalPath(pathname: string): string | null {
   const normalized = normalizeShapesCdnPathname(pathname);
-  const logical = resolveGlobeLogicalCanonicalPath(normalized);
+  const scoped = resolveLegacyGeohashPath(normalized) ?? resolveLegacyCellPath(normalized) ?? normalized;
+  const logical = resolveGlobeLogicalCanonicalPath(scoped);
   if (logical) return logical;
-  const route = matchShapesCdnShapeRoute(normalized);
+  const route = matchShapesCdnShapeRoute(scoped);
   if (!route) return null;
-  const match = route.match.exec(normalized);
+  const match = route.match.exec(scoped);
   return match ? route.canonical(match) : null;
 }
 
+
+
+/** Redirect short crosswalk paths (`/h3/{id}`, `/gh/{hash}`) to tier-canonical URLs. */
+export function resolveShapesCdnTierCanonicalRedirectPath(pathname: string): string | null {
+  const normalized = normalizeShapesCdnPathname(pathname);
+  const jsonSuffix = normalized.endsWith('.json');
+  if (jsonSuffix) {
+    const bundleJson = /^\/h3\/(?!index|layers|r\d+\/)([0-9a-f]+)\.json$/.exec(normalized);
+    if (bundleJson?.[1] && bundleJson[1].length <= 4) return null;
+  }
+
+  const lookupPath = jsonSuffix ? normalized.slice(0, -'.json'.length) : normalized;
+  const mappedPath =
+    resolveLegacyGeohashPath(lookupPath) ?? resolveLegacyCellPath(lookupPath) ?? lookupPath;
+  const route = matchShapesCdnShapeRoute(mappedPath);
+  if (route?.kind !== 'h3-crosswalk' && route?.kind !== 'geohash-crosswalk') return null;
+
+  const canonical = resolveShapesCdnShapeCanonicalPath(lookupPath);
+  if (!canonical || canonical === mappedPath) return null;
+  return jsonSuffix ? `${canonical}.json` : canonical;
+}
 export function isShapesCdnShapeRouteKind(
   pathname: string,
   kind: ShapesCdnShapeRouteKind
@@ -146,11 +227,29 @@ export function resolveShapesCdnShapeStoragePath(canonicalShapePath: string): st
   const logicalStorage = resolveGlobeLogicalStoragePath(canonicalShapePath);
   if (logicalStorage) return logicalStorage;
   const route = matchShapesCdnShapeRoute(canonicalShapePath);
-  if (
-    route?.kind === 'dma-market' ||
-    route?.kind === 'cell-crosswalk' ||
-    route?.kind === 'cell-bundle'
-  ) {
+  if (route?.kind === 'geohash-crosswalk') {
+    const tierGhMatch = /^\/gh\/p(\d+)\/([0-9b-hjkmnp-z]+)$/.exec(canonicalShapePath);
+    if (tierGhMatch) return `/gh/p${tierGhMatch[1]}/${tierGhMatch[2]}.json`;
+    const ghMatch = /^\/gh\/([0-9b-hjkmnp-z]+)$/.exec(canonicalShapePath);
+    if (ghMatch) return `/gh/p${ghMatch[1]!.length}/${ghMatch[1]}.json`;
+    return `${canonicalShapePath}.json`;
+  }
+  if (route?.kind === 'h3-crosswalk') {
+    const tierH3Match = /^\/h3\/r(\d+)\/([0-9a-f]+)$/.exec(canonicalShapePath);
+    if (tierH3Match) return `/h3/r${tierH3Match[1]}/${tierH3Match[2]}.json`;
+    const h3Match = /^\/h3\/([0-9a-f]+)$/.exec(canonicalShapePath);
+    if (h3Match) {
+      const crosswalk = globeH3CrosswalkStoragePath(h3Match[1]!);
+      if (crosswalk) return crosswalk;
+    }
+    return `${canonicalShapePath}.json`;
+  }
+  if (route?.kind === 'h3-bundle') {
+    const bundleMatch = /^\/h3\/([0-9a-f]+)$/.exec(canonicalShapePath);
+    if (bundleMatch) return `/h3/${bundleMatch[1]}.json`;
+    return `${canonicalShapePath}.json`;
+  }
+  if (route?.kind === 'dma-market') {
     return `${canonicalShapePath}.json`;
   }
   return canonicalShapePath;
@@ -158,22 +257,26 @@ export function resolveShapesCdnShapeStoragePath(canonicalShapePath: string): st
 
 export function resolveShapesCdnJsonShapePath(pathname: string): string | null {
   if (!pathname.endsWith('.json')) return null;
+  const bundleJson = /^\/h3\/(?!index|layers)([0-9a-f]+)\.json$/.exec(pathname);
+  if (bundleJson?.[1] && bundleJson[1].length <= 4) return pathname;
   const stateBoundary = resolveShapesCdnStateBoundaryJsonPath(pathname);
   if (stateBoundary) return stateBoundary;
   const withoutJson = pathname.slice(0, -'.json'.length);
-  if (withoutJson.endsWith('/index')) {
-    const catalogPath = withoutJson.slice(0, -'/index'.length);
+  const legacyJson = resolveLegacyGeohashPath(withoutJson) ?? withoutJson;
+  if (legacyJson.endsWith('/index')) {
+    const catalogPath = legacyJson.slice(0, -'/index'.length);
     if (isGlobeLogicalDivisionLayerCatalogPath(catalogPath)) return null;
   }
-  const stateCountyPath = resolveShapesCdnStateCountyPath(withoutJson);
+  const stateCountyPath = resolveShapesCdnStateCountyPath(legacyJson);
   if (stateCountyPath) return resolveShapesCdnShapeStoragePath(stateCountyPath);
-  const canonical = resolveShapesCdnShapeCanonicalPath(withoutJson);
+  const canonical = resolveShapesCdnShapeCanonicalPath(legacyJson);
   if (!canonical) return null;
   const route = matchShapesCdnShapeRoute(canonical);
   if (
     route?.kind === 'dma-market' ||
-    route?.kind === 'cell-crosswalk' ||
-    route?.kind === 'cell-bundle'
+    route?.kind === 'h3-crosswalk' ||
+    route?.kind === 'h3-bundle' ||
+    route?.kind === 'geohash-crosswalk'
   ) {
     return canonical;
   }
