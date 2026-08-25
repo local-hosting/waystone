@@ -55,7 +55,12 @@ export function copyUsGeoIndexToDist(
   const crosswalkPaths: string[] = [];
 
   const zipH3Dest = path.join(indexesDir, 'zip-h3-index.json');
-  skipped.push('zip-h3-index.json');
+  const h3Source = resolveH3R5ToZipsSource(crosswalkBuild);
+  if (h3Source) {
+    writeJson(zipH3Dest, readJson(h3Source));
+  } else {
+    skipped.push('zip-h3-index.json');
+  }
 
   for (const stem of LEGACY_US_CROSSWALK_STEMS) {
     const src = path.join(crosswalksDir, `${stem}.json`);

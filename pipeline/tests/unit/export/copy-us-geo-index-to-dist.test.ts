@@ -23,7 +23,7 @@ describe('copy-us-geo-index-to-dist', () => {
     return dir;
   }
 
-  it('copies only legacy CDN crosswalk stems (no zip-h3-index)', () => {
+  it('copies legacy CDN crosswalk stems and zip-h3-index for fieldwise.fm', () => {
     const destRoot = makeTempRoot();
     const crosswalkBuild = path.join(makeTempRoot(), 'us-geo-index');
     const crosswalksDir = path.join(crosswalkBuild, 'crosswalks');
@@ -44,7 +44,9 @@ describe('copy-us-geo-index-to-dist', () => {
     expect(result.crosswalkPaths.map((p) => path.basename(p)).sort()).toEqual(
       [...LEGACY_US_CROSSWALK_STEMS].map((s) => `${s}.json`).sort()
     );
-    expect(fs.existsSync(result.zipH3IndexPath)).toBe(false);
+    expect(fs.existsSync(result.zipH3IndexPath)).toBe(true);
+    const zipH3 = JSON.parse(fs.readFileSync(result.zipH3IndexPath, 'utf8')) as Record<string, unknown>;
+    expect(Object.keys(zipH3).length).toBeGreaterThan(0);
     expect(fs.existsSync(path.join(destRoot, 'us/indexes/crosswalks/zip-to-h3-r5.json'))).toBe(
       false
     );
