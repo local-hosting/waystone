@@ -11,13 +11,13 @@ import {
   countyFeaturesToCollection,
   resolveShapesCdnBaseUrl,
 } from '@doppler-group/fieldwise-shapes/client';
-import { bindIncrementalViewportSync } from '@geokit/core/geojson-loader';
+import { bindIncrementalViewportSync } from '@geokit/ui/geojson-loader';
 import { boundaryOutlinePreset, refreshBoundaryOutlineForPreset } from '../boundary-outline-preset.js';
 import type {
   LayerDatasetContext,
   LayerDatasetHandle,
   LayerDatasetOptions,
-} from '@geokit/core/ui/layer-datasets';
+} from '@geokit/ui/layer-datasets';
 import {
   mountLoadedOutlineDataset,
   attachOutlineLayers,
@@ -30,7 +30,7 @@ import {
   type OutlineLayerConfig,
   type CellLayerLoaderForViewport,
   type OutlineLayerOps,
-} from '@geokit/core/ui/layer-dataset-shared';
+} from '@geokit/ui/layer-dataset-shared';
 
 export const COUNTY_DATASET_IDS = {
   polygonSourceId: 'gk-dataset-county',

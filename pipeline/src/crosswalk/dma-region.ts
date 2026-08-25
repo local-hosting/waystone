@@ -1,5 +1,5 @@
 /**
- * Assign each Nielsen DMA slug to one of GEOREF_US_REGIONS.
+ * Assign each Nielsen DMA slug to one of US_MAP_REGIONS.
  *
  * Assignment order (first match wins):
  * 1. Explicit slug overrides (`dma-region-overrides.json`)
@@ -12,13 +12,13 @@ import * as path from 'path';
 import { fileURLToPath } from 'url';
 import { nielsenAdapterPaths } from '../../adapters/nielsen/paths.js';
 import { readJson } from '../fs/io.js';
-import { GEOREF_BUILD, GEOREF_COUNTIES_DIR } from '../repo-paths.js';
+import { CROSSWALK_BUILD, CENSUS_COUNTIES_DIR } from '../repo-paths.js';
 import {
-  GEOREF_US_REGIONS,
-  type GeorefUsRegionId,
-  isGeorefUsRegionId,
-  normalizeGeorefRegionId,
-} from '../types/georef-regions.js';
+  US_MAP_REGIONS,
+  type UsMapRegionId,
+  isUsMapRegionId,
+  normalizeUsMapRegionId,
+} from '../types/us-map-regions.js';
 import {
   buildDmaToCountiesFromIndex,
   canonicalDmaSlug,
@@ -30,7 +30,7 @@ export { regionForStateFips } from './region-from-state.js';
 const MODULE_DIR = path.dirname(fileURLToPath(import.meta.url));
 const OVERRIDES_PATH = path.join(MODULE_DIR, 'dma-region-overrides.json');
 
-export type DmaRegionMap = Record<string, GeorefUsRegionId>;
+export type DmaRegionMap = Record<string, UsMapRegionId>;
 
 export type BuildDmaRegionMapOptions = {
   crosswalksDir?: string;
@@ -55,12 +55,12 @@ export function listNielsenDmaSlugs(nielsenDataDir = nielsenAdapterPaths.data): 
 
 export function loadDmaRegionOverrides(
   overridesPath = OVERRIDES_PATH
-): Record<string, GeorefUsRegionId> {
+): Record<string, UsMapRegionId> {
   if (!fs.existsSync(overridesPath)) return {};
   const raw = readJson<Record<string, string>>(overridesPath);
-  const out: Record<string, GeorefUsRegionId> = {};
+  const out: Record<string, UsMapRegionId> = {};
   for (const [slug, region] of Object.entries(raw)) {
-    const normalized = normalizeGeorefRegionId(region);
+    const normalized = normalizeUsMapRegionId(region);
     if (!normalized) {
       throw new Error(`dma-region-overrides: invalid region "${region}" for ${slug}`);
     }
@@ -70,22 +70,22 @@ export function loadDmaRegionOverrides(
 }
 
 /** First USPS state abbreviation after a comma in the Nielsen display name. */
-export function inferRegionFromMarketName(name: string): GeorefUsRegionId | null {
+export function inferRegionFromMarketName(name: string): UsMapRegionId | null {
   const match = name.match(/,\s*([A-Z]{2})\b/);
   if (!match) return null;
   return regionForStateAbbr(match[1]!);
 }
 
-export function regionByCountyPlurality(counties: readonly string[]): GeorefUsRegionId | null {
+export function regionByCountyPlurality(counties: readonly string[]): UsMapRegionId | null {
   if (!counties.length) return null;
-  const counts = new Map<GeorefUsRegionId, number>();
+  const counts = new Map<UsMapRegionId, number>();
   for (const county of counties) {
     const region = regionForStateFips(stateFipsFromCounty(county));
     counts.set(region, (counts.get(region) ?? 0) + 1);
   }
-  let best: GeorefUsRegionId = 'midwest';
+  let best: UsMapRegionId = 'midwest';
   let bestN = -1;
-  for (const region of GEOREF_US_REGIONS) {
+  for (const region of US_MAP_REGIONS) {
     const n = counts.get(region) ?? 0;
     if (n > bestN || (n === bestN && region.localeCompare(best) < 0)) {
       best = region;
@@ -100,9 +100,9 @@ export function assignDmaRegion(
   options: {
     counties: readonly string[];
     marketName?: string;
-    overrides?: Readonly<Record<string, GeorefUsRegionId>>;
+    overrides?: Readonly<Record<string, UsMapRegionId>>;
   }
-): GeorefUsRegionId {
+): UsMapRegionId {
   const canonical = canonicalDmaSlug(slug);
   const override = options.overrides?.[canonical];
   if (override) return override;
@@ -125,15 +125,15 @@ export function assertDmaRegionMapCoverage(
     throw new Error(`dma-region: missing assignment for ${missing.join(', ')}`);
   }
   for (const region of Object.values(map)) {
-    if (!isGeorefUsRegionId(region)) {
+    if (!isUsMapRegionId(region)) {
       throw new Error(`dma-region: invalid region id "${region}"`);
     }
   }
 }
 
 export function loadDmaToCounties(
-  crosswalksDir = path.join(GEOREF_BUILD, 'crosswalks'),
-  countiesIndexPath = path.join(GEOREF_COUNTIES_DIR, 'index.json')
+  crosswalksDir = path.join(CROSSWALK_BUILD, 'crosswalks'),
+  countiesIndexPath = path.join(CENSUS_COUNTIES_DIR, 'index.json')
 ): Record<string, string[]> {
   const crosswalkPath = path.join(crosswalksDir, 'dma-to-counties.json');
   if (fs.existsSync(crosswalkPath)) {
@@ -146,13 +146,13 @@ export function loadDmaToCounties(
 }
 
 export function buildDmaRegionMap(options: BuildDmaRegionMapOptions = {}): DmaRegionMap {
-  const crosswalksDir = options.crosswalksDir ?? path.join(GEOREF_BUILD, 'crosswalks');
+  const crosswalksDir = options.crosswalksDir ?? path.join(CROSSWALK_BUILD, 'crosswalks');
   const nielsenDataDir = options.nielsenDataDir ?? nielsenAdapterPaths.data;
   const requireFullCoverage = options.requireFullCoverage ?? true;
 
   const dmaToCounties = loadDmaToCounties(
     crosswalksDir,
-    options.countiesIndexPath ?? path.join(GEOREF_COUNTIES_DIR, 'index.json')
+    options.countiesIndexPath ?? path.join(CENSUS_COUNTIES_DIR, 'index.json')
   );
   const overrides = loadDmaRegionOverrides();
   const slugs = listNielsenDmaSlugs(nielsenDataDir);
@@ -186,14 +186,14 @@ export function buildDmaRegionMap(options: BuildDmaRegionMapOptions = {}): DmaRe
 
 export function writeDmaRegionMap(
   map: DmaRegionMap,
-  outPath = path.join(GEOREF_BUILD, 'crosswalks/dma-region.json')
+  outPath = path.join(CROSSWALK_BUILD, 'crosswalks/dma-region.json')
 ): void {
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
   fs.writeFileSync(outPath, `${JSON.stringify(map, null, 2)}\n`, 'utf8');
 }
 
 export function readDmaRegionMap(
-  crosswalksDir = path.join(GEOREF_BUILD, 'crosswalks')
+  crosswalksDir = path.join(CROSSWALK_BUILD, 'crosswalks')
 ): DmaRegionMap {
   const filePath = path.join(crosswalksDir, 'dma-region.json');
   if (!fs.existsSync(filePath)) {
@@ -202,7 +202,7 @@ export function readDmaRegionMap(
   const raw = readJson<Record<string, string>>(filePath);
   const map: DmaRegionMap = {};
   for (const [dma, region] of Object.entries(raw)) {
-    const normalized = normalizeGeorefRegionId(region);
+    const normalized = normalizeUsMapRegionId(region);
     if (normalized) map[dma] = normalized;
   }
   return map;

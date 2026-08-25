@@ -5,13 +5,13 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import {
-  GEOREF_COUNTIES_DIR,
+  CENSUS_COUNTIES_DIR,
   ZIP_H3_INDEX,
 } from '../../repo-paths.js';
 import { readJson } from '../../fs/io.js';
 import { stepLog } from '../../pipeline/log.js';
 
-export function extractGeorefConus(): void {
+export function extractUsGeoIndex(): void {
   const log = stepLog('extract', 'us-geo-index', {
     purpose:
       'Geography compile — verify committed shapes and ZIP↔H3 index before crosswalk build.',
@@ -22,7 +22,7 @@ export function extractGeorefConus(): void {
     missing.push(ZIP_H3_INDEX);
   }
 
-  const countiesAll = path.join(GEOREF_COUNTIES_DIR, 'all.json');
+  const countiesAll = path.join(CENSUS_COUNTIES_DIR, 'all.json');
   if (!fs.existsSync(countiesAll)) {
     missing.push(countiesAll);
   }
@@ -45,7 +45,7 @@ export function extractGeorefConus(): void {
   const countyData = readJson<{ features: unknown[] }>(countiesAll);
   log.file('counties', countiesAll, `${countyData.features.length} features`);
 
-  const countiesIndex = path.join(GEOREF_COUNTIES_DIR, 'index.json');
+  const countiesIndex = path.join(CENSUS_COUNTIES_DIR, 'index.json');
   if (fs.existsSync(countiesIndex)) {
     const dmaToCounties = readJson<Record<string, string[]>>(countiesIndex);
     log.file(

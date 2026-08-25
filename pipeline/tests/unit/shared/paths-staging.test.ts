@@ -17,7 +17,7 @@ describe('adapter path APIs', () => {
     expect(censusAdapterPaths.staging).toBe(`${home}/ingest/census/staging`);
     expect(censusAdapterPaths.tiger).toBe(`${home}/ingest/census/staging/tiger`);
     expect(censusAdapterPaths.compileBuild).toBe(`${home}/shapes/compile`);
-    expect(censusAdapterPaths.georefBuild).toBe(`${home}/shapes/compile/us-geo-index`);
+    expect(censusAdapterPaths.crosswalkBuild).toBe(`${home}/shapes/compile/us-geo-index`);
     expect(censusAdapterPaths.demographicsBuild).toBe(`${home}/shapes/compile/demographics-conus`);
     expect(censusAdapterPaths.deliverBuild).toBe(`${home}/shapes/publish`);
   });

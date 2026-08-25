@@ -14,7 +14,7 @@ import {
 } from '../../../host/paths-node.js';
 import { listNielsenDmaShapes, type NielsenDmaShape } from '../../adapters/nielsen/export.js';
 import { nielsenAdapterPaths } from '../../adapters/nielsen/paths.js';
-import { readDmaRegionMap, type DmaRegionMap } from '../georef/dma-region.js';
+import { readDmaRegionMap, type DmaRegionMap } from '../crosswalk/dma-region.js';
 import { PLATFORM_H3_HERO_RESOLUTION, PLATFORM_H3_RESOLUTION } from '../h3-resolution.js';
 import { ensureDir, isDestOlderThan, readJson, writeJson, writeJsonIfStale } from '../fs/io.js';
 import type { CountyFeature } from '../types/county-feature.js';

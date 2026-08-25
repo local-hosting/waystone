@@ -5,7 +5,7 @@
 import * as path from 'path';
 import { ZIP_H3_INDEX, GEO_PIPELINE_ROOT } from '../../repo-paths.js';
 import { GEO_INDEX_BUILD } from '../../repo-paths.js';
-import { buildH3CrosswalkRollups } from '../../georef/h3-crosswalk-build.js';
+import { buildH3CrosswalkRollups } from '../../crosswalk/h3-crosswalk-build.js';
 import { shortPath, stepLog } from '../../pipeline/log.js';
 
 export function buildGeoIndexCrosswalks(): void {

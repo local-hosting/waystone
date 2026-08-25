@@ -114,7 +114,7 @@ export function buildProgram(): Command {
     .option('--fetch', 'download / regenerate ingest sources')
     .option('--download', 'alias for --fetch')
     .option('--ingest <source>', 'ingest source alias (census, nielsen, all, …)')
-    .option('--target <id>', 'compile target id (georef, …)')
+    .option('--target <id>', 'compile target id (crosswalk, …)')
     .option('--json', 'machine-readable result')
     .action(async (step: string | undefined, options) => {
       await runPipelineCommand(step, options);
@@ -152,7 +152,7 @@ export function buildProgram(): Command {
   program
     .command('compile [target]')
     .alias('build')
-    .description('Compile georef targets into adapters/*/build (GeoJSON for CDN)')
+    .description('Compile crosswalk targets into adapters/*/build (GeoJSON for CDN)')
     .option('--json', 'JSON output')
     .action(async (target: string | undefined, options: JsonCapable) => {
       if (target === 'globe') {
@@ -188,9 +188,9 @@ export function buildProgram(): Command {
     .option('--json', 'JSON output (dry-run manifest only)')
     .option('--markets', 'export Nielsen DMA shapes (default: on)')
     .option('--no-markets', 'skip Nielsen DMA / cell bundle dma layers')
-    .option('--skip-georef', 'skip georef crosswalk/derive ensure before export')
-    .option('--skip-us', 'skip US census/georef layers')
-    .option('--canada-only', 'export Canada CSD places only (implies --skip-us --skip-georef)')
+    .option('--skip-crosswalk', 'skip crosswalk tables/derive ensure before export')
+    .option('--skip-us', 'skip US census/crosswalk layers')
+    .option('--canada-only', 'export Canada CSD places only (implies --skip-us --skip-crosswalk)')
     .option('--clean', 'wipe dist/ before export (default: preserve existing output)')
     .option(
       '--only <step>',
@@ -202,7 +202,7 @@ export function buildProgram(): Command {
         markets?: boolean;
         noMarkets?: boolean;
         only?: string;
-        skipGeoref?: boolean;
+        skipCrosswalk?: boolean;
         skipUs?: boolean;
         canadaOnly?: boolean;
         clean?: boolean;
@@ -237,7 +237,7 @@ export function buildProgram(): Command {
       const { runShapesCdn } = await import('../export/export-globe.js');
       await runShapesCdn({
         includeMarkets: resolveDistMarkets(options, command),
-        skipGeorefEnsure: options.canadaOnly || options.skipGeoref,
+        skipCrosswalkEnsure: options.canadaOnly || options.skipCrosswalk,
         skipUs: options.canadaOnly || options.skipUs,
         canadaOnly: options.canadaOnly,
         cleanDist: options.clean === true,
@@ -320,14 +320,14 @@ export function buildProgram(): Command {
     .option('--preview', 'preview deploy instead of production')
     .option('--markets', 'include Nielsen DMA shapes (default: on)')
     .option('--no-markets', 'skip Nielsen DMA / cell bundle dma layers')
-    .option('--skip-georef', 'skip georef crosswalk/derive ensure before build')
+    .option('--skip-crosswalk', 'skip crosswalk tables/derive ensure before build')
     .option('--canada-only', 'build Canada CSD places only')
     .action(async (
       options: {
         preview?: boolean;
         markets?: boolean;
         noMarkets?: boolean;
-        skipGeoref?: boolean;
+        skipCrosswalk?: boolean;
         skipUs?: boolean;
         canadaOnly?: boolean;
         clean?: boolean;
@@ -339,7 +339,7 @@ export function buildProgram(): Command {
         publish: true,
         preview: options.preview,
         includeMarkets: resolveDistMarkets(options, command),
-        skipGeorefEnsure: options.canadaOnly || options.skipGeoref,
+        skipCrosswalkEnsure: options.canadaOnly || options.skipCrosswalk,
         canadaOnly: options.canadaOnly,
       });
     });

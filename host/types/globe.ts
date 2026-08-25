@@ -26,7 +26,6 @@ export type GlobeAssetKind =
   | 'counties'
   | 'states'
   | 'market'
-  | 'venue-geopoints'
   | 'dma-bundle'
   | 'dma-r2-index'
   | 'dma-r2-cluster';

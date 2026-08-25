@@ -1,6 +1,6 @@
-/** CDN-only georef catalog written to `build/catalog.json` — no locker keys. */
+/** CDN-only crosswalk catalog written to `build/catalog.json` — no locker keys. */
 
-export type GeorefCatalogMeta = {
+export type CrosswalkCatalogMeta = {
   h3R5Resolution: number;
   h3R4Resolution: number;
   h3R5CellCount: number;
@@ -10,7 +10,7 @@ export type GeorefCatalogMeta = {
 };
 
 /** CDN-only geo-catalog — locker indexes live in fieldwise-feeds. */
-export interface GeorefCatalogV3 {
+export interface CrosswalkCatalogV3 {
   packageId: 'us-geo-index';
   version: 4;
   description: string;
@@ -28,5 +28,5 @@ export interface GeorefCatalogV3 {
   crosswalks: string[];
   shapes: string[];
   syncShard: { resolution: number; cells: number };
-  meta: GeorefCatalogMeta;
+  meta: CrosswalkCatalogMeta;
 }

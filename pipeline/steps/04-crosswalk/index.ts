@@ -1,11 +1,11 @@
 /**
- * Crosswalk — H3 ↔ ZIP ↔ county ↔ DMA relationships and georef catalog.
+ * Crosswalk — H3 ↔ ZIP ↔ county ↔ DMA relationships and crosswalk catalog.
  */
 
 export {
   runCrosswalk,
-  buildGeorefConus,
-  buildGeorefCrosswalks,
+  buildCrosswalkConus,
+  buildUsCrosswalkTables,
   invertH3ToZips,
   rollupH3ToZips,
   zipToH3ParentCell,

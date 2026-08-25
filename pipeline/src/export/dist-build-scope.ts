@@ -5,7 +5,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { canadaAdapterPaths } from '../../adapters/canada/paths.js';
-import { GEOREF_BUILD } from '../repo-paths.js';
+import { CROSSWALK_BUILD } from '../repo-paths.js';
 import { tryResolveShapesCdnCountiesSrc } from './counties-source.js';
 
 export type DistBuildScope = {
@@ -17,7 +17,7 @@ export type DistBuildScope = {
 };
 
 export type ResolveDistBuildScopeOptions = {
-  georefBuild?: string;
+  crosswalkBuild?: string;
   countiesSrc?: string;
   skipUs?: boolean;
   canadaOnly?: boolean;
@@ -39,7 +39,7 @@ export function hasCanadaPlaceData(): boolean {
 export function resolveDistBuildScope(
   options: ResolveDistBuildScopeOptions = {}
 ): DistBuildScope {
-  const georefBuild = options.georefBuild ?? GEOREF_BUILD;
+  const crosswalkBuild = options.crosswalkBuild ?? CROSSWALK_BUILD;
 
   if (options.canadaOnly || options.skipUs) {
     if (!hasCanadaProvinceData()) {
@@ -53,7 +53,7 @@ export function resolveDistBuildScope(
   const countiesSrc =
     options.countiesSrc && fs.existsSync(options.countiesSrc)
       ? options.countiesSrc
-      : tryResolveShapesCdnCountiesSrc(georefBuild);
+      : tryResolveShapesCdnCountiesSrc(crosswalkBuild);
 
   if (countiesSrc) {
     return {

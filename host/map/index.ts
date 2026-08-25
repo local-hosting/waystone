@@ -1,4 +1,4 @@
-import { registerLayerDatasetMount } from '@geokit/core/geojson-loader';
+import { registerLayerDatasetMount } from '@geokit/ui/geojson-loader';
 import { mountCountyDataset } from './datasets/county.js';
 import { mountDmaDataset } from './datasets/dma.js';
 import { mountCityDataset } from './datasets/city.js';

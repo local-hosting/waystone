@@ -171,7 +171,7 @@ describe('STATE_SIMPLIFY_TOLERANCE_M', () => {
   });
 });
 
-describe('buildStateBoundariesFromCounties (georef counties)', () => {
+describe('buildStateBoundariesFromCounties (crosswalk counties)', () => {
   const countiesPath = path.join(
     process.cwd(),
     'adapters/census/build/us-geo-index/shapes/counties/all.json'

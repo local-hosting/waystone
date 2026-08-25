@@ -4,7 +4,7 @@
 
 export {
   runDerive,
-  buildGeorefShapes,
+  buildUsCrosswalkShapes,
   buildDmaShapesFromCounties,
   type CountyFeature,
 } from '../../src/compiles/compile-registry.js';

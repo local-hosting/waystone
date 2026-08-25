@@ -13,11 +13,11 @@ import { canonicalDmaSlug } from './county-dma-index.js';
 import type { DmaRegionMap } from './dma-region.js';
 import type { CountyFeature } from '../types/county-feature.js';
 import { FIPS_TO_STATE } from '../../adapters/census/tiger/place-states.js';
-import type { GeorefUsRegionId } from '../types/georef-regions.js';
+import type { UsMapRegionId } from '../types/us-map-regions.js';
 
 export type PlaceDmaAssignment = {
   dmaSlug: string;
-  region: GeorefUsRegionId;
+  region: UsMapRegionId;
 };
 
 export type PlaceDmaLookupInput = {

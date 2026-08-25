@@ -2,7 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { describe, expect, it } from 'vitest';
 import { nielsenAdapterPaths } from '../../../adapters/nielsen/paths.js';
-import { buildDmaToCountiesFromIndex } from '../../../src/georef/county-dma-index.js';
+import { buildDmaToCountiesFromIndex } from '../../../src/crosswalk/county-dma-index.js';
 import {
   assignDmaRegion,
   buildDmaRegionMap,
@@ -10,11 +10,11 @@ import {
   listNielsenDmaSlugs,
   loadDmaRegionOverrides,
   regionByCountyPlurality,
-} from '../../../src/georef/dma-region.js';
-import { GEOREF_US_REGIONS } from '../../../src/types/georef-regions.js';
-import { GEOREF_COUNTIES_DIR } from '../../../src/repo-paths.js';
+} from '../../../src/crosswalk/dma-region.js';
+import { US_MAP_REGIONS } from '../../../src/types/us-map-regions.js';
+import { CENSUS_COUNTIES_DIR } from '../../../src/repo-paths.js';
 
-const COUNTIES_INDEX = path.join(GEOREF_COUNTIES_DIR, 'index.json');
+const COUNTIES_INDEX = path.join(CENSUS_COUNTIES_DIR, 'index.json');
 const OVERRIDES = loadDmaRegionOverrides();
 
 describe('buildDmaToCountiesFromIndex', () => {
@@ -68,7 +68,7 @@ describe('buildDmaRegionMap', () => {
     const map = buildDmaRegionMap();
     expect(Object.keys(map).sort()).toEqual(slugs);
     for (const region of Object.values(map)) {
-      expect(GEOREF_US_REGIONS).toContain(region);
+      expect(US_MAP_REGIONS).toContain(region);
     }
   });
 

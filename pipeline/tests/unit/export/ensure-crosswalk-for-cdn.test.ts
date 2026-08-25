@@ -2,9 +2,9 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { georefNeedsCompileForCdn } from '../../../src/export/ensure-georef-for-cdn.js';
+import { crosswalkNeedsCompileForCdn } from '../../../src/export/ensure-crosswalk-for-cdn.js';
 
-describe('georefNeedsCompileForCdn', () => {
+describe('crosswalkNeedsCompileForCdn', () => {
   let tmpDir: string | undefined;
 
   afterEach(() => {
@@ -15,12 +15,12 @@ describe('georefNeedsCompileForCdn', () => {
   });
 
   it('returns true when required crosswalk or shape artifacts are missing', () => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'georef-cdn-'));
-    expect(georefNeedsCompileForCdn(tmpDir)).toBe(true);
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'crosswalk-cdn-'));
+    expect(crosswalkNeedsCompileForCdn(tmpDir)).toBe(true);
   });
 
   it('returns false when artifacts exist and county source is not newer', () => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'georef-cdn-'));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'crosswalk-cdn-'));
     const crosswalksDir = path.join(tmpDir, 'crosswalks');
     const shapesDir = path.join(tmpDir, 'shapes/counties');
     fs.mkdirSync(crosswalksDir, { recursive: true });
@@ -35,6 +35,6 @@ describe('georefNeedsCompileForCdn', () => {
     const future = new Date(now + 60_000);
     fs.utimesSync(path.join(crosswalksDir, 'meta.json'), future, future);
 
-    expect(georefNeedsCompileForCdn(tmpDir)).toBe(false);
+    expect(crosswalkNeedsCompileForCdn(tmpDir)).toBe(false);
   });
 });

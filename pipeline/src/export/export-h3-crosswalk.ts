@@ -7,14 +7,14 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { compactH3CellId, globeH3ShardUrl } from '../../../host/paths-node.js';
 import { isDestOlderThan, maxSourceMtimeMs, readJson, writeJson, writeJsonIfStale } from '../fs/io.js';
-import { resolveH3ToZipsAtResolution } from '../georef/crosswalks.js';
+import { resolveH3ToZipsAtResolution } from '../crosswalk/crosswalks.js';
 import {
   H3_ZIP_INDEX_RESOLUTION,
   PLATFORM_H3_CROSSWALK_EXPORT_TIERS,
   PLATFORM_H3_RESOLUTION,
   PLATFORM_H3_CROSSWALK_TIERS,
 } from '../h3-resolution.js';
-import { GEOREF_BUILD } from '../repo-paths.js';
+import { CROSSWALK_BUILD } from '../repo-paths.js';
 import { createProgressBar, progressEnabled } from '../cli/progress.js';
 import { pruneStaleH3CrosswalkTiersFromCatalog, pruneStaleH3CellBundlesFromCatalog, pruneStaleH3LayersDir } from './prune-crosswalk-dist.js';
 
@@ -210,11 +210,11 @@ function exportTier(
 
 export function exportH3Crosswalk(options: {
   destRoot: string;
-  georefBuild?: string;
+  crosswalkBuild?: string;
   tiers?: readonly number[];
 }): ExportH3CrosswalkResult {
-  const georefBuild = options.georefBuild ?? GEOREF_BUILD;
-  const srcPath = path.join(georefBuild, 'crosswalks/h3-r5-to-zips.json');
+  const crosswalkBuild = options.crosswalkBuild ?? CROSSWALK_BUILD;
+  const srcPath = path.join(crosswalkBuild, 'crosswalks/h3-r5-to-zips.json');
   if (!fs.existsSync(srcPath)) {
     return { cellCount: 0, shardCount: 0, tierCounts: {}, regionCount: 0, skipped: true };
   }

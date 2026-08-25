@@ -6,7 +6,7 @@ import {
   canonicalDmaSlug,
   CT_PLANNING_REGION_FIPS,
   loadCountyDmaIndex,
-} from '../../../src/georef/county-dma-index.js';
+} from '../../../src/crosswalk/county-dma-index.js';
 import { ingestPath } from '../../../src/pipeline/workspace/data-home.js';
 
 const indexPath = path.join(ingestPath('census'), 'counties', 'index.json');

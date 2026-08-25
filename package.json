@@ -106,7 +106,22 @@
       "import": "./pipeline/src/geohash-resolution.ts",
       "default": "./pipeline/src/geohash-resolution.ts"
     },
-    "./data/zip-h3-index.json": "./pipeline/adapters/census/data/zip-h3-index.json"
+    "./data/zip-h3-index.json": "./pipeline/adapters/census/data/zip-h3-index.json",
+    "./build/crosswalk/dma-shapes": {
+      "types": "./pipeline/src/crosswalk/dma-shapes.ts",
+      "import": "./pipeline/src/crosswalk/dma-shapes.ts",
+      "default": "./pipeline/src/crosswalk/dma-shapes.ts"
+    },
+    "./build/crosswalk/h3-dma-index": {
+      "types": "./pipeline/src/crosswalk/h3-dma-index.ts",
+      "import": "./pipeline/src/crosswalk/h3-dma-index.ts",
+      "default": "./pipeline/src/crosswalk/h3-dma-index.ts"
+    },
+    "./build/nielsen/rebuild-dma": {
+      "types": "./pipeline/adapters/nielsen/rebuild-dma.ts",
+      "import": "./pipeline/adapters/nielsen/rebuild-dma.ts",
+      "default": "./pipeline/adapters/nielsen/rebuild-dma.ts"
+    }
   },
   "scripts": {
     "dev": "tsx host/scripts/serve-local.ts",
@@ -175,9 +190,10 @@
   },
   "dependencies": {
     "@fast-csv/parse": "^5.0.5",
-    "@geokit/api": "portal:../geokit/packages/api",
     "@geokit/core": "portal:../geokit/packages/core",
-    "@geokit/geotypes": "portal:../geokit/packages/geotypes",
+    "@geokit/crosswalk": "portal:../geokit/packages/crosswalk",
+    "@geokit/service": "portal:../geokit/packages/service",
+    "@geokit/ui": "portal:../geokit/packages/ui",
     "@turf/union": "^7.3.5",
     "@types/geojson": "^7946.0.16",
     "@vercel/functions": "^2.2.12",
@@ -208,6 +224,9 @@
   },
   "resolutions": {
     "@geokit/core": "portal:../geokit/packages/core",
-    "@geokit/geotypes": "portal:../geokit/packages/geotypes"
+    "@geokit/crosswalk": "portal:../geokit/packages/crosswalk",
+    "@geokit/service": "portal:../geokit/packages/service",
+    "@geokit/ui": "portal:../geokit/packages/ui",
+    "@geokit/h3": "portal:../geokit/packages/h3"
   }
 }

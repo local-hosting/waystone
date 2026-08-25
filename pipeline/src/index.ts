@@ -55,6 +55,6 @@ export {
 export {
   resolveCountiesPathForBuild,
   resolveNormalizedCountiesPath,
-} from './georef/paths.js';
+} from './crosswalk/paths.js';
 export type { CompileAdapter, CompileStepRunner } from './compiles/types.js';
 export type { CountyFeature } from './types/county-feature.js';

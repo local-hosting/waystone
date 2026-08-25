@@ -23,6 +23,6 @@ describe('01-ingest sources', () => {
   it('maps legacy ingest aliases to source folders', () => {
     expect(resolveIngestRequest('demographics').sources).toEqual(['census']);
     expect(resolveIngestRequest('demographics').passthrough).toContain('--zips');
-    expect(resolveIngestRequest('georef').sources).toEqual(['census']);
+    expect(resolveIngestRequest('crosswalk-build').sources).toEqual(['census']);
   });
 });

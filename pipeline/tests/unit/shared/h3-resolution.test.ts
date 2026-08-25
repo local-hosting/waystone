@@ -7,7 +7,7 @@ import {
   PLATFORM_H3_RESOLUTION,
   VENUE_H3_RESOLUTION,
 } from '../../../src/h3-resolution.js';
-import { H3_RES_GEOREF, H3_RES_REFERENCE, H3_RES_SYNC } from '../../../src/repo-paths.js';
+import { H3_RES_REFERENCE, H3_RES_SYNC } from '../../../src/repo-paths.js';
 
 describe('h3-resolution', () => {
   it('defines r0 hero, r1 place sync, and r4 rollup', () => {
@@ -31,7 +31,6 @@ describe('h3-resolution', () => {
 
   it('paths aliases match platform constants', () => {
     expect(H3_RES_SYNC).toBe(PLATFORM_H3_RESOLUTION);
-    expect(H3_RES_GEOREF).toBe(PLATFORM_H3_RESOLUTION);
     expect(H3_RES_REFERENCE).toBe(PLATFORM_H3_REFERENCE_RESOLUTION);
   });
 });

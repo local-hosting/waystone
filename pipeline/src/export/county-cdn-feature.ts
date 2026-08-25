@@ -2,19 +2,19 @@
  * County GeoJSON for Globe CDN — fips, name, and map-color indexing (dmaSlug + region).
  */
 
-import { canonicalDmaSlug } from '../georef/county-dma-index.js';
-import type { GeorefUsRegionId } from '../types/georef-regions.js';
+import { canonicalDmaSlug } from '../crosswalk/county-dma-index.js';
+import type { UsMapRegionId } from '../types/us-map-regions.js';
 import type { CountyFeature } from '../types/county-feature.js';
 
 export type CdnCountyProperties = {
   fips: string;
   name: string;
   dmaSlug?: string;
-  region?: GeorefUsRegionId;
+  region?: UsMapRegionId;
 };
 
 export type CdnCountyContext = {
-  dmaRegionBySlug?: Readonly<Record<string, GeorefUsRegionId>>;
+  dmaRegionBySlug?: Readonly<Record<string, UsMapRegionId>>;
 };
 
 export function countyDisplayName(

@@ -8,7 +8,7 @@ export type AdapterWorkspace = {
 
 export type AdapterCompileWorkspace = AdapterWorkspace & {
   readonly compileBuild: string;
-  readonly georefBuild: string;
+  readonly crosswalkBuild: string;
   readonly demographicsBuild: string;
 };
 

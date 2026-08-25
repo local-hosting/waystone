@@ -6,7 +6,7 @@ import { GEO_PIPELINE_ROOT } from '../../../src/repo-paths.js';
 function hasNielsenDmaIndex(): boolean {
   return fs.existsSync(path.join(GEO_PIPELINE_ROOT, 'adapters/nielsen/data/index.json'));
 }
-import { buildDmaMarketsIndex } from '../../../src/georef/dma-markets-index.js';
+import { buildDmaMarketsIndex } from '../../../src/crosswalk/dma-markets-index.js';
 
 describe('buildDmaMarketsIndex', () => {
   it.skipIf(!hasNielsenDmaIndex())('canonicalizes legacy slugs and preserves Nielsen rank', () => {

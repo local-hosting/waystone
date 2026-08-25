@@ -25,8 +25,8 @@ describe('resolveDistBuildScope', () => {
     );
   }
 
-  function writeUsCounties(georefBuild: string, countiesSrc?: string): string {
-    const counties = countiesSrc ?? path.join(georefBuild, 'shapes/counties/all.json');
+  function writeUsCounties(crosswalkBuild: string, countiesSrc?: string): string {
+    const counties = countiesSrc ?? path.join(crosswalkBuild, 'shapes/counties/all.json');
     fs.mkdirSync(path.dirname(counties), { recursive: true });
     fs.writeFileSync(
       counties,
@@ -47,10 +47,10 @@ describe('resolveDistBuildScope', () => {
   it('selects US when county shapes exist', () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'scope-us-'));
     tmpDirs.push(root);
-    const georefBuild = path.join(root, 'georef');
-    const countiesSrc = writeUsCounties(georefBuild);
+    const crosswalkBuild = path.join(root, 'crosswalk-build');
+    const countiesSrc = writeUsCounties(crosswalkBuild);
 
-    const scope = resolveDistBuildScope({ georefBuild, countiesSrc });
+    const scope = resolveDistBuildScope({ crosswalkBuild, countiesSrc });
     expect(scope.includeUs).toBe(true);
     expect(scope.countiesSrc).toBe(countiesSrc);
   });
@@ -60,7 +60,7 @@ describe('resolveDistBuildScope', () => {
     async () => {
       const countiesModule = await import('../../../src/export/counties-source.js');
       vi.spyOn(countiesModule, 'tryResolveShapesCdnCountiesSrc').mockReturnValue(null);
-      const scope = resolveDistBuildScope({ georefBuild: path.join(os.tmpdir(), 'missing-georef') });
+      const scope = resolveDistBuildScope({ crosswalkBuild: path.join(os.tmpdir(), 'missing-crosswalk') });
       vi.restoreAllMocks();
       expect(scope.includeUs).toBe(false);
       expect(scope.includeCanada).toBe(true);
@@ -73,7 +73,7 @@ describe('resolveDistBuildScope', () => {
     vi.spyOn(countiesModule, 'tryResolveShapesCdnCountiesSrc').mockReturnValue(null);
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'scope-none-'));
     tmpDirs.push(root);
-    expect(() => resolveDistBuildScope({ georefBuild: path.join(root, 'georef') })).toThrow(
+    expect(() => resolveDistBuildScope({ crosswalkBuild: path.join(root, 'crosswalk-build') })).toThrow(
       /no shapes to export/i
     );
     vi.restoreAllMocks();

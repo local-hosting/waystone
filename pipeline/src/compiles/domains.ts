@@ -20,7 +20,7 @@ export const PLATFORM_DOMAINS: PlatformDomain[] = [
   },
   {
     targetId: 'us-geo-index',
-    description: 'US georef — ZIP/DMA/county crosswalks and CONUS shapes for CDN export',
+    description: 'US crosswalk — ZIP/DMA/county crosswalks and CONUS shapes for CDN export',
     dataRoot: 'census',
     defaultCompile: true,
     dependsOn: ['geo-index'],
@@ -37,7 +37,7 @@ export function getDomainByTarget(targetId: string): PlatformDomain | undefined 
 }
 
 export const DOMAIN_ALIASES: Record<string, string> = {
-  georef: 'us-geo-index',
+  crosswalk: 'us-geo-index',
   census: 'us-geo-index',
   h3: 'geo-index',
 };

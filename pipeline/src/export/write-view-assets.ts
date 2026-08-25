@@ -990,6 +990,7 @@ export function resolveMaptilerKey(): string {
 
   const candidates = [
     path.join(GEO_PIPELINE_ROOT, 'secrets.env'),
+    path.join(GEO_PIPELINE_ROOT, '../../geokit/packages/env/.env'),
     path.join(GEO_PIPELINE_ROOT, '../../geokit/packages/core/.env'),
     path.join(GEO_PIPELINE_ROOT, '../../../apps/fieldwise-app/.env'),
   ];
@@ -1002,11 +1003,48 @@ export function resolveMaptilerKey(): string {
   return '';
 }
 
+
+function packageExportAliases(
+  packageName: string,
+  packageRoot: string,
+  useSource = true
+): Record<string, string> {
+  const pkgPath = path.join(packageRoot, 'package.json');
+  if (!fs.existsSync(pkgPath)) return {};
+  const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8')) as {
+    exports?: Record<string, string | { source?: string; import?: string; default?: string }>;
+  };
+  const aliases: Record<string, string> = {};
+  for (const [key, entry] of Object.entries(pkg.exports ?? {})) {
+    if (typeof entry === 'string') {
+      if (!entry.startsWith('@')) continue;
+      continue;
+    }
+    const rel =
+      useSource && entry?.source
+        ? entry.source
+        : entry?.import ?? entry?.default;
+    if (!rel || typeof rel !== 'string' || !/\.(?:[cm]?[jt]s)$/.test(rel)) continue;
+    const resolved = path.join(packageRoot, rel);
+    if (!fs.existsSync(resolved)) continue;
+    if (key === '.') continue;
+    const specifier = `${packageName}/${key.slice(2)}`;
+    aliases[specifier] = resolved;
+  }
+  return aliases;
+}
+
+function geokitUiRoot(): string {
+  return path.join(GEO_PIPELINE_ROOT, '../../geokit/packages/ui');
+}
+
 function resolveGeokitThemeCss(): string {
+  const uiRoot = geokitUiRoot();
   const candidates = [
-    path.join(GEO_PIPELINE_ROOT, '../../geokit/packages/core/src/ui/theme.css'),
-    path.join(GEO_PIPELINE_ROOT, '../geokit/src/ui/theme.css'),
-    path.join(GEO_PIPELINE_ROOT, 'node_modules/@geokit/core/src/ui/theme.css'),
+    path.join(uiRoot, 'src/theme.css'),
+    path.join(uiRoot, 'dist/ui/theme.css'),
+    path.join(GEO_PIPELINE_ROOT, 'node_modules/@geokit/ui/src/theme.css'),
+    path.join(GEO_PIPELINE_ROOT, 'node_modules/@geokit/ui/dist/ui/theme.css'),
   ];
   for (const candidate of candidates) {
     if (fs.existsSync(candidate)) {
@@ -1018,10 +1056,23 @@ function resolveGeokitThemeCss(): string {
 
 function bundleShapeViewer(outFile: string): void {
   const entry = path.join(moduleDir, 'view/shape-viewer.entry.ts');
-  const polygonEntry = path.resolve(
-    GEO_PIPELINE_ROOT,
-    '../../geokit/packages/core/src/ui/components/elements/polygon.ts'
-  );
+  const geokitRoot = path.join(GEO_PIPELINE_ROOT, '../../geokit/packages');
+  const uiRoot = geokitUiRoot();
+  const uiSrc = (rel: string) => path.join(uiRoot, 'src', rel);
+  const polygonEntry = uiSrc('components/elements/polygon.ts');
+  const coreRoot = path.join(geokitRoot, 'core');
+  const geokitAliases = {
+    ...packageExportAliases('@geokit/ui', uiRoot, true),
+    ...packageExportAliases('@geokit/core', coreRoot, true),
+    ...packageExportAliases('@geokit/h3', path.join(geokitRoot, 'h3'), true),
+    ...packageExportAliases('@geokit/env', path.join(geokitRoot, 'env'), true),
+    '@geokit/core/config/tile-cdn': path.join(uiRoot, 'src/config/tile-cdn.ts'),
+    '@geokit/core/config/map-style': path.join(uiRoot, 'src/config/map-style.ts'),
+    '@geokit/core/geojson-loader': path.join(uiRoot, 'src/geojson-loader/index.ts'),
+    '@geokit/ui/elements-lite': uiSrc('elements-lite.ts'),
+    '@geokit/ui/components/elements/map/map': uiSrc('components/elements/map/map.ts'),
+    '@globe/polygon/register': polygonEntry,
+  };
 
   esbuild.buildSync({
     entryPoints: [entry],
@@ -1032,9 +1083,8 @@ function bundleShapeViewer(outFile: string): void {
     target: ['es2022'],
     logLevel: 'silent',
     sourcemap: false,
-    alias: {
-      '@globe/polygon/register': polygonEntry,
-    },
+    treeShaking: false,
+    alias: geokitAliases,
   });
 }
 

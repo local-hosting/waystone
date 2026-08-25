@@ -1,4 +1,4 @@
-import type { LayerDatasetOptions } from '@geokit/core/ui/layer-datasets';
+import type { LayerDatasetOptions } from '@geokit/ui/layer-datasets';
 
 export function datasetFetchBaseUrl(options: LayerDatasetOptions): string | undefined {
   return options.baseUrl ?? options.attrs?.['cdn-base'];

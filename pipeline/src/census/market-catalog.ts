@@ -1,15 +1,14 @@
 /**
- * DMA → ZIP / H3 cell catalog (from Nielsen shapes + zip-h3 index).
+ * DMA → ZIP / H3 cell catalog (Nielsen slug list + @geokit/crosswalk dmaToZips).
  */
 
 import * as fs from 'fs';
-import * as path from 'node:path';
-import { zipToH3ParentCell } from '../georef/crosswalks.js';
-import { readJsonFile } from '../ingest/io.js';
 import { compactH3CellId } from '@geokit/core/h3';
-import { NIELSEN_DIR, ZIP_H3_INDEX } from '../repo-paths.js';
-import { canonicalDmaSlug } from '../georef/county-dma-index.js';
-import { zipsForDmaGeometry } from './dma-zips.js';
+import { zipsInDma } from '@geokit/crosswalk';
+import { zipToH3ParentCell } from '../crosswalk/crosswalks.js';
+import { NIELSEN_DIR } from '../repo-paths.js';
+import { canonicalDmaSlug } from '../crosswalk/county-dma-index.js';
+import { toZip5 } from './dma-zips.js';
 import {
   assertEveryDmaHasMarketCell,
   createCellZipCounts,
@@ -17,16 +16,11 @@ import {
   recordCellZipCount,
 } from './market-cells-refine.js';
 
-type GeoPolygon = { type: 'Polygon'; coordinates: number[][][] };
-type GeoMultiPolygon = { type: 'MultiPolygon'; coordinates: number[][][][] };
-type H3ZipIndex = Record<string, string[]>;
-
 export function buildDmaCatalog(
   zipRows: Record<string, unknown>,
   zipToH3R5: Record<string, string>,
   resolution: number
 ): { markets: Record<string, number>; marketCells: Record<string, string[]> } {
-  const index = readJsonFile<H3ZipIndex>(ZIP_H3_INDEX);
   const markets: Record<string, number> = {};
   const marketCells: Record<string, string[]> = {};
   const cellZipCounts = createCellZipCounts();
@@ -38,10 +32,11 @@ export function buildDmaCatalog(
     .sort()) {
     const slug = canonicalDmaSlug(file.replace(/\.json$/, ''));
     dmaSlugs.push(slug);
-    const dma = readJsonFile<{ geometry: GeoPolygon | GeoMultiPolygon }>(
-      path.join(NIELSEN_DIR, file)
-    );
-    const dmaZips = zipsForDmaGeometry(dma.geometry, index);
+    const dmaZips = new Set<string>();
+    for (const zip of zipsInDma(slug)) {
+      const zip5 = toZip5(zip);
+      if (zip5) dmaZips.add(zip5);
+    }
     const cells = new Set<string>();
     let count = 0;
     for (const zip of dmaZips) {

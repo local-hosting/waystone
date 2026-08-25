@@ -8,15 +8,15 @@ import { fileURLToPath } from 'node:url';
 import * as path from 'path';
 import { globeGeohashShardUrl } from '../../../host/paths-node.js';
 import { isDestOlderThan, maxSourceMtimeMs, readJson, writeJsonIfStale } from '../fs/io.js';
-import { buildGeohashNativeFromH3 } from '../georef/geohash-native.js';
-import { resolveGeohashToZipsAtPrecision } from '../georef/crosswalks.js';
+import { buildGeohashNativeFromH3 } from '../crosswalk/geohash-native.js';
+import { resolveGeohashToZipsAtPrecision } from '../crosswalk/crosswalks.js';
 import {
   GEOHASH_ZIP_INDEX_PRECISION,
   PLATFORM_GEOHASH_CROSSWALK_EXPORT_TIERS,
   PLATFORM_GEOHASH_CROSSWALK_TIERS,
   PLATFORM_GEOHASH_PRECISION,
 } from '../geohash-resolution.js';
-import { GEOREF_BUILD } from '../repo-paths.js';
+import { CROSSWALK_BUILD } from '../repo-paths.js';
 import { createProgressBar, progressEnabled } from '../cli/progress.js';
 import { pruneStaleGeohashCrosswalkTiersFromCatalog } from './prune-crosswalk-dist.js';
 
@@ -51,7 +51,7 @@ export type ExportGeohashCrosswalkResult = {
 };
 
 const GEOHASH_EXPORT_SOURCE_PATHS = [
-  fileURLToPath(new URL('../georef/geohash-native.ts', import.meta.url)),
+  fileURLToPath(new URL('../crosswalk/geohash-native.ts', import.meta.url)),
   fileURLToPath(new URL('./export-geohash-crosswalk.ts', import.meta.url)),
 ];
 
@@ -142,11 +142,11 @@ function exportTier(
 
 export function exportGeohashCrosswalk(options: {
   destRoot: string;
-  georefBuild?: string;
+  crosswalkBuild?: string;
   tiers?: readonly number[];
 }): ExportGeohashCrosswalkResult {
-  const georefBuild = options.georefBuild ?? GEOREF_BUILD;
-  const srcPath = path.join(georefBuild, 'crosswalks/h3-r5-to-zips.json');
+  const crosswalkBuild = options.crosswalkBuild ?? CROSSWALK_BUILD;
+  const srcPath = path.join(crosswalkBuild, 'crosswalks/h3-r5-to-zips.json');
   if (!fs.existsSync(srcPath)) {
     return { cellCount: 0, shardCount: 0, tierCounts: {}, regionCount: 0, skipped: true };
   }

@@ -6,7 +6,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { censusAdapterPaths } from '../../adapters/census/paths.js';
 import { ensureDir, readJson, writeJson } from '../fs/io.js';
-import { buildH3ToDmaMap } from '../georef/h3-dma-index.js';
+import { buildH3ToDmaMap } from '../crosswalk/h3-dma-index.js';
 import { c } from '../pipeline/terminal-color.js';
 import { globeCountryRelPath } from '../../../host/paths-node.js';
 

@@ -21,7 +21,7 @@ export const PLATFORM_H3_RESOLUTION = 1;
 /** Native zip-h3-index resolution (do not use for platform grid). */
 export const H3_ZIP_INDEX_RESOLUTION = 5;
 
-/** Crosswalk rollup resolution in georef compile (h3-r4-to-zips). */
+/** Crosswalk rollup resolution in crosswalk compile (h3-r4-to-zips). */
 export const PLATFORM_H3_REFERENCE_RESOLUTION = 4;
 
 /** CDN /h3/r{N}/… crosswalk tiers — full h3-js range, rolled up or refined from r5. */

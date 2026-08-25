@@ -17,5 +17,5 @@ export {
   type ZipDemographicRow,
 } from './load-zip-demographics.js';
 
-export { allZipsFromIndex, zipsForDmaSlug, zipsForDmaGeometry, toZip5 } from './dma-zips.js';
+export { allZipsFromIndex, zipsForDmaSlug, toZip5 } from './dma-zips.js';
 export { buildDmaCatalog } from './market-catalog.js';

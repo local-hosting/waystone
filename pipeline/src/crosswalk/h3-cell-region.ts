@@ -1,5 +1,5 @@
 /**
- * Assign an H3 r5 cell to a GEOREF_US_REGIONS bucket (crosswalk CDN sharding).
+ * Assign an H3 r5 cell to a US_MAP_REGIONS bucket (crosswalk CDN sharding).
  */
 
 export {

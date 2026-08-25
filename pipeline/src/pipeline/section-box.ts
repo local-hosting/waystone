@@ -13,7 +13,7 @@ export const SECTION_DISPLAY_NAMES: Record<string, string> = {
   census: 'Census',
   nielsen: 'Nielsen DMA',
   fcc: 'FCC',
-  'us-geo-index': 'Georef CONUS',
+  'us-geo-index': 'Crosswalk CONUS',
   globe: 'Globe CDN',
   pipeline: 'Geo Pipeline',
   clean: 'Clean',

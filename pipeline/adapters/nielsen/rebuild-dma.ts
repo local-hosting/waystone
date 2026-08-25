@@ -4,7 +4,7 @@
  */
 
 import * as fs from 'fs';
-import { buildDmaShapesFromCounties } from '../../src/georef/dma-shapes.js';
+import { buildDmaShapesFromCounties } from '../../src/crosswalk/dma-shapes.js';
 import { readJson } from '../../src/fs/io.js';
 import { relFromRoot } from '../../src/adapters/root.js';
 import { censusAdapterPaths } from '../census/paths.js';

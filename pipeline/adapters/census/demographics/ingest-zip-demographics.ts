@@ -32,7 +32,7 @@ function resolveTargetZips(
   const { market, all } = options;
   let candidates: string[];
   if (market) {
-    candidates = [...zipsForDmaSlug(market, index)].sort();
+    candidates = [...zipsForDmaSlug(market)].sort();
   } else {
     candidates = allZipsFromIndex(index);
   }

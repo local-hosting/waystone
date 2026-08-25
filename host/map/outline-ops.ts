@@ -1,5 +1,5 @@
 import { boundaryOutlinePreset, refreshBoundaryOutlineForPreset, type BoundaryOutlinePresetKind } from './boundary-outline-preset.js';
-import type { OutlineLayerOps } from '@geokit/core/ui/layer-dataset-shared';
+import type { OutlineLayerOps } from '@geokit/ui/layer-dataset-shared';
 
 export function createOutlineOps(kind: BoundaryOutlinePresetKind): OutlineLayerOps {
   const preset = boundaryOutlinePreset(kind);

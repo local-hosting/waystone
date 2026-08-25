@@ -151,7 +151,7 @@ export function globeZipH3IndexUrl(
 }
 
 /** US geo index crosswalk stem (`/us/indexes/crosswalks/{stem}.json`). */
-export function globeGeorefCrosswalkUrl(
+export function globeShapesCrosswalkUrl(
   stem: string,
   country: GlobeCountry = GLOBE_DEFAULT_COUNTRY
 ): string {
@@ -525,13 +525,6 @@ export type ShapesCdnClient = {
   cellBundleUrl(cellId: string): string;
   cellLayerCatalogUrl(): string;
   dmaMarketShapeUrl(slug: string): string;
-  venuesIndexUrl(): string;
-  venueGeopointsUrl(brand: string): string;
-  venueTypesCatalogUrl(): string;
-  venueTypeCellsUrl(type: string): string;
-  venueH3CellUrl(h3: string): string;
-  /** @deprecated */ venueGeopointsByTypeUrl(type: string): string;
-  venueGeopointsBrandTypeUrl(brand: string, type: string): string;
 };
 
 
@@ -644,17 +637,5 @@ export function createShapesCdnClient(baseUrl: string): ShapesCdnClient {
     cellLayerCatalogUrl: () => resolveShapesCdnUrl(base, globeH3LayerCatalogUrl()),
     dmaMarketShapeUrl: (slug) =>
       resolveShapesCdnUrl(base, globeDmaMarketShapeUrl(slug)),
-    venuesIndexUrl: () => resolveShapesCdnUrl(base, globeVenuesIndexUrl()),
-    venueGeopointsUrl: (brand) =>
-      resolveShapesCdnUrl(base, globeVenueGeopointsUrl(brand)),
-    venueTypesCatalogUrl: () =>
-      resolveShapesCdnUrl(base, globeVenueTypesCatalogUrl()),
-    venueTypeCellsUrl: (type) =>
-      resolveShapesCdnUrl(base, globeVenueTypeCellsUrl(type)),
-    venueH3CellUrl: (h3) => resolveShapesCdnUrl(base, globeVenueH3CellUrl(h3)),
-    venueGeopointsByTypeUrl: (type) =>
-      resolveShapesCdnUrl(base, globeVenueGeopointsByTypeUrl(type)),
-    venueGeopointsBrandTypeUrl: (brand, type) =>
-      resolveShapesCdnUrl(base, globeVenueGeopointsBrandTypeUrl(brand, type)),
   };
 }

@@ -4,7 +4,7 @@
 
 import * as fs from 'fs';
 import type { MultiPolygon, Polygon } from 'geojson';
-import { geometryCentroidLatLon } from '../georef/place-dma-index.js';
+import { geometryCentroidLatLon } from '../crosswalk/place-dma-index.js';
 import { stateAbbrFromLatLng, type UsStateAbbr } from './zip-to-state.js';
 import {
   readStateShapesForZipLookup,

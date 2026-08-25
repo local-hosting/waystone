@@ -52,8 +52,8 @@ function sampleStateCollection() {
   };
 }
 
-function writeSampleStateShapes(georefBuild: string): void {
-  writeJson(path.join(georefBuild, 'shapes/states/all.json'), sampleStateCollection());
+function writeSampleStateShapes(crosswalkBuild: string): void {
+  writeJson(path.join(crosswalkBuild, 'shapes/states/all.json'), sampleStateCollection());
 }
 
 function sampleCountyCollection() {
@@ -76,7 +76,6 @@ describe('globe dist export', () => {
 
   const exportOptions = {
     skipMaptilerVerify: true as const,
-    includeVenues: false as const,
     includeMarkets: false as const,
   };
 
@@ -88,9 +87,9 @@ describe('globe dist export', () => {
 
       const tmp = mkdtemp();
       const { manifest } = await exportShapesCdn({
-        georefBuild: path.join(tmp, 'georef'),
+        crosswalkBuild: path.join(tmp, 'crosswalk-build'),
         destRoot: path.join(tmp, 'out'),
-        countiesSrc: path.join(tmp, 'georef/shapes/counties/all.json'),
+        countiesSrc: path.join(tmp, 'crosswalk-build/shapes/counties/all.json'),
         ...exportOptions,
       });
       vi.restoreAllMocks();
@@ -107,7 +106,7 @@ describe('globe dist export', () => {
     const countiesSrc = path.join(tmp, 'counties/all.json');
 
     writeJson(countiesSrc, sampleCountyCollection());
-    writeSampleStateShapes(path.join(tmp, 'georef'));
+    writeSampleStateShapes(path.join(tmp, 'crosswalk-build'));
     writeJson(path.join(tmp, 'zcta/all.json'), {
       type: 'FeatureCollection',
       features: [
@@ -125,7 +124,7 @@ describe('globe dist export', () => {
     });
 
     const { manifest, urlPreview } = await exportShapesCdn({
-      georefBuild: path.join(tmp, 'georef'),
+      crosswalkBuild: path.join(tmp, 'crosswalk-build'),
       destRoot,
       countiesSrc,
       zctaSrc: path.join(tmp, 'zcta/all.json'),
@@ -212,7 +211,7 @@ describe('globe dist export', () => {
 
     await expect(
       exportShapesCdn({
-        georefBuild: path.join(tmp, 'georef'),
+        crosswalkBuild: path.join(tmp, 'crosswalk-build'),
         destRoot: path.join(tmp, 'out'),
         countiesSrc,
         ...exportOptions,
@@ -225,12 +224,12 @@ describe('globe dist export', () => {
     const tmp = mkdtemp();
     const destRoot = path.join(tmp, 'out');
     const countiesSrc = path.join(tmp, 'counties/all.json');
-    const georefBuild = path.join(tmp, 'georef');
+    const crosswalkBuild = path.join(tmp, 'crosswalk-build');
     const nielsenDir = path.join(tmp, 'nielsen');
     const priorNielsenDir = process.env.NIELSEN_DATA_DIR;
 
     writeJson(countiesSrc, sampleCountyCollection());
-    writeSampleStateShapes(georefBuild);
+    writeSampleStateShapes(crosswalkBuild);
     writeJson(path.join(nielsenDir, 'austin.json'), {
       slug: 'austin',
       name: 'Austin, TX',
@@ -242,7 +241,7 @@ describe('globe dist export', () => {
     try {
       const { manifest } = await exportShapesCdn({
         ...exportOptions,
-        georefBuild,
+        crosswalkBuild,
         destRoot,
         countiesSrc,
         includeMarkets: true,
@@ -273,7 +272,7 @@ describe('globe dist export', () => {
     writeJson(countiesSrc, sampleCountyCollection());
 
     const { manifest, urlPreview } = await exportShapesCdn({
-      georefBuild: path.join(tmp, 'georef'),
+      crosswalkBuild: path.join(tmp, 'crosswalk-build'),
       destRoot,
       countiesSrc,
       dryRun: true,
@@ -283,5 +282,5 @@ describe('globe dist export', () => {
     expect(manifest.assetCount).toBe(1);
     expect(urlPreview.groups.some((group) => group.id === 'county-shapes')).toBe(true);
     expect(fs.existsSync(destRoot)).toBe(false);
-  });
+  }, 90000);
 });

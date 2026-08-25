@@ -1,6 +1,6 @@
 import maplibregl from 'maplibre-gl';
 import { resolveShapesCdnBaseUrl } from '@doppler-group/fieldwise-shapes/client';
-import { BOUNDARY_LINE_GEOJSON_SOURCE_OPTIONS } from '@geokit/core/ui/geojson-source-options';
+import { BOUNDARY_LINE_GEOJSON_SOURCE_OPTIONS } from '@geokit/ui/geojson-source-options';
 import { bboxToPolygonGeometry } from '@geokit/core/bounds';
 
 export function getCdnOptions() {

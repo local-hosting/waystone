@@ -3,7 +3,7 @@
  */
 
 import type { ViewportBounds } from '@geokit/core/h3';
-import { featuresMapToCollection, mergeFeaturesById } from '@geokit/core/geojson-loader';
+import { featuresMapToCollection, mergeFeaturesById } from '@geokit/ui/geojson-loader';
 import { boundsFromFeature } from './bounds';
 import { fetchStatesBulkGeoJson } from './bulk';
 import { createCellLayerLoader } from './cell-layers';

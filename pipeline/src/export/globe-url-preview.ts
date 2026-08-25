@@ -22,7 +22,6 @@ import {
   globeCountryUrl,
   globeCountyShapeUrl,
   globeMarketIndexUrl,
-  globeVenueTypesCatalogUrl,
   globeVenuesIndexUrl,
   globePlaceShapeUrl,
   globeZipShapeUrl,
@@ -283,23 +282,6 @@ export function buildShapesCdnUrlPreview(options: {
     }
   }
 
-  const venueAssets = manifest.assets.filter((asset) => asset.kind === 'venue-geopoints');
-  if (venueAssets.length > 0) {
-    groups.push({
-      id: 'venues-catalog',
-      label: 'Venue catalogs',
-      urls: uniqueSorted([
-        globeVenuesIndexUrl(),
-        `${globeVenuesIndexUrl()}.json`,
-        globeVenueTypesCatalogUrl(),
-      ]),
-    });
-    groups.push({
-      id: 'venue-assets',
-      label: 'Venue type + H3 assets',
-      urls: uniqueSorted(venueAssets.map((asset) => asset.url)),
-    });
-  }
 
   const bulkAssets = manifest.assets
     .filter((asset) => asset.kind === 'counties')

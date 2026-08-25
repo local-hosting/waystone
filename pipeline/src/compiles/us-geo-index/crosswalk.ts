@@ -5,23 +5,24 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import {
-  GEOREF_BUILD,
-  GEOREF_COUNTIES_DIR,
+  CROSSWALK_BUILD,
+  CENSUS_COUNTIES_DIR,
   GEO_INDEX_BUILD,
-  H3_RES_GEOREF,
+  H3_RES_PLATFORM,
   H3_RES_REFERENCE,
   GEO_PIPELINE_ROOT,
 } from '../../repo-paths.js';
 import { ensureDir, readJson, writeJson } from '../../fs/io.js';
-import { buildDmaToCountiesFromIndex } from '../../georef/county-dma-index.js';
-import { invertH3ToZips, type H3ToZips } from '../../georef/crosswalks.js';
-import { resolveCountiesPathForBuild } from '../../georef/paths.js';
+import { buildDmaToCountiesFromIndex } from '../../crosswalk/county-dma-index.js';
+import { buildH3ToDmaMap } from '../../crosswalk/h3-dma-index.js';
+import { invertH3ToZips, type H3ToZips } from '../../crosswalk/crosswalks.js';
+import { resolveCountiesPathForBuild } from '../../crosswalk/paths.js';
 import type { CountyFeature } from '../../types/county-feature.js';
 import { shortPath, stepLog } from '../../pipeline/log.js';
 import { censusAdapterPaths } from '../../../adapters/census/paths.js';
 import { assignPlaceSlugs } from '../../export/place-slug.js';
-import { buildPlaceToDmaIndex, type PlaceDmaLookupInput } from '../../georef/place-dma-index.js';
-import { readDmaRegionMap } from '../../georef/dma-region.js';
+import { buildPlaceToDmaIndex, type PlaceDmaLookupInput } from '../../crosswalk/place-dma-index.js';
+import { readDmaRegionMap } from '../../crosswalk/dma-region.js';
 import type { Polygon, MultiPolygon } from 'geojson';
 
 function buildCountyToDma(countiesPath: string): Record<
@@ -54,9 +55,9 @@ function logCrosswalkFiles(
   }
 }
 
-export function buildGeorefCrosswalks(): void {
+export function buildUsCrosswalkTables(): void {
   const log = stepLog('crosswalk', 'us-geo-index');
-  const crosswalksDir = path.join(GEOREF_BUILD, 'crosswalks');
+  const crosswalksDir = path.join(CROSSWALK_BUILD, 'crosswalks');
   log.line(`output: ${shortPath(crosswalksDir, GEO_PIPELINE_ROOT)}`);
 
   const geoH3Path = path.join(GEO_INDEX_BUILD, 'crosswalks/h3-r5-to-zips.json');
@@ -85,7 +86,19 @@ export function buildGeorefCrosswalks(): void {
 
   const crosswalkStems = ['zip-to-h3-r5', 'meta'];
 
-  const countiesIndex = path.join(GEOREF_COUNTIES_DIR, 'index.json');
+  const marketCellsPath = path.join(censusAdapterPaths.demographicsBuild, 'market-cells.json');
+  if (fs.existsSync(marketCellsPath)) {
+    const marketCells = readJson<Record<string, string[]>>(marketCellsPath);
+    writeJson(path.join(crosswalksDir, 'h3-to-dma.json'), buildH3ToDmaMap(marketCells));
+    crosswalkStems.push('h3-to-dma');
+    log.line(`h3-to-dma: ${Object.keys(marketCells).length} DMAs from ${shortPath(marketCellsPath, GEO_PIPELINE_ROOT)}`);
+  } else {
+    log.line(
+      `h3-to-dma: skipped — missing market-cells (${shortPath(marketCellsPath, GEO_PIPELINE_ROOT)})`
+    );
+  }
+
+  const countiesIndex = path.join(CENSUS_COUNTIES_DIR, 'index.json');
   if (fs.existsSync(countiesIndex)) {
     const dmaToCounties = buildDmaToCountiesFromIndex(countiesIndex);
     writeJson(path.join(crosswalksDir, 'dma-to-counties.json'), dmaToCounties);
@@ -137,6 +150,6 @@ export function buildGeorefCrosswalks(): void {
 
   logCrosswalkFiles(log, crosswalksDir, crosswalkStems);
   log.done(
-    `${meta.h3R5CellCount} H3-r${H3_RES_GEOREF} cells, ${meta.h3R4CellCount} H3-r${H3_RES_REFERENCE} rollup, ${meta.zipCount} ZCTA5s`
+    `${meta.h3R5CellCount} H3-r${H3_RES_PLATFORM} cells, ${meta.h3R4CellCount} H3-r${H3_RES_REFERENCE} rollup, ${meta.zipCount} ZCTA5s`
   );
 }

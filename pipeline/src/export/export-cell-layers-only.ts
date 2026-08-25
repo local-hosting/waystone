@@ -11,11 +11,11 @@ import { writeLegacyCompatDistAssets } from './write-legacy-compat-assets.js';
 
 export function exportCellLayerBundlesOnly(options: {
   destRoot: string;
-  georefBuild?: string;
+  crosswalkBuild?: string;
   countiesSrc?: string;
 }): { bundleCount: number; totalBytes: number } {
-  const georefBuild = options.georefBuild ?? path.resolve('build/georef');
-  const countiesSrc = options.countiesSrc ?? resolveShapesCdnCountiesSrc(georefBuild);
+  const crosswalkBuild = options.crosswalkBuild ?? path.resolve('build/crosswalk');
+  const countiesSrc = options.countiesSrc ?? resolveShapesCdnCountiesSrc(crosswalkBuild);
   const raw = JSON.parse(fs.readFileSync(countiesSrc, 'utf8')) as { features?: CountyFeature[] };
   const features = raw.features ?? [];
   if (!features.length) {

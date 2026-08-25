@@ -15,7 +15,7 @@ export type DmaMarketIndexEntry = {
   rank: number;
 };
 
-export type GeorefDmaMarketsIndex = {
+export type DmaMarketsIndex = {
   version: 1;
   count: number;
   items: DmaMarketIndexEntry[];
@@ -25,7 +25,7 @@ type NielsenIndexFile = {
   items?: Array<{ slug?: string; name?: string; rank?: number }>;
 };
 
-export function buildDmaMarketsIndex(): GeorefDmaMarketsIndex {
+export function buildDmaMarketsIndex(): DmaMarketsIndex {
   const indexPath = path.join(nielsenAdapterPaths.data, 'index.json');
   if (!fs.existsSync(indexPath)) {
     throw new Error(`missing Nielsen DMA index at ${indexPath}`);

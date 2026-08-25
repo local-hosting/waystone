@@ -1,12 +1,12 @@
 export type { ShapesCdnClient } from '../paths.js';
 export { createShapesCdnClient } from '../paths.js';
 export {
-  loadGeorefCrosswalkFromCdn,
+  loadShapesCrosswalkFromCdn,
   loadDmaRegionMapFromCdn,
-  loadGeorefCrosswalkStemFromCdn,
+  loadShapesCrosswalkStemFromCdn,
   type ShapesCdnClientLog,
-  type LoadGeorefCrosswalkFromCdnOptions,
-} from './georef-crosswalk.js';
+  type LoadShapesCrosswalkFromCdnOptions,
+} from './shapes-crosswalk.js';
 export {
   loadMarketDemographicsFromCdn,
   prefetchCdnDemographicsIndexes,
@@ -183,7 +183,7 @@ export {
   globeStateCitiesCatalogUrl,
   globeStatesBulkUrl,
   globeZipH3IndexUrl,
-  globeGeorefCrosswalkUrl,
+  globeShapesCrosswalkUrl,
   globeStateShapeUrl,
   globeDmaMarketShapePath,
   globeDmaMarketIndexPath,

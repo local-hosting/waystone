@@ -17,7 +17,8 @@ const INGEST_ALIASES: Record<string, IngestSourceId> = {
   'google-ratings': 'enrichment',
   yelp: 'enrichment',
 
-  georef: 'census',
+  crosswalk: 'census',
+  'crosswalk-build': 'census',
   demographics: 'census',
   acs: 'census',
   coverage: 'fcc',

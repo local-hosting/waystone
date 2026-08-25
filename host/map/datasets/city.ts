@@ -8,13 +8,13 @@ import {
   resolveShapesCdnBaseUrl,
 } from '@doppler-group/fieldwise-shapes/client';
 import { mapViewportBounds } from '@geokit/core/h3';
-import type { LayerDatasetContext, LayerDatasetHandle, LayerDatasetOptions } from '@geokit/core/ui/layer-datasets';
+import type { LayerDatasetContext, LayerDatasetHandle, LayerDatasetOptions } from '@geokit/ui/layer-datasets';
 import {
   bindOutlineViewportRefresh,
   buildOutlineLayerConfig,
   mountLoadedOutlineDataset,
   type OutlineLayerConfig,
-} from '@geokit/core/ui/layer-dataset-shared';
+} from '@geokit/ui/layer-dataset-shared';
 
 const CITY_VIEWPORT_SYNC_DEBOUNCE_MS = 400;
 

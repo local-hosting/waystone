@@ -32,7 +32,7 @@ export default defineConfig(({ mode }) => {
       open: env.GLOBE_DEMO_OPEN || '/cdn/index.html',
       host: true,
       fs: {
-        allow: [repoRoot, resolve(repoRoot, '../geokit/packages/core')],
+        allow: [repoRoot, resolve(repoRoot, '../geokit/packages/core'), resolve(repoRoot, '../geokit/packages/ui')],
       },
     },
     define: {

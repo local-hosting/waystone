@@ -6,7 +6,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { GEO_INDEX_BUILD, H3_RES_SYNC, GEO_PIPELINE_ROOT } from '../../repo-paths.js';
 import { readJson, writeJson } from '../../fs/io.js';
-import type { H3CrosswalkBuildMeta } from '../../georef/h3-crosswalk-build.js';
+import type { H3CrosswalkBuildMeta } from '../../crosswalk/h3-crosswalk-build.js';
 import { shortPath, stepLog } from '../../pipeline/log.js';
 
 export type GeoIndexCatalogV1 = {

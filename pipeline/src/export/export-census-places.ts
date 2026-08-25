@@ -20,9 +20,9 @@ import { ensureDir, isDestOlderThan, writeJson, writeJsonIfStale } from '../fs/i
 import type { CdnPlaceProperties } from '../../../host/types/place-properties.js';
 import { writeGeoJsonFeatureShards } from './export-shards.js';
 import { placeGeometryBbox, toCdnPlaceFeature, type CdnPlaceFeature } from './place-cdn-feature.js';
-import { buildPlaceToDmaIndex, placeDmaKey } from '../georef/place-dma-index.js';
+import { buildPlaceToDmaIndex, placeDmaKey } from '../crosswalk/place-dma-index.js';
 import type { CountyFeature } from '../types/county-feature.js';
-import type { DmaRegionMap } from '../georef/dma-region.js';
+import type { DmaRegionMap } from '../crosswalk/dma-region.js';
 
 export type PlaceCatalogEntry = {
   slug: string;

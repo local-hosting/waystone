@@ -30,7 +30,7 @@ import {
 import {
   h3CellIdsForViewportLoad,
   loadFeatureCollectionShardsForH3Cells,
-} from '@geokit/core/geojson-loader';
+} from '@geokit/ui/geojson-loader';
 import { countyH3ResolutionForZoom, COUNTY_H3_MAX_CELLS } from './county-h3-clusters';
 
 export type { CellLayerBundleV1, CellLayerId };

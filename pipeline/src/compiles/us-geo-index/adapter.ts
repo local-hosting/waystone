@@ -1,17 +1,17 @@
 import type { CompileAdapter } from '../types.js';
-import { buildGeorefCrosswalks } from './crosswalk.js';
-import { buildGeorefShapes } from './derive.js';
-import { extractGeorefConus } from './extract.js';
-import { normalizeGeorefConus } from './normalize.js';
-import { validateGeorefConus } from './validate.js';
+import { buildUsCrosswalkTables } from './crosswalk.js';
+import { buildUsCrosswalkShapes } from './derive.js';
+import { extractUsGeoIndex } from './extract.js';
+import { normalizeUsGeoIndex } from './normalize.js';
+import { validateUsGeoIndex } from './validate.js';
 
-export const georefConusCompileAdapter: CompileAdapter = {
+export const usGeoIndexCompileAdapter: CompileAdapter = {
   targetId: 'us-geo-index',
   handlers: {
-    extract: () => extractGeorefConus(),
-    normalize: () => normalizeGeorefConus(),
-    crosswalk: () => buildGeorefCrosswalks(),
-    derive: () => buildGeorefShapes(),
-    validate: validateGeorefConus,
+    extract: () => extractUsGeoIndex(),
+    normalize: () => normalizeUsGeoIndex(),
+    crosswalk: () => buildUsCrosswalkTables(),
+    derive: () => buildUsCrosswalkShapes(),
+    validate: validateUsGeoIndex,
   },
 };

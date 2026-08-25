@@ -3,14 +3,14 @@
  */
 
 import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson';
-import { regionForStateFips } from '../georef/region-from-state.js';
-import type { GeorefUsRegionId } from '../types/georef-regions.js';
+import { regionForStateFips } from '../crosswalk/region-from-state.js';
+import type { UsMapRegionId } from '../types/us-map-regions.js';
 import { capStateOutlineVertices, MULTIPOLYGON_STATE_CODES } from './build-state-boundaries.js';
 import { optimizeCdnOutlineGeometry } from './cdn-outline-geometry.js';
 
 export type StateBoundaryFeature = Feature<
   Polygon | MultiPolygon,
-  { stateFips: string; stateCode: string; region: GeorefUsRegionId; name?: string }
+  { stateFips: string; stateCode: string; region: UsMapRegionId; name?: string }
 >;
 
 function ringAreaM2(ring: number[][]): number {

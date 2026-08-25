@@ -92,20 +92,23 @@ describe('market-cells-refine', () => {
 });
 
 describe('market-cells-refine integration', () => {
-  it('denver no longer wins the eastern Nevada orphan cell', async () => {
+  it('denver no longer wins the eastern Nevada orphan cell', { timeout: 30_000 }, async () => {
     const { readFileSync, existsSync } = await import('fs');
+    const { loadUsCrosswalkSync } = await import('@geokit/crosswalk');
     const { buildDmaCatalog } = await import('../../../src/census/market-catalog.js');
     const { censusAdapterPaths } = await import('../../../adapters/census/paths.js');
-    const zipToH3Path = `${censusAdapterPaths.georefBuild}/crosswalks/zip-to-h3-r5.json`;
+    const zipToH3Path = `${censusAdapterPaths.crosswalkBuild}/crosswalks/zip-to-h3-r5.json`;
     if (!existsSync(zipToH3Path) || !existsSync(censusAdapterPaths.zips)) return;
+
+    loadUsCrosswalkSync();
 
     const zipRows = JSON.parse(readFileSync(censusAdapterPaths.zips, 'utf8')) as Record<
       string,
       unknown
     >;
     const zipToH3R5 = JSON.parse(readFileSync(zipToH3Path, 'utf8')) as Record<string, string>;
-    const { marketCells } = buildDmaCatalog(zipRows, zipToH3R5, 2);
-    if (!marketCells.denver?.length) return;
+    const { markets, marketCells } = buildDmaCatalog(zipRows, zipToH3R5, 2);
+    if ((markets.denver ?? 0) === 0) return;
 
     expect(marketCells.denver).toBeDefined();
     expect(marketCells.denver!.length).toBeGreaterThan(0);

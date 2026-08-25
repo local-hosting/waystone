@@ -1,11 +1,11 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { describe, expect, it } from 'vitest';
-import { GEOREF_COUNTIES_DIR, GEOREF_NORMALIZED_DIR } from '../../../src/repo-paths.js';
+import { CENSUS_COUNTIES_DIR, CROSSWALK_NORMALIZED_DIR } from '../../../src/repo-paths.js';
 import {
   resolveCountiesPathForBuild,
   resolveNormalizedCountiesPath,
-} from '../../../src/georef/paths.js';
+} from '../../../src/crosswalk/paths.js';
 
 describe('03-normalize us-geo-index paths', () => {
   it('prefers normalized counties when present', () => {
@@ -23,15 +23,15 @@ describe('03-normalize us-geo-index paths', () => {
         fs.unlinkSync(normalized);
         const parent = path.dirname(normalized);
         if (fs.readdirSync(parent).length === 0) fs.rmdirSync(parent);
-        if (fs.readdirSync(GEOREF_NORMALIZED_DIR).length === 0) {
-          fs.rmdirSync(GEOREF_NORMALIZED_DIR);
+        if (fs.readdirSync(CROSSWALK_NORMALIZED_DIR).length === 0) {
+          fs.rmdirSync(CROSSWALK_NORMALIZED_DIR);
         }
       }
     }
   });
 
   it('falls back to canonical counties source', () => {
-    const canonical = path.join(GEOREF_COUNTIES_DIR, 'all.json');
+    const canonical = path.join(CENSUS_COUNTIES_DIR, 'all.json');
     const normalized = resolveNormalizedCountiesPath();
     const hadNormalized = fs.existsSync(normalized);
 

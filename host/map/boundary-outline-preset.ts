@@ -12,7 +12,7 @@ import {
   removeBoundaryOutlineLayer,
   type BoundaryOutlineLayerConfig,
 } from './boundary-outline-layer.js';
-import { type BoundaryMapLike, isBoundaryMapReady } from '@geokit/core/ui/boundary-map';
+import { type BoundaryMapLike, isBoundaryMapReady } from '@geokit/ui/boundary-map';
 
 export type BoundaryOutlinePresetKind = 'county' | 'state' | 'city' | 'zip';
 

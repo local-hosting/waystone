@@ -12,18 +12,18 @@ import {
   createCellLayerLoader,
   fetchCellLayerCatalog,
 } from '@doppler-group/fieldwise-shapes/client';
-import { bindIncrementalViewportSync } from '@geokit/core/geojson-loader';
-import { buildChoroplethFillPaint } from '@geokit/core/ui/choropleth-fill-paint';
-import { CHOROPLETH_BOUNDARY_GEOJSON_SOURCE_OPTIONS } from '@geokit/core/ui/geojson-source-options';
+import { bindIncrementalViewportSync } from '@geokit/ui/geojson-loader';
+import { buildChoroplethFillPaint } from '@geokit/ui/choropleth-fill-paint';
+import { CHOROPLETH_BOUNDARY_GEOJSON_SOURCE_OPTIONS } from '@geokit/ui/geojson-source-options';
 import { fetchShapesCdnDmaColorCatalog } from '../../client/dma-color-catalog.js';
 import { getShapesCdnMapPaintConfig, type DmaMarketColorInput } from '../config.js';
-import { datasetFillLayerId, stackGkOutlineLayersAboveDatasetFill } from '@geokit/core/ui/layer-stack';
-import type { LayerDatasetContext, LayerDatasetHandle } from '@geokit/core/ui/layer-datasets';
+import { datasetFillLayerId, stackGkOutlineLayersAboveDatasetFill } from '@geokit/ui/layer-stack';
+import type { LayerDatasetContext, LayerDatasetHandle } from '@geokit/ui/layer-datasets';
 import {
   dispatchLayerShardEvent,
   findDatasetAnchorBeforeId,
   loadCellLayerForViewport,
-} from '@geokit/core/ui/layer-dataset-shared';
+} from '@geokit/ui/layer-dataset-shared';
 
 const TRANSPARENT_OUTLINE = 'rgba(0, 0, 0, 0)';
 const DEFAULT_FILL_OPACITY = 0.28;
@@ -106,7 +106,7 @@ export async function mountDmaDataset(
   const mode = options.mode ?? 'viewport';
   const slugs = options.slugs;
   const baseUrl = resolveShapesCdnBaseUrl(datasetFetchBaseUrl(options));
-  const cellLoader = createCellLayerLoader({ baseUrl, getRequestInit }) as import('@geokit/core/ui/layer-dataset-shared').CellLayerLoaderForViewport;
+  const cellLoader = createCellLayerLoader({ baseUrl, getRequestInit }) as import('@geokit/ui/layer-dataset-shared').CellLayerLoaderForViewport;
 
   const cellCatalog = await fetchCellLayerCatalog({
     baseUrl: datasetFetchBaseUrl(options),

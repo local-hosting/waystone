@@ -5,11 +5,11 @@
 import type { Feature, FeatureCollection, Geometry } from 'geojson';
 import { listNielsenDmaShapes } from '../../adapters/nielsen/export.js';
 import { nielsenAdapterPaths } from '../../adapters/nielsen/paths.js';
-import type { GeorefUsRegionId } from '../types/georef-regions.js';
-import type { DmaRegionMap } from '../georef/dma-region.js';
+import type { UsMapRegionId } from '../types/us-map-regions.js';
+import type { DmaRegionMap } from '../crosswalk/dma-region.js';
 
 export function dmaSlugsForRegion(
-  regionId: GeorefUsRegionId,
+  regionId: UsMapRegionId,
   dmaRegionMap: DmaRegionMap
 ): string[] {
   return Object.entries(dmaRegionMap)
@@ -19,7 +19,7 @@ export function dmaSlugsForRegion(
 }
 
 export function buildRegionShapeCollection(
-  regionId: GeorefUsRegionId,
+  regionId: UsMapRegionId,
   dmaRegionMap: DmaRegionMap,
   sourceDir = nielsenAdapterPaths.data
 ): FeatureCollection {

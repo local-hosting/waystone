@@ -6,15 +6,15 @@ import * as fs from 'fs';
 import * as path from 'path';
 import type { Feature, MultiPolygon, Polygon } from 'geojson';
 import { censusAdapterPaths } from '../../adapters/census/paths.js';
-import { GEO_PIPELINE_ROOT, GEOREF_BUILD } from '../repo-paths.js';
+import { GEO_PIPELINE_ROOT, CROSSWALK_BUILD } from '../repo-paths.js';
 import { relFromRoot } from '../adapters/root.js';
 
-const LEGACY_GEOREF_BUILD = path.join(GEO_PIPELINE_ROOT, 'build/us-geo-index');
+const LEGACY_CROSSWALK_BUILD = path.join(GEO_PIPELINE_ROOT, 'build/us-geo-index');
 
-export function resolveShapesCdnStatesSrc(georefBuild = GEOREF_BUILD): string {
+export function resolveShapesCdnStatesSrc(crosswalkBuild = CROSSWALK_BUILD): string {
   const candidates = [
-    path.join(georefBuild, 'shapes/states/all.json'),
-    path.join(LEGACY_GEOREF_BUILD, 'shapes/states/all.json'),
+    path.join(crosswalkBuild, 'shapes/states/all.json'),
+    path.join(LEGACY_CROSSWALK_BUILD, 'shapes/states/all.json'),
     censusAdapterPaths.statesAll,
   ];
 

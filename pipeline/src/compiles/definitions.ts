@@ -18,7 +18,7 @@ function toCompileTarget(domain: PlatformDomain): CompileTarget {
   });
 }
 
-export const georefConusTarget = toCompileTarget(PLATFORM_DOMAINS[0]);
+export const usGeoIndexTarget = toCompileTarget(PLATFORM_DOMAINS[0]);
 export const COMPILE_TARGETS: CompileTarget[] = PLATFORM_DOMAINS.map(toCompileTarget);
 
 const COMPILE_TARGET_BY_ID = new Map(COMPILE_TARGETS.map((s) => [s.id, s]));

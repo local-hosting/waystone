@@ -6,7 +6,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { printSuccess } from '../pipeline/log.js';
 import { printSectionBox } from '../pipeline/section-box.js';
-import { CDN_BUILD, GEOREF_BUILD } from '../repo-paths.js';
+import { CDN_BUILD, CROSSWALK_BUILD } from '../repo-paths.js';
 import { exportStateBoundaries } from './export-state-boundaries.js';
 import { exportCellLayerBundles } from './export-cell-layers.js';
 import { writeLegacyCompatDistAssets } from './write-legacy-compat-assets.js';
@@ -30,8 +30,8 @@ import { printGlobeAssetSummary } from './globe-asset-summary.js';
 
 export { parseGlobePartialStep };
 
-function readCountyFeaturesForExport(georefBuild: string, countiesSrc?: string): CountyFeature[] {
-  const src = countiesSrc ?? resolveShapesCdnCountiesSrc(georefBuild);
+function readCountyFeaturesForExport(crosswalkBuild: string, countiesSrc?: string): CountyFeature[] {
+  const src = countiesSrc ?? resolveShapesCdnCountiesSrc(crosswalkBuild);
   const raw = JSON.parse(fs.readFileSync(src, 'utf8')) as { features?: CountyFeature[] };
   const features = raw.features ?? [];
   if (!features.length) {
@@ -43,12 +43,12 @@ function readCountyFeaturesForExport(georefBuild: string, countiesSrc?: string):
 export async function runShapesCdnPartial(options: {
   step: GlobeBuildStepId;
   destRoot?: string;
-  georefBuild?: string;
+  crosswalkBuild?: string;
   countiesSrc?: string;
 }): Promise<void> {
   const step = options.step;
   const destRoot = options.destRoot ?? CDN_BUILD;
-  const georefBuild = options.georefBuild ?? GEOREF_BUILD;
+  const crosswalkBuild = options.crosswalkBuild ?? CROSSWALK_BUILD;
 
   const plan = buildGlobeBuildPlan({ partialStep: step, includeMarkets: true });
   printSectionBox('Globe CDN', `partial · ${step}`);
@@ -58,7 +58,7 @@ export async function runShapesCdnPartial(options: {
 
   switch (step) {
     case 'states': {
-      const statesSrc = resolveShapesCdnStatesSrc(georefBuild);
+      const statesSrc = resolveShapesCdnStatesSrc(crosswalkBuild);
       const collection = buildCdnStatesCollection(readStateFeatures(statesSrc));
       const validationError = validateShapesCdnStatesDocument(collection);
       if (validationError) {
@@ -69,7 +69,7 @@ export async function runShapesCdnPartial(options: {
       break;
     }
     case 'cell-layers': {
-      const features = readCountyFeaturesForExport(georefBuild, options.countiesSrc);
+      const features = readCountyFeaturesForExport(crosswalkBuild, options.countiesSrc);
       const result = exportCellLayerBundles({ destRoot, countyFeatures: features });
       logCellLayerExport(result.bundleCount, result.totalBytes, result.catalogUrl);
       const legacyCompat = writeLegacyCompatDistAssets(destRoot);

@@ -6,7 +6,7 @@ export interface CountyFeature {
   properties: {
     fips?: string;
     zip?: string;
-    /** Georef / locker builds only — stripped at CDN export. */
+    /** Crosswalk / locker builds only — stripped at CDN export. */
     name?: string;
     countyName?: string;
     dmaSlug?: string;

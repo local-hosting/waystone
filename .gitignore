@@ -10,3 +10,4 @@ host/**/*.d.ts.map
 .yarn/install-state.gz
 .env*.local
 .tmp-test/
+dist

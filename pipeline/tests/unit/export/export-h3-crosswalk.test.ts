@@ -20,7 +20,7 @@ describe('exportH3Crosswalk', () => {
     tmpRoots.push(destRoot);
     const result = exportH3Crosswalk({
       destRoot,
-      georefBuild: path.join(destRoot, 'missing-georef'),
+      crosswalkBuild: path.join(destRoot, 'missing-crosswalk'),
     });
     expect(result.skipped).toBe(true);
   });
@@ -28,8 +28,8 @@ describe('exportH3Crosswalk', () => {
   it('writes /h3/r{N} tiers rolled up from r5 index', () => {
     const destRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'cdn-h3-'));
     tmpRoots.push(destRoot);
-    const georefBuild = path.join(destRoot, 'georef');
-    const crosswalksDir = path.join(georefBuild, 'crosswalks');
+    const crosswalkBuild = path.join(destRoot, 'crosswalk-build');
+    const crosswalksDir = path.join(crosswalkBuild, 'crosswalks');
     fs.mkdirSync(crosswalksDir, { recursive: true });
     fs.writeFileSync(
       path.join(crosswalksDir, 'h3-r5-to-zips.json'),
@@ -39,7 +39,7 @@ describe('exportH3Crosswalk', () => {
       })
     );
 
-    const result = exportH3Crosswalk({ destRoot, georefBuild, tiers: TEST_H3_TIERS });
+    const result = exportH3Crosswalk({ destRoot, crosswalkBuild, tiers: TEST_H3_TIERS });
     expect(result.skipped).toBe(false);
     expect(result.tierCounts[0]).toBeGreaterThan(0);
     expect(result.tierCounts[1]).toBeGreaterThan(0);
@@ -74,8 +74,8 @@ describe('exportH3Crosswalk', () => {
   it('preserves existing output when source is unchanged', () => {
     const destRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'cdn-h3-preserve-'));
     tmpRoots.push(destRoot);
-    const georefBuild = path.join(destRoot, 'georef');
-    const crosswalksDir = path.join(georefBuild, 'crosswalks');
+    const crosswalkBuild = path.join(destRoot, 'crosswalk-build');
+    const crosswalksDir = path.join(crosswalkBuild, 'crosswalks');
     fs.mkdirSync(crosswalksDir, { recursive: true });
     const srcPath = path.join(crosswalksDir, 'h3-r5-to-zips.json');
     fs.writeFileSync(
@@ -85,22 +85,22 @@ describe('exportH3Crosswalk', () => {
       })
     );
 
-    const first = exportH3Crosswalk({ destRoot, georefBuild, tiers: TEST_H3_TIERS });
+    const first = exportH3Crosswalk({ destRoot, crosswalkBuild, tiers: TEST_H3_TIERS });
     expect(first.preserved).not.toBe(true);
 
     const shardPath = path.join(destRoot, 'h3/r5/854cc50b.json');
     const shardMtime = fs.statSync(shardPath).mtimeMs;
     fs.utimesSync(srcPath, new Date(shardMtime - 5_000), new Date(shardMtime - 5_000));
 
-    const second = exportH3Crosswalk({ destRoot, georefBuild, tiers: TEST_H3_TIERS });
+    const second = exportH3Crosswalk({ destRoot, crosswalkBuild, tiers: TEST_H3_TIERS });
     expect(second.preserved).toBe(true);
     expect(second.shardCount).toBe(first.shardCount);
   });
   it('resumes incomplete tiers when catalog exists but a tier index is missing', () => {
     const destRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'cdn-h3-resume-'));
     tmpRoots.push(destRoot);
-    const georefBuild = path.join(destRoot, 'georef');
-    const crosswalksDir = path.join(georefBuild, 'crosswalks');
+    const crosswalkBuild = path.join(destRoot, 'crosswalk-build');
+    const crosswalksDir = path.join(crosswalkBuild, 'crosswalks');
     fs.mkdirSync(crosswalksDir, { recursive: true });
     const srcPath = path.join(crosswalksDir, 'h3-r5-to-zips.json');
     fs.writeFileSync(
@@ -112,7 +112,7 @@ describe('exportH3Crosswalk', () => {
     );
 
     const tiers = [0, 1, 2] as const;
-    const first = exportH3Crosswalk({ destRoot, georefBuild, tiers });
+    const first = exportH3Crosswalk({ destRoot, crosswalkBuild, tiers });
     expect(first.skipped).toBe(false);
     expect(fs.existsSync(path.join(destRoot, 'h3/r2/index.json'))).toBe(true);
 
@@ -120,7 +120,7 @@ describe('exportH3Crosswalk', () => {
     const catalogPath = path.join(destRoot, 'h3/index.json');
     fs.utimesSync(catalogPath, new Date(Date.now() + 60_000), new Date(Date.now() + 60_000));
 
-    const second = exportH3Crosswalk({ destRoot, georefBuild, tiers });
+    const second = exportH3Crosswalk({ destRoot, crosswalkBuild, tiers });
     expect(second.preserved).not.toBe(true);
     expect(fs.existsSync(path.join(destRoot, 'h3/r2/index.json'))).toBe(true);
     expect(second.tierCounts[2]).toBe(first.tierCounts[2]);

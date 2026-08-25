@@ -39,7 +39,7 @@ function resolveZipH3Index(): string {
   return path.join(resolveDataDir(), 'zip-h3-index.json');
 }
 
-function georefCountiesMarker(compileRoot: string): string {
+function crosswalkCountiesMarker(compileRoot: string): string {
   return path.join(compileRoot, 'us-geo-index/shapes/counties/all.json');
 }
 
@@ -48,9 +48,9 @@ function resolveCompileBuildDir(): string {
   const adapterBuild = path.join(root, 'build');
   const legacyBuild = path.join(GEO_PIPELINE_ROOT, 'build');
 
-  if (fs.existsSync(georefCountiesMarker(dataHomeCompile))) return dataHomeCompile;
-  if (fs.existsSync(georefCountiesMarker(adapterBuild))) return adapterBuild;
-  if (fs.existsSync(georefCountiesMarker(legacyBuild))) return legacyBuild;
+  if (fs.existsSync(crosswalkCountiesMarker(dataHomeCompile))) return dataHomeCompile;
+  if (fs.existsSync(crosswalkCountiesMarker(adapterBuild))) return adapterBuild;
+  if (fs.existsSync(crosswalkCountiesMarker(legacyBuild))) return legacyBuild;
 
   return dataHomeCompile;
 }
@@ -81,7 +81,7 @@ export const censusAdapterPaths: AdapterDeliverWorkspace &
   data,
   staging: ingestPath('census', 'staging'),
   compileBuild,
-  georefBuild: path.join(compileBuild, 'us-geo-index'),
+  crosswalkBuild: path.join(compileBuild, 'us-geo-index'),
   demographicsBuild: path.join(compileBuild, 'demographics-conus'),
   deliver,
   deliverBuild: shapesPublishPath(),

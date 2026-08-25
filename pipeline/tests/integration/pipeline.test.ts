@@ -7,7 +7,7 @@ describe('pipeline integration', () => {
     expect(COMPILE_ADAPTER_ORDER).toEqual(['geo-index', 'us-geo-index']);
   });
 
-  it('us-geo-index target has georef compile steps', () => {
+  it('us-geo-index target has crosswalk compile steps', () => {
     const target = getCompileTarget('us-geo-index');
     expect(target.compile).toEqual(['extract', 'normalize', 'crosswalk', 'derive', 'validate']);
   });

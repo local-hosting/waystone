@@ -4,15 +4,15 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { GEOREF_BUILD } from '../repo-paths.js';
-import { resolveCountiesPathForBuild } from '../georef/paths.js';
+import { CROSSWALK_BUILD } from '../repo-paths.js';
+import { resolveCountiesPathForBuild } from '../crosswalk/paths.js';
 import { runCompileStepForTargets } from '../pipeline/run.js';
 import { printSectionBox } from '../pipeline/section-box.js';
 
 const GEO_INDEX_TARGET = 'geo-index';
-const GEOREF_TARGET = 'us-geo-index';
+const US_GEO_INDEX_TARGET = 'us-geo-index';
 
-const REQUIRED_GEOREF_ARTIFACTS = [
+const REQUIRED_CROSSWALK_ARTIFACTS = [
   'crosswalks/meta.json',
   'crosswalks/county-to-dma.json',
   'crosswalks/dma-region.json',
@@ -27,9 +27,9 @@ function fileMtimeMs(filePath: string): number {
   }
 }
 
-export function georefNeedsCompileForCdn(georefBuild: string = GEOREF_BUILD): boolean {
-  for (const rel of REQUIRED_GEOREF_ARTIFACTS) {
-    if (!fs.existsSync(path.join(georefBuild, rel))) {
+export function crosswalkNeedsCompileForCdn(crosswalkBuild: string = CROSSWALK_BUILD): boolean {
+  for (const rel of REQUIRED_CROSSWALK_ARTIFACTS) {
+    if (!fs.existsSync(path.join(crosswalkBuild, rel))) {
       return true;
     }
   }
@@ -39,27 +39,27 @@ export function georefNeedsCompileForCdn(georefBuild: string = GEOREF_BUILD): bo
     return true;
   }
 
-  const crosswalkMeta = path.join(georefBuild, 'crosswalks/meta.json');
+  const crosswalkMeta = path.join(crosswalkBuild, 'crosswalks/meta.json');
   return fileMtimeMs(countySource) > fileMtimeMs(crosswalkMeta);
 }
 
-export type EnsureGeorefForCdnOptions = {
-  georefBuild?: string;
+export type EnsureCrosswalkForCdnOptions = {
+  crosswalkBuild?: string;
   force?: boolean;
 };
 
-export async function ensureGeorefForCdn(
-  options: EnsureGeorefForCdnOptions = {}
+export async function ensureCrosswalkForCdn(
+  options: EnsureCrosswalkForCdnOptions = {}
 ): Promise<{ ran: boolean }> {
-  const georefBuild = options.georefBuild ?? GEOREF_BUILD;
-  if (!options.force && !georefNeedsCompileForCdn(georefBuild)) {
+  const crosswalkBuild = options.crosswalkBuild ?? CROSSWALK_BUILD;
+  if (!options.force && !crosswalkNeedsCompileForCdn(crosswalkBuild)) {
     return { ran: false };
   }
 
-  printSectionBox('Georef compile', 'geo-index + us-geo-index for Globe CDN export');
+  printSectionBox('Crosswalk compile', 'geo-index + us-geo-index for Globe CDN export');
   await runCompileStepForTargets('crosswalk', [GEO_INDEX_TARGET]);
   await runCompileStepForTargets('derive', [GEO_INDEX_TARGET]);
-  await runCompileStepForTargets('crosswalk', [GEOREF_TARGET]);
-  await runCompileStepForTargets('derive', [GEOREF_TARGET]);
+  await runCompileStepForTargets('crosswalk', [US_GEO_INDEX_TARGET]);
+  await runCompileStepForTargets('derive', [US_GEO_INDEX_TARGET]);
   return { ran: true };
 }

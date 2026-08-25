@@ -44,7 +44,7 @@ import {
   globeVenuesIndexUrl,
   NIELSEN_DMA_PROVIDER,
 } from '../../../host/paths-node.js';
-import { readDmaRegionMap } from '../georef/dma-region.js';
+import { readDmaRegionMap } from '../crosswalk/dma-region.js';
 import { buildStateIndexesFromCounties } from './states-index.js';
 import type { StatePlaceCatalog } from './export-census-places.js';
 import { provinceNameFromCode, canadaDivisionKind } from '../../adapters/canada/provinces.js';
@@ -116,7 +116,6 @@ export function writeGlobeNamespaceIndexes(options: {
   countiesFeatures: CountyFeature[];
   zipCodes?: string[];
   zctaSrc?: string;
-  venueBrandSlugs?: string[];
   includeH3?: boolean;
   includeGeohash?: boolean;
   cityStateCatalogs?: StatePlaceCatalog[];
@@ -131,7 +130,6 @@ export function writeGlobeNamespaceIndexes(options: {
     countiesFeatures,
     zipCodes = [],
     zctaSrc,
-    venueBrandSlugs = [],
     includeH3 = false,
     includeGeohash = false,
     cityStateCatalogs = [],
@@ -189,15 +187,6 @@ export function writeGlobeNamespaceIndexes(options: {
   ];
 
 
-  if (venueBrandSlugs.length > 0) {
-    countryChildren.push({
-      id: 'venues',
-      label: 'Venue geopoints',
-      url: globeVenuesIndexUrl(country),
-      index: globeVenuesIndexUrl(country),
-      description: 'Public map dots by brand and geotype',
-    });
-  }
 
   if (includeMarkets && dmaMarketSlugs.length > 0) {
     countryChildren.push({
@@ -539,7 +528,6 @@ export function buildGlobeRootManifest(
   builtAt: string,
   providers: GlobeManifestV2['providers'] = [],
   options: {
-    includeVenues?: boolean;
     includeMarkets?: boolean;
     includeUs?: boolean;
     includeCanada?: boolean;

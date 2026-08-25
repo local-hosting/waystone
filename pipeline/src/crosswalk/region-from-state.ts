@@ -1,12 +1,12 @@
 /**
- * Browser-safe state / H3 → GEOREF_US_REGIONS (no fs, path, or pipeline paths).
+ * Browser-safe state / H3 → US_MAP_REGIONS (no fs, path, or pipeline paths).
  */
 
 import { stateAbbrFromH3Cell } from '../census/zip-to-state.js';
-import type { GeorefUsRegionId } from '../types/georef-regions.js';
+import type { UsMapRegionId } from '../types/us-map-regions.js';
 
 /** US state / DC FIPS (2-digit) → map region. */
-const STATE_FIPS_TO_REGION: Record<string, GeorefUsRegionId> = {
+const STATE_FIPS_TO_REGION: Record<string, UsMapRegionId> = {
   '09': 'northeast',
   '23': 'northeast',
   '25': 'northeast',
@@ -72,16 +72,16 @@ const STATE_ABBR_TO_FIPS: Record<string, string> = {
   wv: '54', wi: '55', wy: '56', pr: '72',
 };
 
-export function regionForStateFips(fips: string): GeorefUsRegionId {
+export function regionForStateFips(fips: string): UsMapRegionId {
   return STATE_FIPS_TO_REGION[fips] ?? 'midwest';
 }
 
-export function regionForStateAbbr(abbr: string): GeorefUsRegionId {
+export function regionForStateAbbr(abbr: string): UsMapRegionId {
   const fips = STATE_ABBR_TO_FIPS[abbr.trim().toLowerCase()];
   return fips ? regionForStateFips(fips) : 'midwest';
 }
 
-export function regionForH3Cell(cellId: string): GeorefUsRegionId {
+export function regionForH3Cell(cellId: string): UsMapRegionId {
   const abbr = stateAbbrFromH3Cell(cellId);
   return abbr ? regionForStateAbbr(abbr) : 'midwest';
 }

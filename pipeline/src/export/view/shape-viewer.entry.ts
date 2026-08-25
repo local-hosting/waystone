@@ -2,8 +2,9 @@
  * Browser map preview for a single county shape (/us/county/{fips}).
  */
 
-import { configure, MapElement, parseUrlHashState } from '@geokit/core/ui/core';
-import { mapTilerProviderConfig } from '@geokit/core/ui/dev-proxy/maptiler';
+import { configure, MapElement, parseUrlHashState } from '@geokit/ui/elements-lite';
+import { mapTilerProviderConfig } from '@geokit/ui/dev-proxy/maptiler';
+import '@geokit/ui/components/elements/map/map';
 import {
   isStateCitiesCatalogPath,
   isSingleShapePath,

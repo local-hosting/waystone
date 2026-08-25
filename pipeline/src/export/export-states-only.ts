@@ -11,10 +11,10 @@ import { CDN_BUILD } from '../repo-paths.js';
 
 export function exportStatesOnly(options: {
   destRoot: string;
-  georefBuild?: string;
+  crosswalkBuild?: string;
 }): { bulkBytes: number; featureCount: number } {
-  const georefBuild = options.georefBuild ?? path.resolve('build/georef');
-  const statesSrc = resolveShapesCdnStatesSrc(georefBuild);
+  const crosswalkBuild = options.crosswalkBuild ?? path.resolve('build/crosswalk');
+  const statesSrc = resolveShapesCdnStatesSrc(crosswalkBuild);
   const collection = buildCdnStatesCollection(readStateFeatures(statesSrc));
   const validationError = validateShapesCdnStatesDocument(collection);
   if (validationError) {
@@ -26,8 +26,8 @@ export function exportStatesOnly(options: {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const destRoot = process.argv[2] ?? CDN_BUILD;
-  const georefBuild = process.argv[3];
-  const { bulkBytes, featureCount } = exportStatesOnly({ destRoot, georefBuild });
+  const crosswalkBuild = process.argv[3];
+  const { bulkBytes, featureCount } = exportStatesOnly({ destRoot, crosswalkBuild });
   console.log(
     JSON.stringify({
       destRoot,

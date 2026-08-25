@@ -6,19 +6,19 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { roundGeometry, type MultiPolygon, type Polygon } from '@geokit/core';
 import {
-  GEOREF_BUILD,
-  GEOREF_COUNTIES_DIR,
+  CROSSWALK_BUILD,
+  CENSUS_COUNTIES_DIR,
 } from '../../repo-paths.js';
 import { ensureDir, readJson, writeJson } from '../../fs/io.js';
 import type { CountyFeature } from '../../types/county-feature.js';
-import { resolveNormalizedCountiesPath } from '../../georef/paths.js';
+import { resolveNormalizedCountiesPath } from '../../crosswalk/paths.js';
 import { formatBytes, stepLog } from '../../pipeline/log.js';
 
 const GEO_PRECISION = 5;
 
-export function normalizeGeorefConus(): void {
+export function normalizeUsGeoIndex(): void {
   const log = stepLog('normalize', 'us-geo-index');
-  const source = path.join(GEOREF_COUNTIES_DIR, 'all.json');
+  const source = path.join(CENSUS_COUNTIES_DIR, 'all.json');
   if (!fs.existsSync(source)) {
     throw new Error(`normalize us-geo-index: run extract first — missing ${source}`);
   }
@@ -40,7 +40,7 @@ export function normalizeGeorefConus(): void {
   ensureDir(path.dirname(dest));
   writeJson(dest, { type: 'FeatureCollection', features: normalizedFeatures });
 
-  writeJson(path.join(GEOREF_BUILD, 'normalized/meta.json'), {
+  writeJson(path.join(CROSSWALK_BUILD, 'normalized/meta.json'), {
     countiesSource: source,
     featureCount: normalizedFeatures.length,
     geoPrecision: GEO_PRECISION,

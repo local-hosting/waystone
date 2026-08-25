@@ -27,7 +27,7 @@ import {
   buildFipsToDmaMap,
   collectDmaNamesFromCounties,
   loadCountyDmaIndex,
-} from '../../../src/georef/county-dma-index.js';
+} from '../../../src/crosswalk/county-dma-index.js';
 import { censusAdapterPaths } from '../paths.js';
 import { ensureDir, readJson, writeJson } from '../../../src/fs/io.js';
 import { printSectionBox, printSuccess } from '../../../src/pipeline/section-box.js';

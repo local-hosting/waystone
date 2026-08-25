@@ -1,21 +1,21 @@
 /**
  * Legacy Globe CDN demographics loaders (deprecated).
  * Globe CDN is geo-only for ACS attributes. Crosswalk indexes live under
- * `/us/indexes/` — see `georef-crosswalk.ts`.
+ * `/us/indexes/` — see `shapes-crosswalk.ts`.
  */
 
 import type { ShapesCdnClient } from '../paths.js';
 
-export type { ShapesCdnClientLog, LoadGeorefCrosswalkFromCdnOptions } from './georef-crosswalk.js';
+export type { ShapesCdnClientLog, LoadShapesCrosswalkFromCdnOptions } from './shapes-crosswalk.js';
 export {
   loadDmaRegionMapFromCdn,
-  loadGeorefCrosswalkFromCdn,
-  loadGeorefCrosswalkStemFromCdn,
-} from './georef-crosswalk.js';
+  loadShapesCrosswalkFromCdn,
+  loadShapesCrosswalkStemFromCdn,
+} from './shapes-crosswalk.js';
 
 export type LoadMarketDemographicsFromCdnOptions = {
   concurrency?: number;
-  log?: import('./georef-crosswalk.js').ShapesCdnClientLog;
+  log?: import('./shapes-crosswalk.js').ShapesCdnClientLog;
 };
 
 /**

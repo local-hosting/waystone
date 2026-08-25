@@ -1,5 +1,5 @@
 /**
- * Export DMA boundaries grouped by GEOREF_US_REGIONS macro-region.
+ * Export DMA boundaries grouped by US_MAP_REGIONS macro-region.
  * Index: `/country/us/dma/regions/index.json` — viewport routing + admin color catalog.
  */
 
@@ -13,13 +13,13 @@ import {
 import { listNielsenDmaShapes } from '../../adapters/nielsen/export.js';
 import { nielsenAdapterPaths } from '../../adapters/nielsen/paths.js';
 import { censusAdapterPaths } from '../../adapters/census/paths.js';
-import { readDmaRegionMap, type DmaRegionMap } from '../georef/dma-region.js';
+import { readDmaRegionMap, type DmaRegionMap } from '../crosswalk/dma-region.js';
 import { buildRegionShapeCollection } from './build-region-geo.js';
 import { placeGeometryBbox } from './place-cdn-feature.js';
 import { ensureDir, maxSourceMtimeMs, readJson, writeJsonIfStale } from '../fs/io.js';
 import { compactH3CellId } from '@geokit/core/h3';
 import { PLATFORM_H3_RESOLUTION } from '../h3-resolution.js';
-import { GEOREF_US_REGIONS } from '../types/georef-regions.js';
+import { US_MAP_REGIONS } from '../types/us-map-regions.js';
 
 export type DmaRegionClusterIndexEntry = {
   regionId: string;
@@ -128,7 +128,7 @@ export function exportDmaRegionClusters(options: {
 
   const entries: DmaRegionClusterIndexEntry[] = [];
 
-  for (const regionId of GEOREF_US_REGIONS) {
+  for (const regionId of US_MAP_REGIONS) {
     const collection = buildRegionShapeCollection(regionId, dmaRegionMap, sourceDir);
     if (collection.features.length === 0) continue;
 
@@ -163,7 +163,7 @@ export function exportDmaRegionClusters(options: {
 
   const index: DmaRegionClusterIndex = {
     version: 1,
-    regions: 'georef-us',
+    regions: 'us-map',
     resolution: PLATFORM_H3_RESOLUTION,
     entries,
     h3CellRegions: marketCells ? buildH3CellRegions(marketCells, dmaRegionMap) : {},

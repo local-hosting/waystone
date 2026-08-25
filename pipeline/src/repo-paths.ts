@@ -42,22 +42,18 @@ export const PROVIDER_BENCHMARKS_PATH = fccAdapterPaths.providerBenchmarks;
 /** Nielsen adapter data paths (prefer nielsenAdapterPaths in new code). */
 export const NIELSEN_DIR = nielsenAdapterPaths.data;
 
-export const GEOREF_COUNTIES_DIR = CENSUS_COUNTIES_DIR;
-export const GEOREF_ZCTA_DIR = CENSUS_ZCTA_DIR;
-export const GEOREF_TRACT_DIR = CENSUS_TRACT_DIR;
-
 /** Shared compile output under shapes/compile. */
 export const BUILD_DIR = resolveBuildRoot();
 export const GEO_INDEX_BUILD = shapesCompilePath('geo-index');
-export const GEOREF_BUILD = censusAdapterPaths.georefBuild;
-export const GEOREF_NORMALIZED_DIR = path.join(GEOREF_BUILD, 'normalized');
+export const CROSSWALK_BUILD = censusAdapterPaths.crosswalkBuild;
+export const CROSSWALK_NORMALIZED_DIR = path.join(CROSSWALK_BUILD, 'normalized');
 
 /** Globe CDN — census adapter deliver workspace */
 export const CDN_ROOT = censusAdapterPaths.deliver;
 export const CDN_BUILD = shapesPublishPath();
 export const CDN_EDGE_ROUTES = path.join(CDN_BUILD, '_edge', 'routes.json');
 
-export const COMPILE_MANIFEST_GEOREF = path.join(
+export const COMPILE_MANIFEST_CROSSWALK = path.join(
   PLATFORM_COMPILE_ROOT,
   'compile-manifests/us-geo-index'
 );
@@ -78,7 +74,7 @@ export {
 /** @deprecated Use PLATFORM_H3_RESOLUTION */
 export const H3_RES_SYNC = PLATFORM_H3_RESOLUTION;
 /** @deprecated Use PLATFORM_H3_RESOLUTION */
-export const H3_RES_GEOREF = PLATFORM_H3_RESOLUTION;
+export const H3_RES_PLATFORM = PLATFORM_H3_RESOLUTION;
 /** @deprecated Use PLATFORM_H3_REFERENCE_RESOLUTION */
 export const H3_RES_REFERENCE = PLATFORM_H3_REFERENCE_RESOLUTION;
 /** @deprecated Use PLATFORM_H3_RESOLUTION */

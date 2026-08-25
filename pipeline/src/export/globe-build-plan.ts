@@ -15,7 +15,6 @@ export type GlobeBuildStepId =
   | 'cell-layers'
   | 'zips'
   | 'cities'
-  | 'venues'
   | 'h3-crosswalk'
   | 'geohash-crosswalk'
   | 'dma-markets'
@@ -34,7 +33,6 @@ export type GlobeBuildPlanInput = {
   includeUs?: boolean;
   includeCanada?: boolean;
   includeMarkets?: boolean;
-  includeVenues?: boolean;
   dryRun?: boolean;
   publish?: boolean;
   partialStep?: GlobeBuildStepId | null;
@@ -95,7 +93,6 @@ function manifestStep(): GlobeBuildStep {
 
 function allSteps(input: {
   includeMarkets: boolean;
-  includeVenues: boolean;
 }): GlobeBuildStep[] {
   const hasZcta = fs.existsSync(censusAdapterPaths.zctaAll);
   const hasPlaces = fs.existsSync(censusAdapterPaths.places);
@@ -127,12 +124,6 @@ function allSteps(input: {
       label: 'Census place shapes',
       paths: ['/country/us/state/{state}/city/{slug}', '/country/us/state/{code}/city/index.json'],
       skipReason: hasPlaces ? undefined : 'missing places ingest (yarn ingest:us:places)',
-    },
-    {
-      id: 'venues',
-      label: 'Venue geopoint indexes',
-      paths: ['/country/us/venues/{brand}/index.json'],
-      skipReason: input.includeVenues ? undefined : 'venues export disabled',
     },
     {
       id: 'h3-crosswalk',
@@ -168,14 +159,13 @@ export function buildGlobeBuildPlan(input: GlobeBuildPlanInput = {}): GlobeBuild
   const includeUs = input.includeUs ?? true;
   const includeCanada = input.includeCanada ?? false;
   const includeMarkets = (input.includeMarkets ?? true) && includeUs;
-  const includeVenues = input.includeVenues ?? false;
   const partialStep = input.partialStep ?? null;
   const steps = (() => {
     if (!includeUs && includeCanada) {
       return canadaPlaceSteps();
     }
     const usSteps = includeUs
-      ? allSteps({ includeMarkets, includeVenues }).filter((step) => step.id !== 'manifest')
+      ? allSteps({ includeMarkets }).filter((step) => step.id !== 'manifest')
       : [];
     const canadaSteps = includeCanada
       ? canadaPlaceSteps().filter((step) => step.id !== 'manifest')

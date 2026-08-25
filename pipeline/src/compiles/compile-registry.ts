@@ -1,10 +1,10 @@
 import { geoIndexCompileAdapter } from './geo-index/adapter.js';
-import { georefConusCompileAdapter } from './us-geo-index/adapter.js';
+import { usGeoIndexCompileAdapter } from './us-geo-index/adapter.js';
 import type { CompileStepId, CompileContext } from '../pipeline/types.js';
 import type { CompileAdapter, CompileStepRunner } from './types.js';
 
 /** GeoJSON / CDN compile targets — attribute layers: fieldwise-feeds */
-export const COMPILE_ADAPTERS: CompileAdapter[] = [geoIndexCompileAdapter, georefConusCompileAdapter];
+export const COMPILE_ADAPTERS: CompileAdapter[] = [geoIndexCompileAdapter, usGeoIndexCompileAdapter];
 
 export const COMPILE_ADAPTER_ORDER = COMPILE_ADAPTERS.map((adapter) => adapter.targetId);
 
@@ -48,19 +48,19 @@ export const runShard = makeStepRunner('shard');
 export const runDerive = makeStepRunner('derive');
 export const runValidate = makeStepRunner('validate');
 
-export { buildGeorefConus } from '../georef/build-conus.js';
+export { buildCrosswalkConus } from '../crosswalk/build-conus.js';
 export {
   invertH3ToZips,
   rollupH3ToZips,
   zipToH3ParentCell,
   type H3ToZips,
-} from '../georef/crosswalks.js';
+} from '../crosswalk/crosswalks.js';
 export { buildGeoIndexCrosswalks } from './geo-index/crosswalk.js';
-export { buildGeorefCrosswalks } from './us-geo-index/crosswalk.js';
-export { buildGeorefShapes } from './us-geo-index/derive.js';
+export { buildUsCrosswalkTables } from './us-geo-index/crosswalk.js';
+export { buildUsCrosswalkShapes } from './us-geo-index/derive.js';
 export {
   buildDmaShapesFromCounties,
   type CountyFeature,
-} from '../georef/dma-shapes.js';
-export { extractGeorefConus } from './us-geo-index/extract.js';
-export { normalizeGeorefConus } from './us-geo-index/normalize.js';
+} from '../crosswalk/dma-shapes.js';
+export { extractUsGeoIndex } from './us-geo-index/extract.js';
+export { normalizeUsGeoIndex } from './us-geo-index/normalize.js';

@@ -20,7 +20,7 @@ import {
   printSectionDivider,
 } from '../pipeline/section-box.js';
 import { c } from '../pipeline/terminal-color.js';
-import { CDN_BUILD, GEO_INDEX_BUILD, GEOREF_BUILD } from '../repo-paths.js';
+import { CDN_BUILD, GEO_INDEX_BUILD, CROSSWALK_BUILD } from '../repo-paths.js';
 import { ensureDir, maxSourceMtimeMs, writeJson, writeJsonIfStale } from '../fs/io.js';
 import { deployShapesCdn } from './deploy.js';
 import { resolveDistBuildScope } from './dist-build-scope.js';
@@ -37,7 +37,7 @@ import {
 import { buildShapesCdnEdgeRoutes } from '../../../host/edge/index.js';
 import { buildStateIndexesFromCounties } from './states-index.js';
 import { toCdnCountyCollection } from './county-cdn-feature.js';
-import { readDmaRegionMap } from '../georef/dma-region.js';
+import { readDmaRegionMap } from '../crosswalk/dma-region.js';
 import { buildCdnStatesCollection } from './state-cdn-feature.js';
 import { readStateFeatures, resolveShapesCdnStatesSrc } from './states-source.js';
 import { exportStateBoundaries } from './export-state-boundaries.js';
@@ -52,10 +52,6 @@ import {
 
 export { buildShapesCdnUrlPreview, printShapesCdnUrlPreview } from './globe-url-preview.js';
 export type { ShapesCdnUrlPreview, ShapesCdnUrlPreviewGroup } from './globe-url-preview.js';
-import {
-  exportVenueGeopoints,
-  resolvePlacesDataVenuesDir,
-} from './export-venue-geopoints.js';
 import { exportH3Crosswalk } from './export-h3-crosswalk.js';
 import { exportGeohashCrosswalk } from './export-geohash-crosswalk.js';
 import { copyGeoIndexToDist } from './copy-geo-index-to-dist.js';
@@ -92,7 +88,6 @@ import {
   globeCountryRelPath,
   globeDmaMarketShapeUrl,
   globeProviderRelPath,
-  globeVenueGeopointsUrl,
   NIELSEN_DMA_PROVIDER,
 } from '../../../host/paths-node.js';
 import {
@@ -105,7 +100,7 @@ import {
 } from './validate-canonical-browse-urls.js';
 
 export type ExportShapesCdnOptions = {
-  georefBuild?: string;
+  crosswalkBuild?: string;
   destRoot?: string;
   countiesSrc?: string;
   zctaSrc?: string;
@@ -116,15 +111,11 @@ export type ExportShapesCdnOptions = {
   skipMaptilerVerify?: boolean;
   /** Fail export when globe CDN hosts are missing from the MapTiler referrer allowlist. */
   requireMaptilerAllowlist?: boolean;
-  /** Copy public venue geopoints from places-data (opt-in; venues belong on platform lockers). */
-  includeVenues?: boolean;
   /** Export Nielsen DMA market shapes (`/country/us/dma/{slug}`). */
   includeMarkets?: boolean;
   /** Included in build plan banner only. */
   publish?: boolean;
-  /** Override places-data build/public/venues directory. */
-  placesDataVenuesDir?: string;
-  /** Skip US census/georef layers (auto when only Canada is ingested). */
+  /** Skip US census/crosswalk layers (auto when only Canada is ingested). */
   skipUs?: boolean;
   /** Export Canada CSD places only. */
   canadaOnly?: boolean;
@@ -238,16 +229,12 @@ function collectDmaMarketAssets(
 export async function exportShapesCdn(
   options: ExportShapesCdnOptions = {}
 ): Promise<ExportShapesCdnResult> {
-  const georefBuild = options.georefBuild ?? GEOREF_BUILD;
+  const crosswalkBuild = options.crosswalkBuild ?? CROSSWALK_BUILD;
   const destRoot = options.destRoot ?? CDN_BUILD;
   const dryRun = options.dryRun ?? false;
-  const includeVenues = options.includeVenues ?? false;
-  const venuesSrc = includeVenues
-    ? (options.placesDataVenuesDir ?? resolvePlacesDataVenuesDir())
-    : null;
 
   const scope = resolveDistBuildScope({
-    georefBuild,
+    crosswalkBuild,
     countiesSrc: options.countiesSrc,
     skipUs: options.skipUs,
     canadaOnly: options.canadaOnly,
@@ -274,7 +261,6 @@ export async function exportShapesCdn(
     includeUs: scope.includeUs,
     includeCanada: scope.includeCanada,
     includeMarkets,
-    includeVenues,
     dryRun,
     publish: options.publish,
   });
@@ -283,7 +269,7 @@ export async function exportShapesCdn(
 
   const countyFeatures = includeUs && countiesSrc ? readCountyFeatures(countiesSrc) : [];
   const dmaRegionBySlug = includeUs
-    ? readDmaRegionMap(path.join(georefBuild, 'crosswalks'))
+    ? readDmaRegionMap(path.join(crosswalkBuild, 'crosswalks'))
     : {};
   const cdnCountyFeatures = toCdnCountyCollection(countyFeatures, { dmaRegionBySlug }).features;
   let zipCodes: string[] = [];
@@ -305,20 +291,6 @@ export async function exportShapesCdn(
       url: countiesUrl,
       bytes: fs.statSync(countiesSrc).size,
     });
-    if (venuesSrc) {
-      for (const slug of fs.readdirSync(venuesSrc, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name.toLowerCase())) {
-        const srcFile = path.join(venuesSrc, slug, 'index.json');
-        if (!fs.existsSync(srcFile)) continue;
-        assets.push({
-          kind: 'venue-geopoints',
-          country: 'us',
-          slug,
-          url: globeVenueGeopointsUrl(slug),
-          bytes: fs.statSync(srcFile).size,
-          name: slug,
-        });
-      }
-    }
     if (includeMarkets) {
       const dmaAssets = collectDmaMarketAssets(destRoot, true);
       assets.push(...dmaAssets.assets);
@@ -337,7 +309,6 @@ export async function exportShapesCdn(
     removeLegacyGlobeCdnNamespaces(destRoot);
 
     let cityStateCatalogs: import('./export-census-places.js').StatePlaceCatalog[] = [];
-    let venueBrandSlugs: string[] = [];
     let h3Export: Awaited<ReturnType<typeof exportH3Crosswalk>> = { skipped: true as const };
     let geohashExport: Awaited<ReturnType<typeof exportGeohashCrosswalk>> = { skipped: true as const };
 
@@ -346,7 +317,7 @@ export async function exportShapesCdn(
         distProgress,
         'h3-crosswalk',
         () => {
-          h3Export = exportH3Crosswalk({ destRoot, georefBuild });
+          h3Export = exportH3Crosswalk({ destRoot, crosswalkBuild });
         },
         () =>
           h3Export.skipped
@@ -359,7 +330,7 @@ export async function exportShapesCdn(
         distProgress,
         'geohash-crosswalk',
         () => {
-          geohashExport = exportGeohashCrosswalk({ destRoot, georefBuild });
+          geohashExport = exportGeohashCrosswalk({ destRoot, crosswalkBuild });
         },
         () =>
           geohashExport.skipped
@@ -371,7 +342,7 @@ export async function exportShapesCdn(
     }
 
     const geoIndexExport = includeUs
-      ? (copyGeoIndexToDist({ destRoot, geoIndexBuild: GEO_INDEX_BUILD }), copyUsGeoIndexToDist({ destRoot, georefBuild }))[1]
+      ? (copyGeoIndexToDist({ destRoot, geoIndexBuild: GEO_INDEX_BUILD }), copyUsGeoIndexToDist({ destRoot, crosswalkBuild }))[1]
       : null;
     if (geoIndexExport?.skipped.length) {
       console.log(
@@ -383,7 +354,7 @@ export async function exportShapesCdn(
       const countiesDir = path.join(destRoot, globeCountryRelPath('us', 'county'));
       const indexesDir = path.join(destRoot, globeCountryRelPath('us', 'indexes'));
       const countiesSourceMtimeMs = fs.statSync(countiesSrc).mtimeMs;
-      const statesSrc = resolveShapesCdnStatesSrc(georefBuild);
+      const statesSrc = resolveShapesCdnStatesSrc(crosswalkBuild);
       const statesSourceMtimeMs = fs.statSync(statesSrc).mtimeMs;
       let statesCollection!: ReturnType<typeof buildCdnStatesCollection>;
       let stateExport!: ReturnType<typeof exportStateBoundaries>;
@@ -405,7 +376,7 @@ export async function exportShapesCdn(
             countiesSourceMtimeMs
           );
           exportCensusCounties({
-            georefBuild,
+            crosswalkBuild,
             destDir: countiesDir,
             extensionless: true,
             writeBulk: false,
@@ -702,23 +673,6 @@ export async function exportShapesCdn(
       }
     }
 
-    if (includeUs && venuesSrc) {
-      await runDistExportStep(
-        distProgress,
-        'venues',
-        () => {
-          const venueExport = exportVenueGeopoints({ sourceDir: venuesSrc, destRoot });
-          assets.push(...venueExport.assets);
-          venueBrandSlugs = venueExport.brands.map((brand) => brand.slug);
-          if (!distProgress) {
-            console.log(
-              `  ${c.dim('venues')}    ${venueExport.brands.length} brands, ${venueExport.geotypes.length} types, ${venueExport.brands.reduce((sum, b) => sum + b.featureCount, 0).toLocaleString()} geopoints`
-            );
-          }
-        },
-        () => `${venueBrandSlugs.length} brands`
-      );
-    }
 
     await runDistExportStep(
       distProgress,
@@ -735,7 +689,7 @@ export async function exportShapesCdn(
         if (includeUs) {
           const catalogSourceMtimeMs = maxSourceMtimeMs(
             countiesSrc!,
-            resolveShapesCdnStatesSrc(georefBuild),
+            resolveShapesCdnStatesSrc(crosswalkBuild),
             ...(zctaSrcPath && fs.existsSync(zctaSrcPath) ? [zctaSrcPath] : []),
             ...(fs.existsSync(censusAdapterPaths.places) ? [censusAdapterPaths.places] : []),
             ...(fs.existsSync(nielsenAdapterPaths.data) ? [nielsenAdapterPaths.data] : [])
@@ -746,8 +700,7 @@ export async function exportShapesCdn(
             countiesFeatures: cdnCountyFeatures,
             zipCodes,
             zctaSrc: zctaSrcPath && fs.existsSync(zctaSrcPath) ? zctaSrcPath : undefined,
-            statesSrc: resolveShapesCdnStatesSrc(georefBuild),
-            venueBrandSlugs,
+            statesSrc: resolveShapesCdnStatesSrc(crosswalkBuild),
             includeH3: includeH3Crosswalk,
             includeGeohash: includeGeohashCrosswalk,
             cityStateCatalogs,
@@ -806,7 +759,6 @@ export async function exportShapesCdn(
         }
 
         const manifest = buildGlobeRootManifest(assets, builtAt, [], {
-          includeVenues: Boolean(venuesSrc),
           includeMarkets: includeMarkets && dmaMarketSlugs.length > 0,
           includeUs: scope.includeUs,
           includeCanada: scope.includeCanada,
@@ -906,7 +858,6 @@ export async function exportShapesCdn(
   }
 
   const manifest = buildGlobeRootManifest(assets, builtAt, [], {
-    includeVenues: Boolean(venuesSrc),
     includeMarkets: includeMarkets && dmaMarketSlugs.length > 0,
     includeUs: scope.includeUs,
     includeCanada: scope.includeCanada,
@@ -932,7 +883,7 @@ export type RunShapesCdnOptions = {
   includeMarkets?: boolean;
   skipMaptilerVerify?: boolean;
   requireMaptilerAllowlist?: boolean;
-  skipGeorefEnsure?: boolean;
+  skipCrosswalkEnsure?: boolean;
   skipUs?: boolean;
   canadaOnly?: boolean;
   /** Override Canada places root (default adapters/canada/data/places). */
@@ -949,9 +900,9 @@ export async function runShapesCdn(options: RunShapesCdnOptions = {}): Promise<v
     canadaOnly: options.canadaOnly,
   });
 
-  if (!options.dryRun && !options.skipGeorefEnsure && scope.includeUs) {
-    const { ensureGeorefForCdn } = await import('./ensure-georef-for-cdn.js');
-    await ensureGeorefForCdn();
+  if (!options.dryRun && !options.skipCrosswalkEnsure && scope.includeUs) {
+    const { ensureCrosswalkForCdn } = await import('./ensure-crosswalk-for-cdn.js');
+    await ensureCrosswalkForCdn();
   }
 
   const includeMarkets = (options.includeMarkets ?? true) && scope.includeUs;
@@ -963,7 +914,7 @@ export async function runShapesCdn(options: RunShapesCdnOptions = {}): Promise<v
   printSectionBox('Globe dist', scopeLabel);
 
   if (scope.includeUs) {
-    printAdapterSection('census', 'counties', 'georef compile');
+    printAdapterSection('census', 'counties', 'crosswalk compile');
   } else {
     printAdapterSection('canada', 'provinces', 'PR province/territory boundaries');
     printAdapterSection('canada', 'places', 'CSD municipal boundaries');

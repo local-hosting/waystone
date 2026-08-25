@@ -4,8 +4,8 @@
 
 import type { Feature, MultiPolygon, Polygon } from 'geojson';
 import type { CdnPlaceProperties } from '../../../host/types/place-properties.js';
-import type { GeorefUsRegionId } from '../types/georef-regions.js';
-import type { PlaceDmaAssignment } from '../georef/place-dma-index.js';
+import type { UsMapRegionId } from '../types/us-map-regions.js';
+import type { PlaceDmaAssignment } from '../crosswalk/place-dma-index.js';
 import {
   exteriorOnlyGeometry,
   optimizeCdnOutlineGeometry,
@@ -90,7 +90,7 @@ export function toCdnPlaceFeature(
       ...(feature.properties.territory ? { territory: feature.properties.territory } : {}),
       ...(feature.properties.lsad ? { lsad: feature.properties.lsad } : {}),
       ...(dma?.dmaSlug ? { dmaSlug: dma.dmaSlug } : {}),
-      ...(dma?.region ? { region: dma.region as GeorefUsRegionId } : {}),
+      ...(dma?.region ? { region: dma.region as UsMapRegionId } : {}),
     },
   };
 }
