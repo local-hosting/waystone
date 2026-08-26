@@ -30,9 +30,13 @@ import {
 } from './globe-browse-panel.js';
 import { setZipStateLookup } from '../../census/zip-state-lookup.js';
 import {
+  formatJsonPanelDisplay,
   formatHighlightedJson,
+  isBulkStatesGeometryPath,
+  isCountryOutlineGeometryPath,
   normalizeShapePath,
   rawJsonHref,
+  summarizeGeoJsonPayload,
 } from './shape-json-panel.js';
 import {
   shapeDocumentJsonPanelContent,
@@ -678,6 +682,28 @@ function setJsonPanelLoading(slot: JsonPanelSlot, src: string): void {
   if (panel) panel.textContent = 'Loading…';
 }
 
+function applyJsonPanelDisplay(panel: HTMLElement, raw: unknown): void {
+  const display = formatJsonPanelDisplay(raw);
+  if ('html' in display) {
+    panel.innerHTML = display.html;
+    return;
+  }
+  panel.textContent = display.text;
+}
+
+function renderGeoJsonPanelSummary(
+  geometryPath: string,
+  features: GeoJSON.Feature[],
+  raw: unknown
+): void {
+  setJsonPanelKind('geojson', 'geojson');
+  setJsonPanelRawLink('geojson', geometryPath);
+  const panel = jsonCodeEl('geojson');
+  if (!panel) return;
+  const display = geojsonPanelDisplay(features, raw);
+  panel.textContent = summarizeGeoJsonPayload(display);
+}
+
 function renderJsonPanelSlot(
   slot: JsonPanelSlot,
   src: string,
@@ -688,7 +714,14 @@ function renderJsonPanelSlot(
   setJsonPanelRawLink(slot, src);
   const panel = jsonCodeEl(slot);
   if (!panel) return;
-  panel.innerHTML = formatHighlightedJson(raw);
+  if (
+    kind === 'geojson' &&
+    (isCountryOutlineGeometryPath(src) || isBulkStatesGeometryPath(src))
+  ) {
+    panel.textContent = summarizeGeoJsonPayload(raw);
+    return;
+  }
+  applyJsonPanelDisplay(panel, raw);
 }
 
 function renderJsonPanel(
@@ -1066,6 +1099,10 @@ function renderBrowseCatalogAndOutlinePanels(
 ): void {
   setJsonPanelsLayout('split');
   renderJsonPanelSlot('catalog', catalogJsonPath, catalogData, 'catalog');
+  if (isCountryOutlineGeometryPath(outline.geometryPath)) {
+    renderGeoJsonPanelSummary(outline.geometryPath, outline.features, outline.raw);
+    return;
+  }
   renderJsonPanelSlot(
     'geojson',
     outline.geometryPath,
@@ -1245,6 +1282,7 @@ async function navigateTo(
 
   try {
     if (isRenderableShapePath(normalized)) {
+      setJsonPanelsLayout('single');
       setJsonPanelLoading('geojson', normalized);
       setStatus('Loading…');
 

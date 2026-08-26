@@ -187,6 +187,7 @@ export {
   globeStateCitiesBulkUrl,
   globeStateCitiesCatalogUrl,
   globeStatesBulkUrl,
+  globeCountryOutlineUrl,
   globeZipH3IndexUrl,
   globeShapesCrosswalkUrl,
   globeStateShapeUrl,

@@ -12,6 +12,9 @@ export const MAPLIBRE_RING_VERTEX_BUDGET = 65535;
 /** Per-state outer ring cap — keeps national all-states line tiles under segment budget. */
 export const STATE_OUTLINE_MAX_RING_POINTS = 900;
 
+/** Single dissolved national outline — one ring for country browse preview. */
+export const COUNTRY_OUTLINE_MAX_RING_POINTS = 1200;
+
 /** Longest allowed map segment after capping (~13 km at mid-latitudes). */
 export const STATE_OUTLINE_MAX_SEGMENT_DEG = 0.12;
 

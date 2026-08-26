@@ -41,6 +41,7 @@ import {
   globeProviderRelPath,
   globeH3IndexUrl,
   globeGeohashIndexUrl,
+  globeCountryOutlineUrl,
   globeStatesBulkUrl,
   globeVenuesIndexUrl,
   NIELSEN_DMA_PROVIDER,
@@ -203,7 +204,7 @@ export function writeGlobeNamespaceIndexes(options: {
     version: 1,
     title: 'United States',
     url: globeCountryUrl(country),
-    geometry: globeStatesBulkUrl(country),
+    geometry: globeCountryOutlineUrl(country),
     children: countryChildren,
   };
   writeIndex(
@@ -390,7 +391,7 @@ export function writeCanadaNamespaceIndexes(options: {
     version: 1,
     title: 'Canada',
     url: globeCountryUrl(country),
-    geometry: globeStatesBulkUrl(country),
+    geometry: globeCountryOutlineUrl(country),
     children: [
       {
         id: 'province',

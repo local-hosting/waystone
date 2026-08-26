@@ -143,6 +143,13 @@ export function globeStatesBulkUrl(
   return cdnUrl(country, 'indexes', 'states.json');
 }
 
+/** Dissolved national outline for country browse (`/country/{cc}/indexes/country.json`). */
+export function globeCountryOutlineUrl(
+  country: GlobeCountry = GLOBE_DEFAULT_COUNTRY
+): string {
+  return cdnUrl(country, 'indexes', 'country.json');
+}
+
 /** Bulk ZIP↔H3 r5 index (`/us/indexes/zip-h3-index.json`). */
 export function globeZipH3IndexUrl(
   country: GlobeCountry = GLOBE_DEFAULT_COUNTRY

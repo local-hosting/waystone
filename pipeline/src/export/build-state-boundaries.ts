@@ -27,21 +27,26 @@ export const STATE_SIMPLIFY_TOLERANCE_M = 0;
 /** States that may legitimately remain MultiPolygon (islands / detached areas). */
 export const MULTIPOLYGON_STATE_CODES = new Set(['ak', 'hi']);
 
-const capOuterRing = (ring: number[][]): number[][] =>
-  capGeoJsonRingToMaxPoints(ring, STATE_OUTLINE_MAX_RING_POINTS);
+const capOuterRing = (
+  ring: number[][],
+  maxRingPoints: number = STATE_OUTLINE_MAX_RING_POINTS
+): number[][] => capGeoJsonRingToMaxPoints(ring, maxRingPoints);
 
-export function capStateOutlineVertices(geometry: Polygon | MultiPolygon): Polygon | MultiPolygon {
+export function capStateOutlineVertices(
+  geometry: Polygon | MultiPolygon,
+  maxRingPoints: number = STATE_OUTLINE_MAX_RING_POINTS
+): Polygon | MultiPolygon {
   if (geometry.type === 'Polygon') {
     const outer = geometry.coordinates[0];
     if (!outer?.length) return geometry;
-    return { type: 'Polygon', coordinates: [capOuterRing(outer)] };
+    return { type: 'Polygon', coordinates: [capOuterRing(outer, maxRingPoints)] };
   }
 
   return {
     type: 'MultiPolygon',
     coordinates: geometry.coordinates.map((polygon) => {
       const outer = polygon[0];
-      return outer?.length ? [capOuterRing(outer)] : polygon;
+      return outer?.length ? [capOuterRing(outer, maxRingPoints)] : polygon;
     }),
   };
 }

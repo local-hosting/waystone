@@ -19,6 +19,41 @@ describe('shape-document', () => {
     expect(shapeDocumentLabel('/h3/r3/830c06', raw, features)).toContain('830c06');
   });
 
+  it('maps v2 H3 crosswalk shards to a hex polygon', () => {
+    const raw = {
+      version: 2,
+      resolution: 0,
+      cellId: '800d',
+      zips: ['99501', '99502'],
+    };
+    const features = toGeoJsonFeatures(raw);
+    expect(features.length).toBe(1);
+    expect(features[0]?.geometry?.type).toBe('Polygon');
+    expect(shapeDocumentLabel('/h3/r0/800d', raw, features)).toContain('800d');
+    expect(shapeDocumentLabel('/h3/r0/800d', raw, features)).toContain('2 ZIPs');
+  });
+
+  it('flattens v2 cell geometry shards with top-level county/dma collections', () => {
+    const raw = {
+      version: 2,
+      resolution: 3,
+      cellId: '830c06',
+      county: {
+        type: 'FeatureCollection',
+        features: [
+          {
+            type: 'Feature',
+            geometry: { type: 'Point', coordinates: [-170, 63] },
+            properties: { fips: '02158' },
+          },
+        ],
+      },
+    };
+    const features = toGeoJsonFeatures(raw);
+    expect(features.length).toBe(1);
+    expect(shapeDocumentLabel('/h3/r3/830c06', raw, features)).toContain('830c06');
+  });
+
   it('flattens unified cell layer bundles', () => {
     const raw = {
       version: 1,

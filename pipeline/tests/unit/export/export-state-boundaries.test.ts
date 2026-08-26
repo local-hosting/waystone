@@ -3,7 +3,7 @@ import * as os from 'os';
 import * as path from 'path';
 import { describe, expect, it } from 'vitest';
 import { exportStateBoundaries } from '../../../src/export/export-state-boundaries.js';
-import { globeStateShapeUrl, globeStatesBulkUrl } from '../../../../src/paths-node.js';
+import { globeCountryOutlineUrl, globeStateShapeUrl, globeStatesBulkUrl } from '../../../../src/paths-node.js';
 
 const ring = [
   [-97.0, 30.0],
@@ -30,7 +30,9 @@ describe('exportStateBoundaries', () => {
     const result = exportStateBoundaries({ destRoot: tmp, statesCollection: collection });
     expect(result.bulkUrl).toBe(globeStatesBulkUrl());
     expect(result.shardUrls).toEqual([globeStateShapeUrl('tx')]);
+    expect(result.countryUrl).toBe(globeCountryOutlineUrl());
     expect(fs.existsSync(path.join(tmp, 'country/us/indexes/states.json'))).toBe(true);
+    expect(fs.existsSync(path.join(tmp, 'country/us/indexes/country.json'))).toBe(true);
     expect(fs.existsSync(path.join(tmp, 'country/us/state/tx.json'))).toBe(true);
   });
 });

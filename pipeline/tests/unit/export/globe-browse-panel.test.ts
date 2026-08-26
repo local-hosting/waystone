@@ -477,8 +477,8 @@ describe('resolveBrowseOutlineGeometryPath', () => {
   });
 
   it('falls back to states bulk for country browse paths', () => {
-    expect(resolveBrowseOutlineGeometryPath('/country/us', {})).toBe('/country/us/indexes/states.json');
-    expect(resolveBrowseOutlineGeometryPath('/country/ca', {})).toBe('/country/ca/indexes/states.json');
+    expect(resolveBrowseOutlineGeometryPath('/country/us', {})).toBe('/country/us/indexes/country.json');
+    expect(resolveBrowseOutlineGeometryPath('/country/ca', {})).toBe('/country/ca/indexes/country.json');
     expect(resolveBrowseOutlineGeometryPath('/country/us/layer/state', {})).toBe('/country/us/indexes/states.json');
     expect(resolveBrowseOutlineGeometryPath('/country/us/layer/county', {})).toBe('/country/us/indexes/states.json');
     expect(resolveBrowseOutlineGeometryPath('/country/ca/layer/city', {})).toBe('/country/ca/indexes/states.json');

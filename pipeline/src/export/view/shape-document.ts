@@ -2,7 +2,7 @@ import { expandH3CellId, h3ToPolygon } from '@geokit/core/h3';
 import { geohashToPolygon } from '@geokit/core/geohash';
 
 export type H3CrosswalkShardV1 = {
-  version: 1;
+  version: 1 | 2;
   resolution: number;
   cellId: string;
   zips: string[];
@@ -23,9 +23,13 @@ export type CellLayerBundleV1 = {
   layers: Partial<Record<'county' | 'dma', GeoJSON.FeatureCollection>>;
 };
 
+function isCrosswalkShardVersion(raw: Record<string, unknown>): boolean {
+  return raw.version === 1 || raw.version === 2;
+}
+
 function isH3CrosswalkShard(raw: Record<string, unknown>): boolean {
   return (
-    raw.version === 1 &&
+    isCrosswalkShardVersion(raw) &&
     typeof raw.cellId === 'string' &&
     typeof raw.resolution === 'number' &&
     Array.isArray(raw.zips)
@@ -35,7 +39,7 @@ function isH3CrosswalkShard(raw: Record<string, unknown>): boolean {
 
 function isGeohashCrosswalkShard(raw: Record<string, unknown>): boolean {
   return (
-    raw.version === 1 &&
+    isCrosswalkShardVersion(raw) &&
     typeof raw.geohash === 'string' &&
     typeof raw.precision === 'number' &&
     Array.isArray(raw.zips)
@@ -44,7 +48,7 @@ function isGeohashCrosswalkShard(raw: Record<string, unknown>): boolean {
 
 function isCellLayerBundle(raw: Record<string, unknown>): boolean {
   return (
-    raw.version === 1 &&
+    isCrosswalkShardVersion(raw) &&
     typeof raw.cellId === 'string' &&
     typeof raw.resolution === 'number' &&
     raw.layers != null &&
@@ -52,11 +56,45 @@ function isCellLayerBundle(raw: Record<string, unknown>): boolean {
   );
 }
 
+function isFeatureCollection(value: unknown): value is GeoJSON.FeatureCollection {
+  return (
+    !!value &&
+    typeof value === 'object' &&
+    (value as GeoJSON.FeatureCollection).type === 'FeatureCollection' &&
+    Array.isArray((value as GeoJSON.FeatureCollection).features)
+  );
+}
+
+/** v2 tier shards store county/dma collections at the top level (no `layers` wrapper). */
+function isV2CellGeometryShard(raw: Record<string, unknown>): boolean {
+  return (
+    raw.version === 2 &&
+    typeof raw.cellId === 'string' &&
+    typeof raw.resolution === 'number' &&
+    !Array.isArray(raw.zips) &&
+    (isFeatureCollection(raw.county) || isFeatureCollection(raw.dma))
+  );
+}
+
+function featuresFromCollections(
+  collections: Array<GeoJSON.FeatureCollection | undefined>
+): GeoJSON.Feature[] {
+  const features: GeoJSON.Feature[] = [];
+  for (const collection of collections) {
+    if (!collection?.features?.length) continue;
+    for (const feature of collection.features) {
+      if (feature?.type === 'Feature') features.push(feature);
+    }
+  }
+  return features;
+}
+
 function h3CrosswalkFeatures(shard: H3CrosswalkShardV1): GeoJSON.Feature[] {
   const geometry = h3ToPolygon(expandH3CellId(shard.cellId));
   if (!geometry) {
     throw new Error(`Invalid H3 cell id: ${shard.cellId}`);
   }
+  const zips = shard.zips ?? [];
   return [
     {
       type: 'Feature',
@@ -64,8 +102,8 @@ function h3CrosswalkFeatures(shard: H3CrosswalkShardV1): GeoJSON.Feature[] {
       properties: {
         cellId: shard.cellId,
         resolution: shard.resolution,
-        zipCount: shard.zips.length,
-        zips: shard.zips.join(', '),
+        zipCount: zips.length,
+        zips: zips.join(', '),
       },
     },
   ];
@@ -77,6 +115,7 @@ function geohashCrosswalkFeatures(shard: GeohashCrosswalkShardV1): GeoJSON.Featu
   if (!geometry) {
     throw new Error(`Invalid geohash: ${shard.geohash}`);
   }
+  const zips = shard.zips ?? [];
   return [
     {
       type: 'Feature',
@@ -84,22 +123,22 @@ function geohashCrosswalkFeatures(shard: GeohashCrosswalkShardV1): GeoJSON.Featu
       properties: {
         geohash: shard.geohash,
         precision: shard.precision,
-        zipCount: shard.zips.length,
-        zips: shard.zips.join(', '),
+        zipCount: zips.length,
+        zips: zips.join(', '),
       },
     },
   ];
 }
 
 function cellLayerBundleFeatures(bundle: CellLayerBundleV1): GeoJSON.Feature[] {
-  const features: GeoJSON.Feature[] = [];
-  for (const collection of Object.values(bundle.layers)) {
-    if (!collection?.features?.length) continue;
-    for (const feature of collection.features) {
-      if (feature?.type === 'Feature') features.push(feature);
-    }
-  }
-  return features;
+  return featuresFromCollections(Object.values(bundle.layers));
+}
+
+function v2CellGeometryShardFeatures(raw: Record<string, unknown>): GeoJSON.Feature[] {
+  return featuresFromCollections([
+    isFeatureCollection(raw.county) ? raw.county : undefined,
+    isFeatureCollection(raw.dma) ? raw.dma : undefined,
+  ]);
 }
 
 export function toGeoJsonFeatures(raw: unknown): GeoJSON.Feature[] {
@@ -111,6 +150,12 @@ export function toGeoJsonFeatures(raw: unknown): GeoJSON.Feature[] {
 
   if (isCellLayerBundle(value)) {
     const features = cellLayerBundleFeatures(value as CellLayerBundleV1);
+    if (features.length > 0) return features;
+    throw new Error('Cell bundle has no layer features');
+  }
+
+  if (isV2CellGeometryShard(value)) {
+    const features = v2CellGeometryShardFeatures(value);
     if (features.length > 0) return features;
     throw new Error('Cell bundle has no layer features');
   }
@@ -220,6 +265,15 @@ export function shapeDocumentLabel(
         (key) => bundle.layers[key as 'county' | 'dma']?.features?.length
       );
       return `Cell ${bundle.cellId} · r${bundle.resolution}${layerKeys.length ? ` · ${layerKeys.join(', ')}` : ''}`;
+    }
+    if (isV2CellGeometryShard(doc)) {
+      const layerKeys = (['county', 'dma'] as const).filter((key) => {
+        const collection = doc[key];
+        return isFeatureCollection(collection) && collection.features.length > 0;
+      });
+      const cellId = String(doc.cellId);
+      const resolution = Number(doc.resolution);
+      return `Cell ${cellId} · r${resolution}${layerKeys.length ? ` · ${layerKeys.join(', ')}` : ''}`;
     }
     const name = (doc as { name?: string }).name;
     if (typeof name === 'string' && name.trim()) return name.trim();

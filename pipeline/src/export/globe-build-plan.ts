@@ -106,7 +106,7 @@ function allSteps(input: {
     {
       id: 'states',
       label: 'State boundaries (vertex-capped bulk + shards)',
-      paths: ['/country/us/indexes/states.json', '/country/us/state/{code}.json'],
+      paths: ['/country/us/indexes/states.json', '/country/us/indexes/country.json', '/country/us/state/{code}.json'],
     },
     {
       id: 'cell-layers',

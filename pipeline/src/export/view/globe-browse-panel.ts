@@ -11,7 +11,7 @@ import {
   compactH3CrosswalkResolutionFromCellId,
   padCompactH3CellIdForDisplay,
 } from '../../../../src/h3-cell-id.js';
-import { globeStatesBulkUrl } from '../../../../src/paths.js';
+import { globeCountryOutlineUrl, globeStatesBulkUrl } from '../../../../src/paths.js';
 import { mergeBrowseHrefHash, readBrowseTrailFromLocation } from './browse-location-hash.js';
 import { normalizeShapePath } from './shape-json-panel.js';
 import {
@@ -58,6 +58,10 @@ export function resolveStatesBulkGeometryPath(country: BrowseOutlineCountry): st
   return globeStatesBulkUrl(country);
 }
 
+export function resolveCountryOutlineGeometryPath(country: BrowseOutlineCountry): string {
+  return globeCountryOutlineUrl(country);
+}
+
 /**
  * Resolve a shape JSON path for browse-catalog map outlines when the catalog JSON
  * omits an explicit `geometry` field (root manifest, country index, state list, etc.).
@@ -80,17 +84,17 @@ export function resolveBrowseOutlineGeometryPath(
 
   const countryOnly = /^\/(us|ca)$/.exec(path);
   if (countryOnly) {
-    return resolveStatesBulkGeometryPath(countryOnly[1] as BrowseOutlineCountry);
+    return resolveCountryOutlineGeometryPath(countryOnly[1] as BrowseOutlineCountry);
+  }
+
+  const kvCountry = /^\/country\/(us|ca)$/.exec(path);
+  if (kvCountry) {
+    return resolveCountryOutlineGeometryPath(kvCountry[1] as BrowseOutlineCountry);
   }
 
   const countryLayerCatalog = /^\/(us|ca)\/(county|city|zip|state|province|territory)$/.exec(path);
   if (countryLayerCatalog) {
     return resolveStatesBulkGeometryPath(countryLayerCatalog[1] as BrowseOutlineCountry);
-  }
-
-  const kvCountry = /^\/country\/(us|ca)$/.exec(path);
-  if (kvCountry) {
-    return resolveStatesBulkGeometryPath(kvCountry[1] as BrowseOutlineCountry);
   }
 
   const kvLayerCatalog = /^\/country\/(us|ca)\/layer\/(county|city|zip|state|province|territory)$/.exec(path);

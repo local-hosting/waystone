@@ -25,6 +25,7 @@ export {
   globeStateCitiesCatalogUrl,
   globePlaceShapeUrl,
   globeStatesBulkUrl,
+  globeCountryOutlineUrl,
   globeStateShapeUrl,
   globeStateCountiesShardUrl,
   globeCountyClusterIndexUrl,

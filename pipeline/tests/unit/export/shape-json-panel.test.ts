@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   formatHighlightedJson,
+  formatJsonPanelDisplay,
   highlightJson,
   rawJsonHref,
+  summarizeGeoJsonPayload,
 } from '../../../src/export/view/shape-json-panel.js';
 
 describe('shape json panel', () => {
@@ -28,3 +30,36 @@ describe('shape json panel', () => {
     expect(html).toContain('01585');
   });
 });
+
+
+  it('summarizes large feature collections without highlighting', () => {
+    const summary = summarizeGeoJsonPayload(
+      {
+        type: 'FeatureCollection',
+        features: Array.from({ length: 20 }, (_, index) => ({
+          type: 'Feature',
+          geometry: { type: 'Polygon', coordinates: [[[0, 0], [1, 0], [1, 1], [0, 0]]] },
+          properties: { id: index },
+        })),
+      },
+      500_000
+    );
+    expect(summary).toContain('FeatureCollection');
+    expect(summary).toContain('20');
+    expect(summary).toContain('Open raw link');
+  });
+
+  it('falls back to summary when serialized JSON exceeds highlight budget', () => {
+    const display = formatJsonPanelDisplay({
+      type: 'FeatureCollection',
+      features: Array.from({ length: 3000 }, () => ({
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: [0, 0] },
+        properties: { label: 'x'.repeat(200) },
+      })),
+    });
+    expect('text' in display).toBe(true);
+    if ('text' in display) {
+      expect(display.text).toContain('FeatureCollection');
+    }
+  });

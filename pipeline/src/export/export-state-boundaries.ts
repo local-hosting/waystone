@@ -13,14 +13,18 @@ import {
   globeCountryRelPath,
   globeCanadaDivisionShapeUrl,
   globeStateShapeUrl,
+  globeCountryOutlineUrl,
   globeStatesBulkUrl,
   GLOBE_DEFAULT_COUNTRY,
 } from '../../../src/paths-node.js';
+import { buildCountryBoundaryFeature } from './build-country-boundary.js';
 import { ensureDir, isDestOlderThan, writeJson } from '../fs/io.js';
 
 export type ExportStateBoundariesResult = {
   bulkUrl: string;
   bulkBytes: number;
+  countryUrl: string;
+  countryBytes: number;
   shardCount: number;
   shardUrls: string[];
 };
@@ -42,9 +46,13 @@ export function exportStateBoundaries(options: {
   }
 
   const bulkPath = path.join(indexesDir, 'states.json');
+  const countryPath = path.join(indexesDir, 'country.json');
   const sourceMtimeMs = options.sourceMtimeMs;
   if (sourceMtimeMs == null || isDestOlderThan(bulkPath, sourceMtimeMs)) {
     writeJson(bulkPath, options.statesCollection);
+  }
+  if (sourceMtimeMs == null || isDestOlderThan(countryPath, sourceMtimeMs)) {
+    writeJson(countryPath, buildCountryBoundaryFeature(options.statesCollection, country));
   }
 
   const shardUrls: string[] = [];
@@ -70,6 +78,8 @@ export function exportStateBoundaries(options: {
   return {
     bulkUrl: globeStatesBulkUrl(country),
     bulkBytes: fs.statSync(bulkPath).size,
+    countryUrl: globeCountryOutlineUrl(country),
+    countryBytes: fs.statSync(countryPath).size,
     shardCount: shardUrls.length,
     shardUrls,
   };
