@@ -3,7 +3,6 @@ import { shapesCompilePath, shapesPublishPath } from './pipeline/workspace/data-
 import { fileURLToPath } from 'url';
 import {
   censusAdapterPaths,
-  fccAdapterPaths,
   nielsenAdapterPaths,
 } from './adapters/index.js';
 
@@ -21,23 +20,12 @@ function resolveBuildRoot(): string {
 
 /** Census adapter data paths (prefer censusAdapterPaths in new code). */
 export const CENSUS_DIR = censusAdapterPaths.data;
-export const CENSUS_ZIPS_PATH = censusAdapterPaths.zips;
-export const CENSUS_ACS_DIR = censusAdapterPaths.acs;
 export const CENSUS_COUNTIES_DIR = censusAdapterPaths.counties;
 export const CENSUS_ZCTA_DIR = censusAdapterPaths.zcta;
 export const CENSUS_TRACT_DIR = censusAdapterPaths.tract;
 export const ZIP_H3_INDEX = censusAdapterPaths.zipH3Index;
 export const TIGER_ZCTA_OUT = censusAdapterPaths.zctaAll;
 export const TIGER_TRACT_OUT = censusAdapterPaths.tractAll;
-
-/** FCC adapter data paths (prefer fccAdapterPaths in new code). */
-export const FCC_DIR = fccAdapterPaths.data;
-export const FCC_FIXED_DIR = fccAdapterPaths.fixed;
-export const FCC_MOBILE_DIR = fccAdapterPaths.mobile;
-export const FCC_SATELLITE_DIR = fccAdapterPaths.satellite;
-export const FCC_STAGING_DIR = fccAdapterPaths.staging;
-export const FCC_STAGING_FIXED_DIR = fccAdapterPaths.stagingFixed;
-export const PROVIDER_BENCHMARKS_PATH = fccAdapterPaths.providerBenchmarks;
 
 /** Nielsen adapter data paths (prefer nielsenAdapterPaths in new code). */
 export const NIELSEN_DIR = nielsenAdapterPaths.data;
@@ -83,6 +71,5 @@ export const H3_RES_CELL = PLATFORM_H3_RESOLUTION;
 
 export {
   censusAdapterPaths,
-  fccAdapterPaths,
   nielsenAdapterPaths,
 } from './adapters/index.js';

@@ -19,6 +19,4 @@ dist/
 secrets.env
 .DS_Store
 coverage/
-!adapters/fcc/coverage/
-!adapters/fcc/coverage/**
 /adapters/*/deliver/

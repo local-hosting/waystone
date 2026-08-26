@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { censusAdapterPaths } from '../../../adapters/census/paths.js';
-import { fccAdapterPaths } from '../../../adapters/fcc/paths.js';
 import { canadaAdapterPaths } from '../../../adapters/canada/paths.js';
 import { nielsenAdapterPaths } from '../../../adapters/nielsen/paths.js';
-import { enrichmentAdapterPaths } from '../../../adapters/enrichment/paths.js';
 import { getAdapterPaths } from '../../../src/adapters/index.js';
 import { GEO_PIPELINE_ROOT } from '../../../src/repo-paths.js';
 import { resolveFieldwiseDataHome } from '../../../src/pipeline/workspace/data-home.js';
@@ -22,19 +20,9 @@ describe('adapter path APIs', () => {
     expect(censusAdapterPaths.deliverBuild).toBe(`${home}/shapes/publish`);
   });
 
-  it('colocates fcc data and staging under ingest/fcc', () => {
-    expect(fccAdapterPaths.data).toBe(`${home}/ingest/fcc`);
-    expect(fccAdapterPaths.stagingFixed).toBe(`${home}/ingest/fcc/staging/fixed`);
-  });
-
   it('colocates canada data and staging under ingest/canada', () => {
     expect(canadaAdapterPaths.data).toBe(`${home}/ingest/canada`);
     expect(canadaAdapterPaths.staging).toBe(`${home}/ingest/canada/staging`);
-  });
-
-  it('colocates enrichment data and staging under ingest/enrichment', () => {
-    expect(enrichmentAdapterPaths.data).toBe(`${home}/ingest/enrichment`);
-    expect(enrichmentAdapterPaths.staging).toBe(`${home}/ingest/enrichment/staging`);
   });
 
   it('colocates nielsen staging and deliver under ingest/nielsen', () => {

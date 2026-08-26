@@ -5,7 +5,6 @@ describe('section-box', () => {
   it('maps adapter ids to display titles', () => {
     expect(sectionDisplayName('nielsen')).toBe('Nielsen DMA');
     expect(sectionDisplayName('census')).toBe('Census');
-    expect(sectionDisplayName('fcc')).toBe('FCC');
   });
 
   it('prints hash-box header with title and subtitle', () => {

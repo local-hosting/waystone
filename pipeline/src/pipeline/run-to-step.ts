@@ -29,7 +29,7 @@ export type RunToStepOptions = {
   targets?: string[];
   ingestFetch?: boolean;
   ingestPassthrough?: string[];
-  /** Ingest source arg (census, fcc, all, …). Default: all default sources. */
+  /** Ingest source arg (census, nielsen, all, …). Default: all default sources. */
   ingestSource?: string;
   publish?: PublishContext;
 };

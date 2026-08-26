@@ -1,13 +1,8 @@
 /**
- * Ingest census — ZIP↔H3 index, counties, flat ZIP demographics, optional TIGER.
+ * Ingest census — ZIP↔H3 index, counties, optional TIGER GeoJSON for CDN export.
  */
 
 import * as fs from 'fs';
-import * as path from 'path';
-import {
-  consolidateLegacyZipDemographics,
-  countCensusZipRows,
-} from '../../src/census/load-zip-demographics.js';
 import {
   censusAdapterPaths,
 } from './paths.js';
@@ -19,7 +14,6 @@ import { passthroughFlags } from '../../src/ingest/passthrough.js';
 import { IngestSourceAdapter } from '../../src/ingest/ingest-adapter.js';
 import type { IngestContext } from '../../src/types/ingest-adapter.js';
 import type { AdapterPhaseContext } from '../../src/types/adapter-lifecycle.js';
-import { ingestZipDemographics } from './demographics/ingest-zip-demographics.js';
 import { ingestZipH3Index } from './zip-h3-index.js';
 import { cleanCensus } from './clean.js';
 import { exportCensus } from './export.js';
@@ -29,7 +23,6 @@ export { censusAdapterPaths } from './paths.js';
 export { cleanCensus, CENSUS_CLEAN_TARGETS, resolveCensusCleanTargets } from './clean.js';
 export { exportCensus, exportCensusCounties } from './export.js';
 export { ingestZipH3Index, type IngestZipH3Result } from './zip-h3-index.js';
-export { ingestZipDemographics } from './demographics/ingest-zip-demographics.js';
 export {
   downloadTigerZcta,
   downloadTigerCounty,
@@ -56,21 +49,6 @@ function parseStateFips(ctx: IngestContext): string | undefined {
     if (args[i] === '--state' && args[i + 1]) return args[i + 1].trim();
   }
   return undefined;
-}
-
-function parseZipDemoOptions(ctx: IngestContext): { market?: string; all?: boolean } {
-  const args = ctx.passthrough ?? [];
-  let market: string | undefined;
-  let all = false;
-  for (let i = 0; i < args.length; i++) {
-    if (args[i] === '--all') all = true;
-    if (args[i] === '--market' && args[i + 1]) market = args[i + 1].trim();
-  }
-  return { market, all };
-}
-
-function wantsZipDemographicsFetch(flags: Set<string>): boolean {
-  return flags.has('--zips') || flags.has('--acs') || flags.has('--demographics');
 }
 
 function hasTigerZip(layer: 'zcta' | 'tract' | 'place'): boolean {
@@ -148,11 +126,10 @@ export async function ingestCensus(ctx: IngestContext = {}): Promise<void> {
   const flags = passthroughFlags(ctx);
   const fetchPlace = flags.has('--place');
   const fetchTiger = flags.has('--tiger');
-  const fetchZips = wantsZipDemographicsFetch(flags);
   const optionalTiger = flags.has('--optional-tiger');
 
   const log = stepLog(ctx.phase ?? 'ingest', 'census', {
-    purpose: 'ZIP↔H3 index, counties, census/zips.json → H3 r5 at shard.',
+    purpose: 'ZIP↔H3 index, counties, optional TIGER GeoJSON for CDN export.',
   });
 
   if (ctx.fetch) {
@@ -169,20 +146,6 @@ export async function ingestCensus(ctx: IngestContext = {}): Promise<void> {
       }
       log.heading('tiger → geojson');
       await ingestTigerGeo();
-    } else if (fetchZips) {
-      const opts = parseZipDemoOptions(ctx);
-      log.heading('zip demographics');
-      log.line(
-        opts.market
-          ? `Fetching ACS for ZIPs in DMA ${opts.market}…`
-          : opts.all
-            ? 'Refreshing all ZIPs from ACS…'
-            : 'Fetching missing ZIPs from ACS…'
-      );
-      const result = await ingestZipDemographics(opts);
-      log.stat('zip rows', String(result.zipCount));
-      log.stat('fetched', String(result.fetched));
-      log.file('output', censusAdapterPaths.zips);
     } else {
       log.heading('zip↔h3 index');
       log.line('Fetching ZIP centroids and building H3 res-5 index…');
@@ -205,31 +168,19 @@ export async function ingestCensus(ctx: IngestContext = {}): Promise<void> {
     throw new Error(`ingest census: missing ${censusAdapterPaths.countiesAll}`);
   }
 
-  if (!fs.existsSync(censusAdapterPaths.zips)) {
-    consolidateLegacyZipDemographics();
-  }
-
-  const zipCount = countCensusZipRows();
-  log.file('zips', censusAdapterPaths.zips, `${zipCount} ZIP rows`);
-  if (zipCount === 0) {
-    throw new Error(
-      `No ZIP demographics — run: yarn ingest census --fetch -- --zips`
-    );
-  }
-
   if (optionalTiger || fetchTiger) {
     verifyTigerLayers(log, optionalTiger && !fetchTiger);
   }
 
   log.done(
-    ctx.fetch ? 'census ingest fetch complete' : `census verified (${zipCount} ZIP rows)`,
+    ctx.fetch ? 'census ingest fetch complete' : 'census inputs verified',
     'yarn build'
   );
 }
 
 export class CensusIngestAdapter extends IngestSourceAdapter {
   readonly id = 'census' as const;
-  readonly description = 'ZIP↔H3 index, counties, zips.json';
+  readonly description = 'ZIP↔H3 index, counties, optional TIGER GeoJSON';
   readonly paths = censusAdapterPaths;
 
   run(ctx: IngestContext): Promise<void> {

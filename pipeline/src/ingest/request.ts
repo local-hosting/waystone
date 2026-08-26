@@ -11,29 +11,11 @@ export type IngestRequest = {
 const INGEST_ALIASES: Record<string, IngestSourceId> = {
   census: 'census',
   nielsen: 'nielsen',
-  fcc: 'fcc',
-  enrichment: 'enrichment',
-  ratings: 'enrichment',
-  'google-ratings': 'enrichment',
-  yelp: 'enrichment',
-
   crosswalk: 'census',
   'crosswalk-build': 'census',
-  demographics: 'census',
-  acs: 'census',
-  coverage: 'fcc',
   geo: 'census',
   platform: 'census',
-  };
-
-function passthroughForAlias(alias: string, passthrough: string[]): string[] {
-  const pt = [...passthrough];
-  const add = (flag: string) => {
-    if (!pt.includes(flag)) pt.push(flag);
-  };
-  if (alias === 'demographics' || alias === 'acs' || alias === 'zips') add('--zips');
-  return pt;
-}
+};
 
 export function ingestSourcesOrdered(options?: { defaultOnly?: boolean }): IngestSourceId[] {
   const sources = INGEST_SOURCE_DEFS.filter((s) => !options?.defaultOnly || s.defaultIngest);
@@ -59,7 +41,7 @@ export function resolveIngestRequest(
   if (mapped) {
     return {
       sources: [mapped],
-      passthrough: passthroughForAlias(arg, passthrough),
+      passthrough,
     };
   }
   return { sources: [arg as IngestSourceId], passthrough };

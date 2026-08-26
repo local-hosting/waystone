@@ -6,7 +6,6 @@
  *
  * Does NOT convert:
  * - tab20_zcta520_tabblock20_natl.txt (block→ZCTA crosswalk, no geometry)
- * - adapters/census/data/zips.json (ZIP-keyed ACS demographics)
  */
 
 import * as fs from 'fs';

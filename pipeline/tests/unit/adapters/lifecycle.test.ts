@@ -2,12 +2,9 @@ import { describe, expect, it, vi } from 'vitest';
 import * as fs from 'fs';
 import * as path from 'path';
 import { censusAdapterPaths } from '../../../adapters/census/paths.js';
-import { fccAdapterPaths } from '../../../adapters/fcc/paths.js';
 import { nielsenAdapterPaths } from '../../../adapters/nielsen/paths.js';
 import { censusAdapter } from '../../../adapters/census/index.js';
-import { fccAdapter } from '../../../adapters/fcc/index.js';
 import { nielsenAdapter } from '../../../adapters/nielsen/index.js';
-import { cleanFcc, FCC_CLEAN_TARGETS } from '../../../adapters/fcc/clean.js';
 import { CENSUS_CLEAN_TARGETS } from '../../../adapters/census/clean.js';
 import { NIELSEN_CLEAN_TARGETS } from '../../../adapters/nielsen/clean.js';
 import { resolveFieldwiseDataHome, shapesPublishPath } from '../../../src/pipeline/workspace/data-home.js';
@@ -20,7 +17,7 @@ vi.mock('../../../src/export/export-globe.js', () => ({
 
 describe('adapter lifecycle', () => {
   it('exposes clean, stage, build, export on each adapter', () => {
-    for (const adapter of [censusAdapter, fccAdapter, nielsenAdapter]) {
+    for (const adapter of [censusAdapter, nielsenAdapter]) {
       expect(typeof adapter.clean).toBe('function');
       expect(typeof adapter.stage).toBe('function');
       expect(typeof adapter.build).toBe('function');
@@ -31,19 +28,7 @@ describe('adapter lifecycle', () => {
 
   it('each adapter declares its clean targets', () => {
     expect(CENSUS_CLEAN_TARGETS).toEqual(['data', 'staging', 'compile', 'deliver']);
-    expect(FCC_CLEAN_TARGETS).toEqual(['data', 'staging']);
     expect(NIELSEN_CLEAN_TARGETS).toEqual(['data', 'staging', 'deliver']);
-  });
-
-  it('fcc clean removes only requested workspace dirs', () => {
-    const tmp = path.join(fccAdapterPaths.staging, '.lifecycle-test');
-    fs.mkdirSync(tmp, { recursive: true });
-    expect(fs.existsSync(tmp)).toBe(true);
-
-    fs.mkdirSync(fccAdapterPaths.data, { recursive: true });
-    cleanFcc({ clean: ['staging'] });
-    expect(fs.existsSync(fccAdapterPaths.staging)).toBe(false);
-    expect(fs.existsSync(fccAdapterPaths.data)).toBe(true);
   });
 
   it('nielsen clean skips data/ unless forced', () => {

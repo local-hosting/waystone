@@ -1,21 +1,6 @@
 /**
- * Census ingest helpers and ACS API constants.
+ * Census helpers for shapes CDN and crosswalk compile.
  */
-
-export {
-  CENSUS_ACS5_URL,
-  CENSUS_DEFAULT_FIELDS,
-  CENSUS_VARIABLES,
-} from '../../adapters/census/variables.js';
-
-export {
-  loadCensusZipDemographics,
-  loadLegacyAcsBundles,
-  countCensusZipRows,
-  consolidateLegacyZipDemographics,
-  zipToH3FromIndex,
-  type ZipDemographicRow,
-} from './load-zip-demographics.js';
 
 export { allZipsFromIndex, zipsForDmaSlug, toZip5 } from './dma-zips.js';
 export { buildDmaCatalog } from './market-catalog.js';

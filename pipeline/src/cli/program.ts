@@ -123,7 +123,7 @@ export function buildProgram(): Command {
 
   program
     .command('ingest [source]')
-    .description('Step 1 — ingest census, nielsen, fcc into adapters/*/data')
+    .description('Step 1 — ingest census and nielsen into adapters/*/data')
     .option('--fetch', 'download / regenerate')
     .option('--download', 'alias for --fetch')
     .option('--json', 'JSON output')
@@ -356,7 +356,7 @@ export function buildProgram(): Command {
       .command(`${phase} [source]`)
       .description(
         phase === 'clean'
-          ? 'Remove gitignored adapter dirs (source: census | fcc | nielsen | all)'
+          ? 'Remove gitignored adapter dirs (source: census | nielsen | all)'
           : phase === 'stage'
             ? 'Download raw assets into adapters/*/staging'
             : phase === 'build'
