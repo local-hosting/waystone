@@ -2,11 +2,11 @@
  * Globe CDN URL preview — catalogs, shapes, edge routes for export output.
  */
 
-import type { GlobeManifestV2 } from '../../../host/types/globe.js';
+import type { GlobeManifestV2 } from '../../../src/types/globe.js';
 import {
   FW_SHAPES_SHORT_ALIAS_REWRITES,
   type EdgePatternRewrite,
-} from '../../../host/edge/index.js';
+} from '../../../src/edge/index.js';
 import {
   globeCityLayerIndexUrl,
   globeCountiesBulkUrl,
@@ -26,7 +26,7 @@ import {
   globePlaceShapeUrl,
   globeZipShapeUrl,
   NIELSEN_DMA_PROVIDER,
-} from '../../../host/paths-node.js';
+} from '../../../src/paths-node.js';
 import { c } from '../pipeline/terminal-color.js';
 
 const SHAPE_SAMPLE_LIMIT = 3;

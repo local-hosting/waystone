@@ -2,6 +2,8 @@ import type { IngestContext, IngestSourceId } from '../types/ingest-adapter.js';
 import type { AdapterPhase, AdapterPhaseContext } from '../types/adapter-lifecycle.js';
 import { censusAdapter } from '../../adapters/census/index.js';
 import { nielsenAdapter } from '../../adapters/nielsen/index.js';
+import { fccAdapter } from '../../adapters/fcc/index.js';
+import { enrichmentAdapter } from '../../adapters/enrichment/index.js';
 import type { IngestSourceAdapter } from './ingest-adapter.js';
 
 export class IngestAdapterRegistry {
@@ -87,7 +89,9 @@ export class IngestAdapterRegistry {
 
 export const ingestAdapterRegistry = new IngestAdapterRegistry().register(
   censusAdapter,
-  nielsenAdapter
+  nielsenAdapter,
+  fccAdapter,
+  enrichmentAdapter
 );
 
 export const INGEST_SOURCES = ingestAdapterRegistry.list();

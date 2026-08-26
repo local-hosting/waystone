@@ -108,8 +108,8 @@ export async function downloadTigerCounty(
 }
 
 export async function downloadTigerState(
-  options: DownloadTigerZipOptions = {}
-): Promise<{ destPath: string; bytes: number }> {
+  options: Omit<DownloadTigerZipOptions, 'layer'> = {}
+): Promise<DownloadTigerZipResult> {
   printSectionBox('Census TIGER', 'download tiger-state (national state boundaries)');
   return downloadTigerZip({ ...options, layer: 'state' });
 }

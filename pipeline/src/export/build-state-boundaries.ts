@@ -47,7 +47,7 @@ export function capStateOutlineVertices(geometry: Polygon | MultiPolygon): Polyg
 }
 
 type CountyTopoIndex = {
-  geometryByFips: Map<string, Polygon | MultiPolygon>;
+  geometryByFips: ReturnType<typeof topoGeometriesByProperty<{ fips?: string }>>;
   topology: ReturnType<typeof geojsonToTopology>;
 };
 
@@ -100,7 +100,7 @@ function dissolveCountiesForState(
 ): Polygon | MultiPolygon | null {
   const topoObjects = counties
     .map((county) => countyTopo.geometryByFips.get(county.properties?.fips?.trim() ?? ''))
-    .filter((geometry): geometry is Polygon | MultiPolygon => Boolean(geometry?.type));
+    .filter((geometry): geometry is NonNullable<typeof geometry> => Boolean(geometry?.type));
 
   if (topoObjects.length === 0) return null;
 

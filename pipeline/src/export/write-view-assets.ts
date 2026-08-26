@@ -800,9 +800,12 @@ html, body {
 }
 
 .browse-row a {
+  display: block;
+  min-width: 0;
   color: var(--fg);
   text-decoration: none;
   font-weight: 500;
+  cursor: pointer;
 }
 
 .browse-row a:hover {

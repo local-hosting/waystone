@@ -17,9 +17,8 @@
 import type { Polygon, MultiPolygon } from 'geojson';
 import { pointInGeometry, getBounds, haversineMeters, GeoCache } from '@geokit/core';
 import { coordinatesToH3 } from '@geokit/core/h3';
-import { getProviderForCapability } from '@geokit/api/registry';
-import { ensureGeocodingRouterReady } from '@geokit/api/setup-capability-routers';
-import { polygonToH3 } from '@geokit/core';
+import { getServiceForCapability, ensureGeocodingRouterReady } from '@geokit/service';
+import { polygonToH3 } from '@geokit/core/h3';
 
 /**
  * H3-to-ZIP index for instant lookups
@@ -343,7 +342,7 @@ const zipCache = new GeoCache<ZipCentroid[]>({
 export async function getZipForPoint(lat: number, lng: number): Promise<string | null> {
   try {
     await ensureGeocodingRouterReady();
-    const provider = getProviderForCapability('geocoding');
+    const provider = getServiceForCapability('geocoding');
 
     if (!provider) {
       console.warn('[ZIP] No geocoding provider available');

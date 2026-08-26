@@ -12,6 +12,7 @@ import {
   censusAdapterPaths,
 } from './paths.js';
 import { ingestTigerGeo } from './tiger/ingest-geo.js';
+import { ingestTigerPlaces } from './tiger/ingest-place.js';
 import { downloadTigerPlaces, downloadTigerTract, downloadTigerZcta } from './tiger/download.js';
 import { formatBytes, stepLog } from '../../src/pipeline/log.js';
 import { passthroughFlags } from '../../src/ingest/passthrough.js';

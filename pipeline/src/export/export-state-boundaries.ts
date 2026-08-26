@@ -5,7 +5,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson';
-import type { GlobeCountry } from '../../../host/types/globe.js';
+import type { GlobeCountry } from '../../../src/types/globe.js';
 import {
   canadaDivisionKind,
 } from '../../adapters/canada/provinces.js';
@@ -15,7 +15,7 @@ import {
   globeStateShapeUrl,
   globeStatesBulkUrl,
   GLOBE_DEFAULT_COUNTRY,
-} from '../../../host/paths-node.js';
+} from '../../../src/paths-node.js';
 import { ensureDir, isDestOlderThan, writeJson } from '../fs/io.js';
 
 export type ExportStateBoundariesResult = {

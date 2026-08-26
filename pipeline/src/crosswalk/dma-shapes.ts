@@ -42,7 +42,7 @@ type CountyCentroid = {
 
 type CountyTopoIndex = {
   topology: Topology;
-  geometryByFips: Map<string, Polygon | MultiPolygon>;
+  geometryByFips: ReturnType<typeof topoGeometriesByProperty<{ fips: string }>>;
 };
 
 function countyOuterRing(geometry: Polygon | MultiPolygon): Position[] | null {
@@ -139,7 +139,7 @@ export function stripSpuriousDmaInteriorRings(
 
   return {
     ...geometry,
-    coordinates: geometry.coordinates.map((poly) =>
+    coordinates: geometry.coordinates.map((poly: import('geojson').Position[][]) =>
       stripPolygonInteriorRings(poly, dmaSlug, centroids)
     ),
   };
@@ -151,7 +151,7 @@ export function countInteriorRings(geometry: Polygon | MultiPolygon): number {
   }
 
   return geometry.coordinates.reduce(
-    (total, polygon) => total + Math.max(0, polygon.length - 1),
+    (total: number, polygon: import('geojson').Position[][]) => total + Math.max(0, polygon.length - 1),
     0
   );
 }
@@ -200,7 +200,7 @@ function buildCountyTopoIndex(countyGeometries: Map<string, Polygon | MultiPolyg
   const features = countyFeaturesForTopology(countyGeometries);
   const collection: FeatureCollection<GeoPolygon | GeoMultiPolygon, { fips: string }> = {
     type: 'FeatureCollection',
-    features,
+    features: features as Feature<GeoPolygon | GeoMultiPolygon, { fips: string }>[],
   };
   const topology = geojsonToTopology({ [COUNTY_TOPO_OBJECT]: collection });
   const geometryByFips = topoGeometriesByProperty(topology, COUNTY_TOPO_OBJECT, features, 'fips');
@@ -220,7 +220,7 @@ function dissolveCountiesForDma(
 ): Polygon | MultiPolygon | null {
   const topoObjects = counties
     .map((county) => countyTopo.geometryByFips.get(county.properties?.fips?.trim() ?? ''))
-    .filter((geometry): geometry is Polygon | MultiPolygon => Boolean(geometry?.type));
+    .filter((geometry): geometry is NonNullable<typeof geometry> => Boolean(geometry?.type));
 
   if (topoObjects.length === 0) return null;
 

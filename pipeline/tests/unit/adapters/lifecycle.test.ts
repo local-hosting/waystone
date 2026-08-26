@@ -15,7 +15,7 @@ import { resolveFieldwiseDataHome, shapesPublishPath } from '../../../src/pipeli
 const home = resolveFieldwiseDataHome();
 
 vi.mock('../../../src/export/export-globe.js', () => ({
-  runGlobeCdn: vi.fn().mockResolvedValue(undefined),
+  runShapesCdn: vi.fn().mockResolvedValue(undefined),
 }));
 
 describe('adapter lifecycle', () => {
@@ -59,12 +59,12 @@ describe('adapter lifecycle', () => {
   });
 
   it('census export with publish runs full globe dist', async () => {
-    const { runGlobeCdn } = await import('../../../src/export/export-globe.js');
+    const { runShapesCdn } = await import('../../../src/export/export-globe.js');
     const { exportCensus } = await import('../../../adapters/census/export.js');
 
     await exportCensus({ publish: true, preview: true });
 
-    expect(runGlobeCdn).toHaveBeenCalledWith({
+    expect(runShapesCdn).toHaveBeenCalledWith({
       dryRun: undefined,
       publish: true,
       preview: true,

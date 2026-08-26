@@ -7,17 +7,17 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import type { GlobeCountry } from '../../../host/types/globe.js';
+import type { GlobeCountry } from '../../../src/types/globe.js';
 import {
   globeCountryRelPath,
   globePlaceShapeUrl,
   globeStateCityCatalogUrl,
-} from '../../../host/paths-node.js';
+} from '../../../src/paths-node.js';
 import { canadaDivisionKind } from '../../adapters/canada/provinces.js';
 import { censusAdapterPaths } from '../../adapters/census/paths.js';
 import { assignPlaceSlugs } from './place-slug.js';
 import { ensureDir, isDestOlderThan, writeJson, writeJsonIfStale } from '../fs/io.js';
-import type { CdnPlaceProperties } from '../../../host/types/place-properties.js';
+import type { CdnPlaceProperties } from '../../../src/types/place-properties.js';
 import { writeGeoJsonFeatureShards } from './export-shards.js';
 import { placeGeometryBbox, toCdnPlaceFeature, type CdnPlaceFeature } from './place-cdn-feature.js';
 import { buildPlaceToDmaIndex, placeDmaKey } from '../crosswalk/place-dma-index.js';

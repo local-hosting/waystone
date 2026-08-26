@@ -46,10 +46,6 @@
       <h1>dma</h1>
       <p class="subtitle">gk-layer dataset · viewport (all) or slug (one)</p>
       <div class="cdn-field">
-        <label for="jwt">Bearer JWT</label>
-        <input id="jwt" type="password" placeholder="eyJ… — dma claim required on production CDN" autocomplete="off" />
-      </div>
-      <div class="cdn-field">
         <span>Scope</span>
         <div class="scope-toggle">
           <label><input type="radio" name="scope" id="scope-all" value="all" checked /> All</label>
@@ -61,7 +57,6 @@
         <input id="slug" value="austin" />
       </div>
       <div class="cdn-actions">
-        <button type="button" id="fetch-dev-token">Dev token</button>
         <button type="button" class="secondary" id="apply">Apply</button>
       </div>
       <pre class="cdn-log" id="log"></pre>

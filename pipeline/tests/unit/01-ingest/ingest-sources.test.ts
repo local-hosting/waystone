@@ -6,8 +6,8 @@ import {
 import { INGEST_SOURCE_ORDER } from '../../../src/ingest/types.js';
 
 describe('01-ingest sources', () => {
-  it('defines census → nielsen ingest order', () => {
-    expect(INGEST_SOURCE_ORDER).toEqual(['census', 'nielsen']);
+  it('defines census → nielsen → fcc → enrichment ingest order', () => {
+    expect(INGEST_SOURCE_ORDER).toEqual(['census', 'nielsen', 'fcc', 'enrichment']);
   });
 
   it('defaults to census + nielsen', () => {

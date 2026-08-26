@@ -19,8 +19,8 @@ const TEST_PROJECTS = [
     include: [`tests/unit/${step}/**/*.test.ts`],
   })),
   {
-    name: 'unit:host',
-    include: ['tests/unit/host/**/*.test.ts'],
+    name: 'unit:runtime',
+    include: ['tests/unit/runtime/**/*.test.ts'],
   },
   {
     name: 'unit:shared',

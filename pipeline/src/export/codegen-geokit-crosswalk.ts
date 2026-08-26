@@ -7,18 +7,23 @@ import * as path from 'path';
 import { fileURLToPath } from 'url';
 import { censusAdapterPaths } from '../../adapters/census/paths.js';
 import { buildH3ToDmaMap } from '../crosswalk/h3-dma-index.js';
-import { resolveCountiesPathForBuild } from '../crosswalk/paths.js';
 import { canonicalDmaSlug } from '../crosswalk/county-dma-index.js';
 import type { CountyFeature } from '../types/county-feature.js';
 import { ensureDir, readJson, writeJson } from '../fs/io.js';
 import { GEO_INDEX_BUILD } from '../repo-paths.js';
 import { shortPath, stepLog } from '../pipeline/log.js';
 import { GEO_PIPELINE_ROOT } from '../repo-paths.js';
-import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
-import { point } from '@turf/helpers';
-import { cellToLatLng } from 'h3-js';
 import { compactH3CellId, expandH3CellId } from '@geokit/core/h3';
 import { buildGeohashNativeFromH3 } from '../crosswalk/geohash-native.js';
+import {
+  formatCrosswalkParityReport,
+  runCrosswalkParityGuard,
+} from './crosswalk-parity-guard.js';
+import {
+  completeH3ToDmaMap,
+  flattenCountyToDmaJson,
+  resolveCountiesPathForCodegen,
+} from './h3-to-dma-enrich.js';
 import { GEOHASH_ZIP_INDEX_PRECISION } from '../geohash-resolution.js';
 
 const MODULE_DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -136,51 +141,21 @@ function resolveH3R5ToZips(crosswalkBuild: string): Record<string, string[]> {
 
 function resolveH3ToDma(crosswalkBuild: string, crosswalksDir: string): Record<string, string> {
   const crosswalkPath = path.join(crosswalksDir, 'h3-to-dma.json');
-  if (fs.existsSync(crosswalkPath)) {
-    return readJson<Record<string, string>>(crosswalkPath);
-  }
   const marketCellsPath = path.join(censusAdapterPaths.demographicsBuild, 'market-cells.json');
+  let map: Record<string, string> = {};
+  if (fs.existsSync(crosswalkPath)) {
+    map = { ...map, ...readJson<Record<string, string>>(crosswalkPath) };
+  }
   if (fs.existsSync(marketCellsPath)) {
     const marketCells = readJson<Record<string, string[]>>(marketCellsPath);
-    const map = buildH3ToDmaMap(marketCells);
-    writeJson(crosswalkPath, map);
-    return map;
+    map = { ...map, ...buildH3ToDmaMap(marketCells) };
   }
-  throw new Error(
-    `codegen-geokit-crosswalk: missing h3-to-dma — run crosswalk with market-cells (${marketCellsPath})`
-  );
-}
-
-function enrichH3ToDmaFromCounties(
-  h3ToDma: Record<string, string>,
-  h3Cells: Iterable<string>,
-  countiesPath: string
-): Record<string, string> {
-  if (!fs.existsSync(countiesPath)) return h3ToDma;
-  const { features } = readJson<{ features: CountyFeature[] }>(countiesPath);
-  const out = { ...h3ToDma };
-  let enriched = 0;
-  for (const h3 of h3Cells) {
-    const compact = compactH3CellId(h3);
-    if (out[compact]) continue;
-    const [lat, lon] = cellToLatLng(expandH3CellId(compact));
-    const pt = point([lon, lat]);
-    for (const feature of features) {
-      if (!feature.geometry) continue;
-      if (!booleanPointInPolygon(pt, feature.geometry)) continue;
-      const slug = canonicalDmaSlug(String(feature.properties?.dmaSlug ?? ''));
-      if (!slug) continue;
-      out[compact] = slug;
-      enriched += 1;
-      break;
-    }
-  }
-  if (enriched > 0) {
-    stepLog('codegen', 'geokit-crosswalk').line(
-      `h3-to-dma county enrich: +${enriched} cells from ${shortPath(countiesPath, GEO_PIPELINE_ROOT)}`
+  if (Object.keys(map).length === 0) {
+    throw new Error(
+      `codegen-geokit-crosswalk: missing h3-to-dma — run crosswalk with market-cells (${marketCellsPath})`
     );
   }
-  return out;
+  return map;
 }
 
 export function codegenGeokitCrosswalk(options: CodegenGeokitCrosswalkOptions): CodegenGeokitCrosswalkResult {
@@ -212,13 +187,23 @@ export function codegenGeokitCrosswalk(options: CodegenGeokitCrosswalkOptions): 
         })()
   );
 
+  const countyToDmaPath = path.join(crosswalksDir, 'county-to-dma.json');
+  const countyToDmaFlat = fs.existsSync(countyToDmaPath)
+    ? flattenCountyToDmaJson(readJson<Record<string, CountyToDmaRow>>(countyToDmaPath))
+    : {};
+  const dmaToCountiesPath = path.join(crosswalksDir, 'dma-to-counties.json');
+  const dmaToCountiesForEnrich = fs.existsSync(dmaToCountiesPath)
+    ? readJson<Record<string, string[]>>(dmaToCountiesPath)
+    : {};
+
   let h3ToDma = resolveH3ToDma(crosswalkBuild, crosswalksDir);
-  h3ToDma = enrichH3ToDmaFromCounties(
+  h3ToDma = completeH3ToDmaMap({
+    h3R5ToZips: h3R5ToZipsRaw,
     h3ToDma,
-    Object.keys(h3R5ToZipsRaw),
-    resolveCountiesPathForBuild()
-  );
-  h3ToDma = compactH3Keys(h3ToDma);
+    countiesPath: resolveCountiesPathForCodegen(crosswalkBuild),
+    countyToDma: countyToDmaFlat,
+    zipToH3: zipToH3,
+  });
   writeJson(path.join(crosswalksDir, 'h3-to-dma.json'), h3ToDma);
   const dmaToZips = buildDmaToZips(h3ToDma, h3R5ToZips);
 
@@ -249,19 +234,13 @@ export function codegenGeokitCrosswalk(options: CodegenGeokitCrosswalkOptions): 
   writeTs(path.join(outDir, 'dma-to-zips.ts'), emitConst('DMA_TO_ZIPS', dmaToZips));
   files.push('dma-to-zips.ts');
 
-  const dmaToCountiesPath = path.join(crosswalksDir, 'dma-to-counties.json');
-  if (fs.existsSync(dmaToCountiesPath)) {
-    const dmaToCounties = readJson<Record<string, string[]>>(dmaToCountiesPath);
-    writeTs(path.join(outDir, 'dma-to-counties.ts'), emitConst('DMA_TO_COUNTIES', dmaToCounties));
+  if (Object.keys(dmaToCountiesForEnrich).length > 0) {
+    writeTs(path.join(outDir, 'dma-to-counties.ts'), emitConst('DMA_TO_COUNTIES', dmaToCountiesForEnrich));
     files.push('dma-to-counties.ts');
   }
 
-  const countyToDmaPath = path.join(crosswalksDir, 'county-to-dma.json');
-  if (fs.existsSync(countyToDmaPath)) {
-    const countyToDma = flattenCountyToDma(
-      readJson<Record<string, CountyToDmaRow>>(countyToDmaPath)
-    );
-    writeTs(path.join(outDir, 'county-to-dma.ts'), emitConst('COUNTY_TO_DMA', countyToDma));
+  if (Object.keys(countyToDmaFlat).length > 0) {
+    writeTs(path.join(outDir, 'county-to-dma.ts'), emitConst('COUNTY_TO_DMA', countyToDmaFlat));
     files.push('county-to-dma.ts');
   }
 
@@ -336,6 +315,25 @@ export function codegenGeokitCrosswalk(options: CodegenGeokitCrosswalkOptions): 
       .join('\n') + '\n'
   );
   files.push('index.ts');
+
+
+  const parityReport = runCrosswalkParityGuard({
+    tables: {
+      h3R5ToZips: h3R5ToZipsRaw,
+      h3ToDma,
+      countyToDma: countyToDmaFlat,
+      dmaToCounties: dmaToCountiesForEnrich,
+      geohashToDma,
+      geohashP8ToZips,
+      zipToH3,
+    },
+    countiesPath: resolveCountiesPathForCodegen(crosswalkBuild),
+    maxSamples: 30,
+  });
+  log.line(formatCrosswalkParityReport(parityReport).split('\n').join(' | '));
+  if (parityReport.h3CentroidMismatch > 0 || parityReport.countyTableMismatch > 0) {
+    log.line('crosswalk parity warnings — review samples in parity report');
+  }
 
   log.done(
     `${files.length} files, ${meta.h3ToDmaCells} h3→dma, ${meta.h3R5Cells} h3→zips, ${meta.geohashP8Cells} geohash→zips, ${meta.zipCount} zips`

@@ -1,7 +1,7 @@
 /**
  * Globe manifest — re-exports types and path helpers.
  */
-import type { GlobeManifestV2 } from '../../../host/types/globe.js';
+import type { GlobeManifestV2 } from '../../../src/types/globe.js';
 
 export type {
   GlobeAssetEntry,
@@ -13,7 +13,7 @@ export type {
   GlobeProvider,
   GlobeStateDetailIndex,
   GlobeStatesIndex,
-} from '../../../host/types/globe.js';
+} from '../../../src/types/globe.js';
 
 /** @deprecated Use GlobeManifestV2 */
 export type ShapesCdnManifestV2 = GlobeManifestV2;
@@ -37,9 +37,9 @@ export {
   globeStateLayerIndexUrl,
   globeCountryUrl,
   globeMarketUrl,
-} from '../../../host/paths-node.js';
+} from '../../../src/paths-node.js';
 
-import { globeMarketRelPath, NIELSEN_DMA_PROVIDER } from '../../../host/paths-node.js';
+import { globeMarketRelPath, NIELSEN_DMA_PROVIDER } from '../../../src/paths-node.js';
 
 /** @deprecated Use globeMarketRelPath */
 export function shapesCdnAssetRelPath(_layer: string, slug: string): string {

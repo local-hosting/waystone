@@ -59,7 +59,7 @@ export function exportCensusCounties(options: {
     if (extensionless) {
       const shardResult = writeGeoJsonFeatureShards(
         destDir,
-        readFeatureCollection(countiesSrc).map(toCdnCountyFeature),
+        readFeatureCollection(countiesSrc).map((feature) => toCdnCountyFeature(feature)),
         (properties) => {
           const fips = properties?.fips;
           return typeof fips === 'string' && fips.length > 0 ? fips : undefined;
@@ -129,8 +129,8 @@ export function exportCensusZips(options: {
 
 export async function exportCensus(ctx: AdapterPhaseContext = {}): Promise<void> {
   if (ctx.publish || ctx.preview !== undefined) {
-    const { runGlobeCdn } = await import('../../src/export/export-globe.js');
-    await runGlobeCdn({
+    const { runShapesCdn } = await import('../../src/export/export-globe.js');
+    await runShapesCdn({
       dryRun: ctx.dryRun,
       publish: ctx.publish,
       preview: ctx.preview,

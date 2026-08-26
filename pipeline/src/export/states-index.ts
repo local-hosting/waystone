@@ -9,7 +9,7 @@ import type {
   GlobeStateDetailIndex,
   GlobeStateEntry,
   GlobeStatesIndex,
-} from '../../../host/types/globe.js';
+} from '../../../src/types/globe.js';
 import { FIPS_TO_STATE } from '../census/fips-to-state.js';
 import {
   globeStateDivisionIndexUrl,
@@ -17,7 +17,7 @@ import {
   globeCountyShapeUrl,
   globeStateShapeUrl,
   GLOBE_DEFAULT_COUNTRY,
-} from '../../../host/paths-node.js';
+} from '../../../src/paths-node.js';
 
 const STATE_NAMES: Record<string, string> = {
   al: 'Alabama',

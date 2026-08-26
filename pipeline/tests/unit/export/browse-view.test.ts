@@ -3,7 +3,7 @@ import {
   FW_SHAPES_VIEW_BROWSE_PATH,
   isShapesCdnBrowsePath,
   resolveShapesCdnBrowseJsonPath,
-} from '../../../../host/edge/index.js';
+} from '../../../../src/edge/index.js';
 
 describe('globe dist browse view', () => {
   it('detects browseable index paths', () => {

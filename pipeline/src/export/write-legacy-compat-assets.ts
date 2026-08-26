@@ -5,12 +5,12 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import type { CellLayerId } from '../../../host/types/cell-layers.js';
+import type { CellLayerId } from '../../../src/types/cell-layers.js';
 import type {
   LegacyCellLayerCatalogV1,
   LegacyMarketsBrowseIndexV1,
-} from '../../../host/types/legacy-compat.js';
-import { isShapesCdnLegacyCompatEnabled } from '../../../host/edge/legacy-compat.js';
+} from '../../../src/types/legacy-compat.js';
+import { isShapesCdnLegacyCompatEnabled } from '../../../src/edge/legacy-compat.js';
 import { ensureDir, readJson, writeJson } from '../fs/io.js';
 
 export type LegacyCompatDistWriteResult = {

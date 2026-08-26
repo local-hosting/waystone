@@ -3,7 +3,7 @@
  * Shared across crosswalk, shard, and related compile steps.
  */
 
-import { h3ToChildren, h3ToParent, validateH3 } from '@geokit/core';
+import { h3ToChildren, h3ToParent, validateH3 } from '@geokit/core/h3';
 import { buildGeohashNativeFromH3 } from './geohash-native.js';
 import { rollupGeohashMap } from '@geokit/core/geohash';
 

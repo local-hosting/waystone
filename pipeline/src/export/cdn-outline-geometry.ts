@@ -149,12 +149,12 @@ export function coalescePolygonParts(geometry: Polygon | MultiPolygon): Polygon 
     if (!layer || layer.type !== 'GeometryCollection') return unionExteriorParts(exterior);
 
     const objects = layer.geometries.filter(
-      (geometry): geometry is Polygon | MultiPolygon =>
+      (geometry): geometry is NonNullable<(typeof layer.geometries)[number]> =>
         geometry.type === 'Polygon' || geometry.type === 'MultiPolygon'
     );
     if (objects.length === 0) return unionExteriorParts(exterior);
 
-    const merged = normalizeMergedGeometry(topoMerge(topology, objects));
+    const merged = normalizeMergedGeometry(topoMerge(topology, objects as Parameters<typeof topoMerge>[1]));
     const coalesced = exteriorOnlyGeometry(merged);
     if (coalesced.type === 'Polygon' || coalesced.coordinates.length === 1) {
       return coalesced.type === 'Polygon'

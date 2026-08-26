@@ -3,7 +3,7 @@ import * as os from 'os';
 import * as path from 'path';
 import { describe, expect, it } from 'vitest';
 import { exportStateBoundaries } from '../../../src/export/export-state-boundaries.js';
-import { globeStateShapeUrl, globeStatesBulkUrl } from '../../../../host/paths-node.js';
+import { globeStateShapeUrl, globeStatesBulkUrl } from '../../../../src/paths-node.js';
 
 const ring = [
   [-97.0, 30.0],

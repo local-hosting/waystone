@@ -12,14 +12,8 @@ import {
   resolveShapesCdnMiddlewareRewrite,
   resolveShapesCdnShapeStoragePath,
   type ShapesCdnEdgeRoutes,
-  extractBearerToken,
   shapesCdnPreflightResponse,
-  shapesCdnDmaUnauthorizedResponse,
-  isShapesCdnDmaAuthEnforced,
-  isShapesCdnDmaProtectedPath,
-  resolveShapesCdnJwtSecret,
-  verifyShapesCdnIdentityJwt,
-} from './host/edge/index.js';
+} from './src/edge/index.js';
 
 const VIEW_CONFIG_PATH = '/_view/config.json';
 const INTERNAL_FETCH_HEADER = 'x-cdn-internal';
@@ -237,17 +231,6 @@ export default async function middleware(request: Request) {
   const routes = await loadRoutes(request);
   const pathname = normalizeShapesCdnPathname(url.pathname);
 
-  if (isShapesCdnDmaAuthEnforced(process.env) && isShapesCdnDmaProtectedPath(pathname)) {
-    const secret = resolveShapesCdnJwtSecret(process.env);
-    const token = extractBearerToken(request.headers.get('authorization'));
-    if (
-      !secret ||
-      !token ||
-      !(await verifyShapesCdnIdentityJwt(token, secret, { pathname })).ok
-    ) {
-      return shapesCdnDmaUnauthorizedResponse();
-    }
-  }
   const prefersHtml = prefersHtmlResponse(request.headers.get('accept'), pathname);
 
   const rewritePlan = resolveShapesCdnMiddlewareRewrite({

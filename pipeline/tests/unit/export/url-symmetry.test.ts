@@ -5,7 +5,7 @@ import {
   prefersHtmlResponse,
   resolveShapesCdnIndexPath,
   resolveShapesCdnMiddlewareRewrite,
-} from '../../../../host/edge/index.js';
+} from '../../../../src/edge/index.js';
 
 const routes = emptyShapesCdnEdgeRoutes();
 

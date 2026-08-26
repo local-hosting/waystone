@@ -27,14 +27,14 @@ import { resolveDistBuildScope } from './dist-build-scope.js';
 import { removeLegacyGlobeCdnNamespaces } from './remove-legacy-globe-cdn-namespaces.js';
 import { resolveShapesCdnCountiesSrc } from './counties-source.js';
 import type { CountyFeature } from '../types/county-feature.js';
-import type { GlobeAssetEntry, GlobeManifestV2 } from '../../../host/types/globe.js';
+import type { GlobeAssetEntry, GlobeManifestV2 } from '../../../src/types/globe.js';
 import {
   buildGlobeBrowseByCountryCatalog,
   buildGlobeRootManifest,
   writeGlobeNamespaceIndexes,
   writeCanadaNamespaceIndexes,
 } from './globe-namespace.js';
-import { buildShapesCdnEdgeRoutes } from '../../../host/edge/index.js';
+import { buildShapesCdnEdgeRoutes } from '../../../src/edge/index.js';
 import { buildStateIndexesFromCounties } from './states-index.js';
 import { toCdnCountyCollection } from './county-cdn-feature.js';
 import { readDmaRegionMap } from '../crosswalk/dma-region.js';
@@ -89,7 +89,7 @@ import {
   globeDmaMarketShapeUrl,
   globeProviderRelPath,
   NIELSEN_DMA_PROVIDER,
-} from '../../../host/paths-node.js';
+} from '../../../src/paths-node.js';
 import {
   assertShapesCdnBrowseIndexesExist,
   resolveRequiredBrowseIndexes,
@@ -309,8 +309,8 @@ export async function exportShapesCdn(
     removeLegacyGlobeCdnNamespaces(destRoot);
 
     let cityStateCatalogs: import('./export-census-places.js').StatePlaceCatalog[] = [];
-    let h3Export: Awaited<ReturnType<typeof exportH3Crosswalk>> = { skipped: true as const };
-    let geohashExport: Awaited<ReturnType<typeof exportGeohashCrosswalk>> = { skipped: true as const };
+    let h3Export: Awaited<ReturnType<typeof exportH3Crosswalk>> = { cellCount: 0, shardCount: 0, tierCounts: {}, regionCount: 0, skipped: true };
+    let geohashExport: Awaited<ReturnType<typeof exportGeohashCrosswalk>> = { cellCount: 0, shardCount: 0, tierCounts: {}, regionCount: 0, skipped: true };
 
     if (includeUs) {
       await runDistExportStep(
@@ -341,9 +341,11 @@ export async function exportShapesCdn(
       );
     }
 
-    const geoIndexExport = includeUs
-      ? (copyGeoIndexToDist({ destRoot, geoIndexBuild: GEO_INDEX_BUILD }), copyUsGeoIndexToDist({ destRoot, crosswalkBuild }))[1]
-      : null;
+    let geoIndexExport: Awaited<ReturnType<typeof copyUsGeoIndexToDist>> | null = null;
+    if (includeUs) {
+      copyGeoIndexToDist({ destRoot, geoIndexBuild: GEO_INDEX_BUILD });
+      geoIndexExport = copyUsGeoIndexToDist({ destRoot, crosswalkBuild });
+    }
     if (geoIndexExport?.skipped.length) {
       console.log(
         `  ${c.dim('indexes')}  skipped crosswalk copies: ${geoIndexExport.skipped.join(', ')}`

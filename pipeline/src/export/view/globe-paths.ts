@@ -6,11 +6,11 @@ export {
   isShapesCdnVenueH3AtomPath as isVenueH3AtomPath,
   resolveShapesCdnBrowseJsonPath as resolveBrowseJsonPath,
   resolveShapesCdnShapeSrc as resolveShapeSrc,
-} from '../../../../host/edge/index.js';
+} from '../../../../src/edge/index.js';
 
 export {
   canonicalizeGlobeBrowsePath,
   resolveGlobeLogicalBrowseTrail,
   resolveGlobeLogicalCanonicalPath,
   resolveGlobeLogicalParentBrowsePath,
-} from '../../../../host/edge/logical-routes.js';
+} from '../../../../src/edge/logical-routes.js';

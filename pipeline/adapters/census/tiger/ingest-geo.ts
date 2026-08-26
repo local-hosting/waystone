@@ -41,6 +41,11 @@ const simplifyByLayer: Record<'zcta' | 'tract', ReturnType<typeof simplifyGeomet
 
 export { censusAdapterPaths, ZCTA_SIMPLIFY_TOLERANCE_M, TRACT_SIMPLIFY_TOLERANCE_M };
 
+/** @deprecated Use censusAdapterPaths.zctaAll */
+export const TIGER_ZCTA_OUT = censusAdapterPaths.zctaAll;
+/** @deprecated Use censusAdapterPaths.tractAll */
+export const TIGER_TRACT_OUT = censusAdapterPaths.tractAll;
+
 type PolyFeature = Feature<Polygon | MultiPolygon>;
 
 function optimizeGeometry(

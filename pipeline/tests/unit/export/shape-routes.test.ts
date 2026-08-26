@@ -10,7 +10,7 @@ import {
   resolveShapesCdnStateCountyPath,
   resolveShapesCdnStateBoundaryJsonPath,
   isShapesCdnStateBoundaryShapePath,
-} from '../../../../host/edge/index.js';
+} from '../../../../src/edge/index.js';
 
 describe('globe dist shape routes', () => {
   it('registers county and zip shape routes', () => {

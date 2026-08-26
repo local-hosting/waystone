@@ -5,7 +5,7 @@ import {
   normalizeCdnPlaceProperties,
   withCanadaPlaceDivisionCode,
   withUsPlaceStateCode,
-} from '../../../../host/types/place-properties.js';
+} from '../../../../src/types/place-properties.js';
 
 describe('place-properties', () => {
   it('labels Canadian provinces separately from US states', () => {

@@ -3,7 +3,7 @@ import {
   resolveShapesCdnPath,
   buildShapesCdnEdgeRoutes,
   resolveShapesCdnShortAliasPath,
-} from '../../../../host/edge/index.js';
+} from '../../../../src/edge/index.js';
 
 describe('globe dist edge routes', () => {
   const routes = buildShapesCdnEdgeRoutes();

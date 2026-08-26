@@ -10,8 +10,8 @@ import {
   resolveGlobeLogicalStoragePath,
   resolveGlobeLogicalDistPath,
   splitGlobeKvPairs,
-} from '../../../../host/edge/logical-routes.js';
-import { resolveShapesCdnShapeStoragePath } from '../../../../host/edge/shape-routes.js';
+} from '../../../../src/edge/logical-routes.js';
+import { resolveShapesCdnShapeStoragePath } from '../../../../src/edge/shape-routes.js';
 
 describe('globe logical routes', () => {
   it('treats country as the first KV pair', () => {

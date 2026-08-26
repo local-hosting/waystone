@@ -8,16 +8,16 @@ import {
   runIngestForSources,
 } from '../../../src/ingest/registry.js';
 import { censusAdapter } from '../../../adapters/census/index.js';
-import { INGEST_SOURCE_ORDER } from '../../../src/types/ingest-adapter.js';
+import { INGEST_SOURCE_ORDER } from '../../../src/ingest/registry.js';
 
 describe('ingest adapter registry', () => {
-  it('registers census → nielsen in order', () => {
-    expect(INGEST_SOURCE_ORDER).toEqual(['census', 'nielsen']);
-    expect(listIngestSources()).toEqual(['census', 'nielsen']);
+  it('registers census → nielsen → fcc → enrichment in order', () => {
+    expect(INGEST_SOURCE_ORDER).toEqual(['census', 'nielsen', 'fcc', 'enrichment']);
+    expect(listIngestSources()).toEqual(['census', 'nielsen', 'fcc', 'enrichment']);
   });
 
   it('exposes adapter metadata for each source', () => {
-    expect(INGEST_SOURCES.map((s) => s.id)).toEqual(['census', 'nielsen']);
+    expect(INGEST_SOURCES.map((s) => s.id)).toEqual(['census', 'nielsen', 'fcc', 'enrichment']);
     for (const adapter of INGEST_SOURCES) {
       expect(adapter).toBeInstanceOf(IngestSourceAdapter);
       expect(adapter.id).toBeTruthy();

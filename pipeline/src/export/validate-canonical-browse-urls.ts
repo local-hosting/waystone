@@ -3,8 +3,8 @@ import * as path from 'path';
 import {
   canonicalizeGlobeBrowsePath,
   resolveGlobeLogicalCanonicalPath,
-} from '../../../host/edge/logical-routes.js';
-import { resolveShapesCdnShapeCanonicalPath } from '../../../host/edge/shape-routes.js';
+} from '../../../src/edge/logical-routes.js';
+import { resolveShapesCdnShapeCanonicalPath } from '../../../src/edge/shape-routes.js';
 
 export type CanonicalBrowseUrlViolation = {
   file: string;

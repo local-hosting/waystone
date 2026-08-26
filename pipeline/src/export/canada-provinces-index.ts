@@ -8,13 +8,13 @@ import type {
   GlobeStateDetailIndex,
   GlobeStateEntry,
   GlobeStatesIndex,
-} from '../../../host/types/globe.js';
+} from '../../../src/types/globe.js';
 import {
   globeStateDivisionIndexUrl,
   globeStateCityCatalogUrl,
   globeStateCitiesBulkUrl,
   globeStateShapeUrl,
-} from '../../../host/paths-node.js';
+} from '../../../src/paths-node.js';
 import { provinceNameFromCode } from '../../adapters/canada/provinces.js';
 import type { StatePlaceCatalog } from './export-census-places.js';
 
@@ -27,7 +27,7 @@ export function buildCanadaProvinceIndexes(
     placeCatalogs.map((catalog) => [catalog.state.toLowerCase(), catalog])
   );
 
-  const states: GlobeStateEntry[] = provinceFeatures
+  const states = provinceFeatures
     .map((feature) => {
       const code = String(feature.properties?.stateCode ?? '').toLowerCase();
       const pruid = String(feature.properties?.pruid ?? feature.properties?.stateFips ?? '').trim();
@@ -42,9 +42,9 @@ export function buildCanadaProvinceIndexes(
         index: globeStateDivisionIndexUrl(code, country),
         geometry: globeStateShapeUrl(code, country),
         countyCount: catalog?.featureCount ?? 0,
-      };
+      } satisfies GlobeStateEntry;
     })
-    .filter((entry): entry is GlobeStateEntry => entry != null)
+    .filter((entry) => entry != null)
     .sort((a, b) => a.code.localeCompare(b.code));
 
   const provinceDetails: GlobeStateDetailIndex[] = states.map((state) => ({

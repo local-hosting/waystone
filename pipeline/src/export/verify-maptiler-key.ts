@@ -60,7 +60,7 @@ export async function verifyMaptilerKey(
 
   try {
     const response = await fetch(url, { method: 'GET', headers });
-    const base: MaptilerKeyVerification = referer ? { referer } : {};
+    const base: MaptilerKeyVerification = { ok: false, verified: false, ...(referer ? { referer } : {}) };
 
     if (response.ok) {
       return { ...base, ok: true, verified: true, status: response.status };

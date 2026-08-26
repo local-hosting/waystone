@@ -4,6 +4,7 @@ import { COMPILE_STEP_ORDER, PIPELINE_MAX_STEP } from '../pipeline/order.js';
 import type { CompileStepId } from '../pipeline/types.js';
 import { passthroughArgs, setPassthroughArgs } from './passthrough.js';
 import { runAdapterPhaseCommand, type AdapterPhaseCliOptions } from './adapter-phase.js';
+import type { AdapterPhase } from '../types/adapter-lifecycle.js';
 import { resetStepSections, printSuccess } from '../pipeline/log.js';
 import { printSectionBox } from '../pipeline/section-box.js';
 
@@ -272,7 +273,7 @@ export function buildProgram(): Command {
 
       if (options.referer) {
         const result = await verifyMaptilerKey(key, { referer: options.referer });
-        const payload = { ok: result.ok, keyPresent: true, referer: options.referer, ...result };
+        const payload = { keyPresent: true, referer: options.referer, ...result };
         if (options.json) {
           printJson(payload, true);
         } else if (result.verified) {

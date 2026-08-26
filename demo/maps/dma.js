@@ -3,13 +3,11 @@ import {
   canonicalDmaCdnSlug,
   prefetchDmaRegionsForViewportBounds,
   resolveShapesCdnBaseUrl,
-  validateIdentityJwt,
 } from '@doppler-group/fieldwise-shapes/client';
 import { approximateViewportBoundsFromCenterZoom } from '@geokit/core/h3';
 import { appendLog } from '../shared/demo-log.js';
 
 const logEl = document.getElementById('log');
-const jwtInput = document.getElementById('jwt');
 const slugInput = document.getElementById('slug');
 const slugField = document.getElementById('slug-field');
 const scopeAll = document.getElementById('scope-all');
@@ -32,15 +30,10 @@ function dmaLayer() {
 }
 
 function dmaRequestInit() {
-  const headers = { Accept: 'application/json' };
-  const raw = jwtInput.value.trim();
-  if (raw) {
-    headers.Authorization = raw.startsWith('Bearer ') ? raw : `Bearer ${raw}`;
-  }
-  return { headers };
+  return { headers: { Accept: 'application/json' } };
 }
 
-function wireJwtOnDmaLayer() {
+function wireDmaLayer() {
   const layer = dmaLayer();
   if (!layer) return;
   layer.getRequestInit = dmaRequestInit;
@@ -59,7 +52,7 @@ function applyScope({ fly = true } = {}) {
   if (!layer) return;
 
   syncSlugFieldVisibility();
-  wireJwtOnDmaLayer();
+  wireDmaLayer();
 
   if (isOneScope()) {
     const slug = canonicalDmaCdnSlug(slugInput.value.trim());
@@ -87,7 +80,7 @@ async function reloadDmaLayer() {
     log('dma layer not found');
     return;
   }
-  wireJwtOnDmaLayer();
+  wireDmaLayer();
   if (typeof layer.reloadDataset !== 'function') {
     log('reloadDataset unavailable');
     return;
@@ -114,37 +107,11 @@ function prefetchMapLayers() {
   prefetchDmaRegionsForViewportBounds(bounds, cdnOpts);
 }
 
-async function fetchDevIdentityToken() {
-  if (jwtInput.value.trim()) return jwtInput.value.trim();
-  log('GET /api/cdn/identity-token');
-  try {
-    const res = await fetch('/api/cdn/identity-token', { credentials: 'same-origin' });
-    if (!res.ok) {
-      log('dev token failed', { status: res.status });
-      return null;
-    }
-    const body = await res.json();
-    const token = typeof body.token === 'string' ? body.token : '';
-    if (!token) {
-      log('dev token empty');
-      return null;
-    }
-    jwtInput.value = token;
-    log('dev token loaded', validateIdentityJwt(token));
-    return token;
-  } catch (err) {
-    log('dev token error', String(err));
-    return null;
-  }
-}
 
-await Promise.all([
-  fetchDevIdentityToken(),
-  setupMapsDemo({ elements: ['layer'] }),
-]);
+await setupMapsDemo({ elements: ['layer'] });
 
 syncSlugFieldVisibility();
-wireJwtOnDmaLayer();
+wireDmaLayer();
 prefetchMapLayers();
 perfMark('prefetch-started');
 
@@ -165,16 +132,7 @@ document.getElementById('apply').addEventListener('click', () => {
   void reloadDmaLayer();
 });
 
-document.getElementById('fetch-dev-token').addEventListener('click', () => {
-  void fetchDevIdentityToken().then(() => {
-    applyScope({ fly: false });
-    void reloadDmaLayer();
-  });
-});
 
-jwtInput.addEventListener('change', () => {
-  void reloadDmaLayer();
-});
 
 let firstShardAt = null;
 

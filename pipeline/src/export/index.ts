@@ -1,7 +1,6 @@
 export {
   exportShapesCdn,
   runShapesCdn,
-  printShapesCdnUrlStructure,
   printShapesCdnUrlPreview,
   buildShapesCdnUrlPreview,
 } from './export-globe.js';
@@ -26,7 +25,7 @@ export {
   buildShapesCdnEdgeRoutes,
   resolveShapesCdnPath,
   type ShapesCdnEdgeRoutes,
-} from '../../../host/edge/index.js';
+} from '../../../src/edge/index.js';
 export {
   assertGlobeGeoJsonGate,
   runGlobeGeoJsonGateForBuild,
@@ -37,14 +36,18 @@ export {
   isShapesCdnShapePath,
   prefersHtmlResponse,
   resolveShapesCdnMiddlewareRewrite,
-} from '../../../host/edge/index.js';
+} from '../../../src/edge/index.js';
 export { writeShapesCdnViewAssets } from './write-view-assets.js';
 
 export {
   classifyGlobeAssetPath,
   printGlobeAssetSummary,
+} from './globe-asset-summary.js';
+export {
+  classifyShapesCdnAssetPath,
+  printShapesCdnAssetSummary,
   summarizeShapesCdnBuild,
   type ShapesCdnAssetGroupId,
   type ShapesCdnAssetGroupSummary,
   type ShapesCdnBuildSummary,
-} from './globe-asset-summary.js';
+} from './globe-cdn-asset-summary.js';

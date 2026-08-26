@@ -26,8 +26,8 @@ import { provinceCodeFromPruid } from './provinces.js';
 import { ensureDir, writeJson } from '../../src/fs/io.js';
 import { printSectionBox, printSuccess } from '../../src/pipeline/section-box.js';
 import { c } from '../../src/pipeline/terminal-color.js';
-import type { CdnPlaceProperties } from '../../../host/types/place-properties.js';
-import { withCanadaPlaceDivisionCode } from '../../../host/types/place-properties.js';
+import type { CdnPlaceProperties } from '../../../src/types/place-properties.js';
+import { withCanadaPlaceDivisionCode } from '../../../src/types/place-properties.js';
 
 const GEO_PRECISION = 5;
 export const CANADA_PLACE_SIMPLIFY_TOLERANCE_M = 75;

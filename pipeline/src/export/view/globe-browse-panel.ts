@@ -10,8 +10,8 @@ import { stateAbbrFromZipCode } from '../../census/zip-state-lookup.js';
 import {
   compactH3CrosswalkResolutionFromCellId,
   padCompactH3CellIdForDisplay,
-} from '../../../../host/h3-cell-id.js';
-import { globeStatesBulkUrl } from '../../../../host/paths.js';
+} from '../../../../src/h3-cell-id.js';
+import { globeStatesBulkUrl } from '../../../../src/paths.js';
 import { mergeBrowseHrefHash, readBrowseTrailFromLocation } from './browse-location-hash.js';
 import { normalizeShapePath } from './shape-json-panel.js';
 import {
@@ -74,12 +74,9 @@ export function resolveBrowseOutlineGeometryPath(
 
   const path = normalizeShapePath(catalogPath);
 
-  if (path === '/') {
-    const defaultCountry = data.defaultCountry;
-    const country: BrowseOutlineCountry =
-      defaultCountry === 'ca' || defaultCountry === 'us' ? defaultCountry : 'us';
-    return resolveStatesBulkGeometryPath(country);
-  }
+  // Root is country-agnostic (By Country / By H3 / By Geohash), so it gets no
+  // outline preview — a US default there would prefetch shapes the user never asked for.
+  if (path === '/') return null;
 
   const countryOnly = /^\/(us|ca)$/.exec(path);
   if (countryOnly) {
@@ -840,8 +837,8 @@ export function renderBrowseLinks(
 
   appendRows(resolveBrowseLinksInitialRenderCount(links, activeHref));
 
-  if (activeRow) {
-    activeRow.scrollIntoView({ block: 'nearest' });
+  if (activeRow !== null) {
+    (activeRow as HTMLElement).scrollIntoView({ block: 'nearest' });
   }
 
   const onScroll = (): void => {

@@ -83,7 +83,9 @@ function loadFipsToDmaFromIndex(
   const indexPath = path.join(censusAdapterPaths.counties, 'index.json');
   const index = loadCountyDmaIndex(indexPath);
   if (!index) return new Map();
-  const dmaNames = collectDmaNamesFromCounties([...existingByFips.values()]);
+  const dmaNames = collectDmaNamesFromCounties(
+    [...existingByFips.values()].map((properties) => ({ properties }))
+  );
   return buildFipsToDmaMap(index, dmaNames);
 }
 

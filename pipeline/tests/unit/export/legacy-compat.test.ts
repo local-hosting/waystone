@@ -3,13 +3,13 @@ import {
   isShapesCdnLegacyCompatEnabled,
   resolveLegacyMarketsDmaPath,
   isLegacyCellLayersDistPath,
-} from '../../../../host/edge/legacy-compat.js';
-import { resolveShapesCdnPath, buildShapesCdnEdgeRoutes } from '../../../../host/edge/index.js';
+} from '../../../../src/edge/legacy-compat.js';
+import { resolveShapesCdnPath, buildShapesCdnEdgeRoutes } from '../../../../src/edge/index.js';
 import {
   isShapesCdnDmaProtectedPath,
   extractShapesCdnDmaMarketSlug,
-} from '../../../../host/edge/dma-auth.js';
-import { resolveShapesCdnShapeStoragePath } from '../../../../host/edge/shape-routes.js';
+} from '../../../../src/edge/dma-auth.js';
+import { resolveShapesCdnShapeStoragePath } from '../../../../src/edge/shape-routes.js';
 
 describe('legacy compat feature flag', () => {
   const routes = buildShapesCdnEdgeRoutes();

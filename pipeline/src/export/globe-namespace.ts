@@ -13,7 +13,7 @@ import type {
   GlobeManifestV2,
   GlobeMarketMeta,
   GlobeNavNode,
-} from '../../../host/types/globe.js';
+} from '../../../src/types/globe.js';
 import {
   CDN_NAMESPACE,
   GLOBE_DEFAULT_COUNTRY,
@@ -36,6 +36,7 @@ import {
   globeCountryUrl,
   globeDmaMarketShapeUrl,
   globeMarketIndexUrl,
+  globeMarketUrl,
   globeMarketRelPath,
   globeProviderRelPath,
   globeH3IndexUrl,
@@ -43,7 +44,7 @@ import {
   globeStatesBulkUrl,
   globeVenuesIndexUrl,
   NIELSEN_DMA_PROVIDER,
-} from '../../../host/paths-node.js';
+} from '../../../src/paths-node.js';
 import { readDmaRegionMap } from '../crosswalk/dma-region.js';
 import { buildStateIndexesFromCounties } from './states-index.js';
 import type { StatePlaceCatalog } from './export-census-places.js';
@@ -363,6 +364,7 @@ export function writeGlobeNamespaceIndexes(options: {
     );
   }
 
+  return { preserved: false };
 }
 
 
@@ -582,7 +584,6 @@ export function buildGlobeRootManifest(
     namespace: CDN_NAMESPACE,
     browseIndex: globeCountryUrl(defaultCountry),
     defaultCountry,
-    geometry: globeStatesBulkUrl(defaultCountry),
     providers: manifestProviders,
     children,
     assetCount: assets.length,

@@ -25,6 +25,7 @@ import {
   resolveEsriApiKey,
   resolveGooglePlacesApiKey,
   resolveTomorrowIoApiKey,
+  resolveYelpApiKey,
   writeEnrichmentRecord,
 } from '../../src/enrichment/index.js';
 import { enrichmentAdapterPaths } from './paths.js';

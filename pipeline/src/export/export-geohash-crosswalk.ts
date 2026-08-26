@@ -6,7 +6,7 @@
 import * as fs from 'fs';
 import { fileURLToPath } from 'node:url';
 import * as path from 'path';
-import { globeGeohashShardUrl } from '../../../host/paths-node.js';
+import { globeGeohashShardUrl } from '../../../src/paths-node.js';
 import { isDestOlderThan, maxSourceMtimeMs, readJson, writeJsonIfStale } from '../fs/io.js';
 import { buildGeohashNativeFromH3 } from '../crosswalk/geohash-native.js';
 import { resolveGeohashToZipsAtPrecision } from '../crosswalk/crosswalks.js';

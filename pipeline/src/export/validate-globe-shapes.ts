@@ -9,7 +9,7 @@ import type {
   GlobeGeoJsonGateError,
   GlobeGeoJsonGateResult,
   GlobeShapeKind,
-} from '../../../host/types/globe-gate.js';
+} from '../../../src/types/globe-gate.js';
 import {
   assertRingVertexBudget,
   MAPLIBRE_RING_VERTEX_BUDGET,
@@ -24,7 +24,7 @@ import {
   globeCountryRelPath,
   globeProviderRelPath,
   NIELSEN_DMA_PROVIDER,
-} from '../../../host/paths-node.js';
+} from '../../../src/paths-node.js';
 import { createProgressBar, progressEnabled } from '../cli/progress.js';
 
 const BOUNDARY_GEOMETRY_TYPES = new Set(['Polygon', 'MultiPolygon']);

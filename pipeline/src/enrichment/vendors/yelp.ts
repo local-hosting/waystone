@@ -56,7 +56,7 @@ export class YelpEnrichmentClient {
     await assertResponseOk(response, PROVIDER);
     const data = await response.json();
 
-    const reviews: Review[] = (data.reviews ?? []).map((r) => ({
+    const reviews: Review[] = (data.reviews ?? []).map((r: { rating: number; text: string; time_created?: string; user?: { name?: string } }) => ({
       rating: r.rating,
       text: r.text,
       author: r.user?.name,

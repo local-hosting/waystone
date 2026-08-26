@@ -1,5 +1,5 @@
 {
-  "devCommand": "node host/scripts/dev-command.mjs",
+  "devCommand": "node scripts/dev-command.mjs",
   "outputDirectory": "dist",
   "installCommand": "npm install --no-package-lock @vercel/functions@^2.2.12 jose@^6.2.3",
   "rewrites": [
@@ -134,7 +134,7 @@
     }
   ],
   "buildCommand": "echo 'Using pre-built dist/ \u2014 run yarn build locally, then yarn deploy'",
-  "ignoreCommand": "bash host/scripts/vercel-should-build.sh",
+  "ignoreCommand": "bash scripts/vercel-should-build.sh",
   "git": {
     "deploymentEnabled": {
       "main": false

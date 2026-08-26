@@ -15,8 +15,8 @@ export type DeployShapesCdnOptions = {
 
 
 function runShapesCdnPreDeploySync(): void {
-  const syncScript = path.resolve(SHAPES_CDN_DEPLOY_ROOT, 'host/scripts/sync-dist.mjs');
-  const verifyScript = path.resolve(SHAPES_CDN_DEPLOY_ROOT, 'host/scripts/verify-dist-for-deploy.mjs');
+  const syncScript = path.resolve(SHAPES_CDN_DEPLOY_ROOT, 'scripts/sync-dist.mjs');
+  const verifyScript = path.resolve(SHAPES_CDN_DEPLOY_ROOT, 'scripts/verify-dist-for-deploy.mjs');
   const sync = spawnSync(process.execPath, ['--import', 'tsx', syncScript], {
     cwd: SHAPES_CDN_DEPLOY_ROOT,
     stdio: 'inherit',

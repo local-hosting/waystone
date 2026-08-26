@@ -66,10 +66,10 @@ export class GooglePlacesEnrichmentClient {
 
     const result = data.result;
     const reviews = (result.reviews ?? [])
-      .filter((r) => r.text && r.rating !== undefined)
+      .filter((r: { text?: string; rating?: number }) => r.text && r.rating !== undefined)
       .slice(0, limit)
       .map(
-        (r): Review => ({
+        (r: { text: string; rating: number; author_name?: string; time?: number; relative_time_description?: string }): Review => ({
           rating: r.rating,
           text: r.text,
           author: r.author_name,

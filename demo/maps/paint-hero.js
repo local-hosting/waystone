@@ -1,9 +1,7 @@
 import { setupMapsDemo } from '../shared/bootstrap-maps.js';
-import { validateIdentityJwt } from '@doppler-group/fieldwise-shapes/client';
 import { appendLog } from '../shared/demo-log.js';
 
 const logEl = document.getElementById('log');
-const jwtInput = document.getElementById('jwt');
 const mapElement = document.getElementById('paint-hero-map');
 
 function log(message, detail) {
@@ -15,15 +13,10 @@ function dmaLayer() {
 }
 
 function dmaRequestInit() {
-  const headers = { Accept: 'application/json' };
-  const raw = jwtInput.value.trim();
-  if (raw) {
-    headers.Authorization = raw.startsWith('Bearer ') ? raw : `Bearer ${raw}`;
-  }
-  return { headers };
+  return { headers: { Accept: 'application/json' } };
 }
 
-function wireJwtOnDmaLayer() {
+function wireDmaLayer() {
   const layer = dmaLayer();
   if (!layer) return;
   layer.getRequestInit = dmaRequestInit;
@@ -35,7 +28,7 @@ async function reloadDmaLayer() {
     log('dma layer not found');
     return;
   }
-  wireJwtOnDmaLayer();
+  wireDmaLayer();
   if (typeof layer.reloadDataset !== 'function') {
     log('reloadDataset unavailable');
     return;
@@ -43,46 +36,11 @@ async function reloadDmaLayer() {
   await layer.reloadDataset();
 }
 
-async function fetchDevIdentityToken() {
-  if (jwtInput.value.trim()) return jwtInput.value.trim();
-  log('GET /api/cdn/identity-token');
-  try {
-    const res = await fetch('/api/cdn/identity-token', { credentials: 'same-origin' });
-    if (!res.ok) {
-      log('dev token failed', { status: res.status });
-      return null;
-    }
-    const body = await res.json();
-    const token = typeof body.token === 'string' ? body.token : '';
-    if (!token) {
-      log('dev token empty');
-      return null;
-    }
-    jwtInput.value = token;
-    log('dev token loaded', validateIdentityJwt(token));
-    return token;
-  } catch (err) {
-    log('dev token error', String(err));
-    return null;
-  }
-}
+await setupMapsDemo({ elements: ['layer'] });
 
-await Promise.all([
-  fetchDevIdentityToken(),
-  setupMapsDemo({ elements: ['layer'] }),
-]);
-
-wireJwtOnDmaLayer();
-
-document.getElementById('fetch-dev-token').addEventListener('click', () => {
-  void fetchDevIdentityToken().then(() => reloadDmaLayer());
-});
+wireDmaLayer();
 
 document.getElementById('reload').addEventListener('click', () => {
-  void reloadDmaLayer();
-});
-
-jwtInput.addEventListener('change', () => {
   void reloadDmaLayer();
 });
 

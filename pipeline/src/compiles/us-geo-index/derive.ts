@@ -15,7 +15,7 @@ import {
   globeCountyShapeUrl,
   globeZipH3IndexUrl,
   globeShapesCrosswalkUrl,
-} from '../../../../host/paths-node.js';
+} from '../../../../src/paths-node.js';
 import type { CrosswalkCatalogMeta, CrosswalkCatalogV3 } from '../../types/crosswalk-catalog.js';
 import { shortPath, stepLog } from '../../pipeline/log.js';
 import { buildDmaRegionMap, writeDmaRegionMap } from '../../crosswalk/dma-region.js';
@@ -55,7 +55,7 @@ export function buildUsCrosswalkShapes(): void {
     log.file('states', statesDest);
   }
 
-  const dmaRegion = buildDmaRegionMap(path.join(CROSSWALK_BUILD, 'crosswalks'));
+  const dmaRegion = buildDmaRegionMap({ crosswalksDir: path.join(CROSSWALK_BUILD, 'crosswalks') });
   writeDmaRegionMap(dmaRegion, path.join(CROSSWALK_BUILD, 'crosswalks/dma-region.json'));
 
   const catalog: CrosswalkCatalogV3 = {

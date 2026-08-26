@@ -1,11 +1,11 @@
 # fieldwise-shapes
 
-**Globe CDN host** — GeoJSON shapes, URL paths, edge routing, Vercel deploy.
+**FW shapes CDN** — GeoJSON shapes, URL paths, edge routing, Vercel deploy.
 
 ## Layout
 
 ```text
-host/           CDN paths, client, edge middleware, types
+src/           CDN paths, client, edge middleware, types
 pipeline/    ingest TIGER/Nielsen/Canada → publish tree
 dist/           built GeoJSON + indexes (gitignored output)
 ```

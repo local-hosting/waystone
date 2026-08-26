@@ -1,4 +1,5 @@
-import { validateH3, normalizeLatitude, normalizeLongitude } from '@geokit/core'
+import { normalizeLatitude, normalizeLongitude } from '@geokit/core'
+import { validateH3 } from '@geokit/core/h3'
 import { parseCSVLine } from './parse-csv.js'
 
 export interface DetectedColumns {

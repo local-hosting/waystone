@@ -8,7 +8,7 @@ import {
   resolveShapesCdnMiddlewareRewrite,
   resolveShapesCdnShapeSrc,
   emptyShapesCdnEdgeRoutes,
-} from '../../../../host/edge/index.js';
+} from '../../../../src/edge/index.js';
 
 describe('globe dist shape view', () => {
   const routes = emptyShapesCdnEdgeRoutes();

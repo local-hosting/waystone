@@ -2,8 +2,8 @@
 pipeline/
 
 # Local dev — Vercel serves dist/ + middleware; no dev scripts on edge
-host/scripts/
-host/.env.example
+src/scripts/
+src/.env.example
 
 # Yarn / docs — not needed in deploy archive
 .yarn/

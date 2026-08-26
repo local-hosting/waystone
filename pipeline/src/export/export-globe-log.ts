@@ -5,7 +5,7 @@
 import { c } from '../pipeline/terminal-color.js';
 import type { ExportH3CrosswalkResult } from './export-h3-crosswalk.js';
 import type { ExportGeohashCrosswalkResult } from './export-geohash-crosswalk.js';
-import type { GlobeCountry } from '../../../host/types/globe.js';
+import type { GlobeCountry } from '../../../src/types/globe.js';
 import type { StatePlaceCatalog } from './export-census-places.js';
 import type { ExportStateBoundariesResult } from './export-state-boundaries.js';
 

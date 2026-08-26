@@ -11,7 +11,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { CROSSWALK_BUILD, GEO_INDEX_BUILD } from '../repo-paths.js';
 import { copyFileIfStale, ensureDir, readJson, writeJson } from '../fs/io.js';
-import { globeCountryRelPath } from '../../../host/paths-node.js';
+import { globeCountryRelPath } from '../../../src/paths-node.js';
 
 /** Published to `/us/indexes/crosswalks/{stem}.json` for legacy shapes CDN clients. */
 export const LEGACY_US_CROSSWALK_STEMS = [

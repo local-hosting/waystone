@@ -2,7 +2,7 @@
   "name": "@doppler-group/fieldwise-shapes",
   "version": "0.1.0",
   "private": true,
-  "description": "Doppler Globe \u2014 Vercel host, CDN paths, edge routing, and shape ETL pipeline",
+  "description": "Doppler Globe — Vercel host, CDN paths, edge routing, and shape ETL pipeline",
   "license": "UNLICENSED",
   "packageManager": "yarn@4.14.1",
   "type": "module",
@@ -12,79 +12,79 @@
   },
   "exports": {
     "./client": {
-      "types": "./host/client/index.ts",
-      "import": "./host/client/index.ts",
-      "default": "./host/client/index.ts"
+      "types": "./src/client/index.ts",
+      "import": "./src/client/index.ts",
+      "default": "./src/client/index.ts"
     },
     "./client/node": {
-      "types": "./host/client/node.ts",
-      "import": "./host/client/node.ts",
-      "default": "./host/client/node.ts"
+      "types": "./src/client/node.ts",
+      "import": "./src/client/node.ts",
+      "default": "./src/client/node.ts"
     },
     "./edge": {
-      "types": "./host/edge/index.ts",
-      "import": "./host/edge/index.ts",
-      "default": "./host/edge/index.ts"
+      "types": "./src/edge/index.ts",
+      "import": "./src/edge/index.ts",
+      "default": "./src/edge/index.ts"
     },
     "./edge/dma-auth": {
-      "types": "./host/edge/dma-auth.ts",
-      "import": "./host/edge/dma-auth.ts",
-      "default": "./host/edge/dma-auth.ts"
+      "types": "./src/edge/dma-auth.ts",
+      "import": "./src/edge/dma-auth.ts",
+      "default": "./src/edge/dma-auth.ts"
     },
     "./map": {
-      "types": "./host/map/index.ts",
-      "import": "./host/map/index.ts",
-      "default": "./host/map/index.ts"
+      "types": "./src/map/index.ts",
+      "import": "./src/map/index.ts",
+      "default": "./src/map/index.ts"
     },
     "./paths": {
-      "types": "./host/paths.ts",
-      "import": "./host/paths.ts",
-      "default": "./host/paths.ts"
+      "types": "./src/paths.ts",
+      "import": "./src/paths.ts",
+      "default": "./src/paths.ts"
     },
     "./paths/node": {
-      "types": "./host/paths-node.ts",
-      "import": "./host/paths-node.ts",
-      "default": "./host/paths-node.ts"
+      "types": "./src/paths-node.ts",
+      "import": "./src/paths-node.ts",
+      "default": "./src/paths-node.ts"
     },
     "./types": {
-      "types": "./host/types/globe.ts",
-      "import": "./host/types/globe.ts",
-      "default": "./host/types/globe.ts"
+      "types": "./src/types/globe.ts",
+      "import": "./src/types/globe.ts",
+      "default": "./src/types/globe.ts"
     },
     "./types/cell-layers": {
-      "types": "./host/types/cell-layers.ts",
-      "import": "./host/types/cell-layers.ts",
-      "default": "./host/types/cell-layers.ts"
+      "types": "./src/types/cell-layers.ts",
+      "import": "./src/types/cell-layers.ts",
+      "default": "./src/types/cell-layers.ts"
     },
     "./types/dma": {
-      "types": "./host/types/dma.ts",
-      "import": "./host/types/dma.ts",
-      "default": "./host/types/dma.ts"
+      "types": "./src/types/dma.ts",
+      "import": "./src/types/dma.ts",
+      "default": "./src/types/dma.ts"
     },
     "./types/globe-cdn": {
-      "types": "./host/types/globe-cdn.ts",
-      "import": "./host/types/globe-cdn.ts",
-      "default": "./host/types/globe-cdn.ts"
+      "types": "./src/types/globe-cdn.ts",
+      "import": "./src/types/globe-cdn.ts",
+      "default": "./src/types/globe-cdn.ts"
     },
     "./types/globe-cdn-gate": {
-      "types": "./host/types/globe-cdn-gate.ts",
-      "import": "./host/types/globe-cdn-gate.ts",
-      "default": "./host/types/globe-cdn-gate.ts"
+      "types": "./src/types/globe-cdn-gate.ts",
+      "import": "./src/types/globe-cdn-gate.ts",
+      "default": "./src/types/globe-cdn-gate.ts"
     },
     "./types/globe-gate": {
-      "types": "./host/types/globe-gate.ts",
-      "import": "./host/types/globe-gate.ts",
-      "default": "./host/types/globe-gate.ts"
+      "types": "./src/types/globe-gate.ts",
+      "import": "./src/types/globe-gate.ts",
+      "default": "./src/types/globe-gate.ts"
     },
     "./types/place-properties": {
-      "types": "./host/types/place-properties.ts",
-      "import": "./host/types/place-properties.ts",
-      "default": "./host/types/place-properties.ts"
+      "types": "./src/types/place-properties.ts",
+      "import": "./src/types/place-properties.ts",
+      "default": "./src/types/place-properties.ts"
     },
     "./client/fw-shapes-env": {
-      "types": "./host/client/fw-shapes-env.ts",
-      "import": "./host/client/fw-shapes-env.ts",
-      "default": "./host/client/fw-shapes-env.ts"
+      "types": "./src/client/fw-shapes-env.ts",
+      "import": "./src/client/fw-shapes-env.ts",
+      "default": "./src/client/fw-shapes-env.ts"
     },
     "./build": {
       "types": "./pipeline/src/index.ts",
@@ -121,11 +121,21 @@
       "types": "./pipeline/adapters/nielsen/rebuild-dma.ts",
       "import": "./pipeline/adapters/nielsen/rebuild-dma.ts",
       "default": "./pipeline/adapters/nielsen/rebuild-dma.ts"
+    },
+    "./h3-cell-id": {
+      "types": "./src/h3-cell-id.ts",
+      "import": "./src/h3-cell-id.ts",
+      "default": "./src/h3-cell-id.ts"
+    },
+    "./edge/dist-resolve": {
+      "types": "./src/edge/dist-resolve.ts",
+      "import": "./src/edge/dist-resolve.ts",
+      "default": "./src/edge/dist-resolve.ts"
     }
   },
   "scripts": {
-    "dev": "tsx host/scripts/serve-local.ts",
-    "dev:static": "PORT=${CDN_DEV_PORT:-3333} node host/scripts/dev-command.mjs",
+    "dev": "tsx scripts/serve-local.ts",
+    "dev:static": "PORT=${CDN_DEV_PORT:-3333} node scripts/dev-command.mjs",
     "build": "yarn dist",
     "build:types": "tsc -p pipeline/tsconfig.consumer-types.json --noEmitOnError false",
     "dist": "node --import tsx pipeline/src/cli.ts dist",
@@ -176,22 +186,24 @@
     "test:01-ingest": "vitest run --config pipeline/vitest.config.ts --project unit:01-ingest",
     "test:03-normalize": "vitest run --config pipeline/vitest.config.ts --project unit:03-normalize",
     "test:10-pack": "vitest run --config pipeline/vitest.config.ts --project unit:10-pack",
-    "test:host": "vitest run --config pipeline/vitest.config.ts --project unit:host",
     "demo": "vite --config demo/config/vite.config.js",
     "test:demo": "tsx tests/integration/demo-smoke.ts",
-    "dev:vercel": "VERCEL_SCOPE=doppler-group node host/scripts/run-local.mjs",
+    "dev:vercel": "VERCEL_SCOPE=doppler-group node scripts/run-local.mjs",
     "export": "yarn dist",
     "export:markets": "yarn dist",
-    "typecheck:host": "tsc -p host/tsconfig.json --noEmit",
-    "verify:dist": "node --import tsx host/scripts/verify-dist-for-deploy.mjs",
-    "sync:dist": "node --import tsx host/scripts/sync-dist.mjs",
+    "verify:dist": "node --import tsx scripts/verify-dist-for-deploy.mjs",
+    "sync:dist": "node --import tsx scripts/sync-dist.mjs",
     "hooks:install": "git config core.hooksPath .githooks",
-    "prepare": "yarn hooks:install || true"
+    "prepare": "yarn hooks:install || true",
+    "typecheck:src": "tsc -p src/tsconfig.json --noEmit",
+    "test:runtime": "vitest run --config pipeline/vitest.config.ts --project unit:runtime"
   },
   "dependencies": {
     "@fast-csv/parse": "^5.0.5",
     "@geokit/core": "portal:../geokit/packages/core",
     "@geokit/crosswalk": "portal:../geokit/packages/crosswalk",
+    "@geokit/env": "portal:../geokit/packages/env",
+    "@geokit/h3": "portal:../geokit/packages/h3",
     "@geokit/service": "portal:../geokit/packages/service",
     "@geokit/ui": "portal:../geokit/packages/ui",
     "@turf/union": "^7.3.5",
@@ -227,6 +239,7 @@
     "@geokit/crosswalk": "portal:../geokit/packages/crosswalk",
     "@geokit/service": "portal:../geokit/packages/service",
     "@geokit/ui": "portal:../geokit/packages/ui",
-    "@geokit/h3": "portal:../geokit/packages/h3"
+    "@geokit/h3": "portal:../geokit/packages/h3",
+    "@geokit/env": "portal:../geokit/packages/env"
   }
 }

@@ -7,7 +7,7 @@ import {
   addStateBoundaries,
   applyStateLinePaint,
   refreshStateBoundaries,
-} from '../../host/map/boundary-outline-preset.js';
+} from '../../src/map/boundary-outline-preset.js';
 import {
   appendLog,
   fitBounds,

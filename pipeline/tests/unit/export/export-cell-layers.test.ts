@@ -3,7 +3,7 @@ import * as os from 'os';
 import * as path from 'path';
 import { describe, expect, it } from 'vitest';
 import { latLngToCell } from 'h3-js';
-import { compactH3CellId } from '../../../../host/paths-node.js';
+import { compactH3CellId } from '../../../../src/paths-node.js';
 import {
   exportCellLayerBundles,
   groupCountyFeaturesByH3Cell,
@@ -49,7 +49,7 @@ describe('exportCellLayerBundles', () => {
       geometry: Geometry;
     };
     const grouped = groupDmaFeaturesByH3Cell(
-      [{ slug: 'anchorage', name: 'Anchorage', geometry: raw.geometry }],
+      [{ slug: 'anchorage', name: 'Anchorage', geometry: raw.geometry as { type: string; coordinates: unknown } }],
       { anchorage: 'northwest' },
       1
     );

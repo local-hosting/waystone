@@ -7,7 +7,7 @@ import {
   globeCountryRelPath,
   globePlaceShapeUrl,
   globeStateCityCatalogUrl,
-} from '../../../../host/paths-node.js';
+} from '../../../../src/paths-node.js';
 
 const tempDirs: string[] = [];
 

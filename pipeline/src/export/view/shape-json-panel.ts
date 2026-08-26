@@ -1,7 +1,7 @@
 import {
   resolveLegacyCountryScopedPath,
   resolveLegacyGeohashPath,
-} from '../../../../host/edge/edge-routes.js';
+} from '../../../../src/edge/edge-routes.js';
 
 export function normalizeShapePath(pathname: string): string {
   if (!pathname || pathname === '/') return '/';

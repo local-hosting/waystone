@@ -15,20 +15,15 @@ import { cleanFcc } from './clean.js';
 export { fccAdapterPaths } from './paths.js';
 export { cleanFcc, FCC_CLEAN_TARGETS, resolveFccCleanTargets } from './clean.js';
 
-async function loadCoverage() {
-  return import('./coverage/index.js');
-}
-
-async function loadFccBroadband() {
-  return import('./coverage/fcc-broadband.js');
-}
+import * as coverage from './coverage/index.js';
+import * as fccBroadband from './coverage/fcc-broadband.js';
 
 export async function stageFcc(ctx: IngestContext = {}): Promise<void> {
   const log = stepLog('stage', 'fcc', {
     purpose: 'Download FCC block estimates + Census block→ZCTA rel file → staging/fixed',
   });
   log.line('Downloading FCC + Census source files…');
-  const { stageFccBroadband } = await loadFccBroadband();
+  const { stageFccBroadband } = fccBroadband;
   await stageFccBroadband();
   log.done('fcc stage complete', 'yarn geo adapter build fcc --fetch');
 }
@@ -42,7 +37,7 @@ export async function ingestFcc(ctx: IngestContext = {}): Promise<void> {
   const penetrationOnly = flags.has('--penetration');
   const mobileOnly = flags.has('--mobile');
   const satelliteOnly = flags.has('--satellite');
-  const coverage = await loadCoverage();
+  
 
   if (mobileOnly) {
     log.line('Building mobile tract penetration…');
@@ -82,6 +77,7 @@ export async function ingestFcc(ctx: IngestContext = {}): Promise<void> {
 }
 
 export class FccIngestAdapter extends IngestSourceAdapter {
+  readonly defaultIngest = false;
   readonly id = 'fcc' as const;
   readonly description = 'FCC/BDC broadband JSON';
   readonly paths = fccAdapterPaths;

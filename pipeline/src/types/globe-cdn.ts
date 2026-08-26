@@ -43,7 +43,7 @@ export type GlobeCdnManifestV2 = {
   /** Public URL namespace root (`/`). */
   namespace: '/';
   /** Country browse entry (default US). */
-  browseIndex: '/us/index';
+  browseIndex: string;
   defaultCountry: GlobeCdnCountry;
   providers: GlobeCdnProvider[];
   /** Top-level paths to browse from the package root. */

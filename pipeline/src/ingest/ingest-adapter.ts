@@ -8,7 +8,7 @@ export abstract class IngestSourceAdapter {
   abstract readonly id: IngestSourceId;
   abstract readonly description: string;
   abstract readonly paths: AdapterWorkspace;
-  readonly defaultIngest = true;
+  readonly defaultIngest: boolean = true;
 
   abstract run(ctx: IngestContext): void | Promise<void>;
 

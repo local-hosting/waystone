@@ -1,6 +1,6 @@
 import { createReadStream, readFileSync, statSync } from 'fs'
 import type { Feature, FeatureCollection, Polygon } from '@geokit/core'
-import { h3ToPolygon, coordinatesToH3 } from '@geokit/core'
+import { h3ToPolygon, coordinatesToH3 } from '@geokit/core/h3'
 import type { CSVConversionOptions } from '../types/index.js'
 import { parseCSVLine } from '../utils/parse-csv.js'
 import { detectColumns, readCSVSamples } from '../utils/detect-columns.js'
@@ -75,7 +75,7 @@ export async function csvH3ToGeoJSON(
   
   const processLatLon = (lat: number, lon: number, properties: Record<string, any> = {}) => {
     try {
-      const h3Id = coordinatesToH3([lat, lon], h3Resolution)
+      const h3Id = coordinatesToH3(h3Resolution)([lat, lon])
       processH3Id(h3Id, properties)
     } catch (error) {
       // Skip invalid coordinates

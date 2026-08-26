@@ -1,7 +1,7 @@
 /** Registered ingest source ids — each adapter owns `adapters/{id}/data`. */
-export type IngestSourceId = 'census' | 'nielsen';
+export type IngestSourceId = 'census' | 'nielsen' | 'fcc' | 'enrichment';
 
-export const INGEST_SOURCE_ORDER: IngestSourceId[] = ['census', 'nielsen'];
+export const INGEST_SOURCE_ORDER: IngestSourceId[] = ['census', 'nielsen', 'fcc', 'enrichment'];
 
 import type { AdapterPhase } from './adapter-lifecycle.js';
 

@@ -476,13 +476,7 @@ describe('resolveBrowseOutlineGeometryPath', () => {
     ).toBe('/country/us/state/tx.json');
   });
 
-  it('falls back to states bulk for root and country browse paths', () => {
-    expect(resolveBrowseOutlineGeometryPath('/', { defaultCountry: 'us' })).toBe(
-      '/country/us/indexes/states.json'
-    );
-    expect(resolveBrowseOutlineGeometryPath('/', { defaultCountry: 'ca' })).toBe(
-      '/country/ca/indexes/states.json'
-    );
+  it('falls back to states bulk for country browse paths', () => {
     expect(resolveBrowseOutlineGeometryPath('/country/us', {})).toBe('/country/us/indexes/states.json');
     expect(resolveBrowseOutlineGeometryPath('/country/ca', {})).toBe('/country/ca/indexes/states.json');
     expect(resolveBrowseOutlineGeometryPath('/country/us/layer/state', {})).toBe('/country/us/indexes/states.json');
@@ -492,5 +486,10 @@ describe('resolveBrowseOutlineGeometryPath', () => {
 
   it('returns null when no outline can be inferred', () => {
     expect(resolveBrowseOutlineGeometryPath('/h3', { tiers: [] })).toBeNull();
+  });
+
+  it('returns null at the country-agnostic root so no shapes are prefetched', () => {
+    expect(resolveBrowseOutlineGeometryPath('/', { defaultCountry: 'us' })).toBeNull();
+    expect(resolveBrowseOutlineGeometryPath('/', { defaultCountry: 'ca' })).toBeNull();
   });
 });

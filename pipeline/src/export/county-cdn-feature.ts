@@ -40,7 +40,6 @@ export function toCdnCountyFeature(
   return {
     type: 'Feature',
     geometry: feature.geometry,
-    id: feature.id ?? fips,
     properties: {
       fips,
       name: countyDisplayName(feature.properties, fips),

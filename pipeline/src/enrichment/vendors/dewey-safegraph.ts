@@ -1,4 +1,5 @@
 /** Pipeline enrichment client — migrated from geokit */
+import { roundForCacheKey } from '@geokit/core';
 import type { BehavioralOptions, BehavioralResult, DemographicsOptions, DemographicsResult } from '../types.js';
 
 const DEWEY_BASE_URL = 'https://api.deweydata.io/v2';

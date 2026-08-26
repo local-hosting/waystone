@@ -131,7 +131,7 @@ export function toGeoJsonFeatures(raw: unknown): GeoJSON.Feature[] {
   }
 
   if (value.type === 'Feature') {
-    return [value as GeoJSON.Feature];
+    return [value as unknown as GeoJSON.Feature];
   }
 
   if (value.geometry && typeof value.geometry === 'object') {
@@ -152,7 +152,7 @@ export function toGeoJsonFeatures(raw: unknown): GeoJSON.Feature[] {
     return [
       {
         type: 'Feature',
-        geometry: value as GeoJSON.Geometry,
+        geometry: value as unknown as GeoJSON.Geometry,
         properties: {},
       },
     ];

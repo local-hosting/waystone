@@ -3,7 +3,7 @@
  */
 
 import type { Feature, MultiPolygon, Polygon } from 'geojson';
-import type { CdnPlaceProperties } from '../../../host/types/place-properties.js';
+import type { CdnPlaceProperties } from '../../../src/types/place-properties.js';
 import type { UsMapRegionId } from '../types/us-map-regions.js';
 import type { PlaceDmaAssignment } from '../crosswalk/place-dma-index.js';
 import {

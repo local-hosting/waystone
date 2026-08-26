@@ -1,6 +1,6 @@
 import '../../../geokit/packages/ui/src/theme.css';
 import { configure } from '../../../geokit/packages/ui/src/providers/registry.ts';
-import { registerShapesCdnLayerDatasets } from '../../host/map/index.ts';
+import { registerShapesCdnLayerDatasets } from '../../src/map/index.ts';
 import { mountDemoNavFromDocument } from './nav.js';
 
 const ELEMENT_LOADERS = {

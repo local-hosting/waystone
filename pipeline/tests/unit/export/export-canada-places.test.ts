@@ -3,7 +3,7 @@ import * as os from 'os';
 import * as path from 'path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { exportCensusPlaces } from '../../../src/export/export-census-places.js';
-import { globePlaceShapeUrl } from '../../../../host/paths-node.js';
+import { globePlaceShapeUrl } from '../../../../src/paths-node.js';
 
 describe('exportCanadaPlaces', () => {
   const tmpDirs: string[] = [];

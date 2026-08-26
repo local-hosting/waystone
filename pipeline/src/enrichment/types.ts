@@ -150,6 +150,8 @@ export interface DemographicsOptions {
   latitude?: number;
   longitude?: number;
   radiusMiles?: number;
+  travelMode?: string;
+  travelTimeMinutes?: number;
 }
 
 export interface DemographicsResult {

@@ -3,7 +3,7 @@ import {
   isShapesCdnVenueH3AtomPath,
   resolveShapesCdnJsonVenueH3AtomPath,
   resolveShapesCdnVenueH3AtomPath,
-} from '../../../../host/edge/index.js';
+} from '../../../../src/edge/index.js';
 
 describe('globe dist venue h3 atom routes', () => {
   const canonical = '/us/venues/h3/850c5557';

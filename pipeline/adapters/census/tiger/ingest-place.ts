@@ -33,8 +33,10 @@ const simplifyPlace = simplifyGeometryMeters(PLACE_SIMPLIFY_TOLERANCE_M);
 
 type PolyFeature = Feature<Polygon | MultiPolygon>;
 
-export type { CdnPlaceProperties } from '../../../../host/types/place-properties.js';
-import { withUsPlaceStateCode } from '../../../../host/types/place-properties.js';
+import type { CdnPlaceProperties } from '../../../../src/types/place-properties.js';
+import { withUsPlaceStateCode } from '../../../../src/types/place-properties.js';
+
+export type { CdnPlaceProperties };
 
 function pickString(props: Record<string, unknown>, ...keys: string[]): string | undefined {
   for (const key of keys) {

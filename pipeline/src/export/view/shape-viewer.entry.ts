@@ -590,7 +590,7 @@ function featureBounds(feature: GeoJSON.Feature): [number, number, number, numbe
     for (const part of coords) walkCoords(part);
   };
 
-  walkCoords((geometry as GeoJSON.Geometry).coordinates as unknown);
+  walkCoords((geometry as GeoJSON.Polygon | GeoJSON.MultiPolygon | GeoJSON.LineString).coordinates as unknown);
   if (!Number.isFinite(minLng)) return null;
   return [minLng, minLat, maxLng, maxLat];
 }
@@ -1055,38 +1055,62 @@ async function loadBrowseOutlineDocument(
   }
 }
 
-async function loadBrowseJsonPanels(pageSrc: string): Promise<GeoJSON.Feature[] | null> {
+function isCountryBrowsePath(src: string): boolean {
+  return /^\/country\/(?:us|ca)$/.test(normalizeShapePath(src));
+}
+
+function renderBrowseCatalogAndOutlinePanels(
+  catalogJsonPath: string,
+  catalogData: Record<string, unknown>,
+  outline: BrowseOutlineLoad
+): void {
+  setJsonPanelsLayout('split');
+  renderJsonPanelSlot('catalog', catalogJsonPath, catalogData, 'catalog');
+  renderJsonPanelSlot(
+    'geojson',
+    outline.geometryPath,
+    geojsonPanelDisplay(outline.features, outline.raw),
+    'geojson'
+  );
+}
+
+async function loadBrowseJsonPanels(
+  pageSrc: string,
+  generation: number
+): Promise<GeoJSON.Feature[] | null> {
   const browsePath = normalizeShapePath(pageSrc);
   const catalogJsonPath = resolveBrowseJsonPath(browsePath);
-  setJsonPanelsLayout('single');
-  setJsonPanelLoading('geojson', catalogJsonPath);
+  if (!isNavigateStale(generation)) {
+    setJsonPanelsLayout('single');
+    setJsonPanelLoading('geojson', catalogJsonPath);
+  }
 
   try {
     const catalogData = await tryLoadBrowseCatalog(browsePath);
+    if (isNavigateStale(generation)) return null;
     if (Object.keys(catalogData).length === 0 && browsePath !== '/') {
       throw new Error(`Browse catalog unavailable (${catalogJsonPath})`);
     }
 
     const outline = await loadBrowseOutlineDocument(browsePath, catalogData);
-    const showSplit =
-      outline != null &&
-      browseGeometryDiffersFromCatalog(catalogJsonPath, outline.geometryPath);
+    if (isNavigateStale(generation)) return null;
 
-    if (showSplit && outline) {
-      setJsonPanelsLayout('split');
-      renderJsonPanelSlot('catalog', catalogJsonPath, catalogData, 'catalog');
-      renderJsonPanelSlot(
-        'geojson',
-        outline.geometryPath,
-        geojsonPanelDisplay(outline.features, outline.raw),
-        'geojson'
-      );
-      return outline.features;
+    if (outline?.features.length) {
+      const showSplit =
+        isCountryBrowsePath(browsePath) ||
+        browseGeometryDiffersFromCatalog(catalogJsonPath, outline.geometryPath);
+      if (showSplit) {
+        renderBrowseCatalogAndOutlinePanels(catalogJsonPath, catalogData, outline);
+        return outline.features;
+      }
     }
 
-    renderJsonPanel(catalogJsonPath, catalogData, 'catalog');
+    if (!isNavigateStale(generation)) {
+      renderJsonPanel(catalogJsonPath, catalogData, 'catalog');
+    }
     return outline?.features ?? null;
   } catch (error) {
+    if (isNavigateStale(generation)) return null;
     const message = error instanceof Error ? error.message : String(error);
     renderJsonPanelError(message, 'geojson');
     return null;
@@ -1203,7 +1227,7 @@ async function navigateTo(
   const generation = ++navigateGeneration;
 
   if (options.pushState || options.replaceState) {
-    updateBrowserUrl(normalized, options, options.browseTrail);
+    updateBrowserUrl(normalized, options, options.browseTrail ?? undefined);
   }
 
   const activeTrail = resolveActiveBrowseTrail(normalized, options.browseTrail);
@@ -1246,8 +1270,7 @@ async function navigateTo(
 
     renderShapeNav(null);
     bindZipKeyboardNav(null);
-    const outlineFeatures = await loadBrowseJsonPanels(normalized);
-    if (isNavigateStale(generation)) return;
+    const outlineFeatures = await loadBrowseJsonPanels(normalized, generation);
     if (isNavigateStale(generation)) return;
 
     viewDebug('navigate:browse-loaded', {

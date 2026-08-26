@@ -13,7 +13,7 @@ import {
   globeDmaMarketShapeUrl,
   globeProviderRelPath,
   NIELSEN_DMA_PROVIDER,
-} from '../../../../host/paths-node.js';
+} from '../../../../src/paths-node.js';
 
 
 async function mockNoCensusPlacesExport(): Promise<void> {

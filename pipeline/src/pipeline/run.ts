@@ -63,7 +63,7 @@ export async function runCompileStepForTargets(
   if (activeTargets.length > 0) {
     printCompileStepHeader(
       stepId,
-      activeStacks.map((s) => s.id)
+      activeTargets.map((s) => s.id)
     );
   }
 

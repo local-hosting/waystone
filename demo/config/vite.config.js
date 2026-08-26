@@ -1,7 +1,6 @@
 import { defineConfig, loadEnv } from 'vite';
 import { resolve } from 'path';
 import { fileURLToPath } from 'url';
-import { demoCdnIdentityPlugin } from './demo-cdn-identity-plugin.js';
 import {
   demoLocalShapesCdnPlugin,
   hasLocalShapesCdnMarkets,
@@ -20,7 +19,7 @@ export default defineConfig(({ mode }) => {
 
   return {
     root: resolve(__dirname, '..'),
-    plugins: [demoLocalShapesCdnPlugin({ env }), demoCdnIdentityPlugin(env)],
+    plugins: [demoLocalShapesCdnPlugin({ env })],
     resolve: {
       alias: {
         'maplibre-gl': resolve(repoRoot, 'node_modules/maplibre-gl/dist/maplibre-gl-dev.js'),
