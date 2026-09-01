@@ -38,9 +38,13 @@ function runShapesCdnPreDeploySync(): void {
 export function deployShapesCdn(options: DeployShapesCdnOptions = {}): void {
   runShapesCdnPreDeploySync();
   const production = options.production !== false;
-  const args = production ? ['--prod', '--archive=tgz'] : ['--archive=tgz'];
+  const deployScript = path.resolve(SHAPES_CDN_DEPLOY_ROOT, 'scripts/vercel-prebuilt-deploy.mjs');
+  const args = ['--import', 'tsx', deployScript];
+  if (production) {
+    args.push('--prod');
+  }
 
-  const result = spawnSync('vercel', args, {
+  const result = spawnSync(process.execPath, args, {
     cwd: SHAPES_CDN_DEPLOY_ROOT,
     stdio: 'inherit',
     env: process.env,
@@ -48,11 +52,11 @@ export function deployShapesCdn(options: DeployShapesCdnOptions = {}): void {
 
   if (result.error) {
     throw new Error(
-      `cdn deploy: failed to run vercel — ${result.error.message} (install Vercel CLI and run vercel login)`
+      `cdn deploy: failed to run vercel prebuilt deploy — ${result.error.message} (install Vercel CLI and run vercel login)`
     );
   }
 
   if (result.status !== 0) {
-    throw new Error(`cdn deploy: vercel exited with code ${result.status ?? 'unknown'}`);
+    throw new Error(`cdn deploy: vercel prebuilt deploy exited with code ${result.status ?? 'unknown'}`);
   }
 }

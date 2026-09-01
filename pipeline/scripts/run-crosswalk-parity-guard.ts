@@ -1,5 +1,4 @@
 import * as fs from 'fs';
-import * as os from 'os';
 import * as path from 'path';
 import { readJson } from '../src/fs/io.js';
 import {
@@ -7,10 +6,10 @@ import {
   formatCrosswalkParityReport,
   runCrosswalkParityGuard,
 } from '../src/export/crosswalk-parity-guard.js';
+import { shapesCompilePath } from '../src/pipeline/workspace/data-home.js';
 
 const compileRoot =
-  process.env.CROSSWALK_BUILD?.trim() ||
-  path.join(os.homedir(), '.fieldwise/shapes/compile/us-geo-index');
+  process.env.CROSSWALK_BUILD?.trim() || shapesCompilePath('us-geo-index');
 const crosswalksDir = path.join(compileRoot, 'crosswalks');
 const geokitGenerated = path.resolve(
   import.meta.dirname,

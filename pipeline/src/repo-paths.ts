@@ -30,7 +30,7 @@ export const TIGER_TRACT_OUT = censusAdapterPaths.tractAll;
 /** Nielsen adapter data paths (prefer nielsenAdapterPaths in new code). */
 export const NIELSEN_DIR = nielsenAdapterPaths.data;
 
-/** Shared compile output under shapes/compile. */
+/** Shared compile output under dist/compile. */
 export const BUILD_DIR = resolveBuildRoot();
 export const GEO_INDEX_BUILD = shapesCompilePath('geo-index');
 export const CROSSWALK_BUILD = censusAdapterPaths.crosswalkBuild;

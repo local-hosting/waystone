@@ -149,8 +149,11 @@
     "publish:all": "yarn deploy:globe",
     "publish:preview": "yarn deploy:globe --preview",
     "deploy:globe": "node --import tsx pipeline/src/cli.ts deploy",
-    "deploy": "yarn sync:dist && yarn verify:dist --strict && vercel --prod --archive=tgz",
-    "deploy:preview": "yarn sync:dist && yarn verify:dist --strict && vercel --archive=tgz",
+    "deploy:vercel": "node --import tsx scripts/vercel-prebuilt-deploy.mjs",
+    "deploy:vercel:prod": "node --import tsx scripts/vercel-prebuilt-deploy.mjs --prod",
+    "deploy": "yarn sync:dist && yarn verify:dist --strict && yarn deploy:vercel:prod",
+    "deploy:preview": "yarn sync:dist && yarn verify:dist --strict && yarn deploy:vercel",
+    "pack:dist": "node --import tsx scripts/pack-dist.mjs",
     "globe": "node --import tsx pipeline/src/cli.ts",
     "shapes": "yarn globe",
     "download:tiger-zcta": "yarn globe download tiger-zcta",
@@ -219,7 +222,6 @@
     "yauzl": "^3.2.0"
   },
   "devDependencies": {
-    "@trustbase/core": "portal:../../accord-labs/trustbase-ts/packages/core",
     "@types/node": "^22.15.21",
     "@types/yauzl": "^2.10.3",
     "esbuild": "^0.25.0",

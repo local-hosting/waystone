@@ -1,11 +1,11 @@
 import * as fs from 'fs';
-import * as os from 'os';
 import * as path from 'path';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   crosswalkParityGuardFailed,
   runCrosswalkParityGuard,
 } from '../../../src/export/crosswalk-parity-guard.js';
+import { shapesCompilePath } from '../../../src/pipeline/workspace/data-home.js';
 
 function flattenCountyToDma(data: Record<string, { dmaSlug?: string } | string>): Record<string, string> {
   const out: Record<string, string> = {};
@@ -17,8 +17,7 @@ function flattenCountyToDma(data: Record<string, { dmaSlug?: string } | string>)
 }
 
 const FIXTURE_ROOT =
-  process.env.CROSSWALK_BUILD?.trim() ||
-  path.join(os.homedir(), '.fieldwise/shapes/compile/us-geo-index');
+  process.env.CROSSWALK_BUILD?.trim() || shapesCompilePath('us-geo-index');
 
 function fixtureExists(): boolean {
   return fs.existsSync(path.join(FIXTURE_ROOT, 'crosswalks/h3-r5-to-zips.json'));

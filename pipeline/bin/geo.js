@@ -9,16 +9,10 @@ import { fileURLToPath } from 'node:url';
 const packageRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const cli = join(packageRoot, 'src/cli.ts');
 
-const env = {
-  ...process.env,
-  TR_NAMESPACE: process.env.TR_NAMESPACE ?? 'corio',
-  DEFAULT_TRUSTBASE_NAMESPACE: process.env.DEFAULT_TRUSTBASE_NAMESPACE ?? 'corio',
-};
-
 const result = spawnSync(
   process.execPath,
   ['--import', 'tsx', cli, ...process.argv.slice(2)],
-  { stdio: 'inherit', env, cwd: packageRoot },
+  { stdio: 'inherit', env: process.env, cwd: packageRoot },
 );
 
 if (result.error) {

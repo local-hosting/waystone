@@ -5,9 +5,9 @@
 ## Layout
 
 ```text
-src/           CDN paths, client, edge middleware, types
-pipeline/    ingest TIGER/Nielsen/Canada → publish tree
-dist/           built GeoJSON + indexes (gitignored output)
+src/            CDN paths, client, edge middleware, types
+pipeline/       ingest TIGER/Nielsen/Canada → publish tree
+dist/           gitignored workspace (publish/, ingest/, compile/)
 ```
 
 **Platform lockers** (demographics, migration, weather) live in [`pipelines/fieldwise-feeds`](../../pipelines/fieldwise-feeds) — not here.
@@ -17,7 +17,7 @@ dist/           built GeoJSON + indexes (gitignored output)
 ```bash
 yarn install
 yarn build            # export shapes → dist/
-yarn deploy           # Vercel production
+yarn deploy           # Vercel production (prebuilt)
 yarn ingest:us:zcta   # download + stage TIGER ZCTA
 ```
 
@@ -37,15 +37,27 @@ Crosswalk indexes export to `/us/indexes/zip-h3-index.json` and `/us/indexes/cro
 
 ## Deploy (Vercel)
 
-Shapes are **pre-built** (`yarn dist` → `~/.fieldwise/shapes/publish`). Git does not contain `dist/`.
+Shapes are **pre-built** (`yarn dist` → `dist/publish/`). Git does not contain `dist/`.
 
 ```bash
-yarn dist          # build publish tree
-yarn publish       # dist + sync:dist + verify + vercel --prod
+yarn dist              # build publish tree
+yarn publish           # verify + vercel prebuilt production deploy
 # or: yarn sync:dist && yarn deploy
 ```
 
-Pushes to **`main` do not auto-deploy** (`git.deploymentEnabled.main: false`). Preview branches/PRs still deploy. Production CDN updates only via `yarn publish`.
+### Branches (CI)
+
+| Branch | Role | Vercel |
+| --- | --- | --- |
+| `dev` | development | preview |
+| `main` | staging | preview |
+| `prod` | production | `--prod` (GitHub `Production` environment gate) |
+
+Git pushes do **not** auto-deploy (`git.deploymentEnabled` is off for all branches). CI runs `deploy-shapes.yml` on push to `dev`, `main`, or `prod`.
+
+**Vercel project:** `fieldwise-shapes-hz3f`. Set **Production Branch** to `prod` in Vercel → Settings → Git.
+
+**GitHub secrets:** `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` are set; add `VERCEL_TOKEN` from https://vercel.com/account/tokens
 
 ```bash
 yarn hooks:install   # pre-push verifies publish when CDN code changes

@@ -15,7 +15,6 @@ dist/
 /adapters/*/staging/
 /adapters/*/deliver/dist/
 /adapters/*/deliver/node_modules/
-.trustbase/
 secrets.env
 .DS_Store
 coverage/

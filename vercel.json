@@ -137,7 +137,9 @@
   "ignoreCommand": "bash scripts/vercel-should-build.sh",
   "git": {
     "deploymentEnabled": {
-      "main": false
+      "dev": false,
+      "main": false,
+      "prod": false
     }
   }
 }

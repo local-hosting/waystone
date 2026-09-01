@@ -12,6 +12,7 @@ import {
   pruneStaleH3CrosswalkTiersFromCatalog,
   pruneStaleH3LayersDir,
 } from '../src/export/prune-crosswalk-dist.js';
+import { shapesPublishPath } from '../src/pipeline/workspace/data-home.js';
 
 type FlatBundle = {
   version?: number;
@@ -72,9 +73,7 @@ function mergeFlatIntoTier(destRoot: string, flatPath: string): 'merged' | 'move
 }
 
 function main(): void {
-  const destRoot =
-    process.argv[2]?.trim() ||
-    path.join(process.env.HOME ?? '', '.fieldwise', 'shapes', 'publish');
+  const destRoot = process.argv[2]?.trim() || shapesPublishPath();
 
   const h3Dir = path.join(destRoot, 'h3');
   if (!fs.existsSync(h3Dir)) {

@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [dev, main, prod]
+  pull_request:
+    branches: [dev, main, prod]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: doppler-group/fieldwise-shapes
+
+jobs:
+  test:
+    name: typecheck · unit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Prepare workspace layout
+        run: mkdir -p doppler-group
+
+      - name: Checkout fieldwise-shapes
+        uses: actions/checkout@v4
+        with:
+          path: doppler-group/fieldwise-shapes
+
+      - name: Checkout geokit
+        uses: actions/checkout@v4
+        with:
+          repository: doppler-group/geokit
+          path: doppler-group/geokit
+          token: ${{ secrets.CHECKOUT_PAT || github.token }}
+
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: yarn
+          cache-dependency-path: doppler-group/fieldwise-shapes/yarn.lock
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Install
+        run: yarn install --immutable
+
+      - name: Typecheck
+        run: yarn typecheck && yarn typecheck:src
+
+      - name: Unit tests
+        run: yarn test:unit
