@@ -17,10 +17,6 @@ concurrency:
   group: shapes-deploy-${{ github.ref }}
   cancel-in-progress: false
 
-defaults:
-  run:
-    working-directory: doppler-group/fieldwise-shapes
-
 env:
   VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
   VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
@@ -46,7 +42,6 @@ jobs:
           path: doppler-group/geokit
           token: ${{ secrets.CHECKOUT_PAT || github.token }}
 
-
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -54,15 +49,19 @@ jobs:
           cache-dependency-path: doppler-group/fieldwise-shapes/yarn.lock
 
       - name: Enable Corepack
+        working-directory: doppler-group/fieldwise-shapes
         run: corepack enable
 
       - name: Install
+        working-directory: doppler-group/fieldwise-shapes
         run: yarn install --immutable
 
       - name: Typecheck
+        working-directory: doppler-group/fieldwise-shapes
         run: yarn typecheck && yarn typecheck:src
 
       - name: Unit tests
+        working-directory: doppler-group/fieldwise-shapes
         run: yarn test:unit
 
   build-dist:
@@ -85,7 +84,6 @@ jobs:
           path: doppler-group/geokit
           token: ${{ secrets.CHECKOUT_PAT || github.token }}
 
-
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -93,6 +91,7 @@ jobs:
           cache-dependency-path: doppler-group/fieldwise-shapes/yarn.lock
 
       - name: Enable Corepack
+        working-directory: doppler-group/fieldwise-shapes
         run: corepack enable
 
       - name: Restore shapes workspace cache
@@ -106,16 +105,20 @@ jobs:
             shapes-workspace-
 
       - name: Install
+        working-directory: doppler-group/fieldwise-shapes
         run: yarn install --immutable
 
       - name: Build publish tree
         if: ${{ !inputs.skip_dist_build }}
+        working-directory: doppler-group/fieldwise-shapes
         run: yarn dist
 
       - name: Verify publish tree
+        working-directory: doppler-group/fieldwise-shapes
         run: yarn verify:dist --strict
 
       - name: Pack dist metadata
+        working-directory: doppler-group/fieldwise-shapes
         run: yarn pack:dist
 
       - name: Upload dist artifact
@@ -158,9 +161,11 @@ jobs:
         run: npm install -g vercel@latest
 
       - name: Verify publish tree
+        working-directory: doppler-group/fieldwise-shapes
         run: yarn verify:dist --strict
 
       - name: Deploy to Vercel (prebuilt)
+        working-directory: doppler-group/fieldwise-shapes
         env:
           DEPLOY_PROD: ${{ github.ref == 'refs/heads/prod' && '1' || '' }}
         run: |

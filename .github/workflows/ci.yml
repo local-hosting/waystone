@@ -13,10 +13,6 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-defaults:
-  run:
-    working-directory: doppler-group/fieldwise-shapes
-
 jobs:
   test:
     name: typecheck · unit
@@ -37,7 +33,6 @@ jobs:
           path: doppler-group/geokit
           token: ${{ secrets.CHECKOUT_PAT || github.token }}
 
-
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -45,13 +40,17 @@ jobs:
           cache-dependency-path: doppler-group/fieldwise-shapes/yarn.lock
 
       - name: Enable Corepack
+        working-directory: doppler-group/fieldwise-shapes
         run: corepack enable
 
       - name: Install
+        working-directory: doppler-group/fieldwise-shapes
         run: yarn install --immutable
 
       - name: Typecheck
+        working-directory: doppler-group/fieldwise-shapes
         run: yarn typecheck && yarn typecheck:src
 
       - name: Unit tests
+        working-directory: doppler-group/fieldwise-shapes
         run: yarn test:unit
