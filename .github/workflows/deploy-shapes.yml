@@ -45,11 +45,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: yarn
-          cache-dependency-path: doppler-group/fieldwise-shapes/yarn.lock
 
       - name: Enable Corepack
-        working-directory: doppler-group/fieldwise-shapes
         run: corepack enable
 
       - name: Install
@@ -87,11 +84,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: yarn
-          cache-dependency-path: doppler-group/fieldwise-shapes/yarn.lock
 
       - name: Enable Corepack
-        working-directory: doppler-group/fieldwise-shapes
         run: corepack enable
 
       - name: Restore shapes workspace cache
@@ -115,7 +109,7 @@ jobs:
 
       - name: Verify publish tree
         working-directory: doppler-group/fieldwise-shapes
-        run: yarn verify:dist --strict
+        run: node --import tsx scripts/verify-dist-for-deploy.mjs --strict
 
       - name: Pack dist metadata
         working-directory: doppler-group/fieldwise-shapes
@@ -162,7 +156,7 @@ jobs:
 
       - name: Verify publish tree
         working-directory: doppler-group/fieldwise-shapes
-        run: yarn verify:dist --strict
+        run: node --import tsx scripts/verify-dist-for-deploy.mjs --strict
 
       - name: Deploy to Vercel (prebuilt)
         working-directory: doppler-group/fieldwise-shapes
