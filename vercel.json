@@ -1,7 +1,7 @@
 {
   "devCommand": "node scripts/dev-command.mjs",
   "outputDirectory": "dist",
-  "installCommand": "npm install --no-package-lock @vercel/functions@^2.2.12 jose@^6.2.3",
+  "installCommand": "bash scripts/vercel-install.sh",
   "rewrites": [
     {
       "source": "/favicon.ico",

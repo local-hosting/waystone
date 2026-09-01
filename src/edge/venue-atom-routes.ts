@@ -4,7 +4,7 @@
  * Public URL: /us/venues/h3/{cell} (HTML preview) or `.json` / Accept: application/json.
  */
 
-import { canonicalVenueH3CellId } from '../h3-cell-id.js';
+import { canonicalVenueH3CellId } from './h3-cell-id.js';
 import { normalizeShapesCdnPathname } from './edge-routes.js';
 
 export const FW_SHAPES_VENUE_H3_ATOM_RE = /^\/us\/venues\/h3\/([0-9a-f]+)$/;

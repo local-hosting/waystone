@@ -19,7 +19,7 @@ import {
 import {
   compactH3CrosswalkResolutionFromCellId,
   globeH3CrosswalkStoragePath,
-} from '../h3-cell-id.js';
+} from './h3-cell-id.js';
 
 function canonicalH3CrosswalkPath(cellId: string, resolution?: string): string {
   const id = cellId.toLowerCase();

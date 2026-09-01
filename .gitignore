@@ -11,3 +11,4 @@ src/**/*.d.ts.map
 .env*.local
 .tmp-test/
 dist
+/vercel-install/
