@@ -199,7 +199,8 @@
     "hooks:install": "git config core.hooksPath .githooks",
     "prepare": "yarn hooks:install || true",
     "typecheck:src": "tsc -p src/tsconfig.json --noEmit",
-    "test:runtime": "vitest run --config pipeline/vitest.config.ts --project unit:runtime"
+    "test:runtime": "vitest run --config pipeline/vitest.config.ts --project unit:runtime",
+    "sync:geokit": "bash scripts/sync-geokit-pin.sh"
   },
   "dependencies": {
     "@fast-csv/parse": "^5.0.5",

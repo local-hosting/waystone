@@ -1,0 +1,3 @@
+# Pin for CI and local sibling checkout (doppler-group/geokit).
+# Bump when upgrading geokit; tag must exist on doppler-group/geokit.
+v0.2.33
