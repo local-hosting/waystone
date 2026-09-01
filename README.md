@@ -50,10 +50,10 @@ yarn publish           # verify + vercel prebuilt production deploy
 | Branch | Role | Vercel |
 | --- | --- | --- |
 | `dev` | development | preview |
-| `main` | staging | preview |
+| `main` | staging | preview (active branch in Vercel) |
 | `prod` | production | `--prod` (GitHub `Production` environment gate) |
 
-Git pushes do **not** auto-deploy (`git.deploymentEnabled` is off for all branches). CI runs `deploy-shapes.yml` on push to `dev`, `main`, or `prod`.
+`main` is enabled in Vercel (`git.deploymentEnabled.main`) for staging branch tracking. **`dist/` is gitignored**, so the real deploy is still CI prebuilt (`deploy-shapes.yml` on push to `dev`, `main`, or `prod`). Vercel Git builds on `main` are skipped by `scripts/vercel-should-build.sh` when `dist/` is absent.
 
 **Vercel project:** `fieldwise-shapes-hz3f`. Set **Production Branch** to `prod` in Vercel → Settings → Git.
 

@@ -2,8 +2,8 @@
 # Vercel Ignored Build Step — exit 0 skips deployment, exit 1 proceeds.
 # https://vercel.com/docs/project-configuration/project-settings#ignored-build-step
 #
-# main auto-deploy is disabled via vercel.json git.deploymentEnabled.main (preview branches still deploy).
-# This script is a fallback if a Git deployment is ever triggered.
+# main is the staging branch (deploymentEnabled.main). CI ships prebuilt dist via deploy-shapes.yml.
+# Git webhooks still lack dist/ (gitignored), so this script skips those builds.
 # globe-static ships a pre-built dist/ tree (yarn dist → ~/.fieldwise/shapes/publish).
 # Git pushes do not include dist/ (gitignored). Skip those deploys instead of failing.
 # CLI deploy: run `yarn sync:dist` then `yarn deploy`, or use `yarn publish`.
