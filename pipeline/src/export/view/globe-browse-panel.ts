@@ -10,8 +10,8 @@ import { stateAbbrFromZipCode } from '../../census/zip-state-lookup.js';
 import {
   compactH3CrosswalkResolutionFromCellId,
   padCompactH3CellIdForDisplay,
-} from '../../../../src/h3-cell-id.js';
-import { globeCountryOutlineUrl, globeStatesBulkUrl } from '../../../../src/paths.js';
+} from '../../../../src/edge/h3-cell-id.js';
+import { globeCountryOutlineUrl, globeStatesBulkUrl } from './viewer-cdn-urls.js';
 import { mergeBrowseHrefHash, readBrowseTrailFromLocation } from './browse-location-hash.js';
 import { normalizeShapePath } from './shape-json-panel.js';
 import {

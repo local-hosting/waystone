@@ -43,4 +43,11 @@ describe('writeShapesCdnViewAssets', () => {
     expect(indexHtml).toContain('"id":"h3"');
     expect(fs.existsSync(path.join(destRoot, '_view/shape.js'))).toBe(true);
   });
+
+  it('keeps shape.js under 6 MB with tree shaking', () => {
+    const destRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'shapes-view-bundle-'));
+    writeShapesCdnViewAssets(destRoot);
+    const bytes = fs.statSync(path.join(destRoot, '_view/shape.js')).size;
+    expect(bytes).toBeLessThan(6 * 1024 * 1024);
+  });
 });

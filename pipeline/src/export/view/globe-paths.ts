@@ -1,13 +1,21 @@
-/** Short path helpers for the static shape viewer (re-exported from edge). */
+/** Short path helpers for the static shape viewer (direct edge imports — no index barrel). */
+
 export {
   isShapesCdnBrowsePath as isBrowsePath,
-  isShapesCdnSingleShapePath as isSingleShapePath,
-  isShapesCdnStateCitiesCatalogPath as isStateCitiesCatalogPath,
-  isShapesCdnVenueH3AtomPath as isVenueH3AtomPath,
   resolveShapesCdnBrowseJsonPath as resolveBrowseJsonPath,
+} from '../../../../src/edge/browse-view.js';
+export {
   resolveShapesCdnShapeSrc as resolveShapeSrc,
-} from '../../../../src/edge/index.js';
-
+} from '../../../../src/edge/shape-view.js';
+export {
+  isShapesCdnSingleShapePath as isSingleShapePath,
+} from '../../../../src/edge/shape-routes.js';
+export {
+  isShapesCdnStateCitiesCatalogPath as isStateCitiesCatalogPath,
+} from '../../../../src/edge/edge-routes.js';
+export {
+  isShapesCdnVenueH3AtomPath as isVenueH3AtomPath,
+} from '../../../../src/edge/venue-atom-routes.js';
 export {
   canonicalizeGlobeBrowsePath,
   resolveGlobeLogicalBrowseTrail,

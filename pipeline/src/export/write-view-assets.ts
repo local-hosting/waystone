@@ -1064,17 +1064,19 @@ function bundleShapeViewer(outFile: string): void {
   const uiSrc = (rel: string) => path.join(uiRoot, 'src', rel);
   const polygonEntry = uiSrc('components/elements/polygon.ts');
   const coreRoot = path.join(geokitRoot, 'core');
-  const geokitAliases = {
-    ...packageExportAliases('@geokit/ui', uiRoot, true),
-    ...packageExportAliases('@geokit/core', coreRoot, true),
-    ...packageExportAliases('@geokit/h3', path.join(geokitRoot, 'h3'), true),
-    ...packageExportAliases('@geokit/env', path.join(geokitRoot, 'env'), true),
+  const geokitAliases: Record<string, string> = {
     '@geokit/core/config/tile-cdn': path.join(uiRoot, 'src/config/tile-cdn.ts'),
     '@geokit/core/config/map-style': path.join(uiRoot, 'src/config/map-style.ts'),
     '@geokit/core/geojson-loader': path.join(uiRoot, 'src/geojson-loader/index.ts'),
-    '@geokit/ui/elements-lite': uiSrc('elements-lite.ts'),
+    '@geokit/core/h3': path.join(coreRoot, 'src/utils/h3/index.ts'),
+    '@geokit/core/geohash': path.join(coreRoot, 'src/utils/geohash/index.ts'),
+    '@geokit/core/geojson': path.join(coreRoot, 'src/utils/geojson/index.ts'),
+    ...packageExportAliases('@geokit/ui', uiRoot, true),
+    '@geokit/ui/dev-proxy/maptiler': uiSrc('dev-proxy/maptiler-dev-proxy.ts'),
     '@geokit/ui/components/elements/map/map': uiSrc('components/elements/map/map.ts'),
     '@globe/polygon/register': polygonEntry,
+    ...packageExportAliases('@geokit/h3', path.join(geokitRoot, 'h3'), true),
+    ...packageExportAliases('@geokit/env', path.join(geokitRoot, 'env'), true),
   };
 
   esbuild.buildSync({
@@ -1086,7 +1088,7 @@ function bundleShapeViewer(outFile: string): void {
     target: ['es2022'],
     logLevel: 'silent',
     sourcemap: false,
-    treeShaking: false,
+    treeShaking: true,
     alias: geokitAliases,
   });
 }
