@@ -11,3 +11,6 @@ src/**/*.d.ts.map
 .env*.local
 .tmp-test/
 dist
+
+# Cursor local agent config (rules, mcp, hooks) — not versioned
+.cursor/

@@ -21,7 +21,7 @@ function warn(message) {
 }
 
 const publishRoot = resolveShapesCdnRootWithLegacyFallback();
-const distLink = path.join(repoRoot, 'dist');
+const repoPublishRoot = path.join(repoRoot, 'dist', 'publish');
 
 function readJson(rel) {
   const file = path.join(publishRoot, rel);
@@ -66,19 +66,12 @@ if (isShapesCdnLegacyCompatEnabled()) {
   }
 }
 
-if (fs.existsSync(distLink)) {
-  const stat = fs.lstatSync(distLink);
-  if (stat.isSymbolicLink()) {
-    const target = fs.realpathSync(distLink);
-    if (target !== publishRoot) {
-      warn(`dist symlink → ${target} but publish root is ${publishRoot}`);
-    }
-    warn(
-      'dist is a symlink — run yarn sync:dist before yarn deploy so Vercel archive includes files'
-    );
-  }
-} else if (strict) {
-  fail('repo dist/ missing — run yarn sync:dist');
+if (strict && path.resolve(publishRoot) !== path.resolve(repoPublishRoot)) {
+  fail(`publish root is ${publishRoot} — expected repo dist/publish (${repoPublishRoot})`);
+}
+
+if (strict && !fs.existsSync(repoPublishRoot)) {
+  fail('repo dist/publish missing — run yarn dist');
 }
 
 console.log(`verify:dist OK — ${publishRoot}`);

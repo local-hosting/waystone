@@ -11,4 +11,4 @@ src/.env.example
 README.md
 
 # MapTiler key preview — local static only (see write-view-assets.ts)
-dist/_view/config.json
+dist/publish/_view/config.json

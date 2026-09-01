@@ -5,9 +5,9 @@
 ## Layout
 
 ```text
-src/           CDN paths, client, edge middleware, types
-pipeline/    ingest TIGER/Nielsen/Canada → publish tree
-dist/           built GeoJSON + indexes (gitignored output)
+src/            CDN paths, client, edge middleware, types
+pipeline/       ingest TIGER/Nielsen/Canada → publish tree
+dist/           gitignored workspace (publish/, ingest/, compile/)
 ```
 
 **Platform lockers** (demographics, migration, weather) live in [`pipelines/fieldwise-feeds`](../../pipelines/fieldwise-feeds) — not here.
@@ -37,11 +37,11 @@ Crosswalk indexes export to `/us/indexes/zip-h3-index.json` and `/us/indexes/cro
 
 ## Deploy (Vercel)
 
-Shapes are **pre-built** (`yarn dist` → `~/.fieldwise/shapes/publish`). Git does not contain `dist/`.
+Shapes are **pre-built** (`yarn dist` → `dist/publish/`). Git does not contain `dist/`.
 
 ```bash
 yarn dist          # build publish tree
-yarn publish       # dist + sync:dist + verify + vercel --prod
+yarn publish       # verify + vercel --prod
 # or: yarn sync:dist && yarn deploy
 ```
 

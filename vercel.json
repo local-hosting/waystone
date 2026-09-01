@@ -1,6 +1,6 @@
 {
   "devCommand": "node scripts/dev-command.mjs",
-  "outputDirectory": "dist",
+  "outputDirectory": "dist/publish",
   "installCommand": "npm install --no-package-lock @vercel/functions@^2.2.12 jose@^6.2.3",
   "rewrites": [
     {
