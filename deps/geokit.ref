@@ -1,3 +1,3 @@
-# Pin for CI and local sibling checkout (doppler-group/geokit).
-# Bump when upgrading geokit; tag must exist on doppler-group/geokit.
+# Pin @geokit/* versions for GitHub Packages (doppler-group/geokit).
+# Bump when upgrading geokit; version must be published to npm.pkg.github.com.
 v0.2.33

@@ -6,15 +6,13 @@ import {
   formatCrosswalkParityReport,
   runCrosswalkParityGuard,
 } from '../src/export/crosswalk-parity-guard.js';
+import { resolveGeokitPackageRoot } from '../src/lib/geokit-package-root.js';
 import { shapesCompilePath } from '../src/pipeline/workspace/data-home.js';
 
 const compileRoot =
   process.env.CROSSWALK_BUILD?.trim() || shapesCompilePath('us-geo-index');
 const crosswalksDir = path.join(compileRoot, 'crosswalks');
-const geokitGenerated = path.resolve(
-  import.meta.dirname,
-  '../../../geokit/packages/crosswalk/generated/us'
-);
+const geokitGenerated = path.join(resolveGeokitPackageRoot('@geokit/crosswalk'), 'generated', 'us');
 
 function readOptionalJson<T>(filePath: string): T | undefined {
   try {

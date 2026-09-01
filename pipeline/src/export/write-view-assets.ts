@@ -7,6 +7,12 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { fileURLToPath } from 'url';
 import { GEO_PIPELINE_ROOT } from '../repo-paths.js';
+import {
+  packageExportAliases,
+  readPackageExports,
+  resolveGeokitPackageRoot,
+  resolvePackageExportPath,
+} from '../lib/geokit-package-root.js';
 import { ensureDir } from '../fs/io.js';
 
 const moduleDir = path.dirname(fileURLToPath(import.meta.url));
@@ -1000,8 +1006,8 @@ export function resolveMaptilerKey(): string {
 
   const candidates = [
     path.join(GEO_PIPELINE_ROOT, 'secrets.env'),
-    path.join(GEO_PIPELINE_ROOT, '../../geokit/packages/env/.env'),
-    path.join(GEO_PIPELINE_ROOT, '../../geokit/packages/core/.env'),
+    path.join(resolveGeokitPackageRoot('@geokit/env'), '.env'),
+    path.join(resolveGeokitPackageRoot('@geokit/core'), '.env'),
     path.join(GEO_PIPELINE_ROOT, '../../../apps/fieldwise-app/.env'),
   ];
 
@@ -1014,38 +1020,9 @@ export function resolveMaptilerKey(): string {
 }
 
 
-function packageExportAliases(
-  packageName: string,
-  packageRoot: string,
-  useSource = true
-): Record<string, string> {
-  const pkgPath = path.join(packageRoot, 'package.json');
-  if (!fs.existsSync(pkgPath)) return {};
-  const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8')) as {
-    exports?: Record<string, string | { source?: string; import?: string; default?: string }>;
-  };
-  const aliases: Record<string, string> = {};
-  for (const [key, entry] of Object.entries(pkg.exports ?? {})) {
-    if (typeof entry === 'string') {
-      if (!entry.startsWith('@')) continue;
-      continue;
-    }
-    const rel =
-      useSource && entry?.source
-        ? entry.source
-        : entry?.import ?? entry?.default;
-    if (!rel || typeof rel !== 'string' || !/\.(?:[cm]?[jt]s)$/.test(rel)) continue;
-    const resolved = path.join(packageRoot, rel);
-    if (!fs.existsSync(resolved)) continue;
-    if (key === '.') continue;
-    const specifier = `${packageName}/${key.slice(2)}`;
-    aliases[specifier] = resolved;
-  }
-  return aliases;
-}
 
 function geokitUiRoot(): string {
-  return path.join(GEO_PIPELINE_ROOT, '../../geokit/packages/ui');
+  return resolveGeokitPackageRoot('@geokit/ui');
 }
 
 function resolveGeokitThemeCss(): string {
@@ -1119,24 +1096,33 @@ function buildMaptilerVendorBundle(vendorDir: string): void {
 
 function bundleShapeViewer(outFile: string): void {
   const entry = path.join(moduleDir, 'view/shape-viewer.entry.ts');
-  const geokitRoot = path.join(GEO_PIPELINE_ROOT, '../../geokit/packages');
   const uiRoot = geokitUiRoot();
-  const uiSrc = (rel: string) => path.join(uiRoot, 'src', rel);
-  const polygonEntry = uiSrc('components/elements/polygon.ts');
-  const coreRoot = path.join(geokitRoot, 'core');
+  const coreRoot = resolveGeokitPackageRoot('@geokit/core');
+  const preferSource = fs.existsSync(path.join(uiRoot, 'src', 'index.ts'));
+  const uiSrc = (rel: string) => {
+    const sourcePath = path.join(uiRoot, 'src', rel);
+    if (fs.existsSync(sourcePath)) return sourcePath;
+    const distPath = path.join(uiRoot, 'dist/esm', rel.replace(/\.ts$/, '.js'));
+    if (fs.existsSync(distPath)) return distPath;
+    return sourcePath;
+  };
+  const coreExport = (subpath: string, rel: string) => {
+    const resolved = resolvePackageExportPath(coreRoot, readPackageExports(coreRoot)[subpath] ?? '', preferSource);
+    return resolved ?? path.join(coreRoot, rel);
+  };
   const geokitAliases: Record<string, string> = {
-    '@geokit/core/config/tile-cdn': path.join(uiRoot, 'src/config/tile-cdn.ts'),
-    '@geokit/core/config/map-style': path.join(uiRoot, 'src/config/map-style.ts'),
-    '@geokit/core/geojson-loader': path.join(uiRoot, 'src/geojson-loader/index.ts'),
-    '@geokit/core/h3': path.join(coreRoot, 'src/utils/h3/index.ts'),
-    '@geokit/core/geohash': path.join(coreRoot, 'src/utils/geohash/index.ts'),
-    '@geokit/core/geojson': path.join(coreRoot, 'src/utils/geojson/index.ts'),
-    ...packageExportAliases('@geokit/ui', uiRoot, true),
+    '@geokit/core/config/tile-cdn': coreExport('./config/tile-cdn', 'dist/esm/config/tile-cdn.js'),
+    '@geokit/core/config/map-style': coreExport('./config/map-style', 'dist/esm/config/map-style.js'),
+    '@geokit/core/geojson-loader': uiSrc('geojson-loader/index.ts'),
+    '@geokit/core/h3': coreExport('./h3', 'dist/esm/utils/h3/index.js'),
+    '@geokit/core/geohash': coreExport('./geohash', 'dist/esm/utils/geohash/index.js'),
+    '@geokit/core/geojson': coreExport('./geojson', 'dist/esm/utils/geojson/index.js'),
+    ...packageExportAliases('@geokit/ui', uiRoot, preferSource),
     '@geokit/ui/dev-proxy/maptiler': uiSrc('dev-proxy/maptiler-dev-proxy.ts'),
     '@geokit/ui/components/elements/map/map': uiSrc('components/elements/map/map.ts'),
-    '@globe/polygon/register': polygonEntry,
-    ...packageExportAliases('@geokit/h3', path.join(geokitRoot, 'h3'), true),
-    ...packageExportAliases('@geokit/env', path.join(geokitRoot, 'env'), true),
+    '@globe/polygon/register': uiSrc('components/elements/polygon.ts'),
+    ...packageExportAliases('@geokit/h3', resolveGeokitPackageRoot('@geokit/h3'), preferSource),
+    ...packageExportAliases('@geokit/env', resolveGeokitPackageRoot('@geokit/env'), preferSource),
   };
 
   esbuild.buildSync({

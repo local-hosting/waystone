@@ -1,6 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { codegenGeokitCrosswalk } from '../src/export/codegen-geokit-crosswalk.js';
+import { resolveSiblingGeokitCrosswalkRoot } from '../src/lib/geokit-package-root.js';
 import {
   feedsCompilePath,
   shapesCompilePath,
@@ -17,7 +18,7 @@ if (fs.existsSync(mcSrc) && !fs.existsSync(mcDst)) {
 
 const result = codegenGeokitCrosswalk({
   crosswalkBuild: path.join(compile, 'us-geo-index'),
-  geokitCrosswalkRoot: path.resolve('../../geokit/packages/crosswalk'),
+  geokitCrosswalkRoot: resolveSiblingGeokitCrosswalkRoot() ?? undefined,
   zipStatePath: path.join(shapesPublishPath(), 'country/us/indexes/zip-state.json'),
 });
 console.log(JSON.stringify(result, null, 2));

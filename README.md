@@ -15,7 +15,7 @@ dist/           gitignored workspace (publish/, ingest/, compile/)
 ## Commands
 
 ```bash
-yarn install
+yarn install   # needs GitHub Packages auth for @geokit/* (see deps/geokit.ref)
 yarn build            # export shapes → dist/
 yarn deploy           # Vercel production (prebuilt)
 yarn ingest:us:zcta   # download + stage TIGER ZCTA
@@ -34,6 +34,22 @@ Crosswalk indexes export to `/us/indexes/zip-h3-index.json` and `/us/indexes/cro
 
 - **Shapes + US geo index** (`us-geo-index`) ship on CDN (`yarn build` → `dist/us/indexes/…`).
 - Crosswalks are never Trustbase lockers.
+
+
+## Geokit (GitHub Packages)
+
+`@geokit/*` installs from `https://npm.pkg.github.com` (see `.npmrc`, `deps/geokit.versions.json`).
+
+Local auth (one-time):
+
+```bash
+npm login --scope=@geokit --registry=https://npm.pkg.github.com
+# or append to ~/.npmrc: //npm.pkg.github.com/:_authToken=YOUR_GITHUB_PAT
+```
+
+**First-time / version bump:** publish from `doppler-group/geokit` at the versions in `deps/geokit.versions.json`, then `yarn sync:geokit`.
+
+Vercel: set `NODE_AUTH_TOKEN` (PAT with `read:packages`) on project `fieldwise-shapes-hz3f`.
 
 ## Deploy (Vercel)
 

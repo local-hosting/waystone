@@ -37,8 +37,8 @@ if (production) {
 }
 run('vercel', buildArgs);
 
-const patchScript = path.join(repoRoot, 'scripts/vercel-patch-prebuilt-output.mjs');
-run(process.execPath, [patchScript]);
+const patchScript = path.join(repoRoot, 'pipeline/src/export/vercel-patch-prebuilt-output.ts');
+run('node', ['--import', 'tsx', patchScript]);
 
 const deployArgs = ['deploy', '--prebuilt', '--archive=tgz', '--yes'];
 if (production) {

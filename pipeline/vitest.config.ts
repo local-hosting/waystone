@@ -2,6 +2,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
+import {
+  readPackageExports,
+  resolveGeokitPackageRoot,
+  resolvePackageExportPath,
+} from './src/lib/geokit-package-root.js';
 
 const STEP_UNITS = [
   '01-ingest',
@@ -38,34 +43,16 @@ const TEST_PROJECTS = [
 ] as const;
 
 const pipelineRoot = path.dirname(fileURLToPath(import.meta.url));
-const geokitPackages = path.resolve(pipelineRoot, '../../geokit/packages');
-
 type ExportEntry = string | { source?: string; import?: string; default?: string };
-
-function readPackageExports(packageRoot: string): Record<string, ExportEntry> {
-  const pkgPath = path.join(packageRoot, 'package.json');
-  if (!fs.existsSync(pkgPath)) return {};
-  const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8')) as {
-    exports?: Record<string, ExportEntry>;
-  };
-  return pkg.exports ?? {};
-}
-
-function exportSourcePath(packageRoot: string, entry: ExportEntry): string | null {
-  if (typeof entry === 'string') return null;
-  const rel = entry.source ?? entry.import ?? entry.default;
-  if (!rel || typeof rel !== 'string' || !/\.(?:[cm]?[jt]s)$/.test(rel)) return null;
-  const resolved = path.join(packageRoot, rel);
-  return fs.existsSync(resolved) ? resolved : null;
-}
 
 function buildGeokitAliases(): Array<{ find: string; replacement: string }> {
   const aliases: Array<{ find: string; replacement: string }> = [];
-  const uiRoot = path.join(geokitPackages, 'ui');
+  const uiRoot = resolveGeokitPackageRoot('@geokit/ui');
+  const preferSource = fs.existsSync(path.join(uiRoot, 'src', 'index.ts'));
 
   for (const [key, entry] of Object.entries(readPackageExports(uiRoot))) {
     if (key === '.') continue;
-    const resolved = exportSourcePath(uiRoot, entry);
+    const resolved = resolvePackageExportPath(uiRoot, entry, preferSource);
     if (!resolved) continue;
     aliases.push({
       find: `@geokit/ui/${key.slice(2)}`,
@@ -73,22 +60,20 @@ function buildGeokitAliases(): Array<{ find: string; replacement: string }> {
     });
   }
 
-  const coreH3 = exportSourcePath(
-    path.join(geokitPackages, 'core'),
-    readPackageExports(path.join(geokitPackages, 'core'))['./h3'] ?? ''
-  );
+  const coreRoot = resolveGeokitPackageRoot('@geokit/core');
+  const coreH3 = resolvePackageExportPath(coreRoot, readPackageExports(coreRoot)['./h3'] ?? '', preferSource);
   if (coreH3) {
     aliases.push({ find: '@geokit/core/h3', replacement: coreH3 });
   }
 
-  aliases.push({
-    find: '@geokit/crosswalk',
-    replacement: path.join(geokitPackages, 'crosswalk/src/index.ts'),
-  });
-
-  const apiTypes = path.join(geokitPackages, 'api/src/providers/types.ts');
-  if (fs.existsSync(apiTypes)) {
-    aliases.push({ find: '@geokit/api/types', replacement: apiTypes });
+  const crosswalkRoot = resolveGeokitPackageRoot('@geokit/crosswalk');
+  const crosswalkEntry = resolvePackageExportPath(
+    crosswalkRoot,
+    readPackageExports(crosswalkRoot)['.'] ?? '',
+    preferSource
+  );
+  if (crosswalkEntry) {
+    aliases.push({ find: '@geokit/crosswalk', replacement: crosswalkEntry });
   }
 
   return aliases.sort((a, b) => b.find.length - a.find.length);

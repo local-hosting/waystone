@@ -17,7 +17,7 @@ describe('resolveMaptilerKey', () => {
   });
 
   it('falls back to corio geokit .env when env is unset', () => {
-    const geokitEnv = path.join(GEO_PIPELINE_ROOT, '../geokit/.env');
+    const geokitEnv = path.join(resolveGeokitPackageRoot('@geokit/env'), '.env');
     if (!fs.existsSync(geokitEnv)) return;
 
     const previous = process.env.MAPTILER_KEY;

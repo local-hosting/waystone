@@ -25,12 +25,19 @@ import {
   resolveCountiesPathForCodegen,
 } from './h3-to-dma-enrich.js';
 import { GEOHASH_ZIP_INDEX_PRECISION } from '../geohash-resolution.js';
+import {
+  resolveSiblingGeokitCrosswalkRoot,
+} from '../lib/geokit-package-root.js';
 
 const MODULE_DIR = path.dirname(fileURLToPath(import.meta.url));
-const DEFAULT_GEOKIT_CROSSWALK_ROOT = path.resolve(
-  MODULE_DIR,
-  '../../../geokit/packages/crosswalk'
-);
+function resolveCodegenGeokitCrosswalkRoot(explicit?: string): string | null {
+  if (explicit?.trim()) return path.resolve(explicit.trim());
+  const envRoot = process.env.GEOKIT_CROSSWALK_ROOT?.trim();
+  if (envRoot) return path.resolve(envRoot);
+  const sibling = resolveSiblingGeokitCrosswalkRoot();
+  if (sibling) return sibling;
+  return null;
+}
 
 export type CodegenGeokitCrosswalkOptions = {
   crosswalkBuild: string;
@@ -162,10 +169,16 @@ export function codegenGeokitCrosswalk(options: CodegenGeokitCrosswalkOptions): 
   const log = stepLog('codegen', 'geokit-crosswalk');
   const crosswalkBuild = options.crosswalkBuild;
   const crosswalksDir = path.join(crosswalkBuild, 'crosswalks');
-  const outRoot =
-    options.geokitCrosswalkRoot?.trim() ||
-    process.env.GEOKIT_CROSSWALK_ROOT?.trim() ||
-    DEFAULT_GEOKIT_CROSSWALK_ROOT;
+  const outRoot = resolveCodegenGeokitCrosswalkRoot(options.geokitCrosswalkRoot);
+  if (!outRoot) {
+    log.line('skip geokit crosswalk codegen — using published @geokit/crosswalk');
+    return { outDir: '', files: [] };
+  }
+  if (outRoot.includes(`${path.sep}node_modules${path.sep}`)) {
+    throw new Error(
+      'codegen-geokit-crosswalk: refusing to write into node_modules — set GEOKIT_CROSSWALK_ROOT to a sibling geokit checkout'
+    );
+  }
   const outDir = path.join(outRoot, 'generated', 'us');
   ensureDir(outDir);
   log.line(`output: ${shortPath(outDir, GEO_PIPELINE_ROOT)}`);
