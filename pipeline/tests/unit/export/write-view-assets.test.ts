@@ -44,10 +44,20 @@ describe('writeShapesCdnViewAssets', () => {
     expect(fs.existsSync(path.join(destRoot, '_view/shape.js'))).toBe(true);
   });
 
-  it('keeps shape.js under 6 MB with tree shaking', () => {
+  it('splits MapTiler/MapLibre into a vendor chunk', () => {
     const destRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'shapes-view-bundle-'));
     writeShapesCdnViewAssets(destRoot);
-    const bytes = fs.statSync(path.join(destRoot, '_view/shape.js')).size;
-    expect(bytes).toBeLessThan(6 * 1024 * 1024);
+
+    const shapeBytes = fs.statSync(path.join(destRoot, '_view/shape.js')).size;
+    const vendorPath = path.join(destRoot, '_view/vendor/maptiler-sdk.mjs');
+    const vendorBytes = fs.statSync(vendorPath).size;
+
+    expect(shapeBytes).toBeLessThan(2 * 1024 * 1024);
+    expect(vendorBytes).toBeGreaterThan(1 * 1024 * 1024);
+    expect(vendorBytes).toBeLessThan(3 * 1024 * 1024);
+
+    const shapeHtml = fs.readFileSync(path.join(destRoot, '_view/shape.html'), 'utf8');
+    expect(shapeHtml).toContain('type="importmap"');
+    expect(shapeHtml).toContain('/_view/vendor/maptiler-sdk.css');
   });
 });

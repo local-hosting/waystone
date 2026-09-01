@@ -11,6 +11,11 @@ import { ensureDir } from '../fs/io.js';
 
 const moduleDir = path.dirname(fileURLToPath(import.meta.url));
 
+const VIEW_MAP_EXTERNALS = ['@maptiler/sdk', 'maplibre-gl', 'mapbox-gl'] as const;
+const VIEW_VENDOR_DIR = 'vendor';
+const VIEW_MAPTILER_VENDOR_FILE = 'maptiler-sdk.mjs';
+const VIEW_MAPTILER_VENDOR_CSS = 'maptiler-sdk.css';
+
 const FAVICON_LINK =
   '  <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">\n';
 
@@ -641,7 +646,9 @@ const SHAPE_HTML = `<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="origin">
 ${FAVICON_LINK}  <title>Shapes</title>
+  __VIEW_IMPORT_MAP__
   <link rel="stylesheet" href="/_view/theme.css">
+  <link rel="stylesheet" href="/_view/__MAP_VENDOR_CSS__">
   <link rel="stylesheet" href="/_view/shape.css">
   <link rel="stylesheet" href="/_view/shape-shell.css">
 </head>
@@ -1057,6 +1064,59 @@ function resolveGeokitThemeCss(): string {
   throw new Error('globe dist view: missing geokit theme.css');
 }
 
+
+function resolveShapesPackageRoot(): string {
+  return path.join(GEO_PIPELINE_ROOT, '..');
+}
+
+function readInstalledPackageVersion(packageName: string): string {
+  const pkgPath = path.join(resolveShapesPackageRoot(), 'node_modules', packageName, 'package.json');
+  if (!fs.existsSync(pkgPath)) return '0';
+  const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8')) as { version?: string };
+  return pkg.version ?? '0';
+}
+
+function viewVendorUrl(fileName: string, version: string): string {
+  const query = encodeURIComponent(version);
+  return `/_view/${VIEW_VENDOR_DIR}/${fileName}?v=${query}`;
+}
+
+function buildViewImportMapScript(): string {
+  const maptilerVersion = readInstalledPackageVersion('@maptiler/sdk');
+  const maptilerUrl = viewVendorUrl(VIEW_MAPTILER_VENDOR_FILE, maptilerVersion);
+  const payload = {
+    imports: {
+      '@maptiler/sdk': maptilerUrl,
+      'maplibre-gl': maptilerUrl,
+    },
+  };
+  return `<script type="importmap">${JSON.stringify(payload)}</script>`;
+}
+
+function buildMaptilerVendorBundle(vendorDir: string): void {
+  ensureDir(vendorDir);
+  const vendorEntry = path.join(moduleDir, 'view/maptiler-vendor.entry.ts');
+  esbuild.buildSync({
+    entryPoints: [vendorEntry],
+    outfile: path.join(vendorDir, VIEW_MAPTILER_VENDOR_FILE),
+    bundle: true,
+    format: 'esm',
+    platform: 'browser',
+    target: ['es2022'],
+    treeShaking: true,
+    logLevel: 'silent',
+  });
+
+  const cssSource = path.join(
+    resolveShapesPackageRoot(),
+    'node_modules/@maptiler/sdk/dist/maptiler-sdk.css'
+  );
+  if (!fs.existsSync(cssSource)) {
+    throw new Error(`globe dist view: missing ${cssSource}`);
+  }
+  fs.copyFileSync(cssSource, path.join(vendorDir, VIEW_MAPTILER_VENDOR_CSS));
+}
+
 function bundleShapeViewer(outFile: string): void {
   const entry = path.join(moduleDir, 'view/shape-viewer.entry.ts');
   const geokitRoot = path.join(GEO_PIPELINE_ROOT, '../../geokit/packages');
@@ -1089,6 +1149,7 @@ function bundleShapeViewer(outFile: string): void {
     logLevel: 'silent',
     sourcemap: false,
     treeShaking: true,
+    external: [...VIEW_MAP_EXTERNALS],
     alias: geokitAliases,
   });
 }
@@ -1104,10 +1165,18 @@ export function writeShapesCdnViewAssets(
   options: { rootManifest?: unknown } = {}
 ): void {
   const viewDir = path.join(destRoot, '_view');
+  const vendorDir = path.join(viewDir, VIEW_VENDOR_DIR);
   ensureDir(viewDir);
 
+  buildMaptilerVendorBundle(vendorDir);
+  const maptilerSdkVersion = readInstalledPackageVersion('@maptiler/sdk');
+  const viewHtmlTemplate = SHAPE_HTML.replace('__VIEW_IMPORT_MAP__', buildViewImportMapScript()).replace(
+    '__MAP_VENDOR_CSS__',
+    `${VIEW_VENDOR_DIR}/${VIEW_MAPTILER_VENDOR_CSS}?v=${encodeURIComponent(maptilerSdkVersion)}`
+  );
+
   const viewCacheVersion = new Date().toISOString();
-  const viewHtml = withShapeScriptCacheBust(embedViewConfigInHtml(SHAPE_HTML), viewCacheVersion);
+  const viewHtml = withShapeScriptCacheBust(embedViewConfigInHtml(viewHtmlTemplate), viewCacheVersion);
   fs.writeFileSync(path.join(viewDir, 'shape.html'), viewHtml, 'utf8');
   fs.writeFileSync(path.join(viewDir, 'browse.html'), viewHtml, 'utf8');
   fs.writeFileSync(path.join(viewDir, 'browse.css'), BROWSE_CSS, 'utf8');
@@ -1121,11 +1190,11 @@ export function writeShapesCdnViewAssets(
     : '';
   const indexHtml = embedViewConfigInHtml(
     bootScript
-      ? SHAPE_HTML.replace(
+      ? viewHtmlTemplate.replace(
           '  <script type="application/json" id="globe-shape-src"></script>',
           `  ${bootScript}<script type="application/json" id="globe-shape-src"></script>`
         )
-      : SHAPE_HTML
+      : viewHtmlTemplate
   );
   fs.writeFileSync(path.join(destRoot, 'index.html'), withShapeScriptCacheBust(indexHtml, viewCacheVersion), 'utf8');
   writeLocalViewConfig(viewDir);
