@@ -33,7 +33,7 @@ export const NIELSEN_DMA_PROVIDER: GlobeProvider = {
   indexUrl: `${GLOBE_US_MARKET_BROWSE_PATH}/${GLOBE_US_MARKET_DMA_SCHEME}`,
 };
 
-const GLOBE_COUNTRY_CODES = new Set<GlobeCountry>(['us', 'ca']);
+const GLOBE_COUNTRY_CODES = new Set<GlobeCountry>(['us', 'ca', 'gb']);
 
 /** CDN path under namespace root; US/CA data lives under `/country/{cc}/`. */
 export function cdnUrl(...segments: string[]): string {
@@ -176,8 +176,7 @@ export function globeStateShapeUrl(
   state: string,
   country: GlobeCountry = GLOBE_DEFAULT_COUNTRY
 ): string {
-  if (country === 'ca') return globeCanadaDivisionShapeUrl(state);
-  return globeCountryUrl(country, 'state', `${state.toLowerCase()}.json`);
+  return globeAdmin1ShapeUrl(state, country);
 }
 
 /** Per-state county FeatureCollection for viewport map layers. */
@@ -223,6 +222,32 @@ export function globeZipShapeUrl(
   country: GlobeCountry = GLOBE_DEFAULT_COUNTRY
 ): string {
   return globeCountryUrl(country, 'zip', zip);
+}
+
+
+/** Per-admin-1 dissolved boundary shard for any country. */
+export function globeAdmin1ShapeUrl(
+  admin1Code: string,
+  country: GlobeCountry = GLOBE_DEFAULT_COUNTRY
+): string {
+  if (country === 'ca') return globeCanadaDivisionShapeUrl(admin1Code);
+  if (country === 'gb') return globeNationShapeUrl(admin1Code, country);
+  return globeStateShapeUrl(admin1Code, country);
+}
+
+export function globeNationLayerIndexUrl(country: GlobeCountry = 'gb'): string {
+  return globeCountryUrl(country, 'layer', 'nation');
+}
+
+export function globeNationShapeUrl(
+  nationCode: string,
+  country: GlobeCountry = 'gb'
+): string {
+  return globeCountryUrl(country, 'nation', `${nationCode.toLowerCase()}.json`);
+}
+
+export function globeNationIndexUrl(country: GlobeCountry = 'gb'): string {
+  return globeCountryUrl(country, 'layer', 'nation');
 }
 
 export function globeCanadaProvinceIndexUrl(): string {
@@ -274,6 +299,7 @@ export function globeStateDivisionIndexUrl(
   country: GlobeCountry = GLOBE_DEFAULT_COUNTRY
 ): string {
   if (country === 'ca') return globeCanadaDivisionIndexUrl(state);
+  if (country === 'gb') return globeCountryUrl(country, 'nation', state.toLowerCase());
   return globeCountryUrl(country, 'state', state.toLowerCase());
 }
 
