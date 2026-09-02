@@ -1,6 +1,6 @@
 import { stepRegistrySmoke } from '../../helpers/step-smoke.js';
 import { describe, expect, it } from 'vitest';
-import { runShard } from '../../../steps/05-shard/index.js';
+import { runShard } from '../../../src/compiles/compile-registry.js';
 
 stepRegistrySmoke(5, 'shard', '05-shard');
 

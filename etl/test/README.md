@@ -1,15 +1,15 @@
 # Tests
 
-Layout mirrors the numbered pipeline under `steps/` (thin dispatch). Implementations live in `src/`.
+Vitest suites under `etl/test/`. Pipeline compile implementations live in `etl/src/compiles/`.
 
 ```text
-tests/
+etl/test/
   mocks/               geokit seed helpers
-  helpers/             shared test utilities (step registry smoke)
+  helpers/             shared test utilities
   unit/
-    01-ingest/ … 10-pack/   one folder per pipeline step (08-publish has no unit tests)
-    shared/                   demographics, pipeline order, stack registry
-    lockers/                  naming, seeds, H3 cells, venue sync, shard buckets
+    01-ingest/ … 07-validate/   one folder per pipeline step
+    shared/                     demographics, pipeline order, stack registry
+    lockers/                    naming, seeds, H3 cells, venue sync, shard buckets
   integration/         cross-step / requires local build/ output
 ```
 

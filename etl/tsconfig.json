@@ -3,6 +3,6 @@
   "compilerOptions": {
     "noEmit": true
   },
-  "include": ["app/**/*.ts", "adapters/**/*.ts", "steps/**/*.ts", "tests/**/*.ts"],
+  "include": ["app/**/*.ts", "adapters/**/*.ts", "tests/**/*.ts"],
   "exclude": ["adapters/census/deliver/middleware.ts"]
 }

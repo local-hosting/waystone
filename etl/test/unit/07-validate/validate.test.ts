@@ -1,6 +1,6 @@
 import { stepRegistrySmoke } from '../../helpers/step-smoke.js';
 import { describe, expect, it } from 'vitest';
-import { runValidate } from '../../../steps/07-validate/index.js';
+import { runValidate } from '../../../src/compiles/compile-registry.js';
 
 stepRegistrySmoke(7, 'validate', '07-validate');
 

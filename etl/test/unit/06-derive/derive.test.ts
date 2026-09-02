@@ -1,6 +1,6 @@
 import { stepRegistrySmoke } from '../../helpers/step-smoke.js';
 import { describe, expect, it } from 'vitest';
-import { runDerive } from '../../../steps/06-derive/index.js';
+import { runDerive } from '../../../src/compiles/compile-registry.js';
 
 stepRegistrySmoke(6, 'derive', '06-derive');
 

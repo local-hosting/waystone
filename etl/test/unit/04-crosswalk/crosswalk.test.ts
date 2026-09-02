@@ -1,6 +1,6 @@
 import { stepRegistrySmoke } from '../../helpers/step-smoke.js';
 import { describe, expect, it } from 'vitest';
-import { runCrosswalk } from '../../../steps/04-crosswalk/index.js';
+import { runCrosswalk } from '../../../src/compiles/compile-registry.js';
 
 stepRegistrySmoke(4, 'crosswalk', '04-crosswalk');
 
