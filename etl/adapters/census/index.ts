@@ -38,7 +38,7 @@ export { ingestTigerCounties, type IngestTigerCountyOptions } from './tiger/inge
 export { ingestTigerGeo, type IngestTigerGeoOptions } from './tiger/ingest-geo.js';
 
 const TIGER_DOWNLOAD_HINT =
-  'Run: yarn download:tiger-zcta  (or yarn geo sync tiger-zcta for download + GeoJSON)\n' +
+  'Run: yarn download:tiger-zcta  (or yarn shapes sync tiger-zcta for download + GeoJSON)\n' +
   '  ZCTA: https://www2.census.gov/geo/tiger/TIGER2024/ZCTA520/\n' +
   '  Tract (per state): yarn download:tiger-tract --state 48\n' +
   '  Place (per state or all): yarn download:tiger-place --all';
@@ -75,13 +75,13 @@ function verifyTigerLayers(log: ReturnType<typeof stepLog>, optional: boolean): 
   if (optional) {
     log.warn('ZCTA/tract GeoJSON missing — optional for ZCTA/tract CDN layers (yarn ingest:us:zcta)');
     if (hasZips) {
-      log.line('TIGER ZIPs found — run: yarn geo sync tiger-zcta');
+      log.line('TIGER ZIPs found — run: yarn shapes sync tiger-zcta');
     }
     return;
   }
   if (hasZips) {
     throw new Error(
-      'ingest census: missing GeoJSON but TIGER ZIPs found — run: yarn geo sync tiger-zcta'
+      'ingest census: missing GeoJSON but TIGER ZIPs found — run: yarn shapes sync tiger-zcta'
     );
   }
   throw new Error(
@@ -119,7 +119,7 @@ export async function stageCensus(ctx: IngestContext = {}): Promise<void> {
     await downloadTigerZcta({ force: flags.has('--force') });
   }
 
-  log.done('census stage complete', 'yarn geo adapter build census --fetch -- --tiger');
+  log.done('census stage complete', 'yarn shapes adapter build census --fetch -- --tiger');
 }
 
 export async function ingestCensus(ctx: IngestContext = {}): Promise<void> {

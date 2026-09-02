@@ -2,7 +2,7 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { crosswalkNeedsCompileForCdn } from '../../../src/export/ensure-crosswalk-for-cdn.js';
+import { crosswalkNeedsCompileForCdn } from '../../../core/crosswalk/ensure-crosswalk-for-cdn.js';
 
 describe('crosswalkNeedsCompileForCdn', () => {
   let tmpDir: string | undefined;

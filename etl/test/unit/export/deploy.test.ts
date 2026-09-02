@@ -9,7 +9,7 @@ describe('globe dist deploy', () => {
     const { spawnSync } = await import('node:child_process');
     vi.mocked(spawnSync).mockReturnValue({ status: 0 } as ReturnType<typeof spawnSync>);
 
-    const { deployShapesCdn } = await import('../../../src/export/deploy.js');
+    const { deployShapesCdn } = await import('../../../core/deploy/deploy.js');
     deployShapesCdn();
 
     expect(spawnSync).toHaveBeenCalledTimes(3);
@@ -29,7 +29,7 @@ describe('globe dist deploy', () => {
       return { status: 0 } as ReturnType<typeof spawnSync>;
     });
 
-    const { deployShapesCdn } = await import('../../../src/export/deploy.js');
+    const { deployShapesCdn } = await import('../../../core/deploy/deploy.js');
     expect(() => deployShapesCdn()).toThrow(/vercel prebuilt deploy exited with code 1/);
   });
 });

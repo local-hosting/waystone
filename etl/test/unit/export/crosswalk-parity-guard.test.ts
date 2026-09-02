@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   crosswalkParityGuardFailed,
   runCrosswalkParityGuard,
-} from '../../../src/export/crosswalk-parity-guard.js';
+} from '../../../core/crosswalk/crosswalk-parity-guard.js';
 import { shapesCompilePath } from '../../../src/pipeline/workspace/data-home.js';
 
 function flattenCountyToDma(data: Record<string, { dmaSlug?: string } | string>): Record<string, string> {

@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { resolveMaptilerKey } from '../src/export/write-view-assets.ts';
+import { resolveMaptilerKey } from '../core/view/write-view-assets.ts';
 import { resolveShapesCdnRootWithLegacyFallback } from '../../app/cdn-root.mjs';
 import {
   FW_SHAPES_VIEW_BROWSE_PATH,

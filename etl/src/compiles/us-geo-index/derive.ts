@@ -19,7 +19,7 @@ import {
 import type { CrosswalkCatalogMeta, CrosswalkCatalogV3 } from '../../types/crosswalk-catalog.js';
 import { shortPath, stepLog } from '../../pipeline/log.js';
 import { buildDmaRegionMap, writeDmaRegionMap } from '../../crosswalk/dma-region.js';
-import { codegenGeokitCrosswalk } from '../../export/codegen-geokit-crosswalk.js';
+import { codegenGeokitCrosswalk } from '../../../core/crosswalk/codegen-geokit-crosswalk.js';
 import { US_MAP_REGIONS } from '../../types/us-map-regions.js';
 
 export function buildUsCrosswalkShapes(): void {

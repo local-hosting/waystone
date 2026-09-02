@@ -101,7 +101,7 @@ export async function ingestTigerStates(options: IngestTigerStateOptions = {}): 
   const stateZip = options.stateZip ?? findStateZip();
   if (!stateZip) {
     console.warn('  ⚠️  no *state*.zip in adapters/census/staging/tiger/');
-    console.warn('      Download: yarn geo download tiger-state');
+    console.warn('      Download: yarn shapes download tiger-state');
     return 0;
   }
 

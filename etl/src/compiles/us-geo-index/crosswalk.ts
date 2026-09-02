@@ -20,7 +20,7 @@ import { resolveCountiesPathForBuild } from '../../crosswalk/paths.js';
 import type { CountyFeature } from '../../types/county-feature.js';
 import { shortPath, stepLog } from '../../pipeline/log.js';
 import { censusAdapterPaths } from '../../../adapters/census/paths.js';
-import { assignPlaceSlugs } from '../../export/place-slug.js';
+import { assignPlaceSlugs } from '../../../layers/city/place-slug.js';
 import { buildPlaceToDmaIndex, type PlaceDmaLookupInput } from '../../crosswalk/place-dma-index.js';
 import { readDmaRegionMap } from '../../crosswalk/dma-region.js';
 import type { Polygon, MultiPolygon } from 'geojson';

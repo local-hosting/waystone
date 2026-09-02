@@ -2,14 +2,14 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { writeCanadaNamespaceIndexes } from '../../../src/export/globe-namespace.js';
-import type { StatePlaceCatalog } from '../../../src/export/export-census-places.js';
+import { writeCanadaNamespaceIndexes } from '../../../core/publish/globe-namespace.js';
+import type { StatePlaceCatalog } from '../../../layers/city/export-census-places.js';
 import {
   assertCanonicalBrowseUrlsInDist,
   canonicalizeBrowseUrlsInDist,
   collectCanonicalBrowseUrlViolations,
   findCanonicalBrowseUrlViolation,
-} from '../../../src/export/validate-canonical-browse-urls.js';
+} from '../../../core/deploy/validate-canonical-browse-urls.js';
 
 describe('validate-canonical-browse-urls', () => {
   const tmpDirs: string[] = [];

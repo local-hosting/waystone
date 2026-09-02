@@ -133,7 +133,7 @@ export async function ingestTigerPlaces(options: IngestTigerPlaceOptions = {}): 
 
   if (zips.length === 0) {
     console.warn('  ⚠️  no *_place.zip in adapters/census/staging/tiger/');
-    console.warn('      Download: yarn geo download tiger-place --all');
+    console.warn('      Download: yarn shapes download tiger-place --all');
     return 0;
   }
 

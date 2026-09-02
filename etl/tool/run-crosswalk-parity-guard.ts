@@ -5,7 +5,7 @@ import {
   crosswalkParityGuardFailed,
   formatCrosswalkParityReport,
   runCrosswalkParityGuard,
-} from '../src/export/crosswalk-parity-guard.js';
+} from '../core/crosswalk/crosswalk-parity-guard.js';
 import { resolveGeokitPackageRoot } from '../src/lib/geokit-package-root.js';
 import { shapesCompilePath } from '../src/pipeline/workspace/data-home.js';
 

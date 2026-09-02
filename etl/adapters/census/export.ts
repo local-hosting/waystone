@@ -6,9 +6,9 @@ import * as fs from 'fs';
 import * as path from 'path';
 import type { AdapterPhaseContext } from '../../src/types/adapter-lifecycle.js';
 import { CROSSWALK_BUILD } from '../../src/repo-paths.js';
-import { resolveShapesCdnCountiesSrc } from '../../src/export/counties-source.js';
-import { toCdnCountyFeature } from '../../src/export/county-cdn-feature.js';
-import { writeGeoJsonFeatureShards } from '../../src/export/export-shards.js';
+import { resolveShapesCdnCountiesSrc } from '../../layers/county/counties-source.js';
+import { toCdnCountyFeature } from '../../layers/county/county-cdn-feature.js';
+import { writeGeoJsonFeatureShards } from '../../layers/cell/export-shards.js';
 import { ensureDir, isDestOlderThan, writeJson } from '../../src/fs/io.js';
 import type { CountyFeature } from '../../src/types/county-feature.js';
 import { stepLog } from '../../src/pipeline/log.js';
@@ -89,7 +89,7 @@ export function exportCensusZips(options: {
 
   if (!fs.existsSync(zctaSrc)) {
     throw new Error(
-      'census export: missing ZCTA shapes — run: yarn geo sync tiger-zcta'
+      'census export: missing ZCTA shapes — run: yarn shapes sync tiger-zcta'
     );
   }
 
@@ -129,7 +129,7 @@ export function exportCensusZips(options: {
 
 export async function exportCensus(ctx: AdapterPhaseContext = {}): Promise<void> {
   if (ctx.publish || ctx.preview !== undefined) {
-    const { runShapesCdn } = await import('../../src/export/export-globe.js');
+    const { runShapesCdn } = await import('../../core/publish/export-globe.js');
     await runShapesCdn({
       dryRun: ctx.dryRun,
       publish: ctx.publish,
@@ -148,5 +148,5 @@ export async function exportCensus(ctx: AdapterPhaseContext = {}): Promise<void>
 }
 
 /** Geo-only place shards for Globe CDN — requires ingestTigerPlaces output. */
-export { exportCensusPlaces } from '../../src/export/export-census-places.js';
-export type { StatePlaceCatalog, PlaceCatalogEntry } from '../../src/export/export-census-places.js';
+export { exportCensusPlaces } from '../../layers/city/export-census-places.js';
+export type { StatePlaceCatalog, PlaceCatalogEntry } from '../../layers/city/export-census-places.js';

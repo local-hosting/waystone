@@ -2,8 +2,8 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { writeCanadaNamespaceIndexes } from '../../../src/export/globe-namespace.js';
-import type { StatePlaceCatalog } from '../../../src/export/export-census-places.js';
+import { writeCanadaNamespaceIndexes } from '../../../core/publish/globe-namespace.js';
+import type { StatePlaceCatalog } from '../../../layers/city/export-census-places.js';
 
 describe('writeCanadaNamespaceIndexes', () => {
   const tmpDirs: string[] = [];

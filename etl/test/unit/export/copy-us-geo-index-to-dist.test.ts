@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   copyUsGeoIndexToDist,
   LEGACY_US_CROSSWALK_STEMS,
-} from '../../../src/export/copy-us-geo-index-to-dist.js';
+} from '../../../core/crosswalk/copy-us-geo-index-to-dist.js';
 
 describe('copy-us-geo-index-to-dist', () => {
   const tempDirs: string[] = [];

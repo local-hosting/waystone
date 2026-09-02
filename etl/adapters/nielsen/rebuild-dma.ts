@@ -20,7 +20,7 @@ export function rebuildNielsenDmaFromCounties(options: {
 
   if (!fs.existsSync(countiesPath)) {
     throw new Error(
-      `nielsen rebuild: missing counties at ${relFromRoot(countiesPath)} — run: yarn geo sync tiger-county`
+      `nielsen rebuild: missing counties at ${relFromRoot(countiesPath)} — run: yarn shapes sync tiger-county`
     );
   }
 

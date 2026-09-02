@@ -2,7 +2,7 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { exportGeohashCrosswalk } from '../../../src/export/export-geohash-crosswalk.js';
+import { exportGeohashCrosswalk } from '../../../layers/cell/export-geohash-crosswalk.js';
 const TEST_GEOHASH_TIERS = [4, 5, 6, 7, 8, 9, 10] as const;
 
 describe('exportGeohashCrosswalk', () => {

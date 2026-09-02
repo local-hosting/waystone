@@ -14,7 +14,7 @@ import {
   resolveBrowseColumnLabel,
   resolveDefaultBrowseTrail,
   updateBrowseTrailOnSelect,
-} from '../../../src/export/view/globe-browse-panel.js';
+} from '../../../core/view/globe-browse-panel.js';
 import { setZipStateLookup } from '../../../src/census/zip-state-lookup.js';
 
 describe('globe-browse-panel cell crosswalk', () => {

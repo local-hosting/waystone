@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assignPlaceSlugs, placeSlugBase } from '../../../src/export/place-slug.js';
+import { assignPlaceSlugs, placeSlugBase } from '../../../layers/city/place-slug.js';
 
 describe('place-slug', () => {
   it('slugifies place names', () => {

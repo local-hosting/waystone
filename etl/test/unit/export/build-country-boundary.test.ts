@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildCountryBoundaryFeature } from '../../../src/export/build-country-boundary.js';
+import { buildCountryBoundaryFeature } from '../../../layers/state/build-country-boundary.js';
 
 const boxA = [
   [-100, 30],

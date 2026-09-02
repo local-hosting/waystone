@@ -11,7 +11,7 @@ import {
   pruneStaleH3CellBundlesFromCatalog,
   pruneStaleH3CrosswalkTiersFromCatalog,
   pruneStaleH3LayersDir,
-} from '../src/export/prune-crosswalk-dist.js';
+} from '../core/crosswalk/prune-crosswalk-dist.js';
 import { shapesPublishPath } from '../src/pipeline/workspace/data-home.js';
 
 type FlatBundle = {

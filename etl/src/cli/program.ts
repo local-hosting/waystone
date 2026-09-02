@@ -158,7 +158,7 @@ export function buildProgram(): Command {
     .option('--json', 'JSON output')
     .action(async (target: string | undefined, options: JsonCapable) => {
       if (target === 'globe') {
-        const { runGlobeBuild } = await import('../export/run-globe-build.js');
+        const { runGlobeBuild } = await import('../etl/core/publish/run-globe-build.js');
         await runGlobeBuild();
         return;
       }
@@ -212,12 +212,12 @@ export function buildProgram(): Command {
       command: Command
     ) => {
       if (options.only) {
-        const { runShapesCdnPartial, parseGlobePartialStep } = await import('../export/export-globe-partial.js');
+        const { runShapesCdnPartial, parseGlobePartialStep } = await import('../etl/core/publish/export-globe-partial.js');
         await runShapesCdnPartial({ step: parseGlobePartialStep(options.only)! });
         return;
       }
       if (options.dryRun) {
-        const { runShapesCdn, exportShapesCdn } = await import('../export/export-globe.js');
+        const { runShapesCdn, exportShapesCdn } = await import('../etl/core/publish/export-globe.js');
         if (options.json) {
           const { manifest } = await exportShapesCdn({
             dryRun: true,
@@ -236,7 +236,7 @@ export function buildProgram(): Command {
         }
         return;
       }
-      const { runShapesCdn } = await import('../export/export-globe.js');
+      const { runShapesCdn } = await import('../etl/core/publish/export-globe.js');
       await runShapesCdn({
         includeMarkets: resolveDistMarkets(options, command),
         skipCrosswalkEnsure: options.canadaOnly || options.skipCrosswalk,
@@ -251,7 +251,7 @@ export function buildProgram(): Command {
     .description('Write country/us/indexes/zip-state.json from ZCTA ingest')
     .option('--json', 'JSON output')
     .action(async (options: { json?: boolean }) => {
-      const { exportZipStateIndex } = await import('../export/export-zip-state-index.js');
+      const { exportZipStateIndex } = await import('../etl/layers/zip/export-zip-state-index.js');
       const { shapesPublishPath } = await import('../pipeline/workspace/data-home.js');
       const result = exportZipStateIndex({ destRoot: shapesPublishPath() });
       const payload = {
@@ -279,13 +279,13 @@ export function buildProgram(): Command {
     .option('--referer <url>', 'Check a single Referer host instead of the default allowlist')
     .option('--json', 'JSON output')
     .action(async (options: { referer?: string; json?: boolean }) => {
-      const { resolveMaptilerKey } = await import('../export/write-view-assets.js');
+      const { resolveMaptilerKey } = await import('../etl/core/view/write-view-assets.js');
       const {
         verifyMaptilerAllowlist,
         verifyMaptilerKey,
         FW_SHAPES_MAPTILER_ALLOWLIST,
         maptilerDashboardOrigins,
-      } = await import('../export/verify-maptiler-key.js');
+      } = await import('../etl/core/deploy/verify-maptiler-key.js');
 
       const key = resolveMaptilerKey();
       if (!key) {
@@ -363,7 +363,7 @@ export function buildProgram(): Command {
       },
       command: Command
     ) => {
-      const { runShapesCdn } = await import('../export/export-globe.js');
+      const { runShapesCdn } = await import('../etl/core/publish/export-globe.js');
       await runShapesCdn({
         publish: true,
         preview: options.preview,
@@ -490,7 +490,7 @@ export function buildProgram(): Command {
     .action(async (options: { force?: boolean; url?: string }) => {
       const { downloadCanadaCsd } = await import('../../adapters/canada/download.js');
       await downloadCanadaCsd({ force: options.force, url: options.url });
-      printSuccess('canada-csd download done', 'yarn sync:canada-csd');
+      printSuccess('canada-csd download done', 'yarn shapes sync canada-csd');
     });
 
   download
@@ -500,7 +500,7 @@ export function buildProgram(): Command {
     .action(async (options: { force?: boolean }) => {
       const { downloadCanadaProvinces } = await import('../../adapters/canada/download-provinces.js');
       await downloadCanadaProvinces({ force: options.force });
-      printSuccess('canada-pr download done', 'yarn sync:canada-pr');
+      printSuccess('canada-pr download done', 'yarn shapes sync canada-pr');
     });
 
   const sync = program
@@ -618,15 +618,11 @@ export function buildProgram(): Command {
 export function normalizeArgv(args: string[]): string[] {
   if (args.length === 0) return ['--help'];
 
-  let head = args[0];
+  const head = args[0];
   const rest = args.slice(1);
 
-  // geo → globe (program was renamed; yarn script may still forward `geo`)
-  if (head === 'geo') head = 'globe';
-
-
   if (head !== 'pipeline') {
-    return head === args[0] ? args : [head, ...rest];
+    return args;
   }
 
   if (rest.length === 0) return ['pipeline', '--help'];

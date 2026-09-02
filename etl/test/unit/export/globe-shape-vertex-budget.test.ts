@@ -7,7 +7,7 @@ import {
   MAPLIBRE_RING_VERTEX_BUDGET,
   ringSelfIntersectionCount,
   STATE_OUTLINE_MAX_RING_POINTS,
-} from '../../../src/export/globe-shape-vertex-budget.js';
+} from '../../../core/publish/globe-shape-vertex-budget.js';
 
 describe('globe-shape-vertex-budget', () => {
   it('caps Oklahoma TIGER ring without self-intersections', () => {

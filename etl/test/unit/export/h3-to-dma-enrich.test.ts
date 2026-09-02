@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { completeH3ToDmaMap } from '../../../src/export/h3-to-dma-enrich.js';
+import { completeH3ToDmaMap } from '../../../layers/county/h3-to-dma-enrich.js';
 
 describe('completeH3ToDmaMap', () => {
   it('fills missing cells from neighbor DMA', () => {

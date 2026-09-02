@@ -3,7 +3,7 @@ import * as os from 'os';
 import * as path from 'path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { isDestOlderThan, writeJsonIfStale } from '../../../src/fs/io.js';
-import { writeGeoJsonFeatureShards } from '../../../src/export/export-shards.js';
+import { writeGeoJsonFeatureShards } from '../../../layers/cell/export-shards.js';
 
 describe('dist incremental writes', () => {
   const tmpDirs: string[] = [];

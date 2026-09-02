@@ -2,7 +2,7 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { removeLegacyGlobeCdnNamespaces } from '../../../src/export/remove-legacy-globe-cdn-namespaces.js';
+import { removeLegacyGlobeCdnNamespaces } from '../../../core/deploy/remove-legacy-globe-cdn-namespaces.js';
 
 describe('removeLegacyGlobeCdnNamespaces', () => {
   const tmpDirs: string[] = [];

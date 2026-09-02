@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildStateIndexesFromCounties } from '../../../src/export/states-index.js';
+import { buildStateIndexesFromCounties } from '../../../layers/state/states-index.js';
 import type { CountyFeature } from '../../../src/types/county-feature.js';
 
 describe('globe states index', () => {

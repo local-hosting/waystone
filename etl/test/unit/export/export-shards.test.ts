@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { writeGeoJsonFeatureShards } from '../../../src/export/export-shards.js';
+import { writeGeoJsonFeatureShards } from '../../../layers/cell/export-shards.js';
 
 describe('globe dist export shards', () => {
   it('writes extensionless feature shards by key', () => {

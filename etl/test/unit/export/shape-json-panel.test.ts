@@ -5,7 +5,7 @@ import {
   highlightJson,
   rawJsonHref,
   summarizeGeoJsonPayload,
-} from '../../../src/export/view/shape-json-panel.js';
+} from '../../../core/view/shape-json-panel.js';
 
 describe('shape json panel', () => {
   it('builds raw json href with .json suffix', () => {

@@ -72,7 +72,7 @@ export function exportNielsenDma(options: {
   const writeBundleAll = options.writeBundleAll ?? false;
 
   if (!fs.existsSync(sourceDir)) {
-    throw new Error(`nielsen export: missing ${relFromRoot(sourceDir)} — run: yarn geo adapter build nielsen`);
+    throw new Error(`nielsen export: missing ${relFromRoot(sourceDir)} — run: yarn shapes adapter build nielsen`);
   }
 
   const files = fs.readdirSync(sourceDir).filter((name) => name.endsWith('.json') && name !== 'index.json');

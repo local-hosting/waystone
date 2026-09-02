@@ -3,8 +3,8 @@ import {
   FW_SHAPES_MAPTILER_ALLOWLIST,
   verifyMaptilerAllowlist,
   verifyMaptilerKey,
-} from '../../../src/export/verify-maptiler-key.js';
-import { resolveMaptilerKey } from '../../../src/export/write-view-assets.js';
+} from '../../../core/deploy/verify-maptiler-key.js';
+import { resolveMaptilerKey } from '../../../core/view/write-view-assets.js';
 
 describe('verifyMaptilerKey', () => {
   afterEach(() => {

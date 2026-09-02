@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import {
   classifyShapesCdnAssetPath,
   summarizeShapesCdnBuild,
-} from '../../../src/export/globe-cdn-asset-summary.js';
+} from '../../../core/publish/globe-cdn-asset-summary.js';
 
 function touch(filePath: string, content = '{}'): void {
   fs.mkdirSync(path.dirname(filePath), { recursive: true });

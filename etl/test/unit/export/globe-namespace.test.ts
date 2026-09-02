@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildGlobeRootManifest } from '../../../src/export/globe-namespace.js';
+import { buildGlobeRootManifest } from '../../../core/publish/globe-namespace.js';
 
 describe('buildGlobeRootManifest', () => {
   it('lists h3 cells at the root when includeH3 is enabled', () => {

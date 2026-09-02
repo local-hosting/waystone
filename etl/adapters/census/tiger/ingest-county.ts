@@ -205,7 +205,7 @@ export async function ingestTigerCounties(
   const countyZip = options.countyZip ?? findCountyZip();
   if (!countyZip) {
     console.warn('  ⚠️  no *county*.zip in adapters/census/staging/tiger/');
-    console.warn('      Download: yarn geo download tiger-county');
+    console.warn('      Download: yarn shapes download tiger-county');
     return 0;
   }
 

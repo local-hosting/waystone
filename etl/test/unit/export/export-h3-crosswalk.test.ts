@@ -2,7 +2,7 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { exportH3Crosswalk } from '../../../src/export/export-h3-crosswalk.js';
+import { exportH3Crosswalk } from '../../../layers/cell/export-h3-crosswalk.js';
 const TEST_H3_TIERS = [0, 1, 2, 3, 4, 5, 6] as const;
 
 describe('exportH3Crosswalk', () => {

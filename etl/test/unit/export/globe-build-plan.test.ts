@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildGlobeBuildPlan,
   parseGlobePartialStep,
-} from '../../../src/export/globe-build-plan.js';
+} from '../../../core/publish/globe-build-plan.js';
 
 describe('globe-build-plan', () => {
   it('includes dma steps by default', () => {

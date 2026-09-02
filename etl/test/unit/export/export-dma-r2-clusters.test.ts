@@ -2,7 +2,7 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { describe, expect, it } from 'vitest';
-import { exportDmaR2Clusters } from '../../../src/export/export-dma-r2-clusters.js';
+import { exportDmaR2Clusters } from '../../../layers/market/export-dma-r2-clusters.js';
 import { globeDmaR2ClusterUrl } from '../../../../app/paths-node.js';
 
 const testRing = [

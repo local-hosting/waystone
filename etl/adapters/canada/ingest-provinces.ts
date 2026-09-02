@@ -69,7 +69,7 @@ async function readSourceFeatureCollection(): Promise<FeatureCollection> {
 
   await downloadCanadaProvinces({ force: false });
   if (!fs.existsSync(geoJsonPath)) {
-    throw new Error('Missing PR source — run: yarn geo sync canada-pr');
+    throw new Error('Missing PR source — run: yarn shapes sync canada-pr');
   }
   return JSON.parse(fs.readFileSync(geoJsonPath, 'utf8')) as FeatureCollection;
 }

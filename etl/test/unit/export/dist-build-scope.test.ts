@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   hasCanadaPlaceData,
   resolveDistBuildScope,
-} from '../../../src/export/dist-build-scope.js';
+} from '../../../core/publish/dist-build-scope.js';
 
 describe('resolveDistBuildScope', () => {
   const tmpDirs: string[] = [];
@@ -58,7 +58,7 @@ describe('resolveDistBuildScope', () => {
   it.skipIf(!hasCanadaPlaceData())(
     'auto-selects Canada when US counties are missing but adapter QC places exist',
     async () => {
-      const countiesModule = await import('../../../src/export/counties-source.js');
+      const countiesModule = await import('../../../layers/county/counties-source.js');
       vi.spyOn(countiesModule, 'tryResolveShapesCdnCountiesSrc').mockReturnValue(null);
       const scope = resolveDistBuildScope({ crosswalkBuild: path.join(os.tmpdir(), 'missing-crosswalk') });
       vi.restoreAllMocks();
@@ -69,7 +69,7 @@ describe('resolveDistBuildScope', () => {
   );
 
   it.skipIf(hasCanadaPlaceData())('throws when neither US nor Canada ingest is available', async () => {
-    const countiesModule = await import('../../../src/export/counties-source.js');
+    const countiesModule = await import('../../../layers/county/counties-source.js');
     vi.spyOn(countiesModule, 'tryResolveShapesCdnCountiesSrc').mockReturnValue(null);
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'scope-none-'));
     tmpDirs.push(root);

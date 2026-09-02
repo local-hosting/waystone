@@ -6,7 +6,7 @@ import {
   resolveSiblingGeokitMonorepoRoot,
 } from '../../../src/lib/geokit-package-root.js';
 import { GEO_PIPELINE_ROOT } from '../../../src/repo-paths.js';
-import { resolveMaptilerKey } from '../../../src/export/write-view-assets.js';
+import { resolveMaptilerKey } from '../../../core/view/write-view-assets.js';
 
 describe('resolveMaptilerKey', () => {
   it('prefers MAPTILER_KEY from the process environment', () => {

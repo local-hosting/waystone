@@ -4,7 +4,7 @@ import {
   mergeBrowseHrefHash,
   parseBrowseTrailFromHash,
   parseLocationHash,
-} from '../../../src/export/view/browse-location-hash.js';
+} from '../../../core/view/browse-location-hash.js';
 
 describe('browse-location-hash', () => {
   it('round-trips browse trail in hash', () => {

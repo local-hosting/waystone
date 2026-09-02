@@ -125,7 +125,7 @@ async function readSourceFeatureCollection(
   const zipPath = resolveCsdZipPath();
   if (!isZipFile(zipPath)) {
     throw new Error(
-      `Missing CSD source — run: yarn geo sync canada-csd${provinceFilter ? ` --province ${provinceFilter}` : ''}`
+      `Missing CSD source — run: yarn shapes sync canada-csd${provinceFilter ? ` --province ${provinceFilter}` : ''}`
     );
   }
 

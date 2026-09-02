@@ -2,8 +2,8 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { describe, expect, it } from 'vitest';
-import { buildGlobeRootManifest } from '../../../src/export/globe-namespace.js';
-import { writeShapesCdnViewAssets } from '../../../src/export/write-view-assets.js';
+import { buildGlobeRootManifest } from '../../../core/publish/globe-namespace.js';
+import { writeShapesCdnViewAssets } from '../../../core/view/write-view-assets.js';
 
 describe('writeShapesCdnViewAssets', () => {
   it('writes Shapes as the html document title', () => {

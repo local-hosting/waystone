@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildShapesCdnBuildPlan,
   parseShapesCdnPartialStep,
-} from '../../../src/export/globe-cdn-build-plan.js';
+} from '../../../core/publish/globe-cdn-build-plan.js';
 
 describe('globe-cdn-build-plan', () => {
   it('includes dma steps by default', () => {

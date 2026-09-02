@@ -1,0 +1,78 @@
+/**
+ * Resolve which countries/layers to include in a dist/ build.
+ */
+
+import * as fs from 'fs';
+import * as path from 'path';
+import { canadaAdapterPaths } from '../../adapters/canada/paths.js';
+import { CROSSWALK_BUILD } from '../../src/repo-paths.js';
+import { tryResolveShapesCdnCountiesSrc } from '../../layers/county/counties-source.js';
+
+export type DistBuildScope = {
+  includeUs: boolean;
+  includeCanada: boolean;
+  countiesSrc: string | null;
+  /** Set when US layers were skipped automatically. */
+  autoSkippedUs?: boolean;
+};
+
+export type ResolveDistBuildScopeOptions = {
+  crosswalkBuild?: string;
+  countiesSrc?: string;
+  skipUs?: boolean;
+  canadaOnly?: boolean;
+};
+
+export function hasCanadaProvinceData(): boolean {
+  return fs.existsSync(canadaAdapterPaths.statesAll);
+}
+
+export function hasCanadaPlaceData(): boolean {
+  const root = canadaAdapterPaths.places;
+  if (!fs.existsSync(root)) return false;
+  return fs.readdirSync(root, { withFileTypes: true }).some((entry) => {
+    if (!entry.isDirectory()) return false;
+    return fs.existsSync(path.join(root, entry.name, 'all.json'));
+  });
+}
+
+export function resolveDistBuildScope(
+  options: ResolveDistBuildScopeOptions = {}
+): DistBuildScope {
+  const crosswalkBuild = options.crosswalkBuild ?? CROSSWALK_BUILD;
+
+  if (options.canadaOnly || options.skipUs) {
+    if (!hasCanadaProvinceData()) {
+      throw new Error(
+        'dist build: Canada ingest required — run: yarn ingest:canada:provinces (and yarn ingest:canada:places for CSD shards)'
+      );
+    }
+    return { includeUs: false, includeCanada: true, countiesSrc: null };
+  }
+
+  const countiesSrc =
+    options.countiesSrc && fs.existsSync(options.countiesSrc)
+      ? options.countiesSrc
+      : tryResolveShapesCdnCountiesSrc(crosswalkBuild);
+
+  if (countiesSrc) {
+    return {
+      includeUs: true,
+      includeCanada: hasCanadaPlaceData(),
+      countiesSrc,
+    };
+  }
+
+  if (hasCanadaPlaceData()) {
+    return {
+      includeUs: false,
+      includeCanada: true,
+      countiesSrc: null,
+      autoSkippedUs: true,
+    };
+  }
+
+  throw new Error(
+    'dist build: no shapes to export — run yarn ingest:us:counties or yarn ingest:canada:provinces'
+  );
+}

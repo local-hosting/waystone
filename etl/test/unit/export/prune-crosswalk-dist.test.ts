@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   pruneStaleH3CellBundlesFromCatalog,
   pruneStaleH3CrosswalkTiersFromCatalog,
-} from '../../../src/export/prune-crosswalk-dist.js';
+} from '../../../core/crosswalk/prune-crosswalk-dist.js';
 
 describe('prune-crosswalk-dist', () => {
   const tempDirs: string[] = [];

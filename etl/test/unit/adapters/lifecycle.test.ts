@@ -13,7 +13,7 @@ import {
 
 const dataHome = resolveFieldwiseDataHome();
 
-vi.mock('../../../src/export/export-globe.js', () => ({
+vi.mock('../../../core/publish/export-globe.js', () => ({
   runShapesCdn: vi.fn().mockResolvedValue(undefined),
 }));
 
@@ -47,7 +47,7 @@ describe('adapter lifecycle', () => {
   });
 
   it('census export with publish runs full globe dist', async () => {
-    const { runShapesCdn } = await import('../../../src/export/export-globe.js');
+    const { runShapesCdn } = await import('../../../core/publish/export-globe.js');
     const { exportCensus } = await import('../../../adapters/census/export.js');
 
     await exportCensus({ publish: true, preview: true });

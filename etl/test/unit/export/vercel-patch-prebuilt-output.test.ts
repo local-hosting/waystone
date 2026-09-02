@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   installMiddlewareDependencies,
   patchMiddlewarePackageJson,
-} from '../../../src/export/vercel-patch-prebuilt-output.js';
+} from '../../../core/deploy/vercel-patch-prebuilt-output.js';
 
 describe('vercel-patch-prebuilt-output', () => {
   const tempDirs: string[] = [];

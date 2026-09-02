@@ -2,7 +2,7 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { exportCensusPlaces } from '../../../src/export/export-census-places.js';
+import { exportCensusPlaces } from '../../../layers/city/export-census-places.js';
 import { globePlaceShapeUrl } from '../../../../app/paths-node.js';
 
 describe('exportCanadaPlaces', () => {

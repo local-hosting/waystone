@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildShapesCdnUrlPreview } from '../../../src/export/globe-url-preview.js';
+import { buildShapesCdnUrlPreview } from '../../../core/publish/globe-url-preview.js';
 import type { GlobeManifestV2 } from '../../../../app/types/globe.js';
 
 function sampleManifest(): GlobeManifestV2 {

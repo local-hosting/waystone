@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import {
   classifyGlobeAssetPath,
   summarizeGlobeBuild,
-} from '../../../src/export/globe-asset-summary.js';
+} from '../../../core/publish/globe-asset-summary.js';
 
 function touch(filePath: string, content = '{}'): void {
   fs.mkdirSync(path.dirname(filePath), { recursive: true });

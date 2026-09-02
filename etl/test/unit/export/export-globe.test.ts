@@ -3,9 +3,9 @@ import * as path from 'path';
 import { useTempDirCleanup } from '../../helpers/temp-dirs.js';
 import { describe, expect, it, vi } from 'vitest';
 
-import { exportShapesCdn } from '../../../src/export/export-globe.js';
-import { hasCanadaPlaceData } from '../../../src/export/dist-build-scope.js';
-import { resolveMaptilerKey } from '../../../src/export/write-view-assets.js';
+import { exportShapesCdn } from '../../../core/publish/export-globe.js';
+import { hasCanadaPlaceData } from '../../../core/publish/dist-build-scope.js';
+import { resolveMaptilerKey } from '../../../core/view/write-view-assets.js';
 import {
   globeCountiesBulkUrl,
   globeStateShapeUrl,
@@ -82,7 +82,7 @@ describe('globe dist export', () => {
   it.skipIf(!hasCanadaPlaceData())(
     'exports Canada when US county shapes are missing',
     async () => {
-      const countiesModule = await import('../../../src/export/counties-source.js');
+      const countiesModule = await import('../../../layers/county/counties-source.js');
       vi.spyOn(countiesModule, 'tryResolveShapesCdnCountiesSrc').mockReturnValue(null);
 
       const tmp = mkdtemp();

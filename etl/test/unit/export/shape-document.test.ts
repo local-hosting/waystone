@@ -3,7 +3,7 @@ import {
   shapeDocumentJsonPanelContent,
   shapeDocumentLabel,
   toGeoJsonFeatures,
-} from '../../../src/export/view/shape-document.js';
+} from '../../../core/view/shape-document.js';
 
 describe('shape-document', () => {
   it('maps H3 crosswalk shards to a hex polygon', () => {

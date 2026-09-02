@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import {
   assertShapesCdnBrowseIndexesExist,
   FW_SHAPES_REQUIRED_BROWSE_INDEXES,
-} from '../../../src/export/validate-browse-indexes.js';
+} from '../../../core/deploy/validate-browse-indexes.js';
 
 describe('globe dist browse index gate', () => {
   it('lists required catalog indexes', () => {
