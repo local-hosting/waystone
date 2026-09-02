@@ -36,7 +36,7 @@ if (!fs.existsSync(path.join(publishRoot, 'index.json'))) {
 const required = [
   'index.json',
   '_edge/routes.json',
-  'country/us/dma/index.json',
+  'country/us/market/dma/index.json',
   'h3/index.json',
 ];
 

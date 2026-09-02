@@ -3,7 +3,7 @@
  *
  * URL shape: `/{country}/{branch}/…` (no `/globe` prefix)
  *   county, state, city, zip — flat under /{country}/ (geo only)
- *   DMA boundaries live on this host under /country/us/dma (Nielsen polygons)
+ *   DMA boundaries live on this host under /country/us/market/dma (Nielsen polygons)
  */
 
 export type GlobeCountry = 'us' | 'ca';
@@ -17,7 +17,7 @@ export type GlobeProvider = {
   id: string;
   kind: GlobeProviderKind;
   label: string;
-  /** Path under country without leading slash, e.g. `country/us/dma`. */
+  /** Path under country without leading slash, e.g. `country/us/market/dma`. */
   basePath: string;
   indexUrl: string;
 };

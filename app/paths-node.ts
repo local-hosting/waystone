@@ -46,6 +46,8 @@ export {
   globeZipH3IndexUrl,
   globeShapesCrosswalkUrl,
   globeMarketsIndexUrl,
+  globeMarketSchemesIndexUrl,
+  globeMarketSchemeIndexUrl,
   globeVenuesIndexUrl,
   globeMarketUrl,
   globeMarketIndexUrl,

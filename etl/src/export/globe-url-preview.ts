@@ -275,7 +275,7 @@ export function buildShapesCdnUrlPreview(options: {
         shapeGroup(
           'market-shapes',
           'Market shapes',
-          '/country/us/dma/{slug}',
+          '/country/us/market/dma/{slug}',
           marketSlugAssets.map((asset) => asset.url)
         )
       );

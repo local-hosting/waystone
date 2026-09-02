@@ -12,6 +12,7 @@ import {
   isLegacyCellLayersDistPath,
   isShapesCdnLegacyCompatEnabled,
   resolveLegacyMarketsDmaPath,
+  resolveLegacyUsDmaPath,
 } from './legacy-compat.js';
 
 export type EdgePatternRewrite = {
@@ -129,6 +130,8 @@ export const FW_SHAPES_CATALOG_INDEX_PATHS = new Set([
   '/h3',
   '/gh',
   '/country/us/venues',
+  '/country/us/market',
+  '/country/us/market/dma',
   '/country/us/dma',
 ]);
 
@@ -287,7 +290,8 @@ export const FW_SHAPES_CATALOG_JSON_ALIASES: Record<string, string> = {
   '/geohash.json': '/gh/index.json',
   '/us/venues.json': '/country/us/venues/index.json',
   '/country/us/venues.json': '/country/us/venues/index.json',
-  '/country/us/dma.json': '/country/us/dma/index.json',
+  '/country/us/dma.json': '/country/us/market/dma/index.json',
+  '/country/us/market/dma.json': '/country/us/market/dma/index.json',
 };
 
 /** Extensionless browse paths → on-disk `.json` indexes. */
@@ -296,6 +300,7 @@ export function resolveShapesCdnIndexPath(pathname: string): string | null {
     isShapesCdnLegacyCompatEnabled() ? resolveLegacyMarketsDmaPath(pathname) : null;
   const scoped =
     legacyMarketsScoped ??
+    resolveLegacyUsDmaPath(pathname) ??
     resolveLegacyGeohashPath(pathname) ??
     resolveLegacyCellPath(pathname) ??
     resolveLegacyCountryScopedPath(pathname) ??

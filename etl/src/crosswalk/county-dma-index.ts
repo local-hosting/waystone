@@ -1,5 +1,5 @@
 /**
- * County FIPS → Nielsen DMA slug crosswalk (`adapters/census/data/counties/index.json`).
+ * County FIPS → Nielsen DMA slug crosswalk (`etl/layers/market/schemes/dma/reference/county-to-dma.json` or ingest `counties/index.json`).
  */
 
 import * as fs from 'fs';

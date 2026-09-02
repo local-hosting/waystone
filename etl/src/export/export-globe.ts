@@ -111,7 +111,7 @@ export type ExportShapesCdnOptions = {
   skipMaptilerVerify?: boolean;
   /** Fail export when globe CDN hosts are missing from the MapTiler referrer allowlist. */
   requireMaptilerAllowlist?: boolean;
-  /** Export Nielsen DMA market shapes (`/country/us/dma/{slug}`). */
+  /** Export Nielsen DMA market shapes (`/country/us/market/dma/{slug}`). */
   includeMarkets?: boolean;
   /** Included in build plan banner only. */
   publish?: boolean;
@@ -791,7 +791,7 @@ export async function exportShapesCdn(
             ...(h3Export.skipped ? [] : ['/h3/index.json']),
             ...(geohashExport.skipped ? [] : ['/gh/index.json']),
             ...(includeMarkets && dmaMarketSlugs.length > 0
-              ? ['/country/us/dma/index.json', '/h3/index.json']
+              ? ['/country/us/market/dma/index.json', '/h3/index.json']
               : []),
           ];
           assertShapesCdnBrowseIndexesExist(destRoot, extraBrowseIndexes, {

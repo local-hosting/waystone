@@ -39,7 +39,7 @@ export const DMA_SCHEME: MarketScheme = {
   country: 'us',
   provider: 'nielsen',
   label: 'Designated Market Area',
-  reference: 'etl/layers/market/schemes/dma/reference',
+  reference: 'etl/layers/market/schemes/dma/reference/county-to-dma.json',
   derive: 'dissolve',
   memberLayer: 'county',
 };

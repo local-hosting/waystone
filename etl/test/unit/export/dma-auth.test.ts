@@ -7,9 +7,9 @@ import {
 
 describe('globe dist dma auth', () => {
   it('detects dma protected paths', () => {
-    expect(isShapesCdnDmaProtectedPath('/country/us/dma/louisville')).toBe(true);
+    expect(isShapesCdnDmaProtectedPath('/country/us/market/dma/louisville')).toBe(true);
     expect(isShapesCdnDmaProtectedPath('/us/county/06037')).toBe(false);
-    expect(extractShapesCdnDmaMarketSlug('/country/us/dma/austin')).toBe('austin');
+    expect(extractShapesCdnDmaMarketSlug('/country/us/market/dma/austin')).toBe('austin');
   });
 
   it('does not enforce DMA auth on the CDN (public geo)', () => {

@@ -16,16 +16,21 @@ export const GLOBE_DEFAULT_COUNTRY: GlobeCountry = 'us';
 /** @deprecated Use CDN_NAMESPACE */
 export const FW_SHAPES_ROOT = CDN_NAMESPACE;
 
-/** US DMA browse + storage root (`/country/us/dma`). */
+/** Scheme-aware US market browse root (`/country/us/market/dma`). */
+export const GLOBE_US_MARKET_BROWSE_PATH = '/country/us/market';
+export const GLOBE_US_MARKET_DMA_SCHEME = 'dma' as const;
+export const GLOBE_US_MARKET_DMA_BASE_PATH = 'country/us/market/dma';
+
+/** @legacy-compat flat DMA tree (`/country/us/dma`). */
 export const GLOBE_US_DMA_BROWSE_PATH = '/country/us/dma';
 
-/** Nielsen DMA polygons — `/country/us/dma/{slug}.json` on Globe CDN. */
+/** Nielsen DMA polygons — `/country/us/market/dma/{slug}.json` on Globe CDN. */
 export const NIELSEN_DMA_PROVIDER: GlobeProvider = {
   id: 'dma',
   kind: 'market',
   label: 'Market (DMA)',
-  basePath: 'country/us/dma',
-  indexUrl: GLOBE_US_DMA_BROWSE_PATH,
+  basePath: GLOBE_US_MARKET_DMA_BASE_PATH,
+  indexUrl: `${GLOBE_US_MARKET_BROWSE_PATH}/${GLOBE_US_MARKET_DMA_SCHEME}`,
 };
 
 const GLOBE_COUNTRY_CODES = new Set<GlobeCountry>(['us', 'ca']);
@@ -318,6 +323,19 @@ export function globeCityUrl(
 }
 
 /** Top-level markets catalog (`/markets`). */
+export function globeMarketSchemesIndexUrl(
+  country: GlobeCountry = GLOBE_DEFAULT_COUNTRY
+): string {
+  return globeCountryUrl(country, 'market');
+}
+
+export function globeMarketSchemeIndexUrl(
+  scheme: string = GLOBE_US_MARKET_DMA_SCHEME,
+  country: GlobeCountry = GLOBE_DEFAULT_COUNTRY
+): string {
+  return globeCountryUrl(country, 'market', scheme);
+}
+
 export function globeMarketsIndexUrl(
   _country?: GlobeCountry
 ): string {
@@ -339,7 +357,7 @@ export function globeMarketIndexUrl(
   return cdnUrl(provider.basePath);
 }
 
-/** Single DMA boundary (`/country/us/dma/{slug}.json`). Extensionless path is for Globe browser UI. */
+/** Single DMA boundary (`/country/us/market/dma/{slug}.json`). Extensionless path is for Globe browser UI. */
 export function globeDmaMarketShapeUrl(
   slug: string,
   _country?: GlobeCountry
@@ -361,12 +379,12 @@ export function globeDmaR2ClusterUrl(
   return cdnUrl(NIELSEN_DMA_PROVIDER.basePath, 'r2', `${id}.json`);
 }
 
-/** GEOREF_US_REGIONS DMA catalog (`/country/us/dma/regions/index.json`). */
+/** GEOREF_US_REGIONS DMA catalog (`/country/us/market/dma/regions/index.json`). */
 export function globeDmaRegionIndexUrl(_country?: GlobeCountry): string {
   return cdnUrl(NIELSEN_DMA_PROVIDER.basePath, 'regions', 'index.json');
 }
 
-/** DMA polygons for one macro-region (`/country/us/dma/regions/{regionId}.json`). */
+/** DMA polygons for one macro-region (`/country/us/market/dma/regions/{regionId}.json`). */
 export function globeDmaRegionShardUrl(
   regionId: string,
   _country?: GlobeCountry

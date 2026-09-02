@@ -15,14 +15,14 @@ const regionIndex: DmaRegionClusterIndex = {
   entries: [
     {
       regionId: 'southeast',
-      url: '/country/us/dma/regions/southeast.json',
+      url: '/country/us/market/dma/regions/southeast.json',
       marketCount: 2,
       bbox: [-90, 30, -75, 37],
       markets: ['atlanta', 'charlotte'],
     },
     {
       regionId: 'southwest',
-      url: '/country/us/dma/regions/southwest.json',
+      url: '/country/us/market/dma/regions/southwest.json',
       marketCount: 2,
       bbox: [-110, 29, -95, 37],
       markets: ['austin', 'dallas-ft-worth'],

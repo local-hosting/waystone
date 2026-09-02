@@ -254,7 +254,7 @@ describe('globe dist export', () => {
       expect(
         fs.existsSync(path.join(destRoot, globeDmaMarketShapeUrl('austin').replace(/^\//, '')))
       ).toBe(true);
-      expect(fs.existsSync(path.join(destRoot, 'country/us/dma/index.json'))).toBe(true);
+      expect(fs.existsSync(path.join(destRoot, 'country/us/market/dma/index.json'))).toBe(true);
     } finally {
       if (priorNielsenDir === undefined) {
         delete process.env.NIELSEN_DATA_DIR;

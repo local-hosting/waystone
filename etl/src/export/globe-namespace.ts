@@ -36,6 +36,8 @@ import {
   globeCountryUrl,
   globeDmaMarketShapeUrl,
   globeMarketIndexUrl,
+  globeMarketSchemesIndexUrl,
+  globeMarketSchemeIndexUrl,
   globeMarketUrl,
   globeMarketRelPath,
   globeProviderRelPath,
@@ -191,6 +193,19 @@ export function writeGlobeNamespaceIndexes(options: {
 
 
   if (includeMarkets && dmaMarketSlugs.length > 0) {
+    writeIndex(path.join(destRoot, globeCountryRelPath(country, 'market', 'index.json')), {
+      version: 1,
+      title: 'Markets',
+      url: globeMarketSchemesIndexUrl(country),
+      children: [
+        {
+          id: 'dma',
+          label: 'Designated Market Area (Nielsen)',
+          url: globeMarketSchemeIndexUrl('dma', country),
+          index: globeMarketSchemeIndexUrl('dma', country),
+        },
+      ],
+    } satisfies GlobeIndex);
     countryChildren.push({
       id: 'market',
       label: 'Market (DMA)',

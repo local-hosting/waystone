@@ -77,7 +77,7 @@ function writeLegacyCellLayerCatalog(destRoot: string): boolean {
 
 /** @legacy-compat — `/markets/index.json` browse hub (legacy DMA base path). */
 function writeLegacyMarketsBrowseIndex(destRoot: string): boolean {
-  const dmaIndexPath = path.join(destRoot, 'country', 'us', 'dma', 'index.json');
+  const dmaIndexPath = path.join(destRoot, 'country', 'us', 'market', 'dma', 'index.json');
   if (!fs.existsSync(dmaIndexPath)) return false;
 
   const marketsIndex: LegacyMarketsBrowseIndexV1 = {

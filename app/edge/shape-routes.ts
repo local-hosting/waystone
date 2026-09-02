@@ -8,6 +8,7 @@ import { normalizeShapesCdnPathname, resolveLegacyGeohashPath, resolveLegacyCell
 import {
   isShapesCdnLegacyCompatEnabled,
   resolveLegacyMarketsDmaPath,
+  resolveLegacyUsDmaPath,
 } from './legacy-compat.js';
 import {
   isGlobeLogicalDivisionLayerCatalogPath,
@@ -82,8 +83,8 @@ export const FW_SHAPES_SHAPE_ROUTES: readonly ShapesCdnShapeRoute[] = [
   },
   {
     kind: 'dma-market',
-    match: /^\/country\/us\/dma\/(?!index$)([a-z0-9][a-z0-9-]*)$/,
-    canonical: (m) => `/country/us/dma/${m[1]}`,
+    match: /^\/country\/us\/market\/dma\/(?!index$)([a-z0-9][a-z0-9-]*)$/,
+    canonical: (m) => `/country/us/market/dma/${m[1]}`,
   },
   {
     kind: 'h3-crosswalk',
@@ -166,7 +167,8 @@ export function resolveShapesCdnShapeCanonicalPath(pathname: string): string | n
   const normalized = normalizeShapesCdnPathname(pathname);
   let scoped = resolveLegacyGeohashPath(normalized) ?? resolveLegacyCellPath(normalized) ?? normalized;
   if (isShapesCdnLegacyCompatEnabled()) {
-    const legacyMarkets = resolveLegacyMarketsDmaPath(scoped);
+    const legacyUsDma = resolveLegacyUsDmaPath(scoped);
+    const legacyMarkets = legacyUsDma ?? resolveLegacyMarketsDmaPath(scoped);
     if (legacyMarkets) scoped = legacyMarkets;
   }
   const logical = resolveGlobeLogicalCanonicalPath(scoped);
@@ -190,6 +192,7 @@ export function resolveShapesCdnTierCanonicalRedirectPath(pathname: string): str
 
   const lookupPath = jsonSuffix ? normalized.slice(0, -'.json'.length) : normalized;
   const mappedPath =
+    resolveLegacyUsDmaPath(lookupPath) ??
     resolveLegacyGeohashPath(lookupPath) ?? resolveLegacyCellPath(lookupPath) ?? lookupPath;
   const route = matchShapesCdnShapeRoute(mappedPath);
   if (route?.kind !== 'h3-crosswalk' && route?.kind !== 'geohash-crosswalk') return null;
@@ -229,7 +232,8 @@ export function resolveShapesCdnStateCountyPath(pathname: string): string | null
   return `/country/us/county/${match[1]}`;
 }
 
-export function resolveShapesCdnShapeStoragePath(canonicalShapePath: string): string {
+export function resolveShapesCdnShapeStoragePath(shapePath: string): string {
+  const canonicalShapePath = resolveShapesCdnShapeCanonicalPath(shapePath) ?? shapePath;
   const logicalDist = resolveGlobeLogicalDistPath(canonicalShapePath);
   if (logicalDist) return logicalDist;
   const logicalStorage = resolveGlobeLogicalStoragePath(canonicalShapePath);

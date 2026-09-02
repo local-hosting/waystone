@@ -49,7 +49,7 @@ describe('globe dist edge routes', () => {
       '/country/ca/province/qc/city/index.json'
     );
     expect(resolveShapesCdnPath('/markets/dma/regions', routes)).toBe(
-      '/country/us/dma/regions/index.json'
+      '/country/us/market/dma/regions/index.json'
     );
   });
 

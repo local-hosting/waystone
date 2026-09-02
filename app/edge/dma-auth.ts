@@ -8,8 +8,12 @@ import {
   isShapesCdnLegacyCompatEnabled,
 } from './legacy-compat.js';
 
-export const FW_SHAPES_DMA_PATH_RE = /^\/country\/us\/dma(\/|$)/;
-export const FW_SHAPES_DMA_MARKET_SLUG_RE = /^\/country\/us\/dma\/(?!index$)([a-z0-9][a-z0-9-]*)$/;
+const LEGACY_US_DMA_PREFIX = '/country/us/dma';
+const CANONICAL_US_DMA_PREFIX = '/country/us/market/dma';
+
+export const FW_SHAPES_DMA_PATH_RE = /^\/country\/us\/market\/dma(\/|$)/;
+export const FW_SHAPES_DMA_MARKET_SLUG_RE = /^\/country\/us\/market\/dma\/(?!index$)([a-z0-9][a-z0-9-]*)$/;
+export const FW_SHAPES_LEGACY_DMA_PATH_RE = /^\/country\/us\/dma(\/|$)/;
 
 export function normalizeShapesCdnAuthPathname(pathname: string): string {
   if (!pathname || pathname === '/') return '/';
@@ -22,8 +26,9 @@ export function isShapesCdnDmaProtectedPath(
   env: Record<string, string | undefined> = typeof process !== 'undefined' ? process.env : {}
 ): boolean {
   const normalized = normalizeShapesCdnAuthPathname(pathname);
-  if (normalized === '/country/us/dma.json') return true;
+  if (normalized === `${CANONICAL_US_DMA_PREFIX}.json`) return true;
   if (FW_SHAPES_DMA_PATH_RE.test(normalized)) return true;
+  if (FW_SHAPES_LEGACY_DMA_PATH_RE.test(normalized)) return true;
   if (isShapesCdnLegacyCompatEnabled(env)) {
     if (normalized === '/markets/dma.json') return true;
     return FW_SHAPES_LEGACY_MARKETS_DMA_PATH_RE.test(normalized);
@@ -38,17 +43,14 @@ export function normalizeShapesCdnDmaSlug(slug: string): string {
   return slug.trim().toLowerCase();
 }
 
-/** Slug for `/country/us/dma/{slug}`; null for catalog/index paths. */
+/** Slug for `/country/us/market/dma/{slug}`; null for catalog/index paths. */
 export function extractShapesCdnDmaMarketSlug(pathname: string): string | null {
-  const normalized = normalizeShapesCdnAuthPathname(pathname);
-  const withoutJson = normalized.endsWith('.json')
-    ? normalized.slice(0, -'.json'.length)
-    : normalized;
-  const match = FW_SHAPES_DMA_MARKET_SLUG_RE.exec(withoutJson);
-  if (match?.[1]) return normalizeShapesCdnDmaSlug(match[1]);
-  if (isShapesCdnLegacyCompatEnabled()) {
-    const legacyMatch = FW_SHAPES_LEGACY_DMA_MARKET_SLUG_RE.exec(withoutJson);
-    if (legacyMatch?.[1]) return normalizeShapesCdnDmaSlug(legacyMatch[1]);
+  for (const prefix of [CANONICAL_US_DMA_PREFIX, LEGACY_US_DMA_PREFIX, '/markets/dma']) {
+    if (pathname === prefix) return null;
+    if (pathname.startsWith(`${prefix}/`)) {
+      const slug = pathname.slice(prefix.length + 1).replace(/\.json$/, '');
+      if (slug && slug !== 'index' && slug !== 'regions' && slug !== 'r2') return slug;
+    }
   }
   return null;
 }

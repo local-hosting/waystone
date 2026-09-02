@@ -205,8 +205,16 @@ export function resolveDefaultBrowseTrail(pageSrc: string): string[] {
     return trail;
   }
 
+  if (path === '/country/us/market/dma' || path.startsWith('/country/us/market/dma/')) {
+    trail.push('/country', '/country/us', '/country/us/market', '/country/us/market/dma');
+    if (path.length > '/country/us/market/dma'.length) trail.push(path);
+    return trail;
+  }
+
   if (path === '/country/us/dma' || path.startsWith('/country/us/dma/')) {
-    trail.push('/country', '/country/us', '/country/us/dma');
+    trail.push('/country', '/country/us', '/country/us/market', '/country/us/market/dma');
+    const canonical = canonicalizeMarketBrowseHref(path);
+    if (canonical.length > '/country/us/market/dma'.length) trail.push(canonical);
     return trail;
   }
 
@@ -336,7 +344,7 @@ export function resolveBrowseColumnLabel(
   if (path === '/country') return formatBrowseLabel('By Country');
   if (path === '/h3') return formatBrowseLabel('By H3');
   if (path === '/gh') return formatBrowseLabel('By Geohash');
-  if (path === '/country/us/dma') return formatBrowseLabel('Market (DMA)');
+  if (path === '/country/us/market/dma') return formatBrowseLabel('Market (DMA)');
 
   const countryLayerCatalog = /^\/(us|ca)\/(county|city|zip|state|province|territory)$/.exec(path);
   if (countryLayerCatalog && Array.isArray(data.states)) {
@@ -400,7 +408,7 @@ export function parentBrowsePath(src: string): string | null {
     const state = stateAbbrFromZipCode(zipMatch[1]);
     return state ? `/country/us/state/${state}/zip` : '/country/us/layer/zip';
   }
-  if (path.startsWith('/country/us/dma/')) return '/country/us/dma';
+  if (path.startsWith('/country/us/market/dma/')) return '/country/us/market/dma';
   if (/^\/(?:country\/)?us\/venues\/h3\/[0-9a-f]+$/.test(path)) return '/country/us/venues';
   if (/^\/(?:h3|cell)\/r\d+\/[0-9a-f]+$/.test(path)) {
     return path.replace(/\/[^/]+$/, '');
@@ -426,6 +434,10 @@ export function parentBrowsePath(src: string): string | null {
   const usPlaceShapeMatch = /^\/us\/(?:city|place)\/([a-z]{2})\/[^/]+$/.exec(path);
   if (usPlaceShapeMatch?.[1]) return `/country/us/state/${usPlaceShapeMatch[1]}/city`;
   return null;
+}
+
+function canonicalizeMarketBrowseHref(href: string): string {
+  return href.replace(/^\/country\/us\/dma/, '/country/us/market/dma');
 }
 
 function indexStorageToBrowseHref(index: string): string {
@@ -460,9 +472,9 @@ function formatCrosswalkTierLabel(row: Record<string, unknown>, fallback: string
 
 function rowBrowseHref(row: Record<string, unknown>): string {
   const index = String(row.index ?? '').trim();
-  if (index) return indexStorageToBrowseHref(index);
+  if (index) return canonicalizeMarketBrowseHref(indexStorageToBrowseHref(index));
   const url = String(row.url ?? '').trim();
-  return indexStorageToBrowseHref(url);
+  return canonicalizeMarketBrowseHref(indexStorageToBrowseHref(url));
 }
 
 /** State/province rows navigate to the admin page (`url`), not the child catalog (`index`). */
@@ -535,8 +547,8 @@ export function browseSelectionMatches(linkHref: string, activeHref: string | nu
   if (link === '/country' && (active === '/country' || active.startsWith('/country/'))) return true;
   if (link === '/h3' && active.startsWith('/h3')) return true;
   if (link === '/gh' && active.startsWith('/gh')) return true;
-  if (link === '/country/us/dma' && (active === '/country/us/dma' || active.startsWith('/country/us/dma/'))) return true;
-  if (link === '/country/us' && (active === '/country/us/dma' || active.startsWith('/country/us/dma/'))) return true;
+  if (link === '/country/us/market/dma' && (active === '/country/us/market/dma' || active.startsWith('/country/us/market/dma/'))) return true;
+  if (link === '/country/us' && (active === '/country/us/market/dma' || active.startsWith('/country/us/market/dma/'))) return true;
 
   const linkAdmin = /^\/(?:country\/(?:us\/state|ca\/(?:province|territory))|us\/state|ca\/(?:province|territory))\/([a-z]{2})$/.exec(link);
   if (linkAdmin) {

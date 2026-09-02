@@ -8,7 +8,6 @@
  * for TopoJSON DMA dissolve in rebuild-dma.
  */
 
-import * as fs from 'fs';
 import * as path from 'path';
 import { open as openShapefile } from 'shapefile';
 import yauzl from 'yauzl';
@@ -33,6 +32,8 @@ import { ensureDir, readJson, writeJson } from '../../../src/fs/io.js';
 import { printSectionBox, printSuccess } from '../../../src/pipeline/section-box.js';
 import { c } from '../../../src/pipeline/terminal-color.js';
 import type { CountyFeature } from '../../../src/types/county-feature.js';
+import * as fs from 'node:fs';
+import { resolveDmaReferenceIndexCandidates } from '../../../layers/market/schemes/dma/index.js';
 
 const GEO_PRECISION = 5;
 /** County admin boundaries — topology-level simplify preserves shared TIGER arcs. */
@@ -80,7 +81,8 @@ function loadExistingCountyMeta(
 function loadFipsToDmaFromIndex(
   existingByFips: Map<string, CountyFeature['properties']>
 ): Map<string, { dmaSlug: string; dmaName: string }> {
-  const indexPath = path.join(censusAdapterPaths.counties, 'index.json');
+  const indexPath = resolveDmaReferenceIndexCandidates().find((candidate) => fs.existsSync(candidate))
+    ?? path.join(censusAdapterPaths.counties, 'index.json');
   const index = loadCountyDmaIndex(indexPath);
   if (!index) return new Map();
   const dmaNames = collectDmaNamesFromCounties(

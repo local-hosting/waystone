@@ -23,13 +23,16 @@ export function isShapesCdnLegacyCompatEnabled(
 /** @legacy-compat — `/markets/dma/**` tree on live mapto.link. */
 export const FW_SHAPES_LEGACY_MARKETS_DMA_PATH_RE = /^\/markets\/dma(\/|$)/;
 
+/** @legacy-compat — flat `/country/us/dma/**` predates scheme-aware market URLs. */
+export const FW_SHAPES_LEGACY_US_DMA_PATH_RE = /^\/country\/us\/dma(\/|$)/;
+
 /** @legacy-compat — slug for `/markets/dma/{slug}` (not catalog subpaths). */
 export const FW_SHAPES_LEGACY_DMA_MARKET_SLUG_RE =
   /^\/markets\/dma\/(?!index$|regions$|r2$)([a-z0-9][a-z0-9-]*)$/;
 
 /** @legacy-compat */
 export const FW_SHAPES_LEGACY_COMPAT_CATALOG_JSON_ALIASES: Readonly<Record<string, string>> = {
-  '/markets/dma.json': '/country/us/dma/index.json',
+  '/markets/dma.json': '/country/us/market/dma/index.json',
   '/cell.json': '/h3/index.json',
 };
 
@@ -41,19 +44,28 @@ export const FW_SHAPES_LEGACY_COMPAT_CATALOG_INDEX_PATHS = new Set([
 ]);
 
 /** DMA cluster catalogs under canonical tree (also reachable via `/markets/dma/…`). */
-export const FW_SHAPES_DMA_SUBCATALOG_PATH_RE = /^\/country\/us\/dma\/(regions|r2)$/;
+export const FW_SHAPES_DMA_SUBCATALOG_PATH_RE = /^\/country\/us\/market\/dma\/(regions|r2)$/;
 
 export function isShapesCdnDmaSubcatalogPath(pathname: string): boolean {
   return FW_SHAPES_DMA_SUBCATALOG_PATH_RE.test(pathname);
 }
 
 /**
- * @legacy-compat — `/markets/dma/**` → `/country/us/dma/**`.
+ * @legacy-compat — `/markets/dma/**` → `/country/us/market/dma/**`.
+ */
+export function resolveLegacyUsDmaPath(pathname: string): string | null {
+  const normalized = normalizeShapesCdnPathname(pathname);
+  if (!FW_SHAPES_LEGACY_US_DMA_PATH_RE.test(normalized)) return null;
+  return normalized.replace(/^\/country\/us\/dma/, '/country/us/market/dma');
+}
+
+/**
+ * @legacy-compat — `/markets/dma/**` → `/country/us/market/dma/**`.
  */
 export function resolveLegacyMarketsDmaPath(pathname: string): string | null {
   const normalized = normalizeShapesCdnPathname(pathname);
   if (!FW_SHAPES_LEGACY_MARKETS_DMA_PATH_RE.test(normalized)) return null;
-  return normalized.replace(/^\/markets\/dma/, '/country/us/dma');
+  return normalized.replace(/^\/markets\/dma/, '/country/us/market/dma');
 }
 
 /**

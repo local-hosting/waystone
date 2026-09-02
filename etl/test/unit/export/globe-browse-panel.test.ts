@@ -274,7 +274,7 @@ describe('globe-browse-panel cell crosswalk', () => {
     const links = collectBrowseLinks(
       {
         children: [{ id: 'us', label: 'United States', url: '/country/us', index: '/country/us' }],
-        providers: [{ id: 'dma', label: 'Market (DMA)', indexUrl: '/country/us/dma' }],
+        providers: [{ id: 'dma', label: 'Market (DMA)', indexUrl: '/country/us/market/dma' }],
       },
       '/'
     );
@@ -289,23 +289,24 @@ describe('globe-browse-panel cell crosswalk', () => {
         label: 'DMA markets',
         entries: [{ slug: 'austin', url: '/country/us/dma/austin.json' }],
       },
-      '/country/us/dma'
+      '/country/us/market/dma'
     );
 
     expect(links[0]).toMatchObject({
-      href: '/country/us/dma/austin',
+      href: '/country/us/market/dma/austin',
       path: '/country/us/dma/austin.json',
     });
   });
 
   it('routes DMA browse under United States', () => {
-    expect(resolveDefaultBrowseTrail('/country/us/dma')).toEqual(['/', '/country', '/country/us', '/country/us/dma']);
-    expect(resolveDefaultBrowseTrail('/country/us/dma/austin')).toEqual(['/', '/country', '/country/us', '/country/us/dma']);
-    expect(resolveBrowseColumnStack('/country/us/dma')).toEqual([
+    expect(resolveDefaultBrowseTrail('/country/us/market/dma')).toEqual(['/', '/country', '/country/us', '/country/us/market', '/country/us/market/dma']);
+    expect(resolveDefaultBrowseTrail('/country/us/market/dma/austin')).toEqual(['/', '/country', '/country/us', '/country/us/market', '/country/us/market/dma', '/country/us/market/dma/austin']);
+    expect(resolveBrowseColumnStack('/country/us/market/dma')).toEqual([
       { catalogPath: '/', activeHref: '/country' },
       { catalogPath: '/country', activeHref: '/country/us' },
-      { catalogPath: '/country/us', activeHref: '/country/us/dma' },
-      { catalogPath: '/country/us/dma', activeHref: null },
+      { catalogPath: '/country/us', activeHref: '/country/us/market' },
+      { catalogPath: '/country/us/market', activeHref: '/country/us/market/dma' },
+      { catalogPath: '/country/us/market/dma', activeHref: null },
     ]);
   });
 

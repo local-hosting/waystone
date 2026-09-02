@@ -17,41 +17,41 @@ describe('globe dist shape view', () => {
     expect(isShapesCdnCountyShapePath('/us/county/48453')).toBe(true);
     expect(isShapesCdnCountyShapePath('/us/county/all')).toBe(false);
     expect(isShapesCdnShapePath('/us/county/48453')).toBe(true);
-    expect(isShapesCdnShapePath('/country/us/dma/austin')).toBe(true);
+    expect(isShapesCdnShapePath('/country/us/market/dma/austin')).toBe(true);
     expect(isShapesCdnShapePath('/us/state/index')).toBe(false);
   });
 
 
   it('serves dma market shapes as json or map viewer', () => {
-    expect(isShapesCdnShapePath('/country/us/dma/tyler-longview-lufkin-nacogdoches')).toBe(true);
+    expect(isShapesCdnShapePath('/country/us/market/dma/tyler-longview-lufkin-nacogdoches')).toBe(true);
     expect(
       resolveShapesCdnMiddlewareRewrite({
-        pathname: '/country/us/dma/austin',
+        pathname: '/country/us/market/dma/austin',
         routes,
         prefersHtml: false,
       })
-    ).toEqual({ kind: 'json', canonicalShapePath: '/country/us/dma/austin' });
+    ).toEqual({ kind: 'json', canonicalShapePath: '/country/us/market/dma/austin' });
     expect(
       resolveShapesCdnMiddlewareRewrite({
-        pathname: '/country/us/dma/austin',
+        pathname: '/country/us/market/dma/austin',
         routes,
         prefersHtml: true,
       })
-    ).toEqual({ kind: 'view', canonicalShapePath: '/country/us/dma/austin' });
-    expect(resolveShapesCdnJsonShapePath('/country/us/dma/austin.json')).toBe('/country/us/dma/austin');
-    expect(prefersHtmlResponse('*/*', '/country/us/dma/austin')).toBe(true);
+    ).toEqual({ kind: 'view', canonicalShapePath: '/country/us/market/dma/austin' });
+    expect(resolveShapesCdnJsonShapePath('/country/us/market/dma/austin.json')).toBe('/country/us/market/dma/austin');
+    expect(prefersHtmlResponse('*/*', '/country/us/market/dma/austin')).toBe(true);
   });
 
 
   it('does not treat dma catalog index as a market shape', () => {
-    expect(resolveShapesCdnJsonShapePath('/country/us/dma/index.json')).toBeNull();
+    expect(resolveShapesCdnJsonShapePath('/country/us/market/dma/index.json')).toBeNull();
     expect(
       resolveShapesCdnMiddlewareRewrite({
-        pathname: '/country/us/dma',
+        pathname: '/country/us/market/dma',
         routes,
         prefersHtml: false,
       })
-    ).toEqual({ kind: 'json', canonicalShapePath: '/country/us/dma/index.json' });
+    ).toEqual({ kind: 'json', canonicalShapePath: '/country/us/market/dma/index.json' });
   });
 
   it('negotiates html vs json via Accept and .json suffix', () => {

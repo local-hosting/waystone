@@ -37,7 +37,7 @@ describe('globe dist shape routes', () => {
   it('matches county and zip canonical paths', () => {
     expect(resolveShapesCdnShapeCanonicalPath('/us/county/48453')).toBe('/country/us/county/48453');
     expect(resolveShapesCdnShapeCanonicalPath('/us/zip/01009')).toBe('/country/us/zip/01009');
-    expect(isShapesCdnSingleShapePath('/country/us/dma/austin')).toBe(true);
+    expect(isShapesCdnSingleShapePath('/country/us/market/dma/austin')).toBe(true);
   });
 
   it('maps .json suffixes and state-nested county paths', () => {
