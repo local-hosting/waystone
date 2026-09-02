@@ -5,10 +5,10 @@
 ## Layout
 
 ```text
-app/            CDN paths, client, edge middleware, types
-etl/       ingest TIGER/Nielsen/Canada → publish tree
+app/            layers, core, edge middleware, types, map
+etl/            adapters, layers, core publish — writes CDN tree
 data/           gitignored ingest + compile workspace
-dist/           gitignored CDN publish output (Vercel deploy)
+data/publish/   gitignored CDN output (Vercel prebuilt deploy)
 ```
 
 **Platform lockers** (demographics, migration, weather) live in [`pipelines/fieldwise-feeds`](../../pipelines/fieldwise-feeds) — not here.
@@ -16,24 +16,26 @@ dist/           gitignored CDN publish output (Vercel deploy)
 ## Commands
 
 ```bash
-yarn install   # needs GitHub Packages auth for @geokit-group/geokit (see etl/deps/geokit.ref)
-yarn build            # export shapes → dist/
+yarn install          # needs GitHub Packages auth for @geokit-group/geokit (see etl/deps/geokit.ref)
+yarn dist             # export shapes → data/publish/
 yarn deploy           # Vercel production (prebuilt)
-yarn ingest:us:zcta   # download + stage TIGER ZCTA
+yarn shapes graph     # registry dependency graph
 ```
 
 ## Package exports
 
 `@doppler-group/fieldwise-shapes` exports host + pipeline surfaces:
 
-- `./paths`, `./client`, `./edge`, `./types`, `./map`
-- `./h3-resolution`, `./geohash-resolution`, `./build`, `./build/paths` No demographics. No `@doppler-group/geo`.
+- `./paths`, `./client`, `./core`, `./layers`, `./edge`, `./types`, `./map`
+- `./h3-resolution`, `./geohash-resolution`, `./build`, `./build/paths`
+
+No demographics. No `@doppler-group/geo`.
 
 
 Crosswalk indexes export to `/us/indexes/zip-h3-index.json` and `/us/indexes/crosswalks-group/geokit.json` during `yarn build`.
 ## Data boundaries
 
-- **Shapes + US geo index** (`us-geo-index`) ship on CDN (`yarn build` → `dist/us/indexes/…`).
+- **Shapes + US geo index** (`us-geo-index`) ship on CDN (`yarn dist` → `data/publish/us/indexes/…`).
 - Crosswalks are never Trustbase lockers.
 
 
