@@ -14,6 +14,9 @@ import type {
   GlobeMarketMeta,
   GlobeNavNode,
 } from '../../../app/types/globe.js';
+import { SHAPES_CDN_PACKAGE_ID } from '../../../app/types/globe.js';
+import { PLATFORM_GEOHASH_CROSSWALK_EXPORT_TIERS } from '../../src/geohash-resolution.js';
+import { PLATFORM_H3_CROSSWALK_EXPORT_TIERS } from '../../src/h3-resolution.js';
 import {
   CDN_NAMESPACE,
   GLOBE_DEFAULT_COUNTRY,
@@ -548,6 +551,21 @@ export function buildGlobeBrowseByCountryCatalog(options: {
   };
 }
 
+function formatCrosswalkTierDescription(
+  subject: string,
+  tiers: readonly number[],
+  tierKind: 'resolution' | 'precision'
+): string {
+  const first = tiers[0];
+  const last = tiers[tiers.length - 1];
+  if (first === undefined || last === undefined) {
+    return `${subject} to ZIP code crosswalk.`;
+  }
+  const tierLabel = first === last ? tierKind : `${tierKind}s`;
+  const range = first === last ? String(first) : `${first} through ${last}`;
+  return `${subject} to ZIP code crosswalk at ${tierLabel} ${range}.`;
+}
+
 export function buildGlobeRootManifest(
   assets: GlobeAssetEntry[],
   builtAt: string,
@@ -583,7 +601,11 @@ export function buildGlobeRootManifest(
       label: 'By H3',
       url: globeH3IndexUrl(),
       index: globeH3IndexUrl(),
-      description: 'H3 → ZIP crosswalk (r0–r15 tiers)',
+      description: formatCrosswalkTierDescription(
+        'H3 cell',
+        PLATFORM_H3_CROSSWALK_EXPORT_TIERS,
+        'resolution'
+      ),
     });
   }
 
@@ -593,7 +615,11 @@ export function buildGlobeRootManifest(
       label: 'By Geohash',
       url: globeGeohashIndexUrl(),
       index: globeGeohashIndexUrl(),
-      description: 'Geohash → ZIP crosswalk (p1–p12 tiers)',
+      description: formatCrosswalkTierDescription(
+        'Geohash',
+        PLATFORM_GEOHASH_CROSSWALK_EXPORT_TIERS,
+        'precision'
+      ),
     });
   }
 
@@ -602,7 +628,7 @@ export function buildGlobeRootManifest(
 
   return {
     version: 2,
-    packageId: 'globe',
+    packageId: SHAPES_CDN_PACKAGE_ID,
     builtAt,
     namespace: CDN_NAMESPACE,
     browseIndex: globeCountryUrl(defaultCountry),
@@ -611,7 +637,6 @@ export function buildGlobeRootManifest(
     children,
     assetCount: assets.length,
     totalBytes: assets.reduce((sum, a) => sum + a.bytes, 0),
-    assets,
   };
 }
 

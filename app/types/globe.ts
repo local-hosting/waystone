@@ -42,9 +42,12 @@ export type GlobeAssetEntry = {
   name?: string;
 };
 
+/** Root CDN package id written to `/index.json` (`GlobeManifestV2.packageId`). */
+export const SHAPES_CDN_PACKAGE_ID = 'shapes' as const;
+
 export type GlobeManifestV2 = {
   version: 2;
-  packageId: 'globe';
+  packageId: typeof SHAPES_CDN_PACKAGE_ID;
   builtAt: string;
   /** Public URL namespace root (`/`). */
   namespace: '/';
@@ -58,8 +61,10 @@ export type GlobeManifestV2 = {
   geometry?: string;
   assetCount: number;
   totalBytes: number;
-  assets: GlobeAssetEntry[];
 };
+
+/** Build-time inventory of exported shards; not written to public `/index.json`. */
+export type GlobeBuildInventory = GlobeAssetEntry[];
 
 export type GlobeNavNode = {
   id: string;

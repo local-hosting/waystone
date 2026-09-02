@@ -2,7 +2,7 @@
  * Globe CDN URL preview — catalogs, shapes, edge routes for export output.
  */
 
-import type { GlobeManifestV2 } from '../../../app/types/globe.js';
+import type { GlobeAssetEntry, GlobeManifestV2 } from '../../../app/types/globe.js';
 import {
   FW_SHAPES_SHORT_ALIAS_REWRITES,
   type EdgePatternRewrite,
@@ -220,6 +220,8 @@ function pushCanadaUrlPreviewGroups(
 
 export function buildShapesCdnUrlPreview(options: {
   manifest: GlobeManifestV2;
+  /** Build-time export inventory (not part of public `/index.json`). */
+  assets?: GlobeAssetEntry[];
   countyFips?: string[];
   stateCodes?: string[];
   zipCodes?: string[];
@@ -227,6 +229,7 @@ export function buildShapesCdnUrlPreview(options: {
 }): ShapesCdnUrlPreview {
   const {
     manifest,
+    assets = [],
     countyFips = [],
     stateCodes = [],
     zipCodes = [],
@@ -259,7 +262,7 @@ export function buildShapesCdnUrlPreview(options: {
     pushCanadaUrlPreviewGroups(groups, canadaProvinceCodes);
   }
 
-  const marketAssets = manifest.assets.filter((asset) => asset.kind === 'market');
+  const marketAssets = assets.filter((asset) => asset.kind === 'market');
   if (marketAssets.length > 0) {
     groups.push({
       id: 'markets-catalog',
@@ -283,7 +286,7 @@ export function buildShapesCdnUrlPreview(options: {
   }
 
 
-  const bulkAssets = manifest.assets
+  const bulkAssets = assets
     .filter((asset) => asset.kind === 'counties')
     .map((asset) => asset.url);
   if (bulkAssets.length > 0) {

@@ -27,7 +27,7 @@ if (!gitCommit) {
 }
 
 const meta = {
-  packageId: manifest.packageId ?? 'globe',
+  packageId: manifest.packageId ?? 'shapes',
   builtAt: manifest.builtAt ?? null,
   gitCommit: gitCommit ?? null,
   gitRef: process.env.GITHUB_REF?.trim() ?? null,

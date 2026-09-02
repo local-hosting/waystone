@@ -1,11 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import { buildShapesCdnUrlPreview } from '../../../core/publish/globe-url-preview.js';
-import type { GlobeManifestV2 } from '../../../../app/types/globe.js';
+import type { GlobeAssetEntry, GlobeManifestV2 } from '../../../../app/types/globe.js';
+
+function sampleAssets(): GlobeAssetEntry[] {
+  return [
+    {
+      kind: 'counties',
+      country: 'us',
+      slug: 'all',
+      url: '/country/us/indexes/counties.json',
+      bytes: 100,
+    },
+  ];
+}
 
 function sampleManifest(): GlobeManifestV2 {
   return {
     version: 2,
-    packageId: 'globe',
+    packageId: 'shapes',
     builtAt: '2026-06-06T00:00:00.000Z',
     namespace: '/',
     browseIndex: '/us',
@@ -13,15 +25,6 @@ function sampleManifest(): GlobeManifestV2 {
     providers: [],
     assetCount: 1,
     totalBytes: 100,
-    assets: [
-      {
-        kind: 'counties',
-        country: 'us',
-        slug: 'all',
-        url: '/country/us/indexes/counties.json',
-        bytes: 100,
-      },
-    ],
   };
 }
 
@@ -29,6 +32,7 @@ describe('globe dist url preview', () => {
   it('lists catalogs and shape urls', () => {
     const preview = buildShapesCdnUrlPreview({
       manifest: sampleManifest(),
+      assets: sampleAssets(),
       countyFips: ['48453', '48113'],
       stateCodes: ['tx'],
       zipCodes: ['78701', '75201'],
@@ -52,10 +56,10 @@ describe('globe dist url preview', () => {
         ...sampleManifest(),
         browseIndex: '/ca',
         defaultCountry: 'ca',
-        assets: [],
         assetCount: 0,
         totalBytes: 0,
       },
+      assets: [],
       scope: { includeUs: false, includeCanada: true, canadaProvinceCodes: ['qc'] },
     });
 

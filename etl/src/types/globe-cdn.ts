@@ -36,9 +36,11 @@ export type GlobeCdnAssetEntry = {
   name?: string;
 };
 
+export const SHAPES_CDN_PACKAGE_ID = 'shapes' as const;
+
 export type GlobeCdnManifestV2 = {
   version: 2;
-  packageId: 'globe';
+  packageId: typeof SHAPES_CDN_PACKAGE_ID;
   builtAt: string;
   /** Public URL namespace root (`/`). */
   namespace: '/';
@@ -50,7 +52,6 @@ export type GlobeCdnManifestV2 = {
   children?: GlobeCdnNavNode[];
   assetCount: number;
   totalBytes: number;
-  assets: GlobeCdnAssetEntry[];
 };
 
 export type GlobeCdnNavNode = {

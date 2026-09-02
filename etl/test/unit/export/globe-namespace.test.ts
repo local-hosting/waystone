@@ -2,6 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { buildGlobeRootManifest } from '../../../core/publish/globe-namespace.js';
 
 describe('buildGlobeRootManifest', () => {
+  it('uses the shapes CDN package id', () => {
+    const manifest = buildGlobeRootManifest([], new Date().toISOString(), [], {
+      includeUs: true,
+    });
+    expect(manifest.packageId).toBe('shapes');
+  });
+
   it('lists h3 cells at the root when includeH3 is enabled', () => {
     const manifest = buildGlobeRootManifest([], new Date().toISOString(), [], {
       includeUs: true,

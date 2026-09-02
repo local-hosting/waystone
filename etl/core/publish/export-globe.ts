@@ -127,6 +127,8 @@ export type ExportShapesCdnOptions = {
 
 export type ExportShapesCdnResult = {
   manifest: GlobeManifestV2;
+  /** Build-time shard inventory; omitted from published `/index.json`. */
+  inventory: GlobeAssetEntry[];
   urlPreview: ShapesCdnUrlPreview;
 };
 
@@ -151,7 +153,7 @@ function clearDir(dir: string): void {
   const remaining = fs.readdirSync(dir);
   if (remaining.length > 0) {
     throw new Error(
-      `dist build: could not clear ${dir} (${remaining.length} entries remain) — stop yarn dev if it is serving dist/`
+      `dist build: could not clear ${dir} (${remaining.length} entries remain) — stop yarn dev or yarn stage if serving publish/`
     );
   }
 }
@@ -176,6 +178,7 @@ function collectStateCodes(features: CountyFeature[]): string[] {
 
 function buildExportUrlPreview(
   manifest: GlobeManifestV2,
+  assets: GlobeAssetEntry[],
   countyFeatures: CountyFeature[],
   zipCodes: string[],
   scope: import('./dist-build-scope.js').DistBuildScope,
@@ -183,6 +186,7 @@ function buildExportUrlPreview(
 ): ShapesCdnUrlPreview {
   return buildShapesCdnUrlPreview({
     manifest,
+    assets,
     countyFips: scope.includeUs ? collectCountyFips(countyFeatures) : [],
     stateCodes: scope.includeUs ? collectStateCodes(countyFeatures) : [],
     zipCodes: scope.includeUs ? zipCodes : [],
@@ -773,6 +777,7 @@ export async function exportShapesCdn(
 
         const urlPreview = buildExportUrlPreview(
           manifest,
+          assets,
           countyFeatures,
           zipCodes,
           scope,
@@ -868,8 +873,10 @@ export async function exportShapesCdn(
 
   return {
     manifest,
+    inventory: assets,
     urlPreview: buildExportUrlPreview(
       manifest,
+      assets,
       countyFeatures,
       zipCodes,
       scope,

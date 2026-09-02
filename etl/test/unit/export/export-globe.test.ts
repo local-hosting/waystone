@@ -86,7 +86,7 @@ describe('globe dist export', () => {
       vi.spyOn(countiesModule, 'tryResolveShapesCdnCountiesSrc').mockReturnValue(null);
 
       const tmp = mkdtemp();
-      const { manifest } = await exportShapesCdn({
+      const { manifest, inventory } = await exportShapesCdn({
         usCrosswalkBuild: path.join(tmp, 'crosswalk-build'),
         destRoot: path.join(tmp, 'out'),
         countiesSrc: path.join(tmp, 'crosswalk-build/shapes/counties/all.json'),
@@ -123,7 +123,7 @@ describe('globe dist export', () => {
       ],
     });
 
-    const { manifest, urlPreview } = await exportShapesCdn({
+    const { manifest, inventory, urlPreview } = await exportShapesCdn({
       usCrosswalkBuild: path.join(tmp, 'crosswalk-build'),
       destRoot,
       countiesSrc,
@@ -137,6 +137,10 @@ describe('globe dist export', () => {
     expect(manifest.assetCount).toBeGreaterThan(3);
     expect(manifest.children?.map((child) => child.id)).toEqual(expect.arrayContaining(['country']));
     expect(urlPreview.totalUrls).toBeGreaterThan(0);
+    const publishedIndex = JSON.parse(
+      fs.readFileSync(path.join(destRoot, 'index.json'), 'utf8')
+    ) as Record<string, unknown>;
+    expect(publishedIndex.assets).toBeUndefined();
     expect(fs.existsSync(path.join(destRoot, 'urls.json'))).toBe(true);
     expect(
       fs.existsSync(path.join(destRoot, globeCountryRelPath('us', 'indexes', 'counties.json')))
@@ -180,9 +184,9 @@ describe('globe dist export', () => {
     );
     expect(countyIndex.states?.find((state) => state.code === 'tx')?.index).toBe('/country/us/state/tx/county/index.json');
     expect(fs.existsSync(path.join(destRoot, 'country/us/markets/index.json'))).toBe(false);
-    expect(manifest.assets.find((a) => a.kind === 'counties')?.url).toBe(globeCountiesBulkUrl());
-    expect(manifest.assets.find((a) => a.kind === 'states' && a.slug === 'all')?.url).toBe('/country/us/indexes/states.json');
-    expect(manifest.assets.find((a) => a.kind === 'states' && a.slug === 'tx')?.url).toBe(
+    expect(inventory.find((a) => a.kind === 'counties')?.url).toBe(globeCountiesBulkUrl());
+    expect(inventory.find((a) => a.kind === 'states' && a.slug === 'all')?.url).toBe('/country/us/indexes/states.json');
+    expect(inventory.find((a) => a.kind === 'states' && a.slug === 'tx')?.url).toBe(
       globeStateShapeUrl('tx')
     );
     expect(fs.existsSync(path.join(destRoot, globeCountryRelPath('us', 'state', 'tx.json')))).toBe(true);
@@ -239,7 +243,7 @@ describe('globe dist export', () => {
     process.env.NIELSEN_DATA_DIR = nielsenDir;
 
     try {
-      const { manifest } = await exportShapesCdn({
+      const { manifest, inventory } = await exportShapesCdn({
         ...exportOptions,
         usCrosswalkBuild,
         destRoot,
@@ -248,7 +252,7 @@ describe('globe dist export', () => {
       });
 
       expect(manifest.providers).toEqual([]);
-      expect(manifest.assets.some((asset) => asset.url === globeDmaMarketShapeUrl('austin'))).toBe(
+      expect(inventory.some((asset) => asset.url === globeDmaMarketShapeUrl('austin'))).toBe(
         true
       );
       expect(
@@ -271,7 +275,7 @@ describe('globe dist export', () => {
 
     writeJson(countiesSrc, sampleCountyCollection());
 
-    const { manifest, urlPreview } = await exportShapesCdn({
+    const { manifest, inventory, urlPreview } = await exportShapesCdn({
       usCrosswalkBuild: path.join(tmp, 'crosswalk-build'),
       destRoot,
       countiesSrc,
