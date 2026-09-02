@@ -7,6 +7,7 @@ import { runAdapterPhaseCommand, type AdapterPhaseCliOptions } from './adapter-p
 import type { AdapterPhase } from '../types/adapter-lifecycle.js';
 import { resetStepSections, printSuccess } from '../pipeline/log.js';
 import { printSectionBox } from '../pipeline/section-box.js';
+import { registerShapesCommands } from './shapes-commands.js';
 
 type JsonCapable = { json?: boolean };
 
@@ -607,6 +608,8 @@ export function buildProgram(): Command {
       printSuccess('canada-pr sync done', `${count.toLocaleString()} provinces ingested`);
     });
 
+
+  registerShapesCommands(program);
 
   return program;
 }

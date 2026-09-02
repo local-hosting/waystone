@@ -59,6 +59,22 @@ export const LAYERS: Layer[] = [
   { id: 'province', label: 'Province', sources: ['ca-statcan'], publish: async () => {}, verify: async () => {} },
 ];
 
+export function getSource(sourceId: SourceId): Source {
+  const source = SOURCES.find((entry) => entry.id === sourceId);
+  if (!source) {
+    throw new Error(`registry: unknown source "${sourceId}" — known: ${SOURCES.map((s) => s.id).join(', ')}`);
+  }
+  return source;
+}
+
+export function getLayer(layerId: LayerId): Layer {
+  const layer = LAYERS.find((entry) => entry.id === layerId);
+  if (!layer) {
+    throw new Error(`registry: unknown layer "${layerId}" — known: ${LAYERS.map((l) => l.id).join(', ')}`);
+  }
+  return layer;
+}
+
 export function printRegistryGraph(): void {
   for (const source of SOURCES) console.log(`source ${source.id} (${source.label})`);
   for (const layer of LAYERS) {

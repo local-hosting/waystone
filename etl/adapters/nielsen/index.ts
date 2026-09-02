@@ -1,5 +1,5 @@
 /**
- * Ingest nielsen — committed DMA market polygons (verify only).
+ * Nielsen DMA market polygons — dissolve from counties on build --fetch; verify otherwise.
  */
 
 import * as fs from 'fs';
@@ -10,6 +10,7 @@ import type { IngestContext } from '../../src/types/ingest-adapter.js';
 import type { AdapterPhaseContext } from '../../src/types/adapter-lifecycle.js';
 import { cleanNielsen } from './clean.js';
 import { exportNielsen } from './export.js';
+import { rebuildNielsenDmaFromCounties } from './rebuild-dma.js';
 
 function countJsonFiles(dir: string): number {
   if (!fs.existsSync(dir)) return 0;
@@ -26,17 +27,13 @@ export async function ingestNielsen(ctx: IngestContext = {}): Promise<void> {
     purpose: 'DMA boundary polygons — reference geography; sync unit is H3 r5.',
   });
 
-  if (ctx.fetch) {
-    log.warn('nielsen has no fetch step — DMA polygons are committed (regenerate via Doppler build)');
-  }
-
   const count = countJsonFiles(nielsenAdapterPaths.data);
   log.dir('dma shapes', nielsenAdapterPaths.data, (name) => name.endsWith('.json'));
   if (count === 0) {
     throw new Error(`ingest nielsen: no JSON in ${nielsenAdapterPaths.data}`);
   }
 
-  log.done(`nielsen verified (${count} files)`, 'yarn geo adapter export nielsen');
+  log.done(`nielsen verified (${count} files)`, 'yarn shapes layer build market --scheme dma --fetch');
 }
 
 export class NielsenIngestAdapter extends IngestSourceAdapter {
@@ -50,6 +47,18 @@ export class NielsenIngestAdapter extends IngestSourceAdapter {
 
   clean(ctx: AdapterPhaseContext = {}): void {
     cleanNielsen(ctx);
+  }
+
+  build(ctx: AdapterPhaseContext = {}): Promise<void> {
+    if (ctx.fetch) {
+      const log = stepLog('build', 'nielsen', {
+        purpose: 'Dissolve DMA polygons from ingested county shapes.',
+      });
+      const count = rebuildNielsenDmaFromCounties();
+      log.done(`rebuilt ${count} DMA shapes from counties`, 'yarn shapes publish');
+      return Promise.resolve();
+    }
+    return ingestNielsen({ phase: 'build' });
   }
 
   export(ctx: AdapterPhaseContext = {}): Promise<void> {

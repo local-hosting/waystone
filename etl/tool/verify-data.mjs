@@ -23,12 +23,12 @@ const INGEST_CHECKS = [
   {
     id: 'census-counties',
     file: path.join(ingestPath('census'), 'counties', 'all.json'),
-    hint: 'yarn ingest:us:counties',
+    hint: 'yarn shapes source build us-tiger --fetch',
   },
   {
     id: 'census-states',
     file: path.join(ingestPath('census'), 'states', 'all.json'),
-    hint: 'yarn ingest:us:states',
+    hint: 'yarn shapes source build us-tiger',
   },
   {
     id: 'census-zip-h3',
@@ -38,7 +38,7 @@ const INGEST_CHECKS = [
   {
     id: 'census-county-dma-index',
     file: path.join(ingestPath('census'), 'counties', 'index.json'),
-    hint: 'yarn ingest:us:counties (or yarn sync:tiger-county:dma)',
+    hint: 'yarn shapes source build us-tiger --fetch (or yarn sync:tiger-county:dma)',
     optional: true,
   },
 ];
@@ -154,7 +154,7 @@ console.log('');
 
 if (!hasNielsenDmaIngest()) {
   console.log(`${PREFIX} nielsen`);
-  console.log(`  MISS ${path.relative(resolveShapesRepoRoot(), ingestPath('nielsen'))}/*.json  → yarn globe adapter stage nielsen && yarn globe adapter build nielsen`);
+  console.log(`  MISS ${path.relative(resolveShapesRepoRoot(), ingestPath('nielsen'))}/*.json  → yarn globe adapter stage nielsen && yarn shapes layer build market --scheme dma --fetch`);
   ingest.missingRequired += 1;
 } else {
   console.log(`${PREFIX} nielsen`);
