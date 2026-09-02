@@ -6,7 +6,9 @@
  *   DMA boundaries live on this host under /country/us/market/dma (Nielsen polygons)
  */
 
-export type GlobeCountry = 'us' | 'ca';
+import type { GlobeCountry } from '../../src/types/country-taxonomy.js';
+
+export type { GlobeCountry };
 
 export type GlobeBranch = 'markets';
 

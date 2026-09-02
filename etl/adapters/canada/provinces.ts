@@ -1,3 +1,4 @@
+export { canadaDivisionKind } from '../../../src/types/country-taxonomy.js';
 /** Statistics Canada PRUID → two-letter province/territory code. */
 export const CANADA_PROVINCE_BY_PRUID: Record<string, string> = {
   '10': 'nl',
@@ -42,11 +43,6 @@ export type CanadaProvinceCode = (typeof CANADA_PROVINCE_CODES)[number];
 
 export type CanadaDivisionKind = 'province' | 'territory';
 
-export function canadaDivisionKind(code: string): CanadaDivisionKind {
-  const normalized = code.trim().toLowerCase();
-  if ((CANADA_TERRITORY_CODES as readonly string[]).includes(normalized)) return 'territory';
-  return 'province';
-}
 
 export const CANADA_PROVINCE_NAMES: Record<string, string> = {
   nl: 'Newfoundland and Labrador',
