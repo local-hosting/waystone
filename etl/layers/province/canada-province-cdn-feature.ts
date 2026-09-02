@@ -3,8 +3,7 @@
  */
 
 import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson';
-import { capStateOutlineVertices } from '../state/build-state-boundaries.js';
-import { optimizeCdnOutlineGeometry } from '../../core/publish/cdn-outline-geometry.js';
+import { capAdmin1OutlineVertices, simplifyAdmin1OutlineGeometry } from '../../core/publish/admin1-outline-geometry.js';
 
 export type CanadaProvinceBoundaryFeature = Feature<
   Polygon | MultiPolygon,
@@ -47,6 +46,16 @@ function keepMainlandPolygon(geometry: Polygon | MultiPolygon, stateCode: string
   return { type: 'Polygon', coordinates: largest };
 }
 
+
+function simplifyDivisionGeometry(
+  geometry: Polygon | MultiPolygon,
+  stateCode: string
+): Polygon | MultiPolygon {
+  return simplifyAdmin1OutlineGeometry(geometry, {
+    allowMultiPolygon: CANADA_MULTIPOLYGON_DIVISION_CODES.has(stateCode),
+  });
+}
+
 export function toCanadaProvinceCdnFeature(
   feature: Feature<Polygon | MultiPolygon>
 ): CanadaProvinceBoundaryFeature | null {
@@ -59,9 +68,7 @@ export function toCanadaProvinceCdnFeature(
   const geometry = feature.geometry;
   if (!geometry || (geometry.type !== 'Polygon' && geometry.type !== 'MultiPolygon')) return null;
 
-  const optimized = capStateOutlineVertices(
-    keepMainlandPolygon(optimizeCdnOutlineGeometry(geometry), stateCode)
-  );
+  const optimized = capAdmin1OutlineVertices(simplifyDivisionGeometry(geometry, stateCode));
 
   return {
     type: 'Feature',

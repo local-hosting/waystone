@@ -300,6 +300,7 @@ export function capGeoJsonRingToMaxPoints(
   maxSegmentDeg = STATE_OUTLINE_MAX_SEGMENT_DEG
 ): Position[] {
   const pointBudget = Math.min(maxPoints, MAPLIBRE_RING_VERTEX_BUDGET - 1);
+  if (ring.length <= pointBudget && ringSelfIntersectionCount(ring) === 0) return ring;
   if (isAcceptableCapCandidate(ring, ring, pointBudget, maxSegmentDeg)) return ring;
 
   const segmentTarget = Math.min(maxSegmentDeg, maxRingSegmentLengthDeg(ring));
