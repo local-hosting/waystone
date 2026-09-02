@@ -199,7 +199,9 @@
     "prepare": "yarn hooks:install || true",
     "typecheck:src": "tsc -p app/tsconfig.json --noEmit",
     "test:runtime": "vitest run --config etl/vitest.config.ts --project unit:runtime",
-    "sync:geokit": "bash etl/tool/sync-geokit-version.sh"
+    "sync:geokit": "bash etl/tool/sync-geokit-version.sh",
+    "check:layout": "node etl/tool/check-layout.mjs",
+    "shapes:graph": "node --import tsx etl/tool/shapes-graph.mjs"
   },
   "dependencies": {
     "@doppler-group/geokit": "patch:@doppler-group/geokit@npm:0.3.0#./.yarn/patches/@doppler-group-geokit-npm-0.3.0-e57bad3ae7.patch",
