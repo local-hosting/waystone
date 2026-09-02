@@ -8,10 +8,11 @@ import * as path from 'path';
 import { fileURLToPath } from 'url';
 import { GEO_PIPELINE_ROOT } from '../repo-paths.js';
 import {
-  packageExportAliases,
-  readPackageExports,
+  buildGeokitResolveAliases,
+  resolveGeokitModuleRoot,
+  resolveGeokitMonorepoRoot,
   resolveGeokitPackageRoot,
-  resolvePackageExportPath,
+  resolveSiblingGeokitMonorepoRoot,
 } from '../lib/geokit-package-root.js';
 import { ensureDir } from '../fs/io.js';
 
@@ -1004,12 +1005,13 @@ export function resolveMaptilerKey(): string {
   const fromEnv = process.env.MAPTILER_KEY ?? process.env.VITE_MAPTILER_KEY;
   if (fromEnv) return fromEnv;
 
+  const geokitSibling = resolveSiblingGeokitMonorepoRoot();
   const candidates = [
     path.join(GEO_PIPELINE_ROOT, 'secrets.env'),
-    path.join(resolveGeokitPackageRoot('@geokit/env'), '.env'),
-    path.join(resolveGeokitPackageRoot('@geokit/core'), '.env'),
+    path.join(resolveGeokitMonorepoRoot(), '.env'),
+    geokitSibling ? path.join(geokitSibling, '.env') : null,
     path.join(GEO_PIPELINE_ROOT, '../../../apps/fieldwise-app/.env'),
-  ];
+  ].filter((candidate): candidate is string => Boolean(candidate));
 
   for (const filePath of candidates) {
     const value = readEnvValue(filePath, 'MAPTILER_KEY');
@@ -1022,7 +1024,7 @@ export function resolveMaptilerKey(): string {
 
 
 function geokitUiRoot(): string {
-  return resolveGeokitPackageRoot('@geokit/ui');
+  return resolveGeokitPackageRoot('@doppler-group/geokit/ui');
 }
 
 function resolveGeokitThemeCss(): string {
@@ -1030,8 +1032,8 @@ function resolveGeokitThemeCss(): string {
   const candidates = [
     path.join(uiRoot, 'src/theme.css'),
     path.join(uiRoot, 'dist/ui/theme.css'),
-    path.join(GEO_PIPELINE_ROOT, 'node_modules/@geokit/ui/src/theme.css'),
-    path.join(GEO_PIPELINE_ROOT, 'node_modules/@geokit/ui/dist/ui/theme.css'),
+    path.join(GEO_PIPELINE_ROOT, 'node_modules/@doppler-group/geokit/ui/src/theme.css'),
+    path.join(GEO_PIPELINE_ROOT, 'node_modules/@doppler-group/geokit/ui/dist/ui/theme.css'),
   ];
   for (const candidate of candidates) {
     if (fs.existsSync(candidate)) {
@@ -1097,7 +1099,6 @@ function buildMaptilerVendorBundle(vendorDir: string): void {
 function bundleShapeViewer(outFile: string): void {
   const entry = path.join(moduleDir, 'view/shape-viewer.entry.ts');
   const uiRoot = geokitUiRoot();
-  const coreRoot = resolveGeokitPackageRoot('@geokit/core');
   const preferSource = fs.existsSync(path.join(uiRoot, 'src', 'index.ts'));
   const uiSrc = (rel: string) => {
     const sourcePath = path.join(uiRoot, 'src', rel);
@@ -1106,24 +1107,15 @@ function bundleShapeViewer(outFile: string): void {
     if (fs.existsSync(distPath)) return distPath;
     return sourcePath;
   };
-  const coreExport = (subpath: string, rel: string) => {
-    const resolved = resolvePackageExportPath(coreRoot, readPackageExports(coreRoot)[subpath] ?? '', preferSource);
-    return resolved ?? path.join(coreRoot, rel);
-  };
-  const geokitAliases: Record<string, string> = {
-    '@geokit/core/config/tile-cdn': coreExport('./config/tile-cdn', 'dist/esm/config/tile-cdn.js'),
-    '@geokit/core/config/map-style': coreExport('./config/map-style', 'dist/esm/config/map-style.js'),
-    '@geokit/core/geojson-loader': uiSrc('geojson-loader/index.ts'),
-    '@geokit/core/h3': coreExport('./h3', 'dist/esm/utils/h3/index.js'),
-    '@geokit/core/geohash': coreExport('./geohash', 'dist/esm/utils/geohash/index.js'),
-    '@geokit/core/geojson': coreExport('./geojson', 'dist/esm/utils/geojson/index.js'),
-    ...packageExportAliases('@geokit/ui', uiRoot, preferSource),
-    '@geokit/ui/dev-proxy/maptiler': uiSrc('dev-proxy/maptiler-dev-proxy.ts'),
-    '@geokit/ui/components/elements/map/map': uiSrc('components/elements/map/map.ts'),
-    '@globe/polygon/register': uiSrc('components/elements/polygon.ts'),
-    ...packageExportAliases('@geokit/h3', resolveGeokitPackageRoot('@geokit/h3'), preferSource),
-    ...packageExportAliases('@geokit/env', resolveGeokitPackageRoot('@geokit/env'), preferSource),
-  };
+  const geokitAliases = buildGeokitResolveAliases({
+    preferSource,
+    extra: {
+      '@doppler-group/geokit/core/geojson-loader': uiSrc('geojson-loader/index.ts'),
+      '@doppler-group/geokit/ui/dev-proxy/maptiler': uiSrc('dev-proxy/maptiler-dev-proxy.ts'),
+      '@doppler-group/geokit/ui/components/elements/map/map': uiSrc('components/elements/map/map.ts'),
+      '@globe/polygon/register': uiSrc('components/elements/polygon.ts'),
+    },
+  });
 
   esbuild.buildSync({
     entryPoints: [entry],

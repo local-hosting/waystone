@@ -27,7 +27,7 @@ describe('vercel-patch-prebuilt-output', () => {
       '@vercel/functions': '^2.2.12',
       jose: '^6.2.3',
     });
-    expect(pkg.dependencies['@geokit/core']).toBeUndefined();
+    expect(pkg.dependencies['@doppler-group/geokit/core']).toBeUndefined();
   });
 
   it('installs edge deps into middleware.func without portal errors', () => {

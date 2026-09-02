@@ -39,7 +39,7 @@ jobs:
         with:
           node-version: '22'
           registry-url: https://npm.pkg.github.com
-          scope: '@geokit'
+          scope: '@doppler-group'
 
       - name: Enable Corepack
         run: corepack enable
@@ -71,33 +71,14 @@ jobs:
         with:
           path: doppler-group/fieldwise-shapes
 
-      - name: Read geokit pin
-        id: geokit-pin
-        working-directory: doppler-group/fieldwise-shapes
-        run: echo "ref=$(sed 's/#.*//' deps/geokit.ref | tr -d '[:space:]')" >> "$GITHUB_OUTPUT"
-
-      - name: Checkout geokit
-        uses: actions/checkout@v4
-        with:
-          repository: doppler-group/geokit
-          ref: ${{ steps.geokit-pin.outputs.ref }}
-          path: doppler-group/geokit
-          token: ${{ secrets.CHECKOUT_PAT || github.token }}
-
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+          registry-url: https://npm.pkg.github.com
+          scope: '@doppler-group'
 
       - name: Enable Corepack
         run: corepack enable
-
-      - name: Install geokit
-        working-directory: doppler-group/geokit
-        run: yarn install --immutable
-
-      - name: Build geokit packages
-        working-directory: doppler-group/geokit
-        run: yarn build
 
       - name: Restore shapes workspace cache
         uses: actions/cache@v4

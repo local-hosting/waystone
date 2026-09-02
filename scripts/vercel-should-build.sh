@@ -4,7 +4,7 @@
 #
 # main is the staging branch (deploymentEnabled.main). CI ships prebuilt dist via deploy-shapes.yml.
 # Git webhooks still lack dist/ (gitignored), so this script skips those builds.
-# globe-static ships a pre-built dist/ tree (yarn dist → ~/.fieldwise/shapes/publish).
+# globe-static ships a pre-built dist/ tree (yarn dist → repo dist/).
 # Git pushes do not include dist/ (gitignored). Skip those deploys instead of failing.
 # CLI deploy: run `yarn sync:dist` then `yarn deploy`, or use `yarn publish`.
 

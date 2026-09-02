@@ -7,8 +7,8 @@
  */
 
 import { cellToBoundary, cellToLatLng } from 'h3-js';
-import { expandH3CellId } from '@geokit/core/h3';
-import { encodeGeohash } from '@geokit/core/geohash';
+import { expandH3CellId } from '@doppler-group/geokit/h3';
+import { encodeGeohash } from '@doppler-group/geokit/core/geohash';
 import type { GeohashToZips, H3ToZips } from './crosswalks.js';
 
 function h3CellSamplePoints(h3Cell: string): Array<[number, number]> {

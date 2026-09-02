@@ -8,7 +8,7 @@
  * p9–p12: finer tiers re-encoded from H3 r5 footprints.
  */
 
-/** Valid geohash precision range (@geokit/core). */
+/** Valid geohash precision range (@doppler-group/geokit/core). */
 export const GEOHASH_MIN_PRECISION = 1;
 export const GEOHASH_MAX_PRECISION = 12;
 

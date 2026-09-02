@@ -63,7 +63,7 @@ export function buildUsCrosswalkShapes(): void {
     version: 4,
     description:
       'US crosswalk: ZIP/DMA/county crosswalks and shapes on Globe CDN (H3 rollups in geo-index).',
-    geokit: '@geokit/core',
+    geokit: '@doppler-group/geokit/core',
     regions: [...US_MAP_REGIONS],
     cdn: {
       countiesAll: globeCountiesBulkUrl(),
@@ -74,7 +74,7 @@ export function buildUsCrosswalkShapes(): void {
       cellCrosswalkIndex: '/h3/index.json',
     },
     dependsOn: ['geo-index'],
-    /** Full compile set (codegen → @geokit/crosswalk). CDN publish is subset — see LEGACY_US_CROSSWALK_STEMS. */
+    /** Full compile set (codegen → @doppler-group/geokit/crosswalk). CDN publish is subset — see LEGACY_US_CROSSWALK_STEMS. */
     crosswalks: [
       'zip-to-h3-r5',
       'h3-to-dma',

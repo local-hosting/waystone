@@ -2,9 +2,9 @@
  * Browser map preview for a single county shape (/us/county/{fips}).
  */
 
-import { configure, MapElement, parseUrlHashState } from '@geokit/ui/elements-lite';
-import { mapTilerProviderConfig } from '@geokit/ui/dev-proxy/maptiler';
-import '@geokit/ui/components/elements/map/map';
+import { configure, MapElement, parseUrlHashState } from '@doppler-group/geokit/ui/elements-lite';
+import { mapTilerProviderConfig } from '@doppler-group/geokit/ui/dev-proxy/maptiler';
+import '@doppler-group/geokit/ui/components/elements/map/map';
 import {
   isStateCitiesCatalogPath,
   isSingleShapePath,
@@ -1390,7 +1390,7 @@ async function main(): Promise<void> {
   await loadZipStateLookup();
   if (!config.maptilerKey?.trim()) {
     throw new Error(
-      'MapTiler API key missing — set MAPTILER_KEY on the Vercel globe project, add it to packages/geokit/.env and re-run yarn dist for local static preview, or use yarn --cwd .. dev'
+      'MapTiler API key missing — set MAPTILER_KEY on the Vercel globe project, add it to geokit/.env and re-run yarn dist for local static preview, or use yarn dev'
     );
   }
   configure({

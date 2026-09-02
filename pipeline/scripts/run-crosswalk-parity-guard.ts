@@ -12,7 +12,7 @@ import { shapesCompilePath } from '../src/pipeline/workspace/data-home.js';
 const compileRoot =
   process.env.CROSSWALK_BUILD?.trim() || shapesCompilePath('us-geo-index');
 const crosswalksDir = path.join(compileRoot, 'crosswalks');
-const geokitGenerated = path.join(resolveGeokitPackageRoot('@geokit/crosswalk'), 'generated', 'us');
+const geokitGenerated = path.join(resolveGeokitPackageRoot('@doppler-group/geokit/crosswalk'), 'generated', 'us');
 
 function readOptionalJson<T>(filePath: string): T | undefined {
   try {

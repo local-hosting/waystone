@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { gridDisk, latLngToCell } from 'h3-js';
-import { compactH3CellId } from '@geokit/core/h3';
+import { compactH3CellId } from '@doppler-group/geokit/h3';
 import {
   assertEveryDmaHasMarketCell,
   createCellZipCounts,
@@ -94,7 +94,7 @@ describe('market-cells-refine', () => {
 describe('market-cells-refine integration', () => {
   it('denver no longer wins the eastern Nevada orphan cell', { timeout: 30_000 }, async () => {
     const { readFileSync, existsSync } = await import('fs');
-    const { loadUsCrosswalkSync } = await import('@geokit/crosswalk');
+    const { loadUsCrosswalkSync } = await import('@doppler-group/geokit/crosswalk');
     const { buildDmaCatalog } = await import('../../../src/census/market-catalog.js');
     const { censusAdapterPaths } = await import('../../../adapters/census/paths.js');
     const zipToH3Path = `${censusAdapterPaths.crosswalkBuild}/crosswalks/zip-to-h3-r5.json`;

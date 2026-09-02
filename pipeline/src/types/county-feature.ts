@@ -1,4 +1,4 @@
-import type { MultiPolygon, Polygon } from '@geokit/core';
+import type { MultiPolygon, Polygon } from '@doppler-group/geokit/core';
 
 export interface CountyFeature {
   type: 'Feature';

@@ -73,7 +73,7 @@ describe('buildDmaRegionMap', () => {
   });
 
   it('matches golden border overrides', () => {
-    if (!fs.existsSync(nielsenAdapterPaths.data)) return;
+    if (listNielsenDmaSlugs().length === 0 || !fs.existsSync(COUNTIES_INDEX)) return;
     const map = buildDmaRegionMap();
     for (const [slug, region] of Object.entries(OVERRIDES)) {
       expect(map[slug], `override ${slug}`).toBe(region);

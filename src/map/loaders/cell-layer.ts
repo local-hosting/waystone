@@ -1,5 +1,5 @@
-import type { GeoJsonLoader, GeoJsonLoadRequest } from '@geokit/ui/geojson-loader';
-import { featuresMapToCollection } from '@geokit/ui/geojson-loader';
+import type { GeoJsonLoader, GeoJsonLoadRequest } from '@doppler-group/geokit/ui/geojson-loader';
+import { featuresMapToCollection } from '@doppler-group/geokit/ui/geojson-loader';
 import {
   createCellLayerLoader,
   type CellLayerId,

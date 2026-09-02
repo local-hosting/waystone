@@ -2,7 +2,7 @@ import { describe, expect, it, beforeEach } from 'vitest';
 import {
   clearLayerDatasetMounts,
   resolveLayerDatasetMount,
-} from '@geokit/ui/geojson-loader';
+} from '@doppler-group/geokit/ui/geojson-loader';
 import { registerShapesCdnLayerDatasets } from '../../../../src/map/index.js';
 
 describe('fieldwise-shapes map datasets', () => {

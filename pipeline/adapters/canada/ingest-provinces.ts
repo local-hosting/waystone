@@ -4,7 +4,7 @@
 
 import * as fs from 'fs';
 import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson';
-import { roundGeometry } from '@geokit/core';
+import { roundGeometry } from '@doppler-group/geokit/core';
 import { relFromRoot } from '../../src/adapters/root.js';
 import { ensureDir, writeJson } from '../../src/fs/io.js';
 import { printSectionBox, printSuccess } from '../../src/pipeline/section-box.js';

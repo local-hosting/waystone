@@ -4,35 +4,42 @@ import { canadaAdapterPaths } from '../../../adapters/canada/paths.js';
 import { nielsenAdapterPaths } from '../../../adapters/nielsen/paths.js';
 import { getAdapterPaths } from '../../../src/adapters/index.js';
 import { GEO_PIPELINE_ROOT } from '../../../src/repo-paths.js';
-import { resolveFieldwiseDataHome } from '../../../src/pipeline/workspace/data-home.js';
+import {
+  resolveFieldwiseDataHome,
+  resolveShapesRepoRoot,
+  shapesPublishPath,
+} from '../../../src/pipeline/workspace/data-home.js';
 
-const home = resolveFieldwiseDataHome();
+const repoRoot = resolveShapesRepoRoot();
+const dataHome = resolveFieldwiseDataHome();
 
 describe('adapter path APIs', () => {
-  it('uses FIELDWISE_DATA_HOME for ingest, shapes compile, and CDN dist', () => {
+  it('uses repo data/ for ingest and compile and repo dist/ for CDN publish', () => {
+    expect(dataHome).toBe(`${repoRoot}/data`);
     expect(censusAdapterPaths.root).toBe(`${GEO_PIPELINE_ROOT}/adapters/census`);
-    expect(censusAdapterPaths.data).toBe(`${home}/ingest/census`);
-    expect(censusAdapterPaths.staging).toBe(`${home}/ingest/census/staging`);
-    expect(censusAdapterPaths.tiger).toBe(`${home}/ingest/census/staging/tiger`);
-    expect(censusAdapterPaths.compileBuild).toBe(`${home}/shapes/compile`);
-    expect(censusAdapterPaths.crosswalkBuild).toBe(`${home}/shapes/compile/us-geo-index`);
-    expect(censusAdapterPaths.demographicsBuild).toBe(`${home}/shapes/compile/demographics-conus`);
-    expect(censusAdapterPaths.deliverBuild).toBe(`${home}/shapes/publish`);
+    expect(censusAdapterPaths.data).toBe(`${dataHome}/ingest/census`);
+    expect(censusAdapterPaths.staging).toBe(`${dataHome}/ingest/census/staging`);
+    expect(censusAdapterPaths.tiger).toBe(`${dataHome}/ingest/census/staging/tiger`);
+    expect(censusAdapterPaths.compileBuild).toBe(`${dataHome}/compile`);
+    expect(censusAdapterPaths.crosswalkBuild).toBe(`${dataHome}/compile/us-geo-index`);
+    expect(censusAdapterPaths.demographicsBuild).toBe(`${dataHome}/compile/demographics-conus`);
+    expect(censusAdapterPaths.deliverBuild).toBe(shapesPublishPath());
+    expect(censusAdapterPaths.deliverBuild).toBe(`${repoRoot}/dist`);
   });
 
-  it('colocates canada data and staging under ingest/canada', () => {
-    expect(canadaAdapterPaths.data).toBe(`${home}/ingest/canada`);
-    expect(canadaAdapterPaths.staging).toBe(`${home}/ingest/canada/staging`);
+  it('colocates canada data and staging under data/ingest/canada', () => {
+    expect(canadaAdapterPaths.data).toBe(`${dataHome}/ingest/canada`);
+    expect(canadaAdapterPaths.staging).toBe(`${dataHome}/ingest/canada/staging`);
   });
 
-  it('colocates nielsen staging and deliver under ingest/nielsen', () => {
-    expect(nielsenAdapterPaths.staging).toBe(`${home}/ingest/nielsen/staging`);
-    expect(nielsenAdapterPaths.deliverBuild).toBe(`${home}/ingest/nielsen/deliver/dist`);
+  it('colocates nielsen staging and deliver under data/ingest/nielsen', () => {
+    expect(nielsenAdapterPaths.staging).toBe(`${dataHome}/ingest/nielsen/staging`);
+    expect(nielsenAdapterPaths.deliverBuild).toBe(`${dataHome}/ingest/nielsen/deliver/dist`);
   });
 
-  it('colocates nielsen data under ingest/nielsen', () => {
-    expect(nielsenAdapterPaths.data).toBe(`${home}/ingest/nielsen`);
-    expect(nielsenAdapterPaths.deliverBuild).toBe(`${home}/ingest/nielsen/deliver/dist`);
+  it('colocates nielsen data under data/ingest/nielsen', () => {
+    expect(nielsenAdapterPaths.data).toBe(`${dataHome}/ingest/nielsen`);
+    expect(nielsenAdapterPaths.deliverBuild).toBe(`${dataHome}/ingest/nielsen/deliver/dist`);
   });
 
   it('exposes registry lookup by adapter id', () => {

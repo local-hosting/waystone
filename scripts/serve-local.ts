@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import { resolveMaptilerKey } from '../pipeline/src/export/write-view-assets.ts';
 import { resolveShapesCdnRootWithLegacyFallback } from '../src/cdn-root.mjs';
 import {
   FW_SHAPES_VIEW_BROWSE_PATH,
@@ -89,7 +90,7 @@ function injectShapeSrc(html: string, shapePath: string): string {
 }
 
 function injectViewConfig(html: string): string {
-  const maptilerKey = process.env.MAPTILER_KEY ?? process.env.VITE_MAPTILER_KEY ?? '';
+  const maptilerKey = resolveMaptilerKey();
   if (!maptilerKey) return html;
   const filled = `<script type="application/json" id="globe-view-config">${JSON.stringify({ maptilerKey }).replace(/</g, '\\u003c')}</script>`;
   if (html.includes(GLOBE_VIEW_CONFIG_TAG)) return html.replace(GLOBE_VIEW_CONFIG_TAG, filled);
@@ -224,7 +225,7 @@ async function handleRequest(
   }
 
   if (url.pathname === VIEW_CONFIG_PATH) {
-    const maptilerKey = process.env.MAPTILER_KEY ?? process.env.VITE_MAPTILER_KEY ?? '';
+    const maptilerKey = resolveMaptilerKey();
     if (maptilerKey) {
       sendText(res, 200, JSON.stringify({ maptilerKey }), {
         'Content-Type': 'application/json; charset=utf-8',

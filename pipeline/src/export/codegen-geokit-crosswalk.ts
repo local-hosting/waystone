@@ -1,5 +1,5 @@
 /**
- * Emit readonly lookup tables into @geokit/crosswalk/generated from us-geo-index crosswalks.
+ * Emit readonly lookup tables into @doppler-group/geokit/crosswalk/generated from us-geo-index crosswalks.
  */
 
 import * as fs from 'fs';
@@ -13,7 +13,7 @@ import { ensureDir, readJson, writeJson } from '../fs/io.js';
 import { GEO_INDEX_BUILD } from '../repo-paths.js';
 import { shortPath, stepLog } from '../pipeline/log.js';
 import { GEO_PIPELINE_ROOT } from '../repo-paths.js';
-import { compactH3CellId, expandH3CellId } from '@geokit/core/h3';
+import { compactH3CellId, expandH3CellId } from '@doppler-group/geokit/h3';
 import { buildGeohashNativeFromH3 } from '../crosswalk/geohash-native.js';
 import {
   formatCrosswalkParityReport,
@@ -171,7 +171,7 @@ export function codegenGeokitCrosswalk(options: CodegenGeokitCrosswalkOptions): 
   const crosswalksDir = path.join(crosswalkBuild, 'crosswalks');
   const outRoot = resolveCodegenGeokitCrosswalkRoot(options.geokitCrosswalkRoot);
   if (!outRoot) {
-    log.line('skip geokit crosswalk codegen — using published @geokit/crosswalk');
+    log.line('skip geokit crosswalk codegen — using published @doppler-group/geokit/crosswalk');
     return { outDir: '', files: [] };
   }
   if (outRoot.includes(`${path.sep}node_modules${path.sep}`)) {

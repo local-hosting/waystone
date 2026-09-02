@@ -1,5 +1,5 @@
 import type { BoundaryOutlineLayerConfig } from './boundary-outline-layer.js';
-import type { LayerDatasetContext, LayerDatasetOptions } from '@geokit/ui/layer-datasets';
+import type { LayerDatasetContext, LayerDatasetOptions } from '@doppler-group/geokit/ui/layer-datasets';
 import {
   type BoundaryColorMode,
   getShapesCdnMapPaintConfig,

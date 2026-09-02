@@ -20,16 +20,20 @@ function resolveDeliverDir(): string {
   return ingestPath('nielsen', 'deliver');
 }
 
-const data = resolveDataDir();
-const staging = resolveStagingDir();
-const deliver = resolveDeliverDir();
-
 /** Nielsen adapter workspace — DMA shapes + globe CDN deliver. */
 export const nielsenAdapterPaths: AdapterDeliverWorkspace = {
   id: 'nielsen',
   root,
-  data,
-  staging,
-  deliver,
-  deliverBuild: path.join(deliver, 'dist'),
+  get data() {
+    return resolveDataDir();
+  },
+  get staging() {
+    return resolveStagingDir();
+  },
+  get deliver() {
+    return resolveDeliverDir();
+  },
+  get deliverBuild() {
+    return path.join(resolveDeliverDir(), 'dist');
+  },
 };

@@ -7,7 +7,8 @@
 ```text
 src/            CDN paths, client, edge middleware, types
 pipeline/       ingest TIGER/Nielsen/Canada → publish tree
-dist/           gitignored workspace (publish/, ingest/, compile/)
+data/           gitignored ingest + compile workspace
+dist/           gitignored CDN publish output (Vercel deploy)
 ```
 
 **Platform lockers** (demographics, migration, weather) live in [`pipelines/fieldwise-feeds`](../../pipelines/fieldwise-feeds) — not here.
@@ -15,7 +16,7 @@ dist/           gitignored workspace (publish/, ingest/, compile/)
 ## Commands
 
 ```bash
-yarn install   # needs GitHub Packages auth for @geokit/* (see deps/geokit.ref)
+yarn install   # needs GitHub Packages auth for @geokit-group/geokit (see deps/geokit.ref)
 yarn build            # export shapes → dist/
 yarn deploy           # Vercel production (prebuilt)
 yarn ingest:us:zcta   # download + stage TIGER ZCTA
@@ -29,7 +30,7 @@ yarn ingest:us:zcta   # download + stage TIGER ZCTA
 - `./h3-resolution`, `./geohash-resolution`, `./build`, `./build/paths` No demographics. No `@doppler-group/geo`.
 
 
-Crosswalk indexes export to `/us/indexes/zip-h3-index.json` and `/us/indexes/crosswalks/*.json` during `yarn build`.
+Crosswalk indexes export to `/us/indexes/zip-h3-index.json` and `/us/indexes/crosswalks-group/geokit.json` during `yarn build`.
 ## Data boundaries
 
 - **Shapes + US geo index** (`us-geo-index`) ship on CDN (`yarn build` → `dist/us/indexes/…`).
@@ -38,7 +39,7 @@ Crosswalk indexes export to `/us/indexes/zip-h3-index.json` and `/us/indexes/cro
 
 ## Geokit (GitHub Packages)
 
-`@geokit/*` installs from `https://npm.pkg.github.com` (see `.npmrc`, `deps/geokit.versions.json`).
+`@geokit-group/geokit` installs from `https://npm.pkg.github.com` (see `.npmrc`, `deps/geokit.versions.json`).
 
 Local auth (one-time):
 
@@ -53,7 +54,7 @@ Vercel: set `NODE_AUTH_TOKEN` (PAT with `read:packages`) on project `fieldwise-s
 
 ## Deploy (Vercel)
 
-Shapes are **pre-built** (`yarn dist` → `dist/publish/`). Git does not contain `dist/`.
+Shapes are **pre-built** (`yarn dist` → `dist/publish/`). Git does not contain `dist/` or `data/`.
 
 ```bash
 yarn dist              # build publish tree
@@ -82,4 +83,4 @@ yarn verify:dist     # check publish tree before deploy
 
 ## Legacy URL compat
 
-`FW_SHAPES_LEGACY_COMPAT` (default on) gates `/markets/dma/**` and `/cell/layers/**` backwards compat for mapto.link. Future removal: [docs/legacy-compat-removal.md](docs/legacy-compat-removal.md).
+`FW_SHAPES_LEGACY_COMPAT` (default on) gates `/markets/dma-group/geokit*` and `/cell/layers-group/geokit*` backwards compat for mapto.link. Future removal: [docs/legacy-compat-removal.md](docs/legacy-compat-removal.md).

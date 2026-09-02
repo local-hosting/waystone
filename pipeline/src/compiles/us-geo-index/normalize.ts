@@ -4,7 +4,7 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { roundGeometry, type MultiPolygon, type Polygon } from '@geokit/core';
+import { roundGeometry, type MultiPolygon, type Polygon } from '@doppler-group/geokit/core';
 import {
   CROSSWALK_BUILD,
   CENSUS_COUNTIES_DIR,

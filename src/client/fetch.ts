@@ -1,5 +1,5 @@
 import { isPublishedCellLayerId, resolvePublishedCellLayerId } from './cell-catalog-alias.js';
-import { compactH3CellId } from '@geokit/core/h3';
+import { compactH3CellId } from '@doppler-group/geokit/h3';
 import { resolveShapesCdnBaseUrl } from './config.js';
 
 import type { ShapesCdnFetchOptions } from './fetch-options.js';

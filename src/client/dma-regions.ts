@@ -10,7 +10,7 @@ import type {
   ViewportBounds,
   ViewportRegionResolveOptions,
 } from '../types/dma.js';
-import { compactH3CellId, coordinatesToH3, type CellLayerViewport } from '@geokit/core/h3';
+import { compactH3CellId, coordinatesToH3, type CellLayerViewport } from '@doppler-group/geokit/h3';
 import { resolveShapesCdnBaseUrl } from './config.js';
 import type { ShapesCdnFetchOptions } from './fetch.js';
 import { fetchDmaMarketShapeFeature } from './dma.js';

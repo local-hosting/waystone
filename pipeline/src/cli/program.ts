@@ -246,6 +246,33 @@ export function buildProgram(): Command {
     });
 
   dist
+    .command('zip-state')
+    .description('Write country/us/indexes/zip-state.json from ZCTA ingest')
+    .option('--json', 'JSON output')
+    .action(async (options: { json?: boolean }) => {
+      const { exportZipStateIndex } = await import('../export/export-zip-state-index.js');
+      const { shapesPublishPath } = await import('../pipeline/workspace/data-home.js');
+      const result = exportZipStateIndex({ destRoot: shapesPublishPath() });
+      const payload = {
+        ok: result.zipCount > 0,
+        written: result.written,
+        zipCount: result.zipCount,
+        destFile: result.destFile,
+      };
+      if (options.json) {
+        printJson(payload, !payload.ok);
+      } else if (payload.ok) {
+        printSuccess(
+          `zip-state index written (${result.zipCount.toLocaleString()} zips)`,
+          result.destFile
+        );
+      } else {
+        console.error('zip-state export produced no entries — check ZCTA ingest');
+        process.exitCode = 1;
+      }
+    });
+
+  dist
     .command('maptiler')
     .description('Verify MAPTILER_KEY (server + globe CDN referrer allowlist)')
     .option('--referer <url>', 'Check a single Referer host instead of the default allowlist')

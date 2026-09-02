@@ -2,6 +2,7 @@
  * CDN outline geometry — exterior rings only, no interior holes.
  */
 
+import type { GeometryCollection } from 'topojson-specification';
 import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 import {
   geojsonToTopology,
@@ -10,7 +11,7 @@ import {
   stripDegenerateInteriorRings,
   topoMerge,
   unionAll,
-} from '@geokit/core';
+} from '@doppler-group/geokit/core';
 
 const GEO_PRECISION = 5;
 
@@ -145,12 +146,11 @@ export function coalescePolygonParts(geometry: Polygon | MultiPolygon): Polygon 
 
   try {
     const topology = geojsonToTopology({ parts: collection });
-    const layer = topology.objects.parts;
+    const layer = topology.objects.parts as unknown as GeometryCollection | undefined;
     if (!layer || layer.type !== 'GeometryCollection') return unionExteriorParts(exterior);
 
-    const objects = layer.geometries.filter(
-      (geometry): geometry is NonNullable<(typeof layer.geometries)[number]> =>
-        geometry.type === 'Polygon' || geometry.type === 'MultiPolygon'
+    const objects = (layer.geometries as Array<{ type?: string }>).filter(
+      (geometry) => geometry.type === 'Polygon' || geometry.type === 'MultiPolygon'
     );
     if (objects.length === 0) return unionExteriorParts(exterior);
 

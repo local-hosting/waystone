@@ -1,6 +1,10 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { describe, expect, it } from 'vitest';
+import {
+  resolveGeokitMonorepoRoot,
+  resolveSiblingGeokitMonorepoRoot,
+} from '../../../src/lib/geokit-package-root.js';
 import { GEO_PIPELINE_ROOT } from '../../../src/repo-paths.js';
 import { resolveMaptilerKey } from '../../../src/export/write-view-assets.js';
 
@@ -16,9 +20,13 @@ describe('resolveMaptilerKey', () => {
     }
   });
 
-  it('falls back to corio geokit .env when env is unset', () => {
-    const geokitEnv = path.join(resolveGeokitPackageRoot('@geokit/env'), '.env');
-    if (!fs.existsSync(geokitEnv)) return;
+  it('falls back to geokit monorepo .env when env is unset', () => {
+    const geokitEnv =
+      [resolveSiblingGeokitMonorepoRoot(), resolveGeokitMonorepoRoot()]
+        .filter((root): root is string => Boolean(root))
+        .map((root) => path.join(root, '.env'))
+        .find((candidate) => fs.existsSync(candidate)) ?? null;
+    if (!geokitEnv) return;
 
     const previous = process.env.MAPTILER_KEY;
     const previousVite = process.env.VITE_MAPTILER_KEY;

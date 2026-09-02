@@ -1,8 +1,3 @@
 {
-  "@geokit/core": "0.2.33",
-  "@geokit/ui": "0.2.33",
-  "@geokit/crosswalk": "0.2.0",
-  "@geokit/env": "0.1.0",
-  "@geokit/h3": "0.1.0",
-  "@geokit/service": "0.1.0"
+  "@doppler-group/geokit": "0.3.0"
 }

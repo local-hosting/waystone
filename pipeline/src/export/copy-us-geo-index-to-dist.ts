@@ -3,7 +3,7 @@
  *
  * Only **legacy** stems are published to the shapes CDN — internal tables
  * (zip-to-h3-r5, dma-to-counties, dma-to-zips) stay in compile for
- * `@geokit/crosswalk` codegen. Browsers with crosswalk npm use bundled tables;
+ * `@doppler-group/geokit/crosswalk` codegen. Browsers with crosswalk npm use bundled tables;
  * older clients still fetch these JSON endpoints.
  */
 

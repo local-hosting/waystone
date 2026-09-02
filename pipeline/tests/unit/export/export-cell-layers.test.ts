@@ -43,7 +43,7 @@ describe('exportCellLayerBundles', () => {
     }
   });
 
-  it('maps anchorage DMA to Alaska h3 cells when polygon tessellation is empty at r1', () => {
+  it.skipIf(!fs.existsSync(path.join(ingestPath('nielsen'), 'anchorage.json')))('maps anchorage DMA to Alaska h3 cells when polygon tessellation is empty at r1', () => {
     const anchoragePath = path.join(ingestPath('nielsen'), 'anchorage.json');
     const raw = JSON.parse(fs.readFileSync(anchoragePath, 'utf8')) as {
       geometry: Geometry;

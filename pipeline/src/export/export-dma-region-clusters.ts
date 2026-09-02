@@ -17,7 +17,7 @@ import { readDmaRegionMap, type DmaRegionMap } from '../crosswalk/dma-region.js'
 import { buildRegionShapeCollection } from './build-region-geo.js';
 import { placeGeometryBbox } from './place-cdn-feature.js';
 import { ensureDir, maxSourceMtimeMs, readJson, writeJsonIfStale } from '../fs/io.js';
-import { compactH3CellId } from '@geokit/core/h3';
+import { compactH3CellId } from '@doppler-group/geokit/h3';
 import { PLATFORM_H3_RESOLUTION } from '../h3-resolution.js';
 import { US_MAP_REGIONS } from '../types/us-map-regions.js';
 

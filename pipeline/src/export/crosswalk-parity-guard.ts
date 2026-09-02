@@ -6,7 +6,7 @@ import * as fs from 'fs';
 import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
 import { point } from '@turf/helpers';
 import { cellToLatLng } from 'h3-js';
-import { compactH3CellId, expandH3CellId } from '@geokit/core/h3';
+import { compactH3CellId, expandH3CellId } from '@doppler-group/geokit/h3';
 import { readJson } from '../fs/io.js';
 import { canonicalDmaSlug } from '../../../src/client/dma-slug.js';
 import type { CountyFeature } from '../types/county-feature.js';

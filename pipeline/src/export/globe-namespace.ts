@@ -294,17 +294,24 @@ export function writeGlobeNamespaceIndexes(options: {
     );
   }
 
-  if (zipCodes.length > 0) {
-    const { byState: zipsByState, zipState } = zctaSrc
-      ? groupZipCodesByStateFromZcta(zctaSrc, zipCodes, { statesSrc: options.statesSrc })
-      : { byState: new Map<string, string[]>(), zipState: {} as Record<string, string> };
+  const zctaGrouping =
+    zctaSrc && fs.existsSync(zctaSrc)
+      ? groupZipCodesByStateFromZcta(
+          zctaSrc,
+          zipCodes.length > 0 ? zipCodes : undefined,
+          options.statesSrc ? { statesSrc: options.statesSrc } : undefined
+        )
+      : null;
 
-    if (Object.keys(zipState).length > 0) {
-      writeIndex(
-        path.join(destRoot, globeCountryRelPath(country, 'indexes', 'zip-state.json')),
-        zipState
-      );
-    }
+  if (zctaGrouping && Object.keys(zctaGrouping.zipState).length > 0) {
+    writeIndex(
+      path.join(destRoot, globeCountryRelPath(country, 'indexes', 'zip-state.json')),
+      zctaGrouping.zipState
+    );
+  }
+
+  if (zipCodes.length > 0) {
+    const zipsByState = zctaGrouping?.byState ?? new Map<string, string[]>();
 
     writeIndex(path.join(destRoot, globeCountryRelPath(country, 'zip', 'index.json')), {
       version: 1,

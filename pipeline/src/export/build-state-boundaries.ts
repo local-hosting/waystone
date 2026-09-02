@@ -10,7 +10,7 @@ import {
   geojsonToTopology,
   topoGeometriesByProperty,
   topoMerge,
-} from '@geokit/core';
+} from '@doppler-group/geokit/core';
 import type { CountyFeature } from '../types/county-feature.js';
 import { FIPS_TO_STATE } from '../census/fips-to-state.js';
 import { optimizeCdnOutlineGeometry } from './cdn-outline-geometry.js';

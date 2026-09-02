@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rollupGeohashMap } from '@geokit/core/geohash';
+import { rollupGeohashMap } from '@doppler-group/geokit/core/geohash';
 import { PLATFORM_GEOHASH_CROSSWALK_TIERS } from '../../../src/geohash-resolution.js';
 import { buildGeohashNativeFromH3 } from '../../../src/crosswalk/geohash-native.js';
 

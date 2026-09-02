@@ -26,11 +26,11 @@ import {
   type ViewportBounds,
   h3GetResolution,
   h3ToPolygon,
-} from '@geokit/core/h3';
+} from '@doppler-group/geokit/h3';
 import {
   h3CellIdsForViewportLoad,
   loadFeatureCollectionShardsForH3Cells,
-} from '@geokit/ui/geojson-loader';
+} from '@doppler-group/geokit/ui/geojson-loader';
 import { countyH3ResolutionForZoom, COUNTY_H3_MAX_CELLS } from './county-h3-clusters.js';
 
 export type { CellLayerBundleV1, CellLayerId };

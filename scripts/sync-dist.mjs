@@ -1,20 +1,25 @@
 /**
- * Copy publish tree into repo dist/ for Vercel CLI archive deploys.
- * Symlinks are not included reliably in vercel --archive=tgz uploads.
+ * Ensure repo dist/ matches the publish tree for Vercel CLI archive deploys.
+ * When `yarn dist` writes directly to repo dist/, this is a fast verify-only step.
  */
-import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { resolveShapesCdnRoot } from '../src/cdn-root.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const publishRoot = resolveShapesCdnRoot();
-const distRoot = path.join(repoRoot, 'dist');
+const publishRoot = path.resolve(resolveShapesCdnRoot());
+const distRoot = path.resolve(path.join(repoRoot, 'dist'));
 
 if (!fs.existsSync(path.join(publishRoot, 'index.json'))) {
   console.error('sync:dist missing publish tree — run yarn dist first');
   process.exit(1);
+}
+
+if (publishRoot === distRoot) {
+  console.log(`sync:dist publish already at ${distRoot}`);
+  process.exit(0);
 }
 
 if (fs.existsSync(distRoot)) {

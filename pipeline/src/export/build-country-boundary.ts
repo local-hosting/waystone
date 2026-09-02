@@ -2,8 +2,9 @@
  * Dissolve admin-1 boundaries into a single national outline for country browse.
  */
 
+import type { GeometryCollection } from 'topojson-specification';
 import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson';
-import { geojsonToTopology, topoMerge, unionAll } from '@geokit/core';
+import { geojsonToTopology, topoMerge, unionAll } from '@doppler-group/geokit/core';
 import type { GlobeCountry } from '../../../src/types/globe.js';
 import { optimizeCdnOutlineGeometry } from './cdn-outline-geometry.js';
 import { capStateOutlineVertices } from './build-state-boundaries.js';
@@ -41,12 +42,11 @@ function dissolveDivisionsWithTopology(
         features: sorted,
       },
     });
-    const layer = topology.objects[DIVISIONS_TOPO_OBJECT];
+    const layer = topology.objects[DIVISIONS_TOPO_OBJECT] as unknown as GeometryCollection | undefined;
     if (!layer || layer.type !== 'GeometryCollection') return null;
 
-    const objects = layer.geometries.filter(
-      (geometry): geometry is NonNullable<(typeof layer.geometries)[number]> =>
-        geometry.type === 'Polygon' || geometry.type === 'MultiPolygon'
+    const objects = (layer.geometries as Array<{ type?: string }>).filter(
+      (geometry) => geometry.type === 'Polygon' || geometry.type === 'MultiPolygon'
     );
     if (objects.length === 0) return null;
 
@@ -56,7 +56,7 @@ function dissolveDivisionsWithTopology(
   } catch {
     const shells = sorted
       .map((feature) => feature.geometry)
-      .filter((geometry): geometry is Polygon | MultiPolygon => Boolean(geometry));
+      .filter((geometry: { type?: string }): geometry is Polygon | MultiPolygon => Boolean(geometry));
     return unionAll(shells);
   }
 }

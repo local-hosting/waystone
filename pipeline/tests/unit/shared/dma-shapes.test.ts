@@ -11,6 +11,15 @@ import {
 } from '../../../src/crosswalk/dma-shapes.js';
 import type { CountyFeature } from '../../../src/types/county-feature.js';
 
+
+function hasDmaEnrichedCounties(): boolean {
+  if (!fs.existsSync(censusAdapterPaths.countiesAll)) return false;
+  const counties = JSON.parse(
+    fs.readFileSync(censusAdapterPaths.countiesAll, 'utf8')
+  ) as { features?: CountyFeature[] };
+  return counties.features?.some((feature) => Boolean(feature.properties?.dmaSlug)) ?? false;
+}
+
 const outerRing = [
   [-106.0, 39.5],
   [-104.5, 39.5],
@@ -223,7 +232,7 @@ describe('buildDmaShapesFromCounties', () => {
     expect(countInteriorRings(denver.geometry)).toBe(0);
   });
 
-  it.skipIf(!fs.existsSync(censusAdapterPaths.countiesAll))(
+  it.skipIf(!hasDmaEnrichedCounties())(
     'rebuilt CONUS DMAs have no spurious interior rings',
     () => {
       const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'dma-shapes-conus-'));

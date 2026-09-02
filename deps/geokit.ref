@@ -1,3 +1,2 @@
-# Pin @geokit/* versions for GitHub Packages (doppler-group/geokit).
-# Bump when upgrading geokit; version must be published to npm.pkg.github.com.
-v0.2.33
+# Pin @doppler-group/geokit for GH Packages
+v0.3.0
