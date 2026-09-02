@@ -656,7 +656,6 @@ ${FAVICON_LINK}  <title>Shapes</title>
   __VIEW_IMPORT_MAP__
   <link rel="stylesheet" href="/_view/theme.css">
   <link rel="stylesheet" href="/_view/__MAP_VENDOR_CSS__">
-  <link rel="stylesheet" href="/_view/shape.css">
   <link rel="stylesheet" href="/_view/shape-shell.css">
 </head>
 <body>
@@ -1178,6 +1177,5 @@ export function writeShapesCdnViewAssets(
   writeLocalViewConfig(viewDir);
 
   bundleShapeViewer(path.join(viewDir, 'shape.js'));
-  // esbuild emits MapLibre CSS as shape.css — write layout rules after so they are not clobbered
   fs.writeFileSync(path.join(viewDir, 'shape-shell.css'), SHAPE_CSS, 'utf8');
 }

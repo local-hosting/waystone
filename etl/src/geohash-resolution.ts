@@ -24,7 +24,12 @@ export const PLATFORM_GEOHASH_CROSSWALK_TIERS = Array.from(
   (_, index) => GEOHASH_MIN_PRECISION + index
 ) as readonly number[];
 
-/** All geohash precisions are exported (footprint re-encode for p9–p12). */
-export const PLATFORM_GEOHASH_CROSSWALK_EXPORT_TIERS = PLATFORM_GEOHASH_CROSSWALK_TIERS;
+/** CDN export cap — p7+ rollups and p9–p12 re-encode explode; parallel to H3 r6 cap. */
+export const PLATFORM_GEOHASH_CROSSWALK_EXPORT_MAX = 6;
+
+/** Resolutions materialized to /gh/p{N}/ during yarn dist. */
+export const PLATFORM_GEOHASH_CROSSWALK_EXPORT_TIERS = PLATFORM_GEOHASH_CROSSWALK_TIERS.filter(
+  (precision) => precision <= PLATFORM_GEOHASH_CROSSWALK_EXPORT_MAX
+) as readonly number[];
 
 export type PlatformGeohashCrosswalkTier = (typeof PLATFORM_GEOHASH_CROSSWALK_TIERS)[number];
