@@ -197,7 +197,7 @@ export function buildProgram(): Command {
     .option('--clean', 'wipe dist/ before export (default: preserve existing output)')
     .option(
       '--only <step>',
-      're-export one layer into existing build: states, cell-layers'
+      're-export one layer into existing build: states, cell-layers, cities, canada'
     )
     .action(async (
       options: JsonCapable & {
@@ -595,6 +595,19 @@ export function buildProgram(): Command {
       await downloadCanadaCsd({ force: options.force, url: options.url });
       const count = await ingestCanadaPlaces({ province: options.province });
       printSuccess('canada-csd sync done', `${count.toLocaleString()} places ingested`);
+    });
+
+
+  sync
+    .command('uk-nations')
+    .description('Download and ingest ONS UK constituent nation boundaries')
+    .option('--force', 're-download even if geojson exists')
+    .action(async (options: { force?: boolean }) => {
+      const { downloadUkNations } = await import('../../adapters/uk/download-nations.js');
+      const { ingestUkNations } = await import('../../adapters/uk/ingest-nations.js');
+      await downloadUkNations({ force: options.force });
+      const count = await ingestUkNations();
+      printSuccess('uk-nations sync done', `${count.toLocaleString()} nations ingested`);
     });
 
   sync
