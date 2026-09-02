@@ -7,10 +7,15 @@
  */
 
 import { canadaDivisionKind } from '../layers/canada-provinces.js';
+import {
+  admin1ShardSegmentsForCountry,
+  isGlobeCountry,
+  type GlobeCountry,
+} from '../../src/types/country-taxonomy.js';
 import { normalizeShapesCdnPathname, resolveLegacyGeohashPath } from './edge-routes.js';
 
-export type GlobeCountryCode = 'us' | 'ca';
-export type GlobeDivisionKind = 'state' | 'province' | 'territory';
+export type GlobeCountryCode = GlobeCountry;
+export type GlobeDivisionKind = 'state' | 'province' | 'territory' | 'nation';
 export type GlobeLayerKind = 'city' | 'county' | 'zip';
 export type GlobeNationalLayerKind = GlobeLayerKind | GlobeDivisionKind;
 
@@ -60,6 +65,7 @@ const NATIONAL_LAYER_KEYS = new Set<string>([
   'state',
   'province',
   'territory',
+  'nation',
 ]);
 
 /** Build a canonical KV path from alternating key/value segments. */
@@ -81,8 +87,7 @@ export function splitGlobeKvPairs(pathname: string): GlobeKvPair[] | null {
 }
 
 function isDivisionKind(country: GlobeCountryCode, key: string): boolean {
-  if (country === 'us') return key === 'state';
-  return key === 'province' || key === 'territory';
+  return admin1ShardSegmentsForCountry(country).includes(key as GlobeDivisionKind);
 }
 
 function isCatalogIndexValue(value: string): boolean {
@@ -98,17 +103,18 @@ export function normalizeGlobeKvSegments(pathname: string): string[] | null {
   if (segments[0] === 'country') {
     if (segments.length === 5 && segments[2] === 'place') {
       const cc = segments[1]!;
-      if (cc !== 'us' && cc !== 'ca') return null;
+      if (!isGlobeCountry(cc)) return null;
       const divisionCode = segments[3]!.toLowerCase();
       const slug = segments[4]!.toLowerCase();
-      const divisionKind = cc === 'us' ? 'state' : canadaDivisionKind(divisionCode);
+      const divisionKind =
+        cc === 'us' ? 'state' : cc === 'gb' ? 'nation' : canadaDivisionKind(divisionCode);
       return ['country', cc, divisionKind, divisionCode, 'city', slug];
     }
     return segments;
   }
 
   const cc = segments[0];
-  if (cc !== 'us' && cc !== 'ca') return null;
+  if (!isGlobeCountry(cc)) return null;
 
   const rest = segments.slice(1);
   const out = ['country', cc];
@@ -123,7 +129,8 @@ export function normalizeGlobeKvSegments(pathname: string): string[] | null {
   }
 
   if (rest.length === 3 && (rest[0] === 'place' || rest[0] === 'city')) {
-    const divisionKind = cc === 'us' ? 'state' : canadaDivisionKind(rest[1]!);
+    const divisionKind =
+        cc === 'us' ? 'state' : cc === 'gb' ? 'nation' : canadaDivisionKind(rest[1]!);
     return [...out, divisionKind, rest[1]!.toLowerCase(), 'city', rest[2]!.toLowerCase()];
   }
 
@@ -173,7 +180,7 @@ function parseCountryKvSegments(segments: string[]): GlobeLogicalRoute | null {
   if (segments[0] !== 'country' || !segments[1]) return null;
 
   const country = segments[1] as GlobeCountryCode;
-  if (country !== 'us' && country !== 'ca') return null;
+  if (!isGlobeCountry(country)) return null;
 
   const tail = segments.slice(2);
   if (tail.length === 0) return { kind: 'country', country };
