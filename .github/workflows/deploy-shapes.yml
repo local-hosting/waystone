@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       skip_dist_build:
-        description: Reuse cached dist/ingest only (dist must exist in cache)
+        description: Reuse cached data/ingest only (dist must exist in cache)
         type: boolean
         default: false
 
@@ -59,7 +59,7 @@ jobs:
         run: yarn test:unit
 
   build-dist:
-    name: build · dist/publish
+    name: build · data/publish
     needs: test
     runs-on: ubuntu-latest
     steps:
@@ -84,9 +84,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: |
-            doppler-group/fieldwise-shapes/dist/ingest
-            doppler-group/fieldwise-shapes/dist/compile
-          key: shapes-workspace-${{ hashFiles('doppler-group/fieldwise-shapes/pipeline/adapters/**', 'doppler-group/fieldwise-shapes/pipeline/src/**', 'doppler-group/fieldwise-shapes/yarn.lock') }}
+            doppler-group/fieldwise-shapes/data/ingest
+            doppler-group/fieldwise-shapes/data/compile
+          key: shapes-workspace-${{ hashFiles('doppler-group/fieldwise-shapes/etl/adapters/**', 'doppler-group/fieldwise-shapes/etl/src/**', 'doppler-group/fieldwise-shapes/yarn.lock') }}
           restore-keys: |
             shapes-workspace-
 
@@ -101,7 +101,7 @@ jobs:
 
       - name: Verify publish tree
         working-directory: doppler-group/fieldwise-shapes
-        run: node --import tsx scripts/verify-dist-for-deploy.mjs --strict
+        run: node --import tsx etl/tool/verify-dist-for-deploy.mjs --strict
 
       - name: Pack dist metadata
         working-directory: doppler-group/fieldwise-shapes
@@ -112,8 +112,8 @@ jobs:
         with:
           name: shapes-dist-${{ github.sha }}
           path: |
-            doppler-group/fieldwise-shapes/dist/publish
-            doppler-group/fieldwise-shapes/dist/dist-meta.json
+            doppler-group/fieldwise-shapes/data/publish
+            doppler-group/fieldwise-shapes/dist/publish-meta.json
           retention-days: 14
 
   deploy:
@@ -148,7 +148,7 @@ jobs:
 
       - name: Verify publish tree
         working-directory: doppler-group/fieldwise-shapes
-        run: node --import tsx scripts/verify-dist-for-deploy.mjs --strict
+        run: node --import tsx etl/tool/verify-dist-for-deploy.mjs --strict
 
       - name: Deploy to Vercel (prebuilt)
         working-directory: doppler-group/fieldwise-shapes
@@ -156,7 +156,7 @@ jobs:
           DEPLOY_PROD: ${{ github.ref == 'refs/heads/prod' && '1' || '' }}
         run: |
           if [ "$DEPLOY_PROD" = "1" ]; then
-            node --import tsx scripts/vercel-prebuilt-deploy.mjs --prod
+            node --import tsx etl/tool/vercel/prebuilt-deploy.mjs --prod
           else
-            node --import tsx scripts/vercel-prebuilt-deploy.mjs
+            node --import tsx etl/tool/vercel/prebuilt-deploy.mjs
           fi

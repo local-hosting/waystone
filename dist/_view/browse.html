@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="origin">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
+  <title>Shapes</title>
+  <link rel="stylesheet" href="/_view/theme.css">
+  <link rel="stylesheet" href="/_view/shape.css">
+  <link rel="stylesheet" href="/_view/shape-shell.css">
+</head>
+<body>
+  <div id="app">
+    <div class="globe-body">
+      <aside class="left-column" aria-label="Browse and data">
+        <section id="browse-panel" class="browse-panel" aria-label="Browse">
+          <div id="browse-columns" class="browse-columns" role="navigation" aria-label="Browse hierarchy"></div>
+        </section>
+        <section id="json-panels" class="json-panels" aria-label="Data JSON">
+          <section id="json-panel-catalog" class="json-panel json-panel-split" hidden aria-label="Catalog JSON">
+            <div class="json-panel-head">
+              <span class="json-panel-label">Catalog JSON</span>
+              <a id="json-catalog-raw-link" class="json-panel-raw" href="#" target="_blank" rel="noopener">raw</a>
+            </div>
+            <pre id="json-catalog-code" class="json-code" tabindex="0"></pre>
+          </section>
+          <section id="json-panel-geojson" class="json-panel json-panel-split" aria-label="GeoJSON">
+            <div class="json-panel-head">
+              <span class="json-panel-label">GeoJSON</span>
+              <a id="json-geojson-raw-link" class="json-panel-raw" href="#" target="_blank" rel="noopener">raw</a>
+            </div>
+            <pre id="json-geojson-code" class="json-code" tabindex="0"></pre>
+          </section>
+        </section>
+      </aside>
+      <div id="map-host" aria-label="Map preview"></div>
+    </div>
+  </div>
+  <script type="application/json" id="globe-shape-src"></script>
+  <script type="application/json" id="globe-view-config"></script>
+  <script type="module" src="/_view/shape.js?v=2026-09-01T21%3A37%3A13.501Z"></script>
+</body>
+</html>

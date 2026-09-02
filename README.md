@@ -5,8 +5,8 @@
 ## Layout
 
 ```text
-src/            CDN paths, client, edge middleware, types
-pipeline/       ingest TIGER/Nielsen/Canada → publish tree
+app/            CDN paths, client, edge middleware, types
+etl/       ingest TIGER/Nielsen/Canada → publish tree
 data/           gitignored ingest + compile workspace
 dist/           gitignored CDN publish output (Vercel deploy)
 ```
@@ -16,7 +16,7 @@ dist/           gitignored CDN publish output (Vercel deploy)
 ## Commands
 
 ```bash
-yarn install   # needs GitHub Packages auth for @geokit-group/geokit (see deps/geokit.ref)
+yarn install   # needs GitHub Packages auth for @geokit-group/geokit (see etl/deps/geokit.ref)
 yarn build            # export shapes → dist/
 yarn deploy           # Vercel production (prebuilt)
 yarn ingest:us:zcta   # download + stage TIGER ZCTA
@@ -39,7 +39,7 @@ Crosswalk indexes export to `/us/indexes/zip-h3-index.json` and `/us/indexes/cro
 
 ## Geokit (GitHub Packages)
 
-`@geokit-group/geokit` installs from `https://npm.pkg.github.com` (see `.npmrc`, `deps/geokit.versions.json`).
+`@geokit-group/geokit` installs from `https://npm.pkg.github.com` (see `.npmrc`, `etl/deps/geokit.versions.json`).
 
 Local auth (one-time):
 
@@ -48,13 +48,13 @@ npm login --scope=@geokit --registry=https://npm.pkg.github.com
 # or append to ~/.npmrc: //npm.pkg.github.com/:_authToken=YOUR_GITHUB_PAT
 ```
 
-**First-time / version bump:** publish from `doppler-group/geokit` at the versions in `deps/geokit.versions.json`, then `yarn sync:geokit`.
+**First-time / version bump:** publish from `doppler-group/geokit` at the versions in `etl/deps/geokit.versions.json`, then `yarn sync:geokit`.
 
 Vercel: set `NODE_AUTH_TOKEN` (PAT with `read:packages`) on project `fieldwise-shapes-hz3f`.
 
 ## Deploy (Vercel)
 
-Shapes are **pre-built** (`yarn dist` → `dist/publish/`). Git does not contain `dist/` or `data/`.
+Shapes are **pre-built** (`yarn dist` → `data/publish/`). Git does not contain `dist/` or `data/`.
 
 ```bash
 yarn dist              # build publish tree
@@ -70,7 +70,7 @@ yarn publish           # verify + vercel prebuilt production deploy
 | `main` | staging | preview (active branch in Vercel) |
 | `prod` | production | `--prod` (GitHub `Production` environment gate) |
 
-`main` is enabled in Vercel (`git.deploymentEnabled.main`) for staging branch tracking. **`dist/` is gitignored**, so the real deploy is still CI prebuilt (`deploy-shapes.yml` on push to `dev`, `main`, or `prod`). Vercel Git builds on `main` are skipped by `scripts/vercel-should-build.sh` when `dist/` is absent.
+`main` is enabled in Vercel (`git.deploymentEnabled.main`) for staging branch tracking. **`dist/` is gitignored**, so the real deploy is still CI prebuilt (`deploy-shapes.yml` on push to `dev`, `main`, or `prod`). Vercel Git builds on `main` are skipped by `etl/tool/vercel/should-build.sh` when `dist/` is absent.
 
 **Vercel project:** `fieldwise-shapes-hz3f`. Set **Production Branch** to `prod` in Vercel → Settings → Git.
 
