@@ -4,7 +4,7 @@ import {
   fetchCountiesBulkGeoJson,
   fetchStatesBulkGeoJson,
   prefetchBoundaryOutlines,
-} from '../../../../app/client/bulk.js';
+} from '../../../../app/core/bulk.js';
 
 const statesCollection: GeoJSON.FeatureCollection = {
   type: 'FeatureCollection',

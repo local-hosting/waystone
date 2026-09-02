@@ -3,8 +3,8 @@ import type { DmaRegionClusterIndex } from '../types/dma.js';
 import type { DmaMarketColorInput } from '../map/config.js';
 import { fetchDmaMarketCatalog } from './dma-catalog.js';
 import { dmaCatalogEntriesFromRegionIndex } from './dma-regions.js';
-import { fetchShapesCdnJson } from './fetch.js';
-import type { ShapesCdnFetchOptions } from './fetch-options.js';
+import { fetchShapesCdnJson } from '../core/fetch.js';
+import type { ShapesCdnFetchOptions } from '../core/fetch-options.js';
 
 export type DmaColorCatalogRequest = ShapesCdnFetchOptions & {
   cdnBase?: string;

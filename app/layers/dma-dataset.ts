@@ -1,4 +1,4 @@
-import { datasetAttr, datasetFetchBaseUrl, datasetHasAttr } from '../dataset-options.js';
+import { datasetAttr, datasetFetchBaseUrl, datasetHasAttr } from '../map/dataset-options.js';
 /**
  * DMA CDN choropleth preset — `/h3/{cellId}.json` + per-market slugs.
  */
@@ -15,8 +15,8 @@ import {
 import { bindIncrementalViewportSync } from '@doppler-group/geokit/ui/geojson-loader';
 import { buildChoroplethFillPaint } from '@doppler-group/geokit/ui/choropleth-fill-paint';
 import { CHOROPLETH_BOUNDARY_GEOJSON_SOURCE_OPTIONS } from '@doppler-group/geokit/ui/geojson-source-options';
-import { fetchShapesCdnDmaColorCatalog } from '../../client/dma-color-catalog.js';
-import { getShapesCdnMapPaintConfig, type DmaMarketColorInput } from '../config.js';
+import { fetchShapesCdnDmaColorCatalog } from '../layers/dma-color-catalog.js';
+import { getShapesCdnMapPaintConfig, type DmaMarketColorInput } from '../map/config.js';
 import { datasetFillLayerId, stackGkOutlineLayersAboveDatasetFill } from '@doppler-group/geokit/ui/layer-stack';
 import type { LayerDatasetContext, LayerDatasetHandle } from '@doppler-group/geokit/ui/layer-datasets';
 import {

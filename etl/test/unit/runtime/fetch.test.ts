@@ -4,7 +4,7 @@ import {
   fetchShapesCdn,
   fetchShapesCdnJson,
   resolveShapesCdnRequestUrl,
-} from '../../../../app/client/fetch.js';
+} from '../../../../app/core/fetch.js';
 
 describe('fieldwise-shapes client fetch', () => {
   beforeEach(() => {

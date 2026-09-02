@@ -3,7 +3,7 @@
  * Middleware imports `./edge/index.js` — keep rules in shape-routes.ts / shape-view.ts.
  */
 
-import { canadaDivisionKind } from '../client/canada-provinces.js';
+import { canadaDivisionKind } from '../layers/canada-provinces.js';
 import { buildGlobeKvPath, resolveGlobeLogicalDistPath } from './logical-routes.js';
 import {
   FW_SHAPES_LEGACY_COMPAT_CATALOG_JSON_ALIASES,

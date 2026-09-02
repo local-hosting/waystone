@@ -3,8 +3,8 @@ import { featuresMapToCollection } from '@doppler-group/geokit/ui/geojson-loader
 import {
   createCellLayerLoader,
   type CellLayerId,
-} from '../../client/cell-layers.js';
-import type { ShapesCdnFetchOptions } from '../../client/fetch-options.js';
+} from '../layers/cell-layers.js';
+import type { ShapesCdnFetchOptions } from '../core/fetch-options.js';
 
 export type CreateShapesCdnCellLayerLoaderOptions = ShapesCdnFetchOptions & {
   layer: CellLayerId;

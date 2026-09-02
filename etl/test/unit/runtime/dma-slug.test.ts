@@ -4,7 +4,7 @@ import {
   isLegacyDmaSlug,
   placesDataDemographicsSlugCandidates,
   slugToDmaDisplayName,
-} from '../../../../app/client/dma-slug.js';
+} from '../../../../app/layers/dma-slug.js';
 
 describe('fieldwise-shapes dma slug', () => {
   it('canonicalDmaCdnSlug maps legacy bootstrap slugs', () => {

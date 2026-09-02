@@ -1,9 +1,9 @@
 import { GLOBE_DEFAULT_COUNTRY, placeShapeUrl, stateCitiesBulkUrl, stateCitiesCatalogUrl } from '../paths.js';
 import type { GlobeCountry } from '../types/globe.js';
-import type { ShapesCdnFetchOptions } from './fetch-options.js';
-import { fetchShapesCdnJson } from './fetch.js';
+import type { ShapesCdnFetchOptions } from '../core/fetch-options.js';
+import { fetchShapesCdnJson } from '../core/fetch.js';
 import { normalizeCdnPlaceProperties } from './place-properties.js';
-import { resolveShapesCdnBaseUrl } from './config.js';
+import { resolveShapesCdnBaseUrl } from '../core/config.js';
 
 export type StatePlaceCatalogEntry = {
   slug: string;

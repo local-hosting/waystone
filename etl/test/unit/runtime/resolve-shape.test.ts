@@ -3,7 +3,7 @@ import {
   BOROUGH_COUNTY_ALIASES,
   resolvePlaceOrBoroughBounds,
   resolveShapeBounds,
-} from '../../../../app/client/resolve-shape.js';
+} from '../../../../app/core/resolve-shape.js';
 
 const countyFeature: GeoJSON.Feature = {
   type: 'Feature',

@@ -3,7 +3,7 @@
  * Single source for path matching used by edge middleware and the shape viewer.
  */
 
-import { canadaDivisionKind } from '../client/canada-provinces.js';
+import { canadaDivisionKind } from '../layers/canada-provinces.js';
 import { normalizeShapesCdnPathname, resolveLegacyGeohashPath, resolveLegacyCellPath } from './edge-routes.js';
 import {
   isShapesCdnLegacyCompatEnabled,

@@ -1,8 +1,8 @@
 import { resolveDmaCatalogSlug } from './dma-catalog.js';
 import { canonicalDmaCdnSlug } from './dma-slug.js';
-import type { ShapesCdnFetchOptions } from './fetch.js';
-import { fetchShapesCdnJson } from './fetch.js';
-import { resolveShapesCdnBaseUrl } from './config.js';
+import type { ShapesCdnFetchOptions } from '../core/fetch.js';
+import { fetchShapesCdnJson } from '../core/fetch.js';
+import { resolveShapesCdnBaseUrl } from '../core/config.js';
 import { dmaMarketShapeUrl } from '../paths.js';
 
 function slugifyDmaHint(hint: string): string {

@@ -4,10 +4,10 @@
 
 import type { ViewportBounds } from '@doppler-group/geokit/h3';
 import { featuresMapToCollection, mergeFeaturesById } from '@doppler-group/geokit/ui/geojson-loader';
-import { boundsFromFeature } from './bounds.js';
-import { fetchStatesBulkGeoJson } from './bulk.js';
+import { boundsFromFeature } from '../core/bounds.js';
+import { fetchStatesBulkGeoJson } from '../core/bulk.js';
 import { createCellLayerLoader } from './cell-layers.js';
-import type { ShapesCdnFetchOptions } from './fetch.js';
+import type { ShapesCdnFetchOptions } from '../core/fetch.js';
 
 export type CountyViewportLoaderOptions = ShapesCdnFetchOptions & {
   getRequestInit?: () => RequestInit;

@@ -1,5 +1,5 @@
-import { datasetFetchBaseUrl } from '../dataset-options.js';
-import { applyBoundaryOutlineFill } from '../boundary-outline-fill.js';
+import { datasetFetchBaseUrl } from '../map/dataset-options.js';
+import { applyBoundaryOutlineFill } from '../map/boundary-outline-fill.js';
 /**
  * County outline preset — H3 cell bundles (`/h3/{cellId}.json`).
  */
@@ -12,7 +12,7 @@ import {
   resolveShapesCdnBaseUrl,
 } from '@doppler-group/fieldwise-shapes/client';
 import { bindIncrementalViewportSync } from '@doppler-group/geokit/ui/geojson-loader';
-import { boundaryOutlinePreset, refreshBoundaryOutlineForPreset } from '../boundary-outline-preset.js';
+import { boundaryOutlinePreset, refreshBoundaryOutlineForPreset } from '../map/boundary-outline-preset.js';
 import type {
   LayerDatasetContext,
   LayerDatasetHandle,

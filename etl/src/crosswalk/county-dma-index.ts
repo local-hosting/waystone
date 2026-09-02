@@ -7,7 +7,7 @@ import { readJson } from '../fs/io.js';
 import {
   canonicalDmaSlug,
   slugToDmaDisplayName,
-} from '../../../app/client/dma-slug.js';
+} from '../../../app/layers/dma-slug.js';
 
 export { canonicalDmaSlug, slugToDmaDisplayName };
 

@@ -1,8 +1,8 @@
 import type { DmaMarketCatalogIndex } from '../types/dma.js';
 import { canonicalDmaCdnSlug } from './dma-slug.js';
-import type { ShapesCdnFetchOptions } from './fetch.js';
-import { fetchShapesCdnJson } from './fetch.js';
-import { resolveShapesCdnBaseUrl } from './config.js';
+import type { ShapesCdnFetchOptions } from '../core/fetch.js';
+import { fetchShapesCdnJson } from '../core/fetch.js';
+import { resolveShapesCdnBaseUrl } from '../core/config.js';
 import { dmaMarketIndexUrl } from '../paths.js';
 
 export type DmaCatalogSlugMatch =

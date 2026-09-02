@@ -8,13 +8,13 @@ import type {
   CellLayerId,
 } from '../types/cell-layers.js';
 import { globeH3BundleUrl, globeH3LayerCatalogUrl } from '../paths.js';
-import { resolveShapesCdnBaseUrl } from './config.js';
+import { resolveShapesCdnBaseUrl } from '../core/config.js';
 import {
   clearPublishedCellLayerIdsCache,
   fetchShapesCdnJson,
   syncPublishedCellLayerIds,
   type ShapesCdnFetchOptions,
-} from './fetch.js';
+} from '../core/fetch.js';
 import { resolveShapesCdnUrl } from '../paths.js';
 import { resolvePublishedCellLayerId } from './cell-catalog-alias.js';
 import {

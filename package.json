@@ -82,9 +82,9 @@
       "default": "./app/types/place-properties.ts"
     },
     "./client/fw-shapes-env": {
-      "types": "./app/client/fw-shapes-env.ts",
-      "import": "./app/client/fw-shapes-env.ts",
-      "default": "./app/client/fw-shapes-env.ts"
+      "types": "./app/core/fw-shapes-env.ts",
+      "import": "./app/core/fw-shapes-env.ts",
+      "default": "./app/core/fw-shapes-env.ts"
     },
     "./build": {
       "types": "./etl/src/index.ts",
@@ -131,6 +131,16 @@
       "types": "./app/edge/dist-resolve.ts",
       "import": "./app/edge/dist-resolve.ts",
       "default": "./app/edge/dist-resolve.ts"
+    },
+    "./core": {
+      "types": "./app/core/index.ts",
+      "import": "./app/core/index.ts",
+      "default": "./app/core/index.ts"
+    },
+    "./layers": {
+      "types": "./app/layers/index.ts",
+      "import": "./app/layers/index.ts",
+      "default": "./app/layers/index.ts"
     }
   },
   "scripts": {

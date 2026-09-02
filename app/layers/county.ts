@@ -1,6 +1,6 @@
-import type { ShapesCdnFetchOptions } from './fetch.js';
-import { fetchShapesCdnJson } from './fetch.js';
-import { resolveShapesCdnBaseUrl } from './config.js';
+import type { ShapesCdnFetchOptions } from '../core/fetch.js';
+import { fetchShapesCdnJson } from '../core/fetch.js';
+import { resolveShapesCdnBaseUrl } from '../core/config.js';
 import { countyShapeUrl } from '../paths.js';
 
 export function normalizeCountyFips(fips: string): string {

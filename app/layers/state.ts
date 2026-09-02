@@ -1,7 +1,7 @@
-import type { ShapesCdnFetchOptions } from './fetch.js';
-import { fetchShapesCdnJson } from './fetch.js';
-import { resolveShapesCdnBaseUrl } from './config.js';
-import { fetchStatesBulkGeoJson } from './bulk.js';
+import type { ShapesCdnFetchOptions } from '../core/fetch.js';
+import { fetchShapesCdnJson } from '../core/fetch.js';
+import { resolveShapesCdnBaseUrl } from '../core/config.js';
+import { fetchStatesBulkGeoJson } from '../core/bulk.js';
 import { stateShapeUrl } from '../paths.js';
 
 export function normalizeStateCode(code: string): string {

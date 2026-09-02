@@ -1,4 +1,4 @@
-import { isPublishedCellLayerId, resolvePublishedCellLayerId } from './cell-catalog-alias.js';
+import { isPublishedCellLayerId, resolvePublishedCellLayerId } from '../layers/cell-catalog-alias.js';
 import { compactH3CellId } from '@doppler-group/geokit/h3';
 import { resolveShapesCdnBaseUrl } from './config.js';
 

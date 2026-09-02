@@ -8,7 +8,7 @@ import { point } from '@turf/helpers';
 import { cellToLatLng } from 'h3-js';
 import { compactH3CellId, expandH3CellId } from '@doppler-group/geokit/h3';
 import { readJson } from '../../src/fs/io.js';
-import { canonicalDmaSlug } from '../../../app/client/dma-slug.js';
+import { canonicalDmaSlug } from '../../../app/layers/dma-slug.js';
 import type { CountyFeature } from '../../src/types/county-feature.js';
 
 export type CrosswalkParityMismatch = {

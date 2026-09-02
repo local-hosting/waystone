@@ -1,9 +1,9 @@
 import { registerLayerDatasetMount } from '@doppler-group/geokit/ui/geojson-loader';
-import { mountCountyDataset } from './datasets/county.js';
-import { mountDmaDataset } from './datasets/dma.js';
-import { mountCityDataset } from './datasets/city.js';
-import { mountStateDataset } from './datasets/state.js';
-import { mountZipDataset } from './datasets/zip.js';
+import { mountCountyDataset } from '../layers/county-dataset.js';
+import { mountDmaDataset } from '../layers/dma-dataset.js';
+import { mountCityDataset } from '../layers/city-dataset.js';
+import { mountStateDataset } from '../layers/state-dataset.js';
+import { mountZipDataset } from '../layers/zip-dataset.js';
 
 let registered = false;
 
@@ -30,13 +30,13 @@ export {
   type ShapesCdnMapPaintConfig,
 } from './config.js';
 
-export { mountCountyDataset, COUNTY_DATASET_IDS } from './datasets/county.js';
-export { mountDmaDataset } from './datasets/dma.js';
-export { mountCityDataset, CITY_DATASET_IDS } from './datasets/city.js';
-export { mountStateDataset, STATE_DATASET_IDS } from './datasets/state.js';
-export { mountZipDataset } from './datasets/zip.js';
+export { mountCountyDataset, COUNTY_DATASET_IDS } from '../layers/county-dataset.js';
+export { mountDmaDataset } from '../layers/dma-dataset.js';
+export { mountCityDataset, CITY_DATASET_IDS } from '../layers/city-dataset.js';
+export { mountStateDataset, STATE_DATASET_IDS } from '../layers/state-dataset.js';
+export { mountZipDataset } from '../layers/zip-dataset.js';
 
-export { createShapesCdnCellLayerLoader, type CreateShapesCdnCellLayerLoaderOptions } from './loaders/cell-layer.js';
+export { createShapesCdnCellLayerLoader, type CreateShapesCdnCellLayerLoaderOptions } from '../layers/cell-layer-loader.js';
 
 export {
   addCountyBoundaries,

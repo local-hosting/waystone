@@ -6,7 +6,7 @@
  * On-disk shard: `/country/us/state/ar/city/alexander` (see resolveGlobeLogicalStoragePath).
  */
 
-import { canadaDivisionKind } from '../client/canada-provinces.js';
+import { canadaDivisionKind } from '../layers/canada-provinces.js';
 import { normalizeShapesCdnPathname, resolveLegacyGeohashPath } from './edge-routes.js';
 
 export type GlobeCountryCode = 'us' | 'ca';

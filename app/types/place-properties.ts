@@ -1,4 +1,4 @@
-import { canadaDivisionKind } from '../client/canada-provinces.js';
+import { canadaDivisionKind } from '../layers/canada-provinces.js';
 import type { GlobeCountry } from './globe.js';
 
 /** Slim place shard properties on Globe CDN (`/us/place/...`, `/ca/place/...`). */

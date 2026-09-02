@@ -1,5 +1,5 @@
-import { datasetAttr, datasetFetchBaseUrl } from '../dataset-options.js';
-import { applyBoundaryOutlineFill } from '../boundary-outline-fill.js';
+import { datasetAttr, datasetFetchBaseUrl } from '../map/dataset-options.js';
+import { applyBoundaryOutlineFill } from '../map/boundary-outline-fill.js';
 import { createOutlineOps } from '../outline-ops.js';
 import {
   fetchStateCitiesGeoJson,

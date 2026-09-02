@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { boundsFromFeature, boundsFromFeatures } from '../../../../app/client/bounds.js';
+import { boundsFromFeature, boundsFromFeatures } from '../../../../app/core/bounds.js';
 
 const countyFeature: GeoJSON.Feature = {
   type: 'Feature',

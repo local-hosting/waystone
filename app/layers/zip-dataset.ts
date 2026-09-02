@@ -1,4 +1,4 @@
-import { datasetFetchBaseUrl } from '../dataset-options.js';
+import { datasetFetchBaseUrl } from '../map/dataset-options.js';
 import { createOutlineOps } from '../outline-ops.js';
 import { fetchZipFeatures, resolveShapesCdnBaseUrl } from '@doppler-group/fieldwise-shapes/client';
 import type { LayerDatasetContext, LayerDatasetHandle } from '@doppler-group/geokit/ui/layer-datasets';

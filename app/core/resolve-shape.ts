@@ -1,7 +1,7 @@
 import type { Bounds } from '../types/bounds.js';
 import { boundsFromFeature } from './bounds.js';
-import { fetchCountyShapeFeature } from './county.js';
-import { fetchStatePlaceFeature } from './place.js';
+import { fetchCountyShapeFeature } from '../layers/county.js';
+import { fetchStatePlaceFeature } from '../layers/place.js';
 
 export type GlobeShapeRef = { countyFips: string } | { state: string; place: string };
 

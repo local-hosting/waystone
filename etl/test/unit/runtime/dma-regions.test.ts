@@ -5,7 +5,7 @@ import {
   dmaRegionBySlugFromRegionIndex,
   mergeDmaFeaturesBySlug,
   resolveRegionIdsForViewportBounds,
-} from '../../../../app/client/dma-regions.js';
+} from '../../../../app/layers/dma-regions.js';
 
 const regionIndex: DmaRegionClusterIndex = {
   version: 1,
