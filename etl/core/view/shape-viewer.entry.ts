@@ -4,7 +4,6 @@
 
 import { configure, MapElement, parseUrlHashState } from '@doppler-group/geokit/ui/elements-lite';
 import { mapTilerProviderConfig } from '@doppler-group/geokit/ui/dev-proxy/maptiler';
-import '@doppler-group/geokit/ui/components/elements/map/map';
 import {
   isStateCitiesCatalogPath,
   isSingleShapePath,
@@ -34,9 +33,11 @@ import {
   formatHighlightedJson,
   isBulkStatesGeometryPath,
   isCountryOutlineGeometryPath,
+  jsonPanelsLayoutState,
   normalizeShapePath,
   rawJsonHref,
   summarizeGeoJsonPayload,
+  type JsonPanelsLayout,
 } from './shape-json-panel.js';
 import {
   shapeDocumentJsonPanelContent,
@@ -47,7 +48,7 @@ import {
 } from './shape-document.js';
 import '@globe/polygon/register';
 
-const VIEW_LOG_PREFIX = '[globe-view]';
+const VIEW_LOG_PREFIX = '[shapes]';
 
 function isViewDebugEnabled(): boolean {
   if (typeof window === 'undefined') return false;
@@ -55,11 +56,17 @@ function isViewDebugEnabled(): boolean {
     return true;
   }
   try {
-    if (window.localStorage.getItem('globe-view-debug') === '1') return true;
+    if (
+      window.localStorage.getItem('shapes-debug') === '1' ||
+      window.localStorage.getItem('globe-view-debug') === '1'
+    ) {
+      return true;
+    }
   } catch {
     // ignore storage errors
   }
-  return new URLSearchParams(window.location.search).has('globeDebug');
+  const params = new URLSearchParams(window.location.search);
+  return params.has('shapesDebug') || params.has('globeDebug');
 }
 
 function viewDebug(step: string, detail?: Record<string, unknown>): void {
@@ -555,7 +562,7 @@ async function renderZipNeighbors(src: string): Promise<void> {
     renderShapeNav(neighbors);
     bindZipKeyboardNav(neighbors);
   } catch (error) {
-    console.warn('[globe-cdn-view] zip neighbors unavailable', error);
+    console.warn('[shapes] zip neighbors unavailable', error);
     renderShapeNav(null);
     bindZipKeyboardNav(null);
   }
@@ -651,13 +658,15 @@ function jsonCodeEl(slot: JsonPanelSlot): HTMLElement | null {
   return document.getElementById(slot === 'catalog' ? 'json-catalog-code' : 'json-geojson-code');
 }
 
-function setJsonPanelsLayout(mode: 'single' | 'split'): void {
+function setJsonPanelsLayout(mode: JsonPanelsLayout): void {
   const container = jsonPanelsContainer();
   const catalogPanel = jsonPanelSection('catalog');
   const geoPanel = jsonPanelSection('geojson');
   if (!container || !catalogPanel || !geoPanel) return;
-  container.classList.toggle('json-panels-split', mode === 'split');
-  catalogPanel.hidden = mode !== 'split';
+  const { split, catalogHidden, geojsonHidden } = jsonPanelsLayoutState(mode);
+  container.classList.toggle('json-panels-split', split);
+  catalogPanel.hidden = catalogHidden;
+  geoPanel.hidden = geojsonHidden;
 }
 
 function setJsonPanelKind(slot: JsonPanelSlot, kind: ShapeDocumentJsonPanelKind): void {
@@ -729,12 +738,13 @@ function renderJsonPanel(
   raw: unknown,
   kind: ShapeDocumentJsonPanelKind = 'geojson'
 ): void {
-  setJsonPanelsLayout('single');
-  renderJsonPanelSlot('geojson', src, raw, kind);
+  const slot: JsonPanelSlot = kind === 'catalog' ? 'catalog' : 'geojson';
+  setJsonPanelsLayout(slot);
+  renderJsonPanelSlot(slot, src, raw, kind);
 }
 
 function renderJsonPanelError(message: string, slot: JsonPanelSlot = 'geojson'): void {
-  setJsonPanelsLayout('single');
+  setJsonPanelsLayout(slot);
   const panel = jsonCodeEl(slot);
   if (panel) panel.textContent = message;
 }
@@ -1048,7 +1058,7 @@ async function loadBrowseOutlineDocument(
   const data = catalogData ?? (await tryLoadBrowseCatalog(catalogPath));
   const geometryPath = resolveBrowseOutlineGeometryPath(catalogPath, data);
   if (!geometryPath) {
-    viewWarn('browseOutline:no-geometry', { catalogPath, keys: Object.keys(data) });
+    viewDebug('browseOutline:no-geometry', { catalogPath, keys: Object.keys(data) });
     const admin = resolveDivisionBoundaryFromBrowsePath(catalogPath);
     if (!admin) return null;
     const adminGeometryPath =
@@ -1118,8 +1128,8 @@ async function loadBrowseJsonPanels(
   const browsePath = normalizeShapePath(pageSrc);
   const catalogJsonPath = resolveBrowseJsonPath(browsePath);
   if (!isNavigateStale(generation)) {
-    setJsonPanelsLayout('single');
-    setJsonPanelLoading('geojson', catalogJsonPath);
+    setJsonPanelsLayout('catalog');
+    setJsonPanelLoading('catalog', catalogJsonPath);
   }
 
   try {
@@ -1149,7 +1159,7 @@ async function loadBrowseJsonPanels(
   } catch (error) {
     if (isNavigateStale(generation)) return null;
     const message = error instanceof Error ? error.message : String(error);
-    renderJsonPanelError(message, 'geojson');
+    renderJsonPanelError(message, 'catalog');
     return null;
   }
 }
@@ -1282,7 +1292,7 @@ async function navigateTo(
 
   try {
     if (isRenderableShapePath(normalized)) {
-      setJsonPanelsLayout('single');
+      setJsonPanelsLayout('geojson');
       setJsonPanelLoading('geojson', normalized);
       setStatus('Loading…');
 
@@ -1319,7 +1329,7 @@ async function navigateTo(
     if (outlineFeatures?.length) {
       await drawFeaturesWhenMapReady(map, outlineFeatures, { animate });
     } else {
-      viewWarn('navigate:skip-draw', { src: normalized, reason: 'no outline features' });
+      viewDebug('navigate:skip-draw', { src: normalized, reason: 'no outline features' });
     }
 
     if (isNavigateStale(generation)) return;
@@ -1390,7 +1400,7 @@ async function main(): Promise<void> {
   await loadZipStateLookup();
   if (!config.maptilerKey?.trim()) {
     throw new Error(
-      'MapTiler API key missing — set MAPTILER_KEY on the Vercel globe project, add it to geokit/.env and re-run yarn dist for local static preview, or use yarn dev'
+      'MapTiler API key missing — set MAPTILER_KEY on the Vercel globe project, add it to geokit/.env, or run yarn dev / yarn stage locally'
     );
   }
   configure({

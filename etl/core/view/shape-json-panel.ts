@@ -30,6 +30,21 @@ const JSON_TOKEN_PATTERN =
 /** Skip syntax highlighting above this serialized size — keeps browse UI responsive. */
 export const MAX_HIGHLIGHT_JSON_CHARS = 256_000;
 
+export type JsonPanelsLayout = 'catalog' | 'geojson' | 'split';
+
+/** Which JSON panel sections are visible for catalog-only, geojson-only, or split browse. */
+export function jsonPanelsLayoutState(mode: JsonPanelsLayout): {
+  split: boolean;
+  catalogHidden: boolean;
+  geojsonHidden: boolean;
+} {
+  return {
+    split: mode === 'split',
+    catalogHidden: mode === 'geojson',
+    geojsonHidden: mode === 'catalog',
+  };
+}
+
 export function isBulkStatesGeometryPath(path: string): boolean {
   return /\/indexes\/states\.json$/.test(normalizeShapePath(path));
 }

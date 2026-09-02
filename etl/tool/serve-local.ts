@@ -1,6 +1,6 @@
 /**
- * Local CDN dev server — mirrors middleware.ts without `vercel dev` edge workers.
- * Use when `vercel dev` fails with spawn EBADF (common on older global CLI + Node 24).
+ * Static CDN server — mirrors middleware.ts without `vercel dev` edge workers.
+ * Use `yarn stage` for production-parity preview; `yarn dev` for live viewer + edge reload.
  */
 import fs from 'node:fs';
 import http from 'node:http';
@@ -19,11 +19,13 @@ import {
   type ShapesCdnEdgeRoutes,
 } from '../../app/edge/index.js';
 
+const logPrefix = process.env.GLOBE_DEV_MODE === 'live' ? '[shapes dev:serve]' : '[shapes stage]';
+
 const distRoot = resolveShapesCdnRootWithLegacyFallback();
 
 const port = Number(process.env.CDN_DEV_PORT?.trim() || process.env.PORT?.trim() || '3333');
 if (!Number.isFinite(port) || port <= 0) {
-  console.error('[globe dev] CDN_DEV_PORT or PORT must be a positive integer');
+  console.error(`${logPrefix} CDN_DEV_PORT or PORT must be a positive integer`);
   process.exit(1);
 }
 
@@ -316,13 +318,13 @@ async function handleRequest(
 http
   .createServer((req, res) => {
     handleRequest(req, res).catch((error: unknown) => {
-      console.error('[globe dev] request failed', error);
+      console.error(`${logPrefix} request failed`, error);
       if (!res.headersSent) {
         sendText(res, 500, 'Internal server error', { 'Content-Type': 'text/plain; charset=utf-8' });
       }
     });
   })
   .listen(port, () => {
-    console.log(`[globe dev] serving ${distRoot} on http://localhost:${port}`);
-    console.log('[globe dev] edge routing enabled (no vercel dev)');
+    console.log(`${logPrefix} serving ${distRoot} on http://localhost:${port}`);
+    console.log(`${logPrefix} edge routing enabled (no vercel dev)`);
   });

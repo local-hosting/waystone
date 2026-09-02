@@ -8,13 +8,13 @@ import * as path from 'path';
 import { fileURLToPath } from 'url';
 import { GEO_PIPELINE_ROOT } from '../../src/repo-paths.js';
 import {
-  buildGeokitResolveAliases,
   resolveGeokitModuleRoot,
   resolveGeokitMonorepoRoot,
   resolveGeokitPackageRoot,
   resolveSiblingGeokitMonorepoRoot,
 } from '../../src/lib/geokit-package-root.js';
 import { ensureDir } from '../../src/fs/io.js';
+import { buildShapeViewerBundle } from './shape-viewer-bundle.js';
 
 const moduleDir = path.dirname(fileURLToPath(import.meta.url));
 
@@ -1095,43 +1095,6 @@ function buildMaptilerVendorBundle(vendorDir: string): void {
   fs.copyFileSync(cssSource, path.join(vendorDir, VIEW_MAPTILER_VENDOR_CSS));
 }
 
-function bundleShapeViewer(outFile: string): void {
-  const entry = path.join(moduleDir, 'shape-viewer.entry.ts');
-  const uiRoot = geokitUiRoot();
-  const preferSource = fs.existsSync(path.join(uiRoot, 'src', 'index.ts'));
-  const uiSrc = (rel: string) => {
-    const sourcePath = path.join(uiRoot, 'src', rel);
-    if (fs.existsSync(sourcePath)) return sourcePath;
-    const distPath = path.join(uiRoot, 'dist/esm', rel.replace(/\.ts$/, '.js'));
-    if (fs.existsSync(distPath)) return distPath;
-    return sourcePath;
-  };
-  const geokitAliases = buildGeokitResolveAliases({
-    preferSource,
-    extra: {
-      '@doppler-group/geokit/core/geojson-loader': uiSrc('geojson-loader/index.ts'),
-      '@doppler-group/geokit/ui/dev-proxy/maptiler': uiSrc('dev-proxy/maptiler-dev-proxy.ts'),
-      '@doppler-group/geokit/ui/components/elements/map/map': uiSrc('components/elements/map/map.ts'),
-      '@globe/polygon/register': uiSrc('components/elements/polygon.ts'),
-    },
-  });
-
-  esbuild.buildSync({
-    entryPoints: [entry],
-    outfile: outFile,
-    bundle: true,
-    format: 'esm',
-    platform: 'browser',
-    target: ['es2022'],
-    logLevel: 'silent',
-    sourcemap: false,
-    treeShaking: true,
-    external: [...VIEW_MAP_EXTERNALS],
-    alias: geokitAliases,
-  });
-}
-
-
 function withShapeScriptCacheBust(html: string, builtAt?: string): string {
   const version = encodeURIComponent(builtAt ?? new Date().toISOString());
   return html.replace('/_view/shape.js', `/_view/shape.js?v=${version}`);
@@ -1176,6 +1139,12 @@ export function writeShapesCdnViewAssets(
   fs.writeFileSync(path.join(destRoot, 'index.html'), withShapeScriptCacheBust(indexHtml, viewCacheVersion), 'utf8');
   writeLocalViewConfig(viewDir);
 
-  bundleShapeViewer(path.join(viewDir, 'shape.js'));
+  buildShapeViewerBundle(path.join(viewDir, 'shape.js'));
+  writeShapeViewStyles(viewDir);
+}
+
+/** Layout CSS for the globe shape viewer (`shape-shell.css` + legacy `shape.css` alias). */
+export function writeShapeViewStyles(viewDir: string): void {
   fs.writeFileSync(path.join(viewDir, 'shape-shell.css'), SHAPE_CSS, 'utf8');
+  fs.writeFileSync(path.join(viewDir, 'shape.css'), SHAPE_CSS, 'utf8');
 }

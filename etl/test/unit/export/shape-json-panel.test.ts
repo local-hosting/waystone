@@ -3,6 +3,7 @@ import {
   formatHighlightedJson,
   formatJsonPanelDisplay,
   highlightJson,
+  jsonPanelsLayoutState,
   rawJsonHref,
   summarizeGeoJsonPayload,
 } from '../../../core/view/shape-json-panel.js';
@@ -29,8 +30,24 @@ describe('shape json panel', () => {
     expect(html).toContain('class="json-string"');
     expect(html).toContain('01585');
   });
-});
 
+  it('keeps catalog-only and geojson-only layouts mutually exclusive', () => {
+    expect(jsonPanelsLayoutState('catalog')).toEqual({
+      split: false,
+      catalogHidden: false,
+      geojsonHidden: true,
+    });
+    expect(jsonPanelsLayoutState('geojson')).toEqual({
+      split: false,
+      catalogHidden: true,
+      geojsonHidden: false,
+    });
+    expect(jsonPanelsLayoutState('split')).toEqual({
+      split: true,
+      catalogHidden: false,
+      geojsonHidden: false,
+    });
+  });
 
   it('summarizes large feature collections without highlighting', () => {
     const summary = summarizeGeoJsonPayload(
@@ -63,3 +80,4 @@ describe('shape json panel', () => {
       expect(display.text).toContain('FeatureCollection');
     }
   });
+});

@@ -144,7 +144,9 @@
     }
   },
   "scripts": {
-    "dev": "tsx etl/tool/serve-local.ts",
+    "dev": "tsx etl/tool/dev.ts",
+    "stage": "tsx etl/tool/serve-local.ts",
+    "build:view": "tsx etl/tool/build-view.ts",
     "shapes": "NODE_OPTIONS='--preserve-symlinks' node --import tsx etl/src/cli.ts",
     "build": "yarn dist",
     "dist": "NODE_OPTIONS='--preserve-symlinks' node --import tsx etl/src/cli.ts dist",

@@ -18,6 +18,9 @@ etl/
 
 ```bash
 yarn dist                  # export shapes → data/publish/
+yarn dev                   # live viewer watch + CDN server (app/edge reload)
+yarn stage                 # static publish preview (production parity)
+yarn build:view            # rebundle /_view/shape.js only
 yarn shapes graph          # registry dependency graph
 yarn check:layout          # root directory policy
 yarn test:unit             # unit tests
