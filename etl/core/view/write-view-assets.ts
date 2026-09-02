@@ -742,7 +742,6 @@ html, body {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
 }
 
 .browse-column + .browse-column {
@@ -758,6 +757,7 @@ html, body {
   align-items: center;
   justify-content: space-between;
   gap: 0.35rem;
+  min-width: 0;
   padding: 0.35rem 0.55rem;
   font-family: var(--font-mono);
   font-size: 10px;
@@ -769,6 +769,7 @@ html, body {
 }
 
 .browse-column-title {
+  flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;

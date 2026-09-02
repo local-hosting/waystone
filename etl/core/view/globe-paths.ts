@@ -12,6 +12,8 @@ export {
 } from '../../../app/edge/shape-routes.js';
 export {
   isShapesCdnStateCitiesCatalogPath as isStateCitiesCatalogPath,
+  isShapesCdnStateCountyCatalogPath as isStateCountyCatalogPath,
+  isShapesCdnStateCatalogPath as isStateAdminCatalogPath,
 } from '../../../app/edge/edge-routes.js';
 export {
   isShapesCdnVenueH3AtomPath as isVenueH3AtomPath,

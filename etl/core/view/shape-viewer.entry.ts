@@ -5,7 +5,9 @@
 import { configure, MapElement, parseUrlHashState } from '@doppler-group/geokit/ui/elements-lite';
 import { mapTilerProviderConfig } from '@doppler-group/geokit/ui/dev-proxy/maptiler';
 import {
+  isStateAdminCatalogPath,
   isStateCitiesCatalogPath,
+  isStateCountyCatalogPath,
   isSingleShapePath,
   isVenueH3AtomPath,
   resolveShapeSrc,
@@ -189,17 +191,59 @@ type DivisionBoundaryRef = {
   kind?: 'province' | 'territory';
 };
 
-/** Per-state county catalog (`/us/state/ca`) — boundary shard at `{path}.json`. */
-function isStateCountyCatalogPath(src: string): boolean {
-  return /^\/us\/state\/[a-z]{2}$/.test(normalizeShapePath(src));
-}
-
+/** State admin detail or city catalog — show dissolved admin boundary on the map. */
 function isAdminCitiesCatalogPath(src: string): boolean {
   const path = normalizeShapePath(src);
   if (isStateCitiesCatalogPath(path)) return true;
   return /^\/(?:country\/ca\/(?:province|territory)|ca\/(?:province|territory))\/[a-z]{2}\/city$/.test(
     path
   );
+}
+
+function isStateAdminBoundaryBrowsePath(src: string): boolean {
+  return isStateAdminCatalogPath(normalizeShapePath(src)) || isAdminCitiesCatalogPath(src);
+}
+
+async function loadStateCountyOutlines(
+  admin: DivisionBoundaryRef,
+  catalogData?: Record<string, unknown>
+): Promise<BrowseOutlineLoad | null> {
+  const geometryPath = `/country/us/state/${admin.code}/counties.json`;
+
+  try {
+    const loaded = await loadShape(geometryPath);
+    if (loaded.features.length > 0) {
+      return { features: loaded.features, geometryPath, raw: loaded.raw };
+    }
+  } catch (error) {
+    viewWarn('browseOutline:state-counties-shard-failed', { geometryPath, error });
+  }
+
+  const counties = catalogData?.counties;
+  if (!Array.isArray(counties) || counties.length === 0) return null;
+
+  const features: GeoJSON.Feature[] = [];
+  await Promise.all(
+    counties.map(async (county) => {
+      if (!county || typeof county !== 'object') return;
+      const url = String((county as Record<string, unknown>).url ?? '');
+      if (!url) return;
+      try {
+        const loaded = await loadShape(url);
+        const feature = loaded.features[0];
+        if (feature) features.push(feature);
+      } catch (error) {
+        viewWarn('browseOutline:county-shape-failed', { url, error });
+      }
+    })
+  );
+
+  if (features.length === 0) return null;
+  return {
+    features,
+    geometryPath,
+    raw: geojsonPanelDisplay(features, null),
+  };
 }
 
 function resolveDivisionBoundaryFromBrowsePath(src: string): DivisionBoundaryRef | null {
@@ -1041,7 +1085,16 @@ async function loadBrowseOutlineDocument(
   const catalogPath = normalizeShapePath(pageSrc);
   viewDebug('browseOutline:start', { pageSrc, catalogPath });
 
-  if (isStateCountyCatalogPath(catalogPath) || isAdminCitiesCatalogPath(catalogPath)) {
+  if (isStateCountyCatalogPath(catalogPath)) {
+    const admin = resolveDivisionBoundaryFromBrowsePath(catalogPath);
+    if (admin?.country === 'us') {
+      const data = catalogData ?? (await tryLoadBrowseCatalog(catalogPath));
+      const outline = await loadStateCountyOutlines(admin, data);
+      if (outline) return outline;
+    }
+  }
+
+  if (isStateAdminBoundaryBrowsePath(catalogPath)) {
     const admin = resolveDivisionBoundaryFromBrowsePath(catalogPath);
     if (admin) {
       const geometryPath =

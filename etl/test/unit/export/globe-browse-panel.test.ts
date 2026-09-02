@@ -12,6 +12,7 @@ import {
   resolveBrowseColumnStack,
   resolveBrowseOutlineGeometryPath,
   resolveBrowseColumnLabel,
+  resolveBrowseColumnItemCount,
   resolveDefaultBrowseTrail,
   updateBrowseTrailOnSelect,
 } from '../../../core/view/globe-browse-panel.js';
@@ -20,6 +21,20 @@ import { setZipStateLookup } from '../../../src/census/zip-state-lookup.js';
 describe('globe-browse-panel cell crosswalk', () => {
   it('labels the root browse column Global', () => {
     expect(resolveBrowseColumnLabel('/', {})).toBe('GLOBAL');
+  });
+
+  it('counts browse column rows from catalog arrays', () => {
+    expect(
+      resolveBrowseColumnItemCount({ states: [{ code: 'ak' }, { code: 'al' }] }, [
+        { href: '/x', label: 'X' },
+      ])
+    ).toBe(2);
+    expect(
+      resolveBrowseColumnItemCount({ children: [{ id: 'a' }] }, [
+        { href: '/a', label: 'A' },
+        { href: '/b', label: 'B' },
+      ])
+    ).toBe(1);
   });
 
   afterEach(() => {
@@ -135,7 +150,9 @@ describe('globe-browse-panel cell crosswalk', () => {
     }));
     const links = collectBrowseLinks({ version: 1, cells }, '/gh/p6');
     expect(links).toHaveLength(120);
-    expect(links[119]).toMatchObject({ href: '/gh/p6/cell-119' });
+    expect(links.find((link) => link.href === '/gh/p6/cell-119')).toMatchObject({
+      href: '/gh/p6/cell-119',
+    });
   });
 
 
@@ -268,6 +285,47 @@ describe('globe-browse-panel cell crosswalk', () => {
 
     vi.stubGlobal('window', { location: { hash: '' } });
     expect(browseHrefWithMapCamera('/country/us/county/02013')).toBe('/country/us/county/02013');
+  });
+
+  it('sorts browse links alphabetically by label', () => {
+    const links = collectBrowseLinks(
+      {
+        children: [
+          { id: 'h3', label: 'By H3', url: '/h3', index: '/h3' },
+          { id: 'country', label: 'By Country', url: '/country', index: '/country' },
+          { id: 'geohash', label: 'By Geohash', url: '/gh', index: '/gh' },
+        ],
+      },
+      '/'
+    );
+    expect(links.map((link) => link.label)).toEqual(['BY COUNTRY', 'BY GEOHASH', 'BY H3']);
+  });
+
+  it('sorts country layer children alphabetically', () => {
+    const links = collectBrowseLinks(
+      {
+        children: [
+          { id: 'county', label: 'Counties', url: '/country/us/layer/county', index: '/country/us/layer/county' },
+          { id: 'state', label: 'States', url: '/country/us/layer/state', index: '/country/us/layer/state' },
+          { id: 'city', label: 'Cities', url: '/country/us/layer/city', index: '/country/us/layer/city' },
+          { id: 'zip', label: 'ZIP codes', url: '/country/us/layer/zip', index: '/country/us/layer/zip' },
+          {
+            id: 'market',
+            label: 'Market (DMA)',
+            url: '/country/us/market/dma',
+            index: '/country/us/market/dma',
+          },
+        ],
+      },
+      '/country/us'
+    );
+    expect(links.map((link) => link.label)).toEqual([
+      'CITIES',
+      'COUNTIES',
+      'MARKET (DMA)',
+      'STATES',
+      'ZIP CODES',
+    ]);
   });
 
   it('does not list manifest providers as root countries', () => {
@@ -483,6 +541,15 @@ describe('resolveBrowseOutlineGeometryPath', () => {
     expect(resolveBrowseOutlineGeometryPath('/country/us/layer/state', {})).toBe('/country/us/indexes/states.json');
     expect(resolveBrowseOutlineGeometryPath('/country/us/layer/county', {})).toBe('/country/us/indexes/states.json');
     expect(resolveBrowseOutlineGeometryPath('/country/ca/layer/city', {})).toBe('/country/ca/indexes/states.json');
+  });
+
+  it('resolves per-state county collections for state county catalogs', () => {
+    expect(resolveBrowseOutlineGeometryPath('/country/us/state/ct/county', {})).toBe(
+      '/country/us/state/ct/counties.json'
+    );
+    expect(resolveBrowseOutlineGeometryPath('/us/state/co/county', {})).toBe(
+      '/country/us/state/co/counties.json'
+    );
   });
 
   it('returns null when no outline can be inferred', () => {

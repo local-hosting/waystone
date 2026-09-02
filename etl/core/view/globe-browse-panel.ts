@@ -12,6 +12,7 @@ import {
   padCompactH3CellIdForDisplay,
 } from '../../../app/edge/h3-cell-id.js';
 import { globeCountryOutlineUrl, globeStatesBulkUrl } from './viewer-cdn-urls.js';
+import { isShapesCdnStateCountyCatalogPath } from '../../../app/edge/edge-routes.js';
 import { mergeBrowseHrefHash, readBrowseTrailFromLocation } from './browse-location-hash.js';
 import { normalizeShapePath } from './shape-json-panel.js';
 import {
@@ -51,7 +52,10 @@ export function resolveBrowseJsonPath(src: string): string {
   return resolveGlobeBrowseJsonPath(normalizeShapePath(src));
 }
 
-export type BrowseOutlineCountry = 'us' | 'ca';
+import type { GlobeCountry } from '../../../src/types/country-taxonomy.js';
+import { ADMIN1_LAYER_SEGMENTS_PATTERN, GLOBE_COUNTRY_CODES_PATTERN } from '../../../src/types/country-taxonomy.js';
+
+export type BrowseOutlineCountry = GlobeCountry;
 
 /** Bulk dissolved state/province boundaries for map preview (`/country/{cc}/indexes/states.json`). */
 export function resolveStatesBulkGeometryPath(country: BrowseOutlineCountry): string {
@@ -82,24 +86,31 @@ export function resolveBrowseOutlineGeometryPath(
   // outline preview — a US default there would prefetch shapes the user never asked for.
   if (path === '/') return null;
 
-  const countryOnly = /^\/(us|ca)$/.exec(path);
+  const countryOnly = new RegExp(`^/(${GLOBE_COUNTRY_CODES_PATTERN})$`).exec(path);
   if (countryOnly) {
     return resolveCountryOutlineGeometryPath(countryOnly[1] as BrowseOutlineCountry);
   }
 
-  const kvCountry = /^\/country\/(us|ca)$/.exec(path);
+  const kvCountry = new RegExp(`^/country/(${GLOBE_COUNTRY_CODES_PATTERN})$`).exec(path);
   if (kvCountry) {
     return resolveCountryOutlineGeometryPath(kvCountry[1] as BrowseOutlineCountry);
   }
 
-  const countryLayerCatalog = /^\/(us|ca)\/(county|city|zip|state|province|territory)$/.exec(path);
+  const countryLayerCatalog = new RegExp(`^/(${GLOBE_COUNTRY_CODES_PATTERN})/(county|city|zip|${ADMIN1_LAYER_SEGMENTS_PATTERN})$`).exec(path);
   if (countryLayerCatalog) {
     return resolveStatesBulkGeometryPath(countryLayerCatalog[1] as BrowseOutlineCountry);
   }
 
-  const kvLayerCatalog = /^\/country\/(us|ca)\/layer\/(county|city|zip|state|province|territory)$/.exec(path);
+  const kvLayerCatalog = new RegExp(`^/country/(${GLOBE_COUNTRY_CODES_PATTERN})/layer/(county|city|zip|${ADMIN1_LAYER_SEGMENTS_PATTERN})$`).exec(path);
   if (kvLayerCatalog) {
     return resolveStatesBulkGeometryPath(kvLayerCatalog[1] as BrowseOutlineCountry);
+  }
+
+  if (isShapesCdnStateCountyCatalogPath(path)) {
+    const stateCode = /^\/(?:country\/)?us\/state\/([a-z]{2})\/county$/.exec(path)?.[1];
+    if (stateCode) {
+      return `/country/us/state/${stateCode}/counties.json`;
+    }
   }
 
   return null;
@@ -346,7 +357,7 @@ export function resolveBrowseColumnLabel(
   if (path === '/gh') return formatBrowseLabel('By Geohash');
   if (path === '/country/us/market/dma') return formatBrowseLabel('Market (DMA)');
 
-  const countryLayerCatalog = /^\/(us|ca)\/(county|city|zip|state|province|territory)$/.exec(path);
+  const countryLayerCatalog = new RegExp(`^/(${GLOBE_COUNTRY_CODES_PATTERN})/(county|city|zip|${ADMIN1_LAYER_SEGMENTS_PATTERN})$`).exec(path);
   if (countryLayerCatalog && Array.isArray(data.states)) {
     const layerLabels: Record<string, string> = {
       county: 'Counties by state',
@@ -743,10 +754,12 @@ export function collectBrowseLinks(data: Record<string, unknown>, src: string): 
     }
   }
 
-  return links.map((link) => ({
-    ...link,
-    href: canonicalizeBrowsePath(link.href),
-  }));
+  return links
+    .map((link) => ({
+      ...link,
+      href: canonicalizeBrowsePath(link.href),
+    }))
+    .sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: 'base' }));
 }
 
 export async function fetchBrowseDocument(src: string): Promise<Record<string, unknown>> {
@@ -778,6 +791,16 @@ function renderBrowseColumnHead(head: HTMLElement, label: string, itemCount: num
   count.textContent = String(itemCount);
   head.appendChild(title);
   head.appendChild(count);
+}
+
+export function resolveBrowseColumnItemCount(
+  data: Record<string, unknown>,
+  links: BrowseLink[]
+): number {
+  if (Array.isArray(data.states)) return data.states.length;
+  if (Array.isArray(data.entries)) return data.entries.length;
+  if (Array.isArray(data.children)) return data.children.length;
+  return links.length;
 }
 
 export function resolveBrowseLinksInitialRenderCount(
@@ -906,7 +929,7 @@ export async function renderBrowseColumnStack(
       renderBrowseColumnHead(
         head,
         resolveBrowseColumnLabel(column.catalogPath, data),
-        links.length
+        resolveBrowseColumnItemCount(data, links)
       );
       renderBrowseLinks(linksHost, links, column.activeHref);
       for (const anchor of linksHost.querySelectorAll('a')) {
