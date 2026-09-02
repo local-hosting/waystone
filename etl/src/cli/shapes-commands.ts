@@ -106,7 +106,7 @@ export function registerShapesCommands(program: Command): void {
     .option('--no-markets', 'skip Nielsen DMA / cell bundle dma layers')
     .option('--canada-only', 'export Canada CSD places only')
     .action(async (options: { dryRun?: boolean; noMarkets?: boolean; canadaOnly?: boolean }) => {
-      const { runShapesCdn } = await import('../etl/core/publish/export-globe.js');
+      const { runShapesCdn } = await import('../../core/publish/export-globe.js');
       await runShapesCdn({
         dryRun: options.dryRun,
         includeMarkets: options.noMarkets ? false : undefined,

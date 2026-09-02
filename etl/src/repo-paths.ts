@@ -32,9 +32,9 @@ export const NIELSEN_DIR = nielsenAdapterPaths.data;
 
 /** Shared compile output under dist/compile. */
 export const BUILD_DIR = resolveBuildRoot();
-export const GEO_INDEX_BUILD = shapesCompilePath('geo-index');
-export const CROSSWALK_BUILD = censusAdapterPaths.crosswalkBuild;
-export const CROSSWALK_NORMALIZED_DIR = path.join(CROSSWALK_BUILD, 'normalized');
+export const H3_INDEX_BUILD = shapesCompilePath('h3-index');
+export const US_CROSSWALK_BUILD = censusAdapterPaths.usCrosswalkBuild;
+export const US_CROSSWALK_NORMALIZED_DIR = path.join(US_CROSSWALK_BUILD, 'normalized');
 
 /** Globe CDN — census adapter deliver workspace */
 export const CDN_ROOT = censusAdapterPaths.deliver;
@@ -43,7 +43,7 @@ export const CDN_EDGE_ROUTES = path.join(CDN_BUILD, '_edge', 'routes.json');
 
 export const COMPILE_MANIFEST_CROSSWALK = path.join(
   PLATFORM_COMPILE_ROOT,
-  'compile-manifests/us-geo-index'
+  'compile-manifests/us-crosswalk'
 );
 
 

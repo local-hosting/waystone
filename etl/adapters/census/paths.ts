@@ -1,6 +1,5 @@
-import * as fs from 'fs';
 import * as path from 'path';
-import { adapterRoot, GEO_PIPELINE_ROOT } from '../../src/adapters/root.js';
+import { adapterRoot } from '../../src/adapters/root.js';
 import type { AdapterCompileWorkspace, AdapterDeliverWorkspace } from '../../src/adapters/types.js';
 import { ingestPath, shapesCompilePath, shapesPublishPath } from '../../src/pipeline/workspace/data-home.js';
 
@@ -39,25 +38,9 @@ function resolveZipH3Index(): string {
   return path.join(resolveDataDir(), 'zip-h3-index.json');
 }
 
-function crosswalkCountiesMarker(compileRoot: string): string {
-  return path.join(compileRoot, 'us-geo-index/shapes/counties/all.json');
-}
-
-function resolveCompileBuildDir(): string {
-  const dataHomeCompile = shapesCompilePath();
-  const adapterBuild = path.join(root, 'build');
-  const legacyBuild = path.join(GEO_PIPELINE_ROOT, 'build');
-
-  if (fs.existsSync(crosswalkCountiesMarker(dataHomeCompile))) return dataHomeCompile;
-  if (fs.existsSync(crosswalkCountiesMarker(adapterBuild))) return adapterBuild;
-  if (fs.existsSync(crosswalkCountiesMarker(legacyBuild))) return legacyBuild;
-
-  return dataHomeCompile;
-}
-
 const data = resolveDataDir();
 const deliver = shapesPublishPath();
-const compileBuild = resolveCompileBuildDir();
+const compileBuild = shapesCompilePath();
 
 /** Census adapter workspace — talk to this instead of global path constants. */
 export const censusAdapterPaths: AdapterDeliverWorkspace &
@@ -81,7 +64,7 @@ export const censusAdapterPaths: AdapterDeliverWorkspace &
   data,
   staging: ingestPath('census', 'staging'),
   compileBuild,
-  crosswalkBuild: path.join(compileBuild, 'us-geo-index'),
+  usCrosswalkBuild: path.join(compileBuild, 'us-crosswalk'),
   demographicsBuild: path.join(compileBuild, 'demographics-conus'),
   deliver,
   deliverBuild: shapesPublishPath(),
@@ -100,4 +83,3 @@ export const censusAdapterPaths: AdapterDeliverWorkspace &
   statesAll: path.join(data, 'states', 'all.json'),
 };
 
-export { GEO_PIPELINE_ROOT };

@@ -136,17 +136,22 @@ async function writeFeatureCollectionStream(
 
 async function convertZip(zipPath: string, layer: 'zcta' | 'tract'): Promise<number> {
   console.log(`  converting ${path.basename(zipPath)}…`);
-  const raw = convertToGeoJSONStream(
-    zipPath,
-    { zip: { tempDir: path.join(censusAdapterPaths.tiger, '.tmp', layer) } },
-    { openShapefile, yauzl }
-  );
-  const optimized = optimizeFeatureStream(raw, layer);
-  ensureDir(path.dirname(layer === 'zcta' ? censusAdapterPaths.zctaAll : censusAdapterPaths.tractAll));
-  const outPath = layer === 'zcta' ? censusAdapterPaths.zctaAll : censusAdapterPaths.tractAll;
-  const count = await writeFeatureCollectionStream(outPath, optimized);
-  console.log(`  → ${count.toLocaleString()} features`);
-  return count;
+  const tempDir = path.join(censusAdapterPaths.tiger, '.tmp', layer);
+  try {
+    const raw = convertToGeoJSONStream(
+      zipPath,
+      { zip: { tempDir } },
+      { openShapefile, yauzl }
+    );
+    const optimized = optimizeFeatureStream(raw, layer);
+    ensureDir(path.dirname(layer === 'zcta' ? censusAdapterPaths.zctaAll : censusAdapterPaths.tractAll));
+    const outPath = layer === 'zcta' ? censusAdapterPaths.zctaAll : censusAdapterPaths.tractAll;
+    const count = await writeFeatureCollectionStream(outPath, optimized);
+    console.log(`  → ${count.toLocaleString()} features`);
+    return count;
+  } finally {
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  }
 }
 
 function findTigerZip(layer: 'zcta' | 'tract'): string | null {
@@ -174,7 +179,7 @@ export type IngestTigerGeoOptions = {
 export async function ingestTigerGeo(options: IngestTigerGeoOptions = {}): Promise<void> {
   printSectionBox('Census TIGER', 'ingest shapefile → GeoJSON');
   console.log(`  ${c.dim('input')}   ${censusAdapterPaths.tiger}`);
-  console.log(`  ${c.dim('output')}  adapters/census/data/{zcta,tract}/`);
+  console.log(`  ${c.dim('output')}  data/ingest/census/{zcta,tract}/all.json`);
 
   ensureDir(censusAdapterPaths.tiger);
 

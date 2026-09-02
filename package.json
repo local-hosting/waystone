@@ -145,9 +145,9 @@
   },
   "scripts": {
     "dev": "tsx etl/tool/serve-local.ts",
-    "shapes": "node --import tsx etl/src/cli.ts",
+    "shapes": "NODE_OPTIONS='--preserve-symlinks' node --import tsx etl/src/cli.ts",
     "build": "yarn dist",
-    "dist": "node --import tsx etl/src/cli.ts dist",
+    "dist": "NODE_OPTIONS='--preserve-symlinks' node --import tsx etl/src/cli.ts dist",
     "publish": "yarn deploy:globe",
     "deploy:globe": "node --import tsx etl/src/cli.ts deploy",
     "deploy": "yarn sync:dist && yarn verify:dist --strict && node --import tsx etl/tool/vercel/prebuilt-deploy.mjs --prod",
@@ -162,7 +162,9 @@
     "prepare": "yarn hooks:install || true",
     "hooks:install": "git config core.hooksPath etl/tool/githooks",
     "check:layout": "node etl/tool/check-layout.mjs",
-    "graph": "node --import tsx etl/tool/shapes-graph.mjs"
+    "graph": "node --import tsx etl/tool/shapes-graph.mjs",
+    "postinstall": "node etl/tool/fix-geokit-symlinks.mjs",
+    "cleanup:us-crosswalk": "node --import tsx etl/tool/cleanup-us-crosswalk-stale.ts"
   },
   "dependencies": {
     "@doppler-group/geokit": "patch:@doppler-group/geokit@npm:0.3.0#./.yarn/patches/@doppler-group-geokit-npm-0.3.0-e57bad3ae7.patch",

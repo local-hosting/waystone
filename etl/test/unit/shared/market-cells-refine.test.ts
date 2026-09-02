@@ -97,7 +97,7 @@ describe('market-cells-refine integration', () => {
     const { loadUsCrosswalkSync } = await import('@doppler-group/geokit/crosswalk');
     const { buildDmaCatalog } = await import('../../../src/census/market-catalog.js');
     const { censusAdapterPaths } = await import('../../../adapters/census/paths.js');
-    const zipToH3Path = `${censusAdapterPaths.crosswalkBuild}/crosswalks/zip-to-h3-r5.json`;
+    const zipToH3Path = `${censusAdapterPaths.usCrosswalkBuild}/crosswalks/zip-to-h3-r5.json`;
     if (!existsSync(zipToH3Path) || !existsSync(censusAdapterPaths.zips)) return;
 
     loadUsCrosswalkSync();

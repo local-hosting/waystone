@@ -9,7 +9,7 @@ import { groupZipCodesByStateFromZcta } from '../../src/census/zip-catalog.js';
 import { writeJson, writeJsonIfStale } from '../../src/fs/io.js';
 import { GLOBE_DEFAULT_COUNTRY, globeCountryRelPath } from '../../../app/paths-node.js';
 import { resolveShapesCdnStatesSrc } from '../state/states-source.js';
-import { CROSSWALK_BUILD } from '../../src/repo-paths.js';
+import { US_CROSSWALK_BUILD } from '../../src/repo-paths.js';
 
 export type ExportZipStateIndexOptions = {
   destRoot: string;
@@ -45,7 +45,7 @@ export function exportZipStateIndex(
   }
 
   const statesSrc =
-    options.statesSrc ?? resolveShapesCdnStatesSrc(CROSSWALK_BUILD);
+    options.statesSrc ?? resolveShapesCdnStatesSrc(US_CROSSWALK_BUILD);
   const zipFilter =
     options.zipCodes != null ? [...options.zipCodes] : undefined;
   const { zipState } = groupZipCodesByStateFromZcta(

@@ -14,7 +14,7 @@ import {
   PLATFORM_H3_RESOLUTION,
   PLATFORM_H3_CROSSWALK_TIERS,
 } from '../../src/h3-resolution.js';
-import { CROSSWALK_BUILD } from '../../src/repo-paths.js';
+import { H3_INDEX_BUILD } from '../../src/repo-paths.js';
 import { createProgressBar, progressEnabled } from '../../src/cli/progress.js';
 import { pruneStaleH3CrosswalkTiersFromCatalog, pruneStaleH3CellBundlesFromCatalog, pruneStaleH3LayersDir } from '../../core/crosswalk/prune-crosswalk-dist.js';
 
@@ -210,11 +210,11 @@ function exportTier(
 
 export function exportH3Crosswalk(options: {
   destRoot: string;
-  crosswalkBuild?: string;
+  h3IndexBuild?: string;
   tiers?: readonly number[];
 }): ExportH3CrosswalkResult {
-  const crosswalkBuild = options.crosswalkBuild ?? CROSSWALK_BUILD;
-  const srcPath = path.join(crosswalkBuild, 'crosswalks/h3-r5-to-zips.json');
+  const h3IndexBuild = options.h3IndexBuild ?? H3_INDEX_BUILD;
+  const srcPath = path.join(h3IndexBuild, 'crosswalks/h3-r5-to-zips.json');
   if (!fs.existsSync(srcPath)) {
     return { cellCount: 0, shardCount: 0, tierCounts: {}, regionCount: 0, skipped: true };
   }

@@ -1,10 +1,10 @@
-import { geoIndexCompileAdapter } from './geo-index/adapter.js';
-import { usGeoIndexCompileAdapter } from './us-geo-index/adapter.js';
+import { h3IndexCompileAdapter } from './h3-index/adapter.js';
+import { usCrosswalkCompileAdapter } from './us-crosswalk/adapter.js';
 import type { CompileStepId, CompileContext } from '../pipeline/types.js';
 import type { CompileAdapter, CompileStepRunner } from './types.js';
 
 /** GeoJSON / CDN compile targets — attribute layers: fieldwise-feeds */
-export const COMPILE_ADAPTERS: CompileAdapter[] = [geoIndexCompileAdapter, usGeoIndexCompileAdapter];
+export const COMPILE_ADAPTERS: CompileAdapter[] = [h3IndexCompileAdapter, usCrosswalkCompileAdapter];
 
 export const COMPILE_ADAPTER_ORDER = COMPILE_ADAPTERS.map((adapter) => adapter.targetId);
 
@@ -55,12 +55,12 @@ export {
   zipToH3ParentCell,
   type H3ToZips,
 } from '../crosswalk/crosswalks.js';
-export { buildGeoIndexCrosswalks } from './geo-index/crosswalk.js';
-export { buildUsCrosswalkTables } from './us-geo-index/crosswalk.js';
-export { buildUsCrosswalkShapes } from './us-geo-index/derive.js';
+export { buildH3IndexCrosswalks } from './h3-index/crosswalk.js';
+export { buildUsCrosswalkTables } from './us-crosswalk/crosswalk.js';
+export { buildUsCrosswalkShapes } from './us-crosswalk/derive.js';
 export {
   buildDmaShapesFromCounties,
   type CountyFeature,
 } from '../crosswalk/dma-shapes.js';
-export { extractUsGeoIndex } from './us-geo-index/extract.js';
-export { normalizeUsGeoIndex } from './us-geo-index/normalize.js';
+export { extractUsCrosswalk } from './us-crosswalk/extract.js';
+export { normalizeUsCrosswalk } from './us-crosswalk/normalize.js';

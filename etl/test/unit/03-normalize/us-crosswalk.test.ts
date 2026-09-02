@@ -1,13 +1,13 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { describe, expect, it } from 'vitest';
-import { CENSUS_COUNTIES_DIR, CROSSWALK_NORMALIZED_DIR } from '../../../src/repo-paths.js';
+import { CENSUS_COUNTIES_DIR, US_CROSSWALK_NORMALIZED_DIR } from '../../../src/repo-paths.js';
 import {
   resolveCountiesPathForBuild,
   resolveNormalizedCountiesPath,
 } from '../../../src/crosswalk/paths.js';
 
-describe('03-normalize us-geo-index paths', () => {
+describe('03-normalize us-crosswalk paths', () => {
   it('prefers normalized counties when present', () => {
     const normalized = resolveNormalizedCountiesPath();
     const hadNormalized = fs.existsSync(normalized);
@@ -23,8 +23,8 @@ describe('03-normalize us-geo-index paths', () => {
         fs.unlinkSync(normalized);
         const parent = path.dirname(normalized);
         if (fs.readdirSync(parent).length === 0) fs.rmdirSync(parent);
-        if (fs.readdirSync(CROSSWALK_NORMALIZED_DIR).length === 0) {
-          fs.rmdirSync(CROSSWALK_NORMALIZED_DIR);
+        if (fs.readdirSync(US_CROSSWALK_NORMALIZED_DIR).length === 0) {
+          fs.rmdirSync(US_CROSSWALK_NORMALIZED_DIR);
         }
       }
     }

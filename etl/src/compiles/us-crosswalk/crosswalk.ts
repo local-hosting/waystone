@@ -1,13 +1,13 @@
 /**
- * Crosswalk us-geo-index — US ZIP/DMA/county JSON (H3 rollups in geo-index).
+ * Crosswalk us-crosswalk — US ZIP/DMA/county JSON (H3 rollups in h3-index).
  */
 
 import * as fs from 'fs';
 import * as path from 'path';
 import {
-  CROSSWALK_BUILD,
+  US_CROSSWALK_BUILD,
   CENSUS_COUNTIES_DIR,
-  GEO_INDEX_BUILD,
+  H3_INDEX_BUILD,
   H3_RES_PLATFORM,
   H3_RES_REFERENCE,
   GEO_PIPELINE_ROOT,
@@ -24,6 +24,7 @@ import { assignPlaceSlugs } from '../../../layers/city/place-slug.js';
 import { buildPlaceToDmaIndex, type PlaceDmaLookupInput } from '../../crosswalk/place-dma-index.js';
 import { readDmaRegionMap } from '../../crosswalk/dma-region.js';
 import type { Polygon, MultiPolygon } from 'geojson';
+import { cleanupStaleUsCrosswalkArtifacts } from '../../../core/crosswalk/cleanup-stale-us-crosswalk-artifacts.js';
 
 function buildCountyToDma(countiesPath: string): Record<
   string,
@@ -56,19 +57,27 @@ function logCrosswalkFiles(
 }
 
 export function buildUsCrosswalkTables(): void {
-  const log = stepLog('crosswalk', 'us-geo-index');
-  const crosswalksDir = path.join(CROSSWALK_BUILD, 'crosswalks');
+  const log = stepLog('crosswalk', 'us-crosswalk');
+  const crosswalksDir = path.join(US_CROSSWALK_BUILD, 'crosswalks');
   log.line(`output: ${shortPath(crosswalksDir, GEO_PIPELINE_ROOT)}`);
 
-  const geoH3Path = path.join(GEO_INDEX_BUILD, 'crosswalks/h3-r5-to-zips.json');
-  const geoMetaPath = path.join(GEO_INDEX_BUILD, 'crosswalks/meta.json');
+  const geoH3Path = path.join(H3_INDEX_BUILD, 'crosswalks/h3-r5-to-zips.json');
+  const geoMetaPath = path.join(H3_INDEX_BUILD, 'crosswalks/meta.json');
   if (!fs.existsSync(geoH3Path) || !fs.existsSync(geoMetaPath)) {
     throw new Error(
-      `Missing geo-index crosswalks — run: yarn shapes compile geo-index crosswalk (${geoH3Path})`
+      `Missing h3-index crosswalks — run: yarn shapes compile h3-index crosswalk (${geoH3Path})`
     );
   }
 
   ensureDir(crosswalksDir);
+
+  const staleCleanup = cleanupStaleUsCrosswalkArtifacts({ usCrosswalkBuild: US_CROSSWALK_BUILD });
+  for (const removed of staleCleanup.removedCrosswalkFiles) {
+    log.line(`removed stale ${shortPath(removed, GEO_PIPELINE_ROOT)}`);
+  }
+  for (const removed of staleCleanup.removedLegacyRoots) {
+    log.line(`removed legacy ${shortPath(removed, GEO_PIPELINE_ROOT)}`);
+  }
 
   const h3R5ToZips = readJson<H3ToZips>(geoH3Path);
   const zipToH3R5 = invertH3ToZips(h3R5ToZips);
@@ -82,9 +91,8 @@ export function buildUsCrosswalkTables(): void {
     zipCount: number;
     zipH3Index: string;
   }>(geoMetaPath);
-  writeJson(path.join(crosswalksDir, 'meta.json'), { ...meta, geoIndexBuild: GEO_INDEX_BUILD });
 
-  const crosswalkStems = ['zip-to-h3-r5', 'meta'];
+  const crosswalkStems = ['zip-to-h3-r5'];
 
   const marketCellsPath = path.join(censusAdapterPaths.demographicsBuild, 'market-cells.json');
   if (fs.existsSync(marketCellsPath)) {
@@ -109,7 +117,7 @@ export function buildUsCrosswalkTables(): void {
   const countiesPath = resolveCountiesPathForBuild();
   if (!fs.existsSync(countiesPath)) {
     throw new Error(
-      `crosswalk us-geo-index: missing counties — run extract/normalize first (${countiesPath})`
+      `crosswalk us-crosswalk: missing counties — run extract/normalize first (${countiesPath})`
     );
   }
 

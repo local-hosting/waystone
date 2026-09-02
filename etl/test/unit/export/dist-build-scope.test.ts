@@ -25,8 +25,8 @@ describe('resolveDistBuildScope', () => {
     );
   }
 
-  function writeUsCounties(crosswalkBuild: string, countiesSrc?: string): string {
-    const counties = countiesSrc ?? path.join(crosswalkBuild, 'shapes/counties/all.json');
+  function writeUsCounties(usCrosswalkBuild: string, countiesSrc?: string): string {
+    const counties = countiesSrc ?? path.join(usCrosswalkBuild, 'shapes/counties/all.json');
     fs.mkdirSync(path.dirname(counties), { recursive: true });
     fs.writeFileSync(
       counties,
@@ -47,10 +47,10 @@ describe('resolveDistBuildScope', () => {
   it('selects US when county shapes exist', () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'scope-us-'));
     tmpDirs.push(root);
-    const crosswalkBuild = path.join(root, 'crosswalk-build');
-    const countiesSrc = writeUsCounties(crosswalkBuild);
+    const usCrosswalkBuild = path.join(root, 'crosswalk-build');
+    const countiesSrc = writeUsCounties(usCrosswalkBuild);
 
-    const scope = resolveDistBuildScope({ crosswalkBuild, countiesSrc });
+    const scope = resolveDistBuildScope({ usCrosswalkBuild, countiesSrc });
     expect(scope.includeUs).toBe(true);
     expect(scope.countiesSrc).toBe(countiesSrc);
   });
@@ -60,7 +60,7 @@ describe('resolveDistBuildScope', () => {
     async () => {
       const countiesModule = await import('../../../layers/county/counties-source.js');
       vi.spyOn(countiesModule, 'tryResolveShapesCdnCountiesSrc').mockReturnValue(null);
-      const scope = resolveDistBuildScope({ crosswalkBuild: path.join(os.tmpdir(), 'missing-crosswalk') });
+      const scope = resolveDistBuildScope({ usCrosswalkBuild: path.join(os.tmpdir(), 'missing-crosswalk') });
       vi.restoreAllMocks();
       expect(scope.includeUs).toBe(false);
       expect(scope.includeCanada).toBe(true);
@@ -73,7 +73,7 @@ describe('resolveDistBuildScope', () => {
     vi.spyOn(countiesModule, 'tryResolveShapesCdnCountiesSrc').mockReturnValue(null);
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'scope-none-'));
     tmpDirs.push(root);
-    expect(() => resolveDistBuildScope({ crosswalkBuild: path.join(root, 'crosswalk-build') })).toThrow(
+    expect(() => resolveDistBuildScope({ usCrosswalkBuild: path.join(root, 'crosswalk-build') })).toThrow(
       /no shapes to export/i
     );
     vi.restoreAllMocks();

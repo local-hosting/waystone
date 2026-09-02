@@ -1,5 +1,5 @@
 /**
- * Emit readonly lookup tables into @doppler-group/geokit/crosswalk/generated from us-geo-index crosswalks.
+ * Emit readonly lookup tables into @doppler-group/geokit/crosswalk/generated from us-crosswalk crosswalks.
  */
 
 import * as fs from 'fs';
@@ -10,7 +10,7 @@ import { buildH3ToDmaMap } from '../../src/crosswalk/h3-dma-index.js';
 import { canonicalDmaSlug } from '../../src/crosswalk/county-dma-index.js';
 import type { CountyFeature } from '../../src/types/county-feature.js';
 import { ensureDir, readJson, writeJson } from '../../src/fs/io.js';
-import { GEO_INDEX_BUILD } from '../../src/repo-paths.js';
+import { H3_INDEX_BUILD } from '../../src/repo-paths.js';
 import { shortPath, stepLog } from '../../src/pipeline/log.js';
 import { GEO_PIPELINE_ROOT } from '../../src/repo-paths.js';
 import { compactH3CellId, expandH3CellId } from '@doppler-group/geokit/h3';
@@ -40,7 +40,8 @@ function resolveCodegenGeokitCrosswalkRoot(explicit?: string): string | null {
 }
 
 export type CodegenGeokitCrosswalkOptions = {
-  crosswalkBuild: string;
+  usCrosswalkBuild: string;
+  h3IndexBuild?: string;
   geokitCrosswalkRoot?: string;
   /** Optional zip → state map (e.g. CDN zip-state.json). */
   zipStatePath?: string;
@@ -136,17 +137,15 @@ function writeTs(filePath: string, body: string): void {
   fs.writeFileSync(filePath, header + body, 'utf8');
 }
 
-function resolveH3R5ToZips(crosswalkBuild: string): Record<string, string[]> {
-  const geoPath = path.join(GEO_INDEX_BUILD, 'crosswalks', 'h3-r5-to-zips.json');
-  if (fs.existsSync(geoPath)) return readJson<Record<string, string[]>>(geoPath);
-  const localPath = path.join(crosswalkBuild, 'crosswalks', 'h3-r5-to-zips.json');
-  if (fs.existsSync(localPath)) return readJson<Record<string, string[]>>(localPath);
-  throw new Error(
-    `codegen-geokit-crosswalk: missing h3-r5-to-zips (${geoPath} or ${localPath})`
-  );
+function resolveH3R5ToZips(h3IndexBuild: string): Record<string, string[]> {
+  const geoPath = path.join(h3IndexBuild, 'crosswalks', 'h3-r5-to-zips.json');
+  if (!fs.existsSync(geoPath)) {
+    throw new Error(`codegen-geokit-crosswalk: missing h3-r5-to-zips at ${geoPath}`);
+  }
+  return readJson<Record<string, string[]>>(geoPath);
 }
 
-function resolveH3ToDma(crosswalkBuild: string, crosswalksDir: string): Record<string, string> {
+function resolveH3ToDma(usCrosswalkBuild: string, crosswalksDir: string): Record<string, string> {
   const crosswalkPath = path.join(crosswalksDir, 'h3-to-dma.json');
   const marketCellsPath = path.join(censusAdapterPaths.demographicsBuild, 'market-cells.json');
   let map: Record<string, string> = {};
@@ -158,17 +157,16 @@ function resolveH3ToDma(crosswalkBuild: string, crosswalksDir: string): Record<s
     map = { ...map, ...buildH3ToDmaMap(marketCells) };
   }
   if (Object.keys(map).length === 0) {
-    throw new Error(
-      `codegen-geokit-crosswalk: missing h3-to-dma — run crosswalk with market-cells (${marketCellsPath})`
-    );
+    return {};
   }
   return map;
 }
 
 export function codegenGeokitCrosswalk(options: CodegenGeokitCrosswalkOptions): CodegenGeokitCrosswalkResult {
   const log = stepLog('codegen', 'geokit-crosswalk');
-  const crosswalkBuild = options.crosswalkBuild;
-  const crosswalksDir = path.join(crosswalkBuild, 'crosswalks');
+  const usCrosswalkBuild = options.usCrosswalkBuild;
+  const h3IndexBuild = options.h3IndexBuild ?? H3_INDEX_BUILD;
+  const crosswalksDir = path.join(usCrosswalkBuild, 'crosswalks');
   const outRoot = resolveCodegenGeokitCrosswalkRoot(options.geokitCrosswalkRoot);
   if (!outRoot) {
     log.line('skip geokit crosswalk codegen — using published @doppler-group/geokit/crosswalk');
@@ -183,7 +181,7 @@ export function codegenGeokitCrosswalk(options: CodegenGeokitCrosswalkOptions): 
   ensureDir(outDir);
   log.line(`output: ${shortPath(outDir, GEO_PIPELINE_ROOT)}`);
 
-  const h3R5ToZipsRaw = resolveH3R5ToZips(crosswalkBuild);
+  const h3R5ToZipsRaw = resolveH3R5ToZips(h3IndexBuild);
   const h3R5ToZips = compactH3Keys(h3R5ToZipsRaw);
   const zipToH3Path = path.join(crosswalksDir, 'zip-to-h3-r5.json');
   const zipToH3 = compactH3Keys(
@@ -209,11 +207,11 @@ export function codegenGeokitCrosswalk(options: CodegenGeokitCrosswalkOptions): 
     ? readJson<Record<string, string[]>>(dmaToCountiesPath)
     : {};
 
-  let h3ToDma = resolveH3ToDma(crosswalkBuild, crosswalksDir);
+  let h3ToDma = resolveH3ToDma(usCrosswalkBuild, crosswalksDir);
   h3ToDma = completeH3ToDmaMap({
     h3R5ToZips: h3R5ToZipsRaw,
     h3ToDma,
-    countiesPath: resolveCountiesPathForCodegen(crosswalkBuild),
+    countiesPath: resolveCountiesPathForCodegen(usCrosswalkBuild),
     countyToDma: countyToDmaFlat,
     zipToH3: zipToH3,
   });
@@ -340,7 +338,7 @@ export function codegenGeokitCrosswalk(options: CodegenGeokitCrosswalkOptions): 
       geohashP8ToZips,
       zipToH3,
     },
-    countiesPath: resolveCountiesPathForCodegen(crosswalkBuild),
+    countiesPath: resolveCountiesPathForCodegen(usCrosswalkBuild),
     maxSamples: 30,
   });
   log.line(formatCrosswalkParityReport(parityReport).split('\n').join(' | '));

@@ -12,7 +12,7 @@ import * as path from 'path';
 import { fileURLToPath } from 'url';
 import { nielsenAdapterPaths } from '../../adapters/nielsen/paths.js';
 import { readJson } from '../fs/io.js';
-import { CROSSWALK_BUILD, CENSUS_COUNTIES_DIR } from '../repo-paths.js';
+import { US_CROSSWALK_BUILD, CENSUS_COUNTIES_DIR } from '../repo-paths.js';
 import {
   US_MAP_REGIONS,
   type UsMapRegionId,
@@ -132,7 +132,7 @@ export function assertDmaRegionMapCoverage(
 }
 
 export function loadDmaToCounties(
-  crosswalksDir = path.join(CROSSWALK_BUILD, 'crosswalks'),
+  crosswalksDir = path.join(US_CROSSWALK_BUILD, 'crosswalks'),
   countiesIndexPath = path.join(CENSUS_COUNTIES_DIR, 'index.json')
 ): Record<string, string[]> {
   const crosswalkPath = path.join(crosswalksDir, 'dma-to-counties.json');
@@ -146,7 +146,7 @@ export function loadDmaToCounties(
 }
 
 export function buildDmaRegionMap(options: BuildDmaRegionMapOptions = {}): DmaRegionMap {
-  const crosswalksDir = options.crosswalksDir ?? path.join(CROSSWALK_BUILD, 'crosswalks');
+  const crosswalksDir = options.crosswalksDir ?? path.join(US_CROSSWALK_BUILD, 'crosswalks');
   const nielsenDataDir = options.nielsenDataDir ?? nielsenAdapterPaths.data;
   const requireFullCoverage = options.requireFullCoverage ?? true;
 
@@ -186,14 +186,14 @@ export function buildDmaRegionMap(options: BuildDmaRegionMapOptions = {}): DmaRe
 
 export function writeDmaRegionMap(
   map: DmaRegionMap,
-  outPath = path.join(CROSSWALK_BUILD, 'crosswalks/dma-region.json')
+  outPath = path.join(US_CROSSWALK_BUILD, 'crosswalks/dma-region.json')
 ): void {
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
   fs.writeFileSync(outPath, `${JSON.stringify(map, null, 2)}\n`, 'utf8');
 }
 
 export function readDmaRegionMap(
-  crosswalksDir = path.join(CROSSWALK_BUILD, 'crosswalks')
+  crosswalksDir = path.join(US_CROSSWALK_BUILD, 'crosswalks')
 ): DmaRegionMap {
   const filePath = path.join(crosswalksDir, 'dma-region.json');
   if (!fs.existsSync(filePath)) {

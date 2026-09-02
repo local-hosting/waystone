@@ -1,10 +1,10 @@
 /**
- * Derive us-geo-index — county shapes + catalog.json (DMA shapes live in nielsen adapter).
+ * Derive us-crosswalk — county shapes + catalog.json (DMA shapes live in nielsen adapter).
  */
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { CROSSWALK_BUILD, H3_RES_SYNC, GEO_PIPELINE_ROOT } from '../../repo-paths.js';
+import { US_CROSSWALK_BUILD, H3_INDEX_BUILD, H3_RES_SYNC, GEO_PIPELINE_ROOT } from '../../repo-paths.js';
 import { censusAdapterPaths } from '../../../adapters/census/paths.js';
 import { ensureDir, readJson, writeJson } from '../../fs/io.js';
 import { resolveCountiesPathForBuild } from '../../crosswalk/paths.js';
@@ -23,21 +23,21 @@ import { codegenGeokitCrosswalk } from '../../../core/crosswalk/codegen-geokit-c
 import { US_MAP_REGIONS } from '../../types/us-map-regions.js';
 
 export function buildUsCrosswalkShapes(): void {
-  const log = stepLog('derive', 'us-geo-index');
-  const shapesDir = path.join(CROSSWALK_BUILD, 'shapes');
+  const log = stepLog('derive', 'us-crosswalk');
+  const shapesDir = path.join(US_CROSSWALK_BUILD, 'shapes');
   log.line(`output: ${shortPath(shapesDir, GEO_PIPELINE_ROOT)}`);
 
-  const crosswalkMetaPath = path.join(CROSSWALK_BUILD, 'crosswalks/meta.json');
+  const crosswalkMetaPath = path.join(H3_INDEX_BUILD, 'crosswalks/meta.json');
   if (!fs.existsSync(crosswalkMetaPath)) {
     throw new Error(
-      `derive us-geo-index: run crosswalk first — missing ${crosswalkMetaPath}`
+      `derive us-crosswalk: run crosswalk first — missing ${crosswalkMetaPath}`
     );
   }
   const meta = readJson<CrosswalkCatalogMeta>(crosswalkMetaPath);
 
   const countiesPath = resolveCountiesPathForBuild();
   if (!fs.existsSync(countiesPath)) {
-    throw new Error(`derive us-geo-index: missing counties at ${countiesPath}`);
+    throw new Error(`derive us-crosswalk: missing counties at ${countiesPath}`);
   }
 
   ensureDir(shapesDir);
@@ -55,14 +55,14 @@ export function buildUsCrosswalkShapes(): void {
     log.file('states', statesDest);
   }
 
-  const dmaRegion = buildDmaRegionMap({ crosswalksDir: path.join(CROSSWALK_BUILD, 'crosswalks') });
-  writeDmaRegionMap(dmaRegion, path.join(CROSSWALK_BUILD, 'crosswalks/dma-region.json'));
+  const dmaRegion = buildDmaRegionMap({ crosswalksDir: path.join(US_CROSSWALK_BUILD, 'crosswalks') });
+  writeDmaRegionMap(dmaRegion, path.join(US_CROSSWALK_BUILD, 'crosswalks/dma-region.json'));
 
   const catalog: CrosswalkCatalogV3 = {
-    packageId: 'us-geo-index',
+    packageId: 'us-crosswalk',
     version: 4,
     description:
-      'US crosswalk: ZIP/DMA/county crosswalks and shapes on Globe CDN (H3 rollups in geo-index).',
+      'US crosswalk: ZIP/DMA/county crosswalks and shapes on Globe CDN (H3 rollups in h3-index).',
     geokit: '@doppler-group/geokit/core',
     regions: [...US_MAP_REGIONS],
     cdn: {
@@ -73,8 +73,8 @@ export function buildUsCrosswalkShapes(): void {
       crosswalkByStem: globeShapesCrosswalkUrl('{stem}'),
       cellCrosswalkIndex: '/h3/index.json',
     },
-    dependsOn: ['geo-index'],
-    /** Full compile set (codegen → @doppler-group/geokit/crosswalk). CDN publish is subset — see LEGACY_US_CROSSWALK_STEMS. */
+    dependsOn: ['h3-index'],
+    /** Full compile set (codegen → @doppler-group/geokit/crosswalk). CDN publish is subset — see US_CROSSWALK_CDN_STEMS. */
     crosswalks: [
       'zip-to-h3-r5',
       'h3-to-dma',
@@ -90,11 +90,11 @@ export function buildUsCrosswalkShapes(): void {
     },
     meta,
   };
-  const catalogPath = path.join(CROSSWALK_BUILD, 'catalog.json');
+  const catalogPath = path.join(US_CROSSWALK_BUILD, 'catalog.json');
   writeJson(catalogPath, catalog);
   log.file('catalog', catalogPath);
 
-  codegenGeokitCrosswalk({ crosswalkBuild: CROSSWALK_BUILD });
+  codegenGeokitCrosswalk({ usCrosswalkBuild: US_CROSSWALK_BUILD, h3IndexBuild: H3_INDEX_BUILD });
 
   log.done(`counties normalized, sync shard r${H3_RES_SYNC} × ${meta.h3R5CellCount} cells`);
 }

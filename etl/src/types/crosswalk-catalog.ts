@@ -11,7 +11,7 @@ export type CrosswalkCatalogMeta = {
 
 /** CDN-only geo-catalog — locker indexes live in fieldwise-feeds. */
 export interface CrosswalkCatalogV3 {
-  packageId: 'us-geo-index';
+  packageId: 'us-crosswalk';
   version: 4;
   description: string;
   geokit: string;

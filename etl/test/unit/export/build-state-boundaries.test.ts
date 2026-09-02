@@ -174,7 +174,7 @@ describe('STATE_SIMPLIFY_TOLERANCE_M', () => {
 describe('buildStateBoundariesFromCounties (crosswalk counties)', () => {
   const countiesPath = path.join(
     process.cwd(),
-    'adapters/census/build/us-geo-index/shapes/counties/all.json'
+    'data/compile/us-crosswalk/shapes/counties/all.json'
   );
 
   it('dissolves Texas as a single exterior ring polygon', () => {

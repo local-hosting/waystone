@@ -23,9 +23,9 @@ describe('h3-resolution', () => {
     );
   });
 
-  it('exports r0–r7 to CDN (r8+ too large for CONUS dist)', () => {
+  it('exports r0–r6 to CDN (r7+ too large for CONUS dist)', () => {
     expect(PLATFORM_H3_CROSSWALK_EXPORT_TIERS).toEqual(
-      Array.from({ length: 8 }, (_, index) => index)
+      Array.from({ length: 7 }, (_, index) => index)
     );
   });
 

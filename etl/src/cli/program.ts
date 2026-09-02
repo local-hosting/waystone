@@ -158,7 +158,7 @@ export function buildProgram(): Command {
     .option('--json', 'JSON output')
     .action(async (target: string | undefined, options: JsonCapable) => {
       if (target === 'globe') {
-        const { runGlobeBuild } = await import('../etl/core/publish/run-globe-build.js');
+        const { runGlobeBuild } = await import('../../core/publish/run-globe-build.js');
         await runGlobeBuild();
         return;
       }
@@ -169,6 +169,7 @@ export function buildProgram(): Command {
     });
 
   for (const stepId of COMPILE_STEP_ORDER) {
+    if (stepId === 'crosswalk') continue;
     program
       .command(`${stepId} [target]`)
       .description(`Compile step: ${stepId}`)
@@ -212,12 +213,12 @@ export function buildProgram(): Command {
       command: Command
     ) => {
       if (options.only) {
-        const { runShapesCdnPartial, parseGlobePartialStep } = await import('../etl/core/publish/export-globe-partial.js');
+        const { runShapesCdnPartial, parseGlobePartialStep } = await import('../../core/publish/export-globe-partial.js');
         await runShapesCdnPartial({ step: parseGlobePartialStep(options.only)! });
         return;
       }
       if (options.dryRun) {
-        const { runShapesCdn, exportShapesCdn } = await import('../etl/core/publish/export-globe.js');
+        const { runShapesCdn, exportShapesCdn } = await import('../../core/publish/export-globe.js');
         if (options.json) {
           const { manifest } = await exportShapesCdn({
             dryRun: true,
@@ -236,7 +237,7 @@ export function buildProgram(): Command {
         }
         return;
       }
-      const { runShapesCdn } = await import('../etl/core/publish/export-globe.js');
+      const { runShapesCdn } = await import('../../core/publish/export-globe.js');
       await runShapesCdn({
         includeMarkets: resolveDistMarkets(options, command),
         skipCrosswalkEnsure: options.canadaOnly || options.skipCrosswalk,
@@ -279,13 +280,13 @@ export function buildProgram(): Command {
     .option('--referer <url>', 'Check a single Referer host instead of the default allowlist')
     .option('--json', 'JSON output')
     .action(async (options: { referer?: string; json?: boolean }) => {
-      const { resolveMaptilerKey } = await import('../etl/core/view/write-view-assets.js');
+      const { resolveMaptilerKey } = await import('../../core/view/write-view-assets.js');
       const {
         verifyMaptilerAllowlist,
         verifyMaptilerKey,
         FW_SHAPES_MAPTILER_ALLOWLIST,
         maptilerDashboardOrigins,
-      } = await import('../etl/core/deploy/verify-maptiler-key.js');
+      } = await import('../../core/deploy/verify-maptiler-key.js');
 
       const key = resolveMaptilerKey();
       if (!key) {
@@ -363,7 +364,7 @@ export function buildProgram(): Command {
       },
       command: Command
     ) => {
-      const { runShapesCdn } = await import('../etl/core/publish/export-globe.js');
+      const { runShapesCdn } = await import('../../core/publish/export-globe.js');
       await runShapesCdn({
         publish: true,
         preview: options.preview,

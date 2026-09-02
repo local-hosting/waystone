@@ -30,8 +30,8 @@ export const PLATFORM_H3_CROSSWALK_TIERS = Array.from(
   (_, index) => H3_MIN_RESOLUTION + index
 ) as readonly number[];
 
-/** CDN export cap — r8+ refine explodes (r8 ≈ 5.8M CONUS cells); resolve API still supports r8–r15. */
-export const PLATFORM_H3_CROSSWALK_EXPORT_MAX = 7;
+/** CDN export cap — r7+ refine explodes; resolve API still supports r7–r15. */
+export const PLATFORM_H3_CROSSWALK_EXPORT_MAX = 6;
 
 /** Resolutions materialized to /h3/r{N}/ during yarn dist. */
 export const PLATFORM_H3_CROSSWALK_EXPORT_TIERS = PLATFORM_H3_CROSSWALK_TIERS.filter(

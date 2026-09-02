@@ -20,7 +20,7 @@ import {
   printSectionDivider,
 } from '../../src/pipeline/section-box.js';
 import { c } from '../../src/pipeline/terminal-color.js';
-import { CDN_BUILD, GEO_INDEX_BUILD, CROSSWALK_BUILD } from '../../src/repo-paths.js';
+import { CDN_BUILD, H3_INDEX_BUILD, US_CROSSWALK_BUILD } from '../../src/repo-paths.js';
 import { ensureDir, maxSourceMtimeMs, writeJson, writeJsonIfStale } from '../../src/fs/io.js';
 import { deployShapesCdn } from '../deploy/deploy.js';
 import { resolveDistBuildScope } from './dist-build-scope.js';
@@ -54,8 +54,8 @@ export { buildShapesCdnUrlPreview, printShapesCdnUrlPreview } from './globe-url-
 export type { ShapesCdnUrlPreview, ShapesCdnUrlPreviewGroup } from './globe-url-preview.js';
 import { exportH3Crosswalk } from '../../layers/cell/export-h3-crosswalk.js';
 import { exportGeohashCrosswalk } from '../../layers/cell/export-geohash-crosswalk.js';
-import { copyGeoIndexToDist } from '../../core/crosswalk/copy-geo-index-to-dist.js';
-import { copyUsGeoIndexToDist } from '../../core/crosswalk/copy-us-geo-index-to-dist.js';
+import { copyH3IndexToDist } from '../../core/crosswalk/copy-h3-index-to-dist.js';
+import { copyUsCrosswalkToDist } from '../../core/crosswalk/copy-us-crosswalk-to-dist.js';
 import { writeShapesCdnViewAssets, resolveMaptilerKey } from '../view/write-view-assets.js';
 import { verifyMaptilerAllowlist } from '../deploy/verify-maptiler-key.js';
 import {
@@ -100,7 +100,7 @@ import {
 } from '../deploy/validate-canonical-browse-urls.js';
 
 export type ExportShapesCdnOptions = {
-  crosswalkBuild?: string;
+  usCrosswalkBuild?: string;
   destRoot?: string;
   countiesSrc?: string;
   zctaSrc?: string;
@@ -229,12 +229,12 @@ function collectDmaMarketAssets(
 export async function exportShapesCdn(
   options: ExportShapesCdnOptions = {}
 ): Promise<ExportShapesCdnResult> {
-  const crosswalkBuild = options.crosswalkBuild ?? CROSSWALK_BUILD;
+  const usCrosswalkBuild = options.usCrosswalkBuild ?? US_CROSSWALK_BUILD;
   const destRoot = options.destRoot ?? CDN_BUILD;
   const dryRun = options.dryRun ?? false;
 
   const scope = resolveDistBuildScope({
-    crosswalkBuild,
+    usCrosswalkBuild,
     countiesSrc: options.countiesSrc,
     skipUs: options.skipUs,
     canadaOnly: options.canadaOnly,
@@ -269,7 +269,7 @@ export async function exportShapesCdn(
 
   const countyFeatures = includeUs && countiesSrc ? readCountyFeatures(countiesSrc) : [];
   const dmaRegionBySlug = includeUs
-    ? readDmaRegionMap(path.join(crosswalkBuild, 'crosswalks'))
+    ? readDmaRegionMap(path.join(usCrosswalkBuild, 'crosswalks'))
     : {};
   const cdnCountyFeatures = toCdnCountyCollection(countyFeatures, { dmaRegionBySlug }).features;
   let zipCodes: string[] = [];
@@ -317,7 +317,7 @@ export async function exportShapesCdn(
         distProgress,
         'h3-crosswalk',
         () => {
-          h3Export = exportH3Crosswalk({ destRoot, crosswalkBuild });
+          h3Export = exportH3Crosswalk({ destRoot, h3IndexBuild: H3_INDEX_BUILD });
         },
         () =>
           h3Export.skipped
@@ -330,7 +330,7 @@ export async function exportShapesCdn(
         distProgress,
         'geohash-crosswalk',
         () => {
-          geohashExport = exportGeohashCrosswalk({ destRoot, crosswalkBuild });
+          geohashExport = exportGeohashCrosswalk({ destRoot, h3IndexBuild: H3_INDEX_BUILD });
         },
         () =>
           geohashExport.skipped
@@ -341,14 +341,14 @@ export async function exportShapesCdn(
       );
     }
 
-    let geoIndexExport: Awaited<ReturnType<typeof copyUsGeoIndexToDist>> | null = null;
+    let usCrosswalkExport: Awaited<ReturnType<typeof copyUsCrosswalkToDist>> | null = null;
     if (includeUs) {
-      copyGeoIndexToDist({ destRoot, geoIndexBuild: GEO_INDEX_BUILD });
-      geoIndexExport = copyUsGeoIndexToDist({ destRoot, crosswalkBuild });
+      copyH3IndexToDist({ destRoot, h3IndexBuild: H3_INDEX_BUILD });
+      usCrosswalkExport = copyUsCrosswalkToDist({ destRoot, usCrosswalkBuild, h3IndexBuild: H3_INDEX_BUILD });
     }
-    if (geoIndexExport?.skipped.length) {
+    if (usCrosswalkExport?.skipped.length) {
       console.log(
-        `  ${c.dim('indexes')}  skipped crosswalk copies: ${geoIndexExport.skipped.join(', ')}`
+        `  ${c.dim('indexes')}  skipped crosswalk copies: ${usCrosswalkExport.skipped.join(', ')}`
       );
     }
 
@@ -356,7 +356,7 @@ export async function exportShapesCdn(
       const countiesDir = path.join(destRoot, globeCountryRelPath('us', 'county'));
       const indexesDir = path.join(destRoot, globeCountryRelPath('us', 'indexes'));
       const countiesSourceMtimeMs = fs.statSync(countiesSrc).mtimeMs;
-      const statesSrc = resolveShapesCdnStatesSrc(crosswalkBuild);
+      const statesSrc = resolveShapesCdnStatesSrc(usCrosswalkBuild);
       const statesSourceMtimeMs = fs.statSync(statesSrc).mtimeMs;
       let statesCollection!: ReturnType<typeof buildCdnStatesCollection>;
       let stateExport!: ReturnType<typeof exportStateBoundaries>;
@@ -378,7 +378,7 @@ export async function exportShapesCdn(
             countiesSourceMtimeMs
           );
           exportCensusCounties({
-            crosswalkBuild,
+            usCrosswalkBuild,
             destDir: countiesDir,
             extensionless: true,
             writeBulk: false,
@@ -691,7 +691,7 @@ export async function exportShapesCdn(
         if (includeUs) {
           const catalogSourceMtimeMs = maxSourceMtimeMs(
             countiesSrc!,
-            resolveShapesCdnStatesSrc(crosswalkBuild),
+            resolveShapesCdnStatesSrc(usCrosswalkBuild),
             ...(zctaSrcPath && fs.existsSync(zctaSrcPath) ? [zctaSrcPath] : []),
             ...(fs.existsSync(censusAdapterPaths.places) ? [censusAdapterPaths.places] : []),
             ...(fs.existsSync(nielsenAdapterPaths.data) ? [nielsenAdapterPaths.data] : [])
@@ -702,7 +702,7 @@ export async function exportShapesCdn(
             countiesFeatures: cdnCountyFeatures,
             zipCodes,
             zctaSrc: zctaSrcPath && fs.existsSync(zctaSrcPath) ? zctaSrcPath : undefined,
-            statesSrc: resolveShapesCdnStatesSrc(crosswalkBuild),
+            statesSrc: resolveShapesCdnStatesSrc(usCrosswalkBuild),
             includeH3: includeH3Crosswalk,
             includeGeohash: includeGeohashCrosswalk,
             cityStateCatalogs,
@@ -957,8 +957,11 @@ export async function runShapesCdn(options: RunShapesCdnOptions = {}): Promise<v
   const browseCountry = !scope.includeUs && scope.includeCanada ? '/ca' : '/us';
   console.log(`${' '.repeat(12)}${c.green(browseCountry)}${c.dim('  country browse')}`);
 
+  if (!options.dryRun) {
+    writeLegacyCompatDistAssets(CDN_BUILD);
+  }
+
   if (!publish) {
-    printSuccess('globe dist build done');
     return;
   }
 

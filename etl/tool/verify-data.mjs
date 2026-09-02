@@ -43,7 +43,7 @@ const INGEST_CHECKS = [
   },
 ];
 
-const COMPILE_ROOT = shapesCompilePath('us-geo-index');
+const COMPILE_ROOT = shapesCompilePath('us-crosswalk');
 
 /** @type {Array<{ id: string; file: string; hint: string; optional?: boolean }>} */
 const COMPILE_CHECKS = [
@@ -162,7 +162,7 @@ if (!hasNielsenDmaIngest()) {
 }
 console.log('');
 
-const compile = runTier('compile (data/compile/us-geo-index)', COMPILE_CHECKS);
+const compile = runTier('compile (data/compile/us-crosswalk)', COMPILE_CHECKS);
 console.log('');
 
 let dist = { missingRequired: 0, missingOptional: 0 };

@@ -2,7 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import {
   CENSUS_COUNTIES_DIR,
-  CROSSWALK_NORMALIZED_DIR,
+  US_CROSSWALK_NORMALIZED_DIR,
 } from '../repo-paths.js';
 
 function resolveCountySourcePath(): string {
@@ -10,7 +10,7 @@ function resolveCountySourcePath(): string {
 }
 
 export function resolveNormalizedCountiesPath(): string {
-  return path.join(CROSSWALK_NORMALIZED_DIR, 'counties/all.json');
+  return path.join(US_CROSSWALK_NORMALIZED_DIR, 'counties/all.json');
 }
 
 /** Counties JSON for crosswalk/derive (normalized when present). */

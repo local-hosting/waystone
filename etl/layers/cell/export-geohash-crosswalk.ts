@@ -16,7 +16,7 @@ import {
   PLATFORM_GEOHASH_CROSSWALK_TIERS,
   PLATFORM_GEOHASH_PRECISION,
 } from '../../src/geohash-resolution.js';
-import { CROSSWALK_BUILD } from '../../src/repo-paths.js';
+import { H3_INDEX_BUILD } from '../../src/repo-paths.js';
 import { createProgressBar, progressEnabled } from '../../src/cli/progress.js';
 import { pruneStaleGeohashCrosswalkTiersFromCatalog } from '../../core/crosswalk/prune-crosswalk-dist.js';
 
@@ -142,11 +142,11 @@ function exportTier(
 
 export function exportGeohashCrosswalk(options: {
   destRoot: string;
-  crosswalkBuild?: string;
+  h3IndexBuild?: string;
   tiers?: readonly number[];
 }): ExportGeohashCrosswalkResult {
-  const crosswalkBuild = options.crosswalkBuild ?? CROSSWALK_BUILD;
-  const srcPath = path.join(crosswalkBuild, 'crosswalks/h3-r5-to-zips.json');
+  const h3IndexBuild = options.h3IndexBuild ?? H3_INDEX_BUILD;
+  const srcPath = path.join(h3IndexBuild, 'crosswalks/h3-r5-to-zips.json');
   if (!fs.existsSync(srcPath)) {
     return { cellCount: 0, shardCount: 0, tierCounts: {}, regionCount: 0, skipped: true };
   }

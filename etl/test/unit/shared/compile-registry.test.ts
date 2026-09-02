@@ -9,7 +9,7 @@ import {
 
 describe('compile registry', () => {
   it('registers CDN compile targets only (attribute layers: fieldwise-feeds)', () => {
-    expect(COMPILE_ADAPTER_ORDER).toEqual(['geo-index', 'us-geo-index']);
+    expect(COMPILE_ADAPTER_ORDER).toEqual(['h3-index', 'us-crosswalk']);
     expect(listCompileAdapters()).toHaveLength(2);
   });
 
@@ -23,9 +23,9 @@ describe('compile registry', () => {
     }
   });
 
-  it('loads us-geo-index adapter handlers', () => {
-    expect(getCompileAdapter('us-geo-index').handlers.extract).toBeTypeOf('function');
-    expect(getCompileAdapter('us-geo-index').handlers.crosswalk).toBeTypeOf('function');
-    expect(getCompileAdapter('us-geo-index').handlers.derive).toBeTypeOf('function');
+  it('loads us-crosswalk adapter handlers', () => {
+    expect(getCompileAdapter('us-crosswalk').handlers.extract).toBeTypeOf('function');
+    expect(getCompileAdapter('us-crosswalk').handlers.crosswalk).toBeTypeOf('function');
+    expect(getCompileAdapter('us-crosswalk').handlers.derive).toBeTypeOf('function');
   });
 });

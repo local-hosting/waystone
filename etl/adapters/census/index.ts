@@ -64,28 +64,34 @@ function verifyTigerLayers(log: ReturnType<typeof stepLog>, optional: boolean): 
   log.heading('tiger layers (optional)');
   log.file('zcta', censusAdapterPaths.zctaAll);
   log.file('tract', censusAdapterPaths.tractAll);
-  const missing: string[] = [];
-  if (!fs.existsSync(censusAdapterPaths.zctaAll)) missing.push(censusAdapterPaths.zctaAll);
-  if (!fs.existsSync(censusAdapterPaths.tractAll)) missing.push(censusAdapterPaths.tractAll);
-  if (missing.length === 0) {
-    log.line('ZCTA + tract GeoJSON present');
+
+  const hasZctaZip = hasTigerZip('zcta');
+  const hasTractZip = hasTigerZip('tract');
+  const hasZctaJson = fs.existsSync(censusAdapterPaths.zctaAll);
+  const hasTractJson = fs.existsSync(censusAdapterPaths.tractAll);
+
+  const pending: string[] = [];
+  if (hasZctaZip && !hasZctaJson) pending.push('zcta');
+  if (hasTractZip && !hasTractJson) pending.push('tract');
+
+  if (pending.length === 0) {
+    if (hasZctaJson && hasTractJson) log.line('ZCTA + tract GeoJSON present');
+    else if (hasZctaJson) log.line('ZCTA GeoJSON present');
+    else if (hasTractJson) log.line('tract GeoJSON present');
+    else log.line('no ZCTA/tract GeoJSON staged');
     return;
   }
-  const hasZips = hasTigerZip('zcta') || hasTigerZip('tract');
+
   if (optional) {
-    log.warn('ZCTA/tract GeoJSON missing — optional for ZCTA/tract CDN layers (yarn ingest:us:zcta)');
-    if (hasZips) {
-      log.line('TIGER ZIPs found — run: yarn shapes sync tiger-zcta');
-    }
+    log.warn(
+      `ZCTA/tract GeoJSON missing for: ${pending.join(', ')} — optional for CDN zip layers`
+    );
+    log.line('TIGER ZIPs found — run: yarn shapes sync tiger-zcta');
     return;
   }
-  if (hasZips) {
-    throw new Error(
-      'ingest census: missing GeoJSON but TIGER ZIPs found — run: yarn shapes sync tiger-zcta'
-    );
-  }
+
   throw new Error(
-    `ingest census: missing TIGER outputs:\n${missing.map((p) => `  - ${p}`).join('\n')}\n${TIGER_DOWNLOAD_HINT}`
+    `ingest census: missing GeoJSON for ${pending.join(', ')} — run: yarn shapes sync tiger-zcta`
   );
 }
 

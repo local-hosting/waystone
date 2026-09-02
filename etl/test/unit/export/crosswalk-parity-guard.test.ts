@@ -16,11 +16,16 @@ function flattenCountyToDma(data: Record<string, { dmaSlug?: string } | string>)
   return out;
 }
 
-const FIXTURE_ROOT =
-  process.env.CROSSWALK_BUILD?.trim() || shapesCompilePath('us-geo-index');
+const US_FIXTURE_ROOT =
+  process.env.US_CROSSWALK_BUILD?.trim() || shapesCompilePath('us-crosswalk');
+const GEO_FIXTURE_ROOT =
+  process.env.H3_INDEX_BUILD?.trim() || shapesCompilePath('h3-index');
 
 function fixtureExists(): boolean {
-  return fs.existsSync(path.join(FIXTURE_ROOT, 'crosswalks/h3-r5-to-zips.json'));
+  return (
+    fs.existsSync(path.join(GEO_FIXTURE_ROOT, 'crosswalks/h3-r5-to-zips.json')) &&
+    fs.existsSync(path.join(US_FIXTURE_ROOT, 'crosswalks/h3-to-dma.json'))
+  );
 }
 
 describe('crosswalkParityGuard', () => {
@@ -48,11 +53,11 @@ describe('crosswalkParityGuard', () => {
   });
 
   it.skipIf(!fixtureExists())('reports parity against local crosswalk build', { timeout: 120000 }, () => {
-    const crosswalksDir = path.join(FIXTURE_ROOT, 'crosswalks');
+    const crosswalksDir = path.join(US_FIXTURE_ROOT, 'crosswalks');
     const report = runCrosswalkParityGuard({
       tables: {
         h3R5ToZips: JSON.parse(
-          fs.readFileSync(path.join(crosswalksDir, 'h3-r5-to-zips.json'), 'utf8')
+          fs.readFileSync(path.join(GEO_FIXTURE_ROOT, 'crosswalks/h3-r5-to-zips.json'), 'utf8')
         ),
         h3ToDma: JSON.parse(fs.readFileSync(path.join(crosswalksDir, 'h3-to-dma.json'), 'utf8')),
         countyToDma: flattenCountyToDma(JSON.parse(
@@ -62,7 +67,7 @@ describe('crosswalkParityGuard', () => {
           fs.readFileSync(path.join(crosswalksDir, 'dma-to-counties.json'), 'utf8')
         ),
       },
-      countiesPath: path.join(FIXTURE_ROOT, 'shapes/counties/all.json'),
+      countiesPath: path.join(US_FIXTURE_ROOT, 'shapes/counties/all.json'),
       maxSamples: 20,
     });
 

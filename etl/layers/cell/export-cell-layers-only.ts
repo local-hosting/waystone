@@ -6,16 +6,16 @@ import path from 'path';
 import { exportCellLayerBundles } from './export-cell-layers.js';
 import { resolveShapesCdnCountiesSrc } from '../county/counties-source.js';
 import type { CountyFeature } from '../../src/types/county-feature.js';
-import { CDN_BUILD } from '../../src/repo-paths.js';
+import { CDN_BUILD, US_CROSSWALK_BUILD } from '../../src/repo-paths.js';
 import { writeLegacyCompatDistAssets } from '../../core/deploy/write-legacy-compat-assets.js';
 
 export function exportCellLayerBundlesOnly(options: {
   destRoot: string;
-  crosswalkBuild?: string;
+  usCrosswalkBuild?: string;
   countiesSrc?: string;
 }): { bundleCount: number; totalBytes: number } {
-  const crosswalkBuild = options.crosswalkBuild ?? path.resolve('build/crosswalk');
-  const countiesSrc = options.countiesSrc ?? resolveShapesCdnCountiesSrc(crosswalkBuild);
+  const usCrosswalkBuild = options.usCrosswalkBuild ?? US_CROSSWALK_BUILD;
+  const countiesSrc = options.countiesSrc ?? resolveShapesCdnCountiesSrc(usCrosswalkBuild);
   const raw = JSON.parse(fs.readFileSync(countiesSrc, 'utf8')) as { features?: CountyFeature[] };
   const features = raw.features ?? [];
   if (!features.length) {

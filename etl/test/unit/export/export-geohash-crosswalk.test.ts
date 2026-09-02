@@ -20,7 +20,7 @@ describe('exportGeohashCrosswalk', () => {
     tmpRoots.push(destRoot);
     const result = exportGeohashCrosswalk({
       destRoot,
-      crosswalkBuild: path.join(destRoot, 'missing-crosswalk'),
+      h3IndexBuild: path.join(destRoot, 'missing-crosswalk'),
     });
     expect(result.skipped).toBe(true);
   });
@@ -28,8 +28,8 @@ describe('exportGeohashCrosswalk', () => {
   it('writes /gh/p{N} tiers rolled up from H3 r5 index', () => {
     const destRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'cdn-geohash-'));
     tmpRoots.push(destRoot);
-    const crosswalkBuild = path.join(destRoot, 'crosswalk-build');
-    const crosswalksDir = path.join(crosswalkBuild, 'crosswalks');
+    const h3IndexBuild = path.join(destRoot, 'h3-index-build');
+    const crosswalksDir = path.join(h3IndexBuild, 'crosswalks');
     fs.mkdirSync(crosswalksDir, { recursive: true });
     fs.writeFileSync(
       path.join(crosswalksDir, 'h3-r5-to-zips.json'),
@@ -39,7 +39,7 @@ describe('exportGeohashCrosswalk', () => {
       })
     );
 
-    const result = exportGeohashCrosswalk({ destRoot, crosswalkBuild, tiers: TEST_GEOHASH_TIERS });
+    const result = exportGeohashCrosswalk({ destRoot, h3IndexBuild, tiers: TEST_GEOHASH_TIERS });
     expect(result.skipped).toBe(false);
     expect(result.tierCounts[4]).toBeGreaterThan(0);
     expect(result.tierCounts[5]).toBeGreaterThan(0);

@@ -17,7 +17,7 @@ if (fs.existsSync(mcSrc) && !fs.existsSync(mcDst)) {
 }
 
 const result = codegenGeokitCrosswalk({
-  crosswalkBuild: path.join(compile, 'us-geo-index'),
+  usCrosswalkBuild: path.join(compile, 'us-crosswalk'),
   geokitCrosswalkRoot: resolveSiblingGeokitCrosswalkRoot() ?? undefined,
   zipStatePath: path.join(shapesPublishPath(), 'country/us/indexes/zip-state.json'),
 });

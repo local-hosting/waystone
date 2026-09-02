@@ -74,7 +74,7 @@ export async function runLayerBuild(
 }
 
 export async function runLayerPublish(layerId?: LayerId): Promise<void> {
-  const { runShapesCdn } = await import('../etl/core/publish/export-globe.js');
+  const { runShapesCdn } = await import('../../core/publish/export-globe.js');
   if (!layerId) {
     await runShapesCdn({});
     return;
@@ -82,12 +82,12 @@ export async function runLayerPublish(layerId?: LayerId): Promise<void> {
 
   const layer = getLayer(layerId);
   if (layerId === 'state') {
-    const { runShapesCdnPartial, parseGlobePartialStep } = await import('../etl/core/publish/export-globe-partial.js');
+    const { runShapesCdnPartial, parseGlobePartialStep } = await import('../../core/publish/export-globe-partial.js');
     await runShapesCdnPartial({ step: parseGlobePartialStep('states')! });
     return;
   }
   if (layerId === 'cell') {
-    const { runShapesCdnPartial, parseGlobePartialStep } = await import('../etl/core/publish/export-globe-partial.js');
+    const { runShapesCdnPartial, parseGlobePartialStep } = await import('../../core/publish/export-globe-partial.js');
     await runShapesCdnPartial({ step: parseGlobePartialStep('cell-layers')! });
     return;
   }

@@ -12,7 +12,7 @@ const DIVIDER_CHAR = '─';
 export const SECTION_DISPLAY_NAMES: Record<string, string> = {
   census: 'Census',
   nielsen: 'Nielsen DMA',
-  'us-geo-index': 'Crosswalk CONUS',
+  'us-crosswalk': 'Crosswalk CONUS',
   globe: 'Globe CDN',
   pipeline: 'Geo Pipeline',
   clean: 'Clean',

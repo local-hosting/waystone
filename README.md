@@ -35,7 +35,7 @@ No demographics. No `@doppler-group/geo`.
 Crosswalk indexes export to `/us/indexes/zip-h3-index.json` and `/us/indexes/crosswalks-group/geokit.json` during `yarn build`.
 ## Data boundaries
 
-- **Shapes + US geo index** (`us-geo-index`) ship on CDN (`yarn dist` → `data/publish/us/indexes/…`).
+- **US crosswalk** (`us-crosswalk`) + **H3 index** (`h3-index`) ship on CDN (`yarn dist` → `data/publish/us/indexes/…`).
 - Crosswalks are never Trustbase lockers.
 
 

@@ -15,11 +15,11 @@ function firstProcessEnv(keys) {
   return undefined;
 }
 
-/** CDN publish tree — default `<repo>/dist`. Override with `FW_SHAPES_PUBLISH_ROOT`. */
+/** CDN publish tree — default `<repo>/data/publish`. Override with `FW_SHAPES_PUBLISH_ROOT`. */
 export function resolveShapesCdnRoot() {
   const env = firstProcessEnv(FW_SHAPES_PUBLISH_ROOT_ENV_KEYS);
   if (env) return path.resolve(env);
-  return path.join(repoRoot, 'dist');
+  return path.join(repoRoot, 'data', 'publish');
 }
 
 function hasGlobeIndex(root) {

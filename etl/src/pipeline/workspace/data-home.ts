@@ -46,7 +46,7 @@ export function shapesPublishPath(): string {
   return path.join(resolveFieldwiseDataHome(), 'publish');
 }
 
-/** Compile targets (`data/compile/us-geo-index`, …). */
+/** Compile targets (`data/compile/us-crosswalk`, …). */
 export function shapesCompilePath(...segments: string[]): string {
   const override =
     process.env.SHAPES_COMPILE_ROOT?.trim() ?? process.env.CENSUS_COMPILE_BUILD_DIR?.trim();

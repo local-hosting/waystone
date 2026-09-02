@@ -1,5 +1,5 @@
 /**
- * Extract us-geo-index — verify canonical shape + ZIP↔H3 index exist.
+ * Extract us-crosswalk — verify canonical shape + ZIP↔H3 index exist.
  */
 
 import * as fs from 'fs';
@@ -11,8 +11,8 @@ import {
 import { readJson } from '../../fs/io.js';
 import { stepLog } from '../../pipeline/log.js';
 
-export function extractUsGeoIndex(): void {
-  const log = stepLog('extract', 'us-geo-index', {
+export function extractUsCrosswalk(): void {
+  const log = stepLog('extract', 'us-crosswalk', {
     purpose:
       'Geography compile — verify committed shapes and ZIP↔H3 index before crosswalk build.',
   });
@@ -29,7 +29,7 @@ export function extractUsGeoIndex(): void {
 
   if (missing.length > 0) {
     throw new Error(
-      `extract us-geo-index: missing inputs:\n${missing.map((p) => `  - ${p}`).join('\n')}`
+      `extract us-crosswalk: missing inputs:\n${missing.map((p) => `  - ${p}`).join('\n')}`
     );
   }
 

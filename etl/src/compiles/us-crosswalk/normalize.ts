@@ -1,12 +1,12 @@
 /**
- * Normalize us-geo-index — round county geometries for stable crosswalk/derive.
+ * Normalize us-crosswalk — round county geometries for stable crosswalk/derive.
  */
 
 import * as fs from 'fs';
 import * as path from 'path';
 import { roundGeometry, type MultiPolygon, type Polygon } from '@doppler-group/geokit/core';
 import {
-  CROSSWALK_BUILD,
+  US_CROSSWALK_BUILD,
   CENSUS_COUNTIES_DIR,
 } from '../../repo-paths.js';
 import { ensureDir, readJson, writeJson } from '../../fs/io.js';
@@ -16,11 +16,11 @@ import { formatBytes, stepLog } from '../../pipeline/log.js';
 
 const GEO_PRECISION = 5;
 
-export function normalizeUsGeoIndex(): void {
-  const log = stepLog('normalize', 'us-geo-index');
+export function normalizeUsCrosswalk(): void {
+  const log = stepLog('normalize', 'us-crosswalk');
   const source = path.join(CENSUS_COUNTIES_DIR, 'all.json');
   if (!fs.existsSync(source)) {
-    throw new Error(`normalize us-geo-index: run extract first — missing ${source}`);
+    throw new Error(`normalize us-crosswalk: run extract first — missing ${source}`);
   }
 
   log.file('source', source);
@@ -40,7 +40,7 @@ export function normalizeUsGeoIndex(): void {
   ensureDir(path.dirname(dest));
   writeJson(dest, { type: 'FeatureCollection', features: normalizedFeatures });
 
-  writeJson(path.join(CROSSWALK_BUILD, 'normalized/meta.json'), {
+  writeJson(path.join(US_CROSSWALK_BUILD, 'normalized/meta.json'), {
     countiesSource: source,
     featureCount: normalizedFeatures.length,
     geoPrecision: GEO_PRECISION,

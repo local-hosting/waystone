@@ -5,7 +5,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import type { AdapterPhaseContext } from '../../src/types/adapter-lifecycle.js';
-import { CROSSWALK_BUILD } from '../../src/repo-paths.js';
+import { US_CROSSWALK_BUILD } from '../../src/repo-paths.js';
 import { resolveShapesCdnCountiesSrc } from '../../layers/county/counties-source.js';
 import { toCdnCountyFeature } from '../../layers/county/county-cdn-feature.js';
 import { writeGeoJsonFeatureShards } from '../../layers/cell/export-shards.js';
@@ -22,7 +22,7 @@ function readFeatureCollection(filePath: string): CountyFeature[] {
 }
 
 export function exportCensusCounties(options: {
-  crosswalkBuild?: string;
+  usCrosswalkBuild?: string;
   destDir?: string;
   dryRun?: boolean;
   countiesSrc?: string;
@@ -30,7 +30,7 @@ export function exportCensusCounties(options: {
   /** Copy bulk all.json/all alongside shards (default true). */
   writeBulk?: boolean;
 } = {}): { destFile: string; countyCount?: number } {
-  const crosswalkBuild = options.crosswalkBuild ?? CROSSWALK_BUILD;
+  const usCrosswalkBuild = options.usCrosswalkBuild ?? US_CROSSWALK_BUILD;
   const destDir = options.destDir ?? path.join(censusAdapterPaths.deliverBuild, 'counties');
   const dryRun = options.dryRun ?? false;
   const extensionless = options.extensionless ?? false;
@@ -39,9 +39,9 @@ export function exportCensusCounties(options: {
   const countiesSrc =
     options.countiesSrc ??
     (() => {
-      const compiled = path.join(crosswalkBuild, 'shapes/counties/all.json');
+      const compiled = path.join(usCrosswalkBuild, 'shapes/counties/all.json');
       if (fs.existsSync(compiled)) return compiled;
-      return resolveShapesCdnCountiesSrc(crosswalkBuild);
+      return resolveShapesCdnCountiesSrc(usCrosswalkBuild);
     })();
 
   if (!fs.existsSync(countiesSrc)) {

@@ -13,22 +13,22 @@ function writeJson(filePath: string, data: unknown): void {
 describe('globe dist counties source', () => {
   it('prefers compiled crosswalk shapes', () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cdn-counties-'));
-    const crosswalkBuild = path.join(tmp, 'crosswalk-build');
-    const compiled = path.join(crosswalkBuild, 'shapes/counties/all.json');
+    const usCrosswalkBuild = path.join(tmp, 'crosswalk-build');
+    const compiled = path.join(usCrosswalkBuild, 'shapes/counties/all.json');
     const ingest = path.join(tmp, 'ingest/counties/all.json');
 
     writeJson(compiled, { type: 'FeatureCollection', features: [{ id: 'compiled' }] });
     writeJson(ingest, { type: 'FeatureCollection', features: [{ id: 'ingest' }] });
 
-    expect(resolveShapesCdnCountiesSrc(crosswalkBuild)).toBe(compiled);
+    expect(resolveShapesCdnCountiesSrc(usCrosswalkBuild)).toBe(compiled);
   });
 
   it('falls back to census data counties when compile output is missing', () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cdn-counties-'));
-    const crosswalkBuild = path.join(tmp, 'empty-crosswalk');
+    const usCrosswalkBuild = path.join(tmp, 'empty-crosswalk');
     const ingest = censusAdapterPaths.countiesAll;
 
     expect(fs.existsSync(ingest)).toBe(true);
-    expect(resolveShapesCdnCountiesSrc(crosswalkBuild)).toBe(ingest);
+    expect(resolveShapesCdnCountiesSrc(usCrosswalkBuild)).toBe(ingest);
   });
 });

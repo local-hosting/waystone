@@ -9,9 +9,11 @@ import {
 import { resolveGeokitPackageRoot } from '../src/lib/geokit-package-root.js';
 import { shapesCompilePath } from '../src/pipeline/workspace/data-home.js';
 
-const compileRoot =
-  process.env.CROSSWALK_BUILD?.trim() || shapesCompilePath('us-geo-index');
-const crosswalksDir = path.join(compileRoot, 'crosswalks');
+const usCrosswalkBuild =
+  process.env.US_CROSSWALK_BUILD?.trim() || shapesCompilePath('us-crosswalk');
+const h3IndexBuild =
+  process.env.H3_INDEX_BUILD?.trim() || shapesCompilePath('h3-index');
+const crosswalksDir = path.join(usCrosswalkBuild, 'crosswalks');
 const geokitGenerated = path.join(resolveGeokitPackageRoot('@doppler-group/geokit/crosswalk'), 'generated', 'us');
 
 function readOptionalJson<T>(filePath: string): T | undefined {
@@ -45,7 +47,7 @@ async function main(): Promise<void> {
 
   const report = runCrosswalkParityGuard({
     tables: {
-      h3R5ToZips: readJson(path.join(crosswalksDir, 'h3-r5-to-zips.json')),
+      h3R5ToZips: readJson(path.join(h3IndexBuild, 'crosswalks/h3-r5-to-zips.json')),
       h3ToDma: readJson(path.join(crosswalksDir, 'h3-to-dma.json')),
       countyToDma:
         readOptionalJson(path.join(crosswalksDir, 'county-to-dma.json')) ?? {},
@@ -53,7 +55,7 @@ async function main(): Promise<void> {
         readOptionalJson(path.join(crosswalksDir, 'dma-to-counties.json')) ?? {},
       ...geohashTables,
     },
-    countiesPath: path.join(compileRoot, 'shapes/counties/all.json'),
+    countiesPath: path.join(usCrosswalkBuild, 'shapes/counties/all.json'),
     h3SampleSize: sampleSize,
     maxSamples: 50,
   });

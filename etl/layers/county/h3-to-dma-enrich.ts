@@ -140,10 +140,10 @@ function dmaFromNeighborCells(
 }
 
 /** Prefer derived shape counties on CDN; fall back to normalized census counties. */
-export function resolveCountiesPathForCodegen(crosswalkBuild: string): string {
-  const derived = path.join(crosswalkBuild, 'shapes/counties/all.json');
+export function resolveCountiesPathForCodegen(usCrosswalkBuild: string): string {
+  const derived = path.join(usCrosswalkBuild, 'shapes/counties/all.json');
   if (fs.existsSync(derived)) return derived;
-  const normalized = path.join(crosswalkBuild, 'normalized/counties/all.json');
+  const normalized = path.join(usCrosswalkBuild, 'normalized/counties/all.json');
   if (fs.existsSync(normalized)) return normalized;
   return derived;
 }

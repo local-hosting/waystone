@@ -52,8 +52,8 @@ function sampleStateCollection() {
   };
 }
 
-function writeSampleStateShapes(crosswalkBuild: string): void {
-  writeJson(path.join(crosswalkBuild, 'shapes/states/all.json'), sampleStateCollection());
+function writeSampleStateShapes(usCrosswalkBuild: string): void {
+  writeJson(path.join(usCrosswalkBuild, 'shapes/states/all.json'), sampleStateCollection());
 }
 
 function sampleCountyCollection() {
@@ -87,7 +87,7 @@ describe('globe dist export', () => {
 
       const tmp = mkdtemp();
       const { manifest } = await exportShapesCdn({
-        crosswalkBuild: path.join(tmp, 'crosswalk-build'),
+        usCrosswalkBuild: path.join(tmp, 'crosswalk-build'),
         destRoot: path.join(tmp, 'out'),
         countiesSrc: path.join(tmp, 'crosswalk-build/shapes/counties/all.json'),
         ...exportOptions,
@@ -124,7 +124,7 @@ describe('globe dist export', () => {
     });
 
     const { manifest, urlPreview } = await exportShapesCdn({
-      crosswalkBuild: path.join(tmp, 'crosswalk-build'),
+      usCrosswalkBuild: path.join(tmp, 'crosswalk-build'),
       destRoot,
       countiesSrc,
       zctaSrc: path.join(tmp, 'zcta/all.json'),
@@ -211,7 +211,7 @@ describe('globe dist export', () => {
 
     await expect(
       exportShapesCdn({
-        crosswalkBuild: path.join(tmp, 'crosswalk-build'),
+        usCrosswalkBuild: path.join(tmp, 'crosswalk-build'),
         destRoot: path.join(tmp, 'out'),
         countiesSrc,
         ...exportOptions,
@@ -224,12 +224,12 @@ describe('globe dist export', () => {
     const tmp = mkdtemp();
     const destRoot = path.join(tmp, 'out');
     const countiesSrc = path.join(tmp, 'counties/all.json');
-    const crosswalkBuild = path.join(tmp, 'crosswalk-build');
+    const usCrosswalkBuild = path.join(tmp, 'crosswalk-build');
     const nielsenDir = path.join(tmp, 'nielsen');
     const priorNielsenDir = process.env.NIELSEN_DATA_DIR;
 
     writeJson(countiesSrc, sampleCountyCollection());
-    writeSampleStateShapes(crosswalkBuild);
+    writeSampleStateShapes(usCrosswalkBuild);
     writeJson(path.join(nielsenDir, 'austin.json'), {
       slug: 'austin',
       name: 'Austin, TX',
@@ -241,7 +241,7 @@ describe('globe dist export', () => {
     try {
       const { manifest } = await exportShapesCdn({
         ...exportOptions,
-        crosswalkBuild,
+        usCrosswalkBuild,
         destRoot,
         countiesSrc,
         includeMarkets: true,
@@ -272,7 +272,7 @@ describe('globe dist export', () => {
     writeJson(countiesSrc, sampleCountyCollection());
 
     const { manifest, urlPreview } = await exportShapesCdn({
-      crosswalkBuild: path.join(tmp, 'crosswalk-build'),
+      usCrosswalkBuild: path.join(tmp, 'crosswalk-build'),
       destRoot,
       countiesSrc,
       dryRun: true,
