@@ -2,7 +2,7 @@
   "name": "@doppler-group/fieldwise-shapes",
   "version": "0.1.0",
   "private": true,
-  "description": "Doppler Globe \u2014 Vercel host, CDN paths, edge routing, and shape ETL pipeline",
+  "description": "Doppler Globe — Vercel host, CDN paths, edge routing, and shape ETL pipeline",
   "license": "UNLICENSED",
   "packageManager": "yarn@4.14.1",
   "type": "module",
@@ -194,6 +194,7 @@
     "dev:vercel": "VERCEL_SCOPE=doppler-group node scripts/run-local.mjs",
     "export": "yarn dist",
     "export:markets": "yarn dist",
+    "verify:data": "node --import tsx scripts/verify-data.mjs",
     "verify:dist": "node --import tsx scripts/verify-dist-for-deploy.mjs",
     "sync:dist": "node --import tsx scripts/sync-dist.mjs",
     "hooks:install": "git config core.hooksPath .githooks",
@@ -203,13 +204,8 @@
     "sync:geokit": "bash scripts/sync-geokit-version.sh"
   },
   "dependencies": {
+    "@doppler-group/geokit": "patch:@doppler-group/geokit@npm:0.3.0#./.yarn/patches/@doppler-group-geokit-npm-0.3.0-e57bad3ae7.patch",
     "@fast-csv/parse": "^5.0.5",
-    "@geokit/core": "0.2.33",
-    "@geokit/crosswalk": "0.2.0",
-    "@geokit/env": "0.1.0",
-    "@geokit/h3": "0.1.0",
-    "@geokit/service": "0.1.0",
-    "@geokit/ui": "0.2.33",
     "@turf/union": "^7.3.5",
     "@types/geojson": "^7946.0.16",
     "@vercel/functions": "^2.2.12",
@@ -218,7 +214,6 @@
     "fflate": "^0.8.2",
     "h3-js": "^4.4.0",
     "jose": "^6.2.3",
-    "protobufjs": "^7.4.0",
     "shapefile": "^0.6.6",
     "yauzl": "^3.2.0"
   },
@@ -233,8 +228,5 @@
     "vercel": "^59.1.3",
     "vite": "^6.3.5",
     "vitest": "^4.0.18"
-  },
-  "peerDependencies": {
-    "@geokit/core": ">=0.2.33"
   }
 }
