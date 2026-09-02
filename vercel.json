@@ -1,7 +1,7 @@
 {
-  "devCommand": "node scripts/dev-command.mjs",
-  "outputDirectory": "dist/publish",
-  "installCommand": "npm install --no-package-lock @vercel/functions@^2.2.12 jose@^6.2.3",
+  "devCommand": "node etl/tool/dev-command.mjs",
+  "outputDirectory": "data/publish",
+  "installCommand": "bash etl/tool/vercel/install.sh",
   "rewrites": [
     {
       "source": "/favicon.ico",
@@ -133,11 +133,13 @@
       ]
     }
   ],
-  "buildCommand": "echo 'Using pre-built dist/ \u2014 run yarn build locally, then yarn deploy'",
-  "ignoreCommand": "bash scripts/vercel-should-build.sh",
+  "buildCommand": "echo 'Using pre-built data/publish/ — run yarn build locally, then yarn deploy'",
+  "ignoreCommand": "bash etl/tool/vercel/should-build.sh",
   "git": {
     "deploymentEnabled": {
-      "main": false
+      "dev": false,
+      "main": true,
+      "prod": false
     }
   }
 }

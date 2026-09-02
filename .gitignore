@@ -1,16 +1,13 @@
 .vercel
-dist/
+data/
 node_modules/
 .DS_Store
 
-# TypeScript source package — exports .ts directly; block accidental tsc emit in src/
-src/**/*.js
-src/**/*.d.ts
-src/**/*.d.ts.map
+# TypeScript source package — exports .ts directly; block accidental tsc emit in app/
+app/**/*.js
+app/**/*.d.ts
+app/**/*.d.ts.map
 .yarn/install-state.gz
 .env*.local
 .tmp-test/
-dist
-
-# Cursor local agent config (rules, mcp, hooks) — not versioned
-.cursor/
+/etl/tool/vercel/.prefix/

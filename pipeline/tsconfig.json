@@ -1,8 +1,0 @@
-{
-  "extends": "./tsconfig.base.json",
-  "compilerOptions": {
-    "noEmit": true
-  },
-  "include": ["src/**/*.ts", "adapters/**/*.ts", "steps/**/*.ts", "tests/**/*.ts"],
-  "exclude": ["adapters/census/deliver/middleware.ts"]
-}

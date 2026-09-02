@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [dev, main, prod]
+  pull_request:
+    branches: [dev, main, prod]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: typecheck · unit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Prepare workspace layout
+        run: mkdir -p doppler-group
+
+      - name: Checkout fieldwise-shapes
+        uses: actions/checkout@v4
+        with:
+          path: doppler-group/fieldwise-shapes
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: https://npm.pkg.github.com
+          scope: '@doppler-group'
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Install
+        working-directory: doppler-group/fieldwise-shapes
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: yarn install --immutable
+
+      - name: Typecheck
+        working-directory: doppler-group/fieldwise-shapes
+        run: yarn typecheck && yarn typecheck:src
+
+      - name: Unit tests
+        working-directory: doppler-group/fieldwise-shapes
+        run: yarn test:unit

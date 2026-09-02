@@ -1,9 +1,9 @@
 # Geo ETL — offline only; run `yarn export` locally before deploy
-pipeline/
+etl/
 
-# Local dev — Vercel serves dist/ + middleware; no dev scripts on edge
-src/scripts/
-src/.env.example
+# Local dev — Vercel serves data/publish + middleware; no dev scripts on edge
+etl/tool/
+app/.env.example
 
 # Yarn / docs — not needed in deploy archive
 .yarn/
@@ -11,4 +11,4 @@ src/.env.example
 README.md
 
 # MapTiler key preview — local static only (see write-view-assets.ts)
-dist/publish/_view/config.json
+data/publish/_view/config.json
