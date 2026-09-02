@@ -4,12 +4,14 @@
 
 import * as fs from 'fs';
 import { censusAdapterPaths } from '../../adapters/census/paths.js';
+import { hasUsPlacesIngest } from '../../layers/city/export-census-places.js';
 import { c } from '../../src/pipeline/terminal-color.js';
 import { printSectionDivider } from '../../src/pipeline/section-box.js';
 
 export type GlobeBuildStepId =
   | 'canada-admin'
   | 'canada-places'
+  | 'uk-admin'
   | 'counties'
   | 'states'
   | 'cell-layers'
@@ -32,6 +34,7 @@ export type GlobeBuildStep = {
 export type GlobeBuildPlanInput = {
   includeUs?: boolean;
   includeCanada?: boolean;
+  includeUk?: boolean;
   includeMarkets?: boolean;
   dryRun?: boolean;
   publish?: boolean;
@@ -46,12 +49,15 @@ export type GlobeBuildPlan = {
   activeStepIds: Set<GlobeBuildStepId>;
 };
 
-const PARTIAL_STEPS: Record<string, GlobeBuildStepId> = {
+const PARTIAL_STEPS: Record<string, GlobeBuildStepId | 'canada' | 'uk'> = {
   states: 'states',
   'cell-layers': 'cell-layers',
+  cities: 'cities',
+  canada: 'canada',
+  uk: 'uk',
 };
 
-export function parseGlobePartialStep(raw: string | undefined): GlobeBuildStepId | null {
+export function parseGlobePartialStep(raw: string | undefined): GlobeBuildStepId | 'canada' | 'uk' | null {
   if (!raw?.trim()) return null;
   const step = PARTIAL_STEPS[raw.trim().toLowerCase()];
   if (!step) {
@@ -62,6 +68,22 @@ export function parseGlobePartialStep(raw: string | undefined): GlobeBuildStepId
   return step;
 }
 
+
+
+function ukNationSteps(): GlobeBuildStep[] {
+  return [
+    {
+      id: 'uk-admin',
+      label: 'UK constituent nation boundaries',
+      paths: ['/country/gb/nation/{code}.json'],
+    },
+    {
+      id: 'manifest',
+      label: 'Package manifest, edge routes, browse indexes',
+      paths: ['/index.json', '/urls.json', '/_edge/routes.json', '/country/gb/index.json'],
+    },
+  ];
+}
 
 function canadaPlaceSteps(): GlobeBuildStep[] {
   return [
@@ -95,7 +117,7 @@ function allSteps(input: {
   includeMarkets: boolean;
 }): GlobeBuildStep[] {
   const hasZcta = fs.existsSync(censusAdapterPaths.zctaAll);
-  const hasPlaces = fs.existsSync(censusAdapterPaths.places);
+  const hasPlaces = hasUsPlacesIngest();
 
   return [
     {
@@ -123,7 +145,7 @@ function allSteps(input: {
       id: 'cities',
       label: 'Census place shapes',
       paths: ['/country/us/state/{state}/city/{slug}', '/country/us/state/{code}/city/index.json'],
-      skipReason: hasPlaces ? undefined : 'missing places ingest (yarn ingest:us:places)',
+      skipReason: hasPlaces ? undefined : 'missing places ingest (yarn shapes sync tiger-place --all)',
     },
     {
       id: 'h3-crosswalk',
@@ -158,11 +180,15 @@ function allSteps(input: {
 export function buildGlobeBuildPlan(input: GlobeBuildPlanInput = {}): GlobeBuildPlan {
   const includeUs = input.includeUs ?? true;
   const includeCanada = input.includeCanada ?? false;
+  const includeUk = input.includeUk ?? false;
   const includeMarkets = (input.includeMarkets ?? true) && includeUs;
   const partialStep = input.partialStep ?? null;
   const steps = (() => {
-    if (!includeUs && includeCanada) {
+    if (!includeUs && includeCanada && !includeUk) {
       return canadaPlaceSteps();
+    }
+    if (!includeUs && !includeCanada && includeUk) {
+      return ukNationSteps();
     }
     const usSteps = includeUs
       ? allSteps({ includeMarkets }).filter((step) => step.id !== 'manifest')
@@ -170,7 +196,8 @@ export function buildGlobeBuildPlan(input: GlobeBuildPlanInput = {}): GlobeBuild
     const canadaSteps = includeCanada
       ? canadaPlaceSteps().filter((step) => step.id !== 'manifest')
       : [];
-    return [...usSteps, ...canadaSteps, manifestStep()];
+    const ukSteps = includeUk ? ukNationSteps().filter((step) => step.id !== 'manifest') : [];
+    return [...usSteps, ...canadaSteps, ...ukSteps, manifestStep()];
   })();
 
   const activeStepIds = partialStep

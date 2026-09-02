@@ -9,8 +9,9 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { exportCensusCounties, exportCensusPlaces, exportCensusZips } from '../../adapters/census/export.js';
+import { exportCensusCounties, exportCensusPlaces, exportCensusZips, hasUsPlacesIngest } from '../../adapters/census/export.js';
 import { canadaAdapterPaths } from '../../adapters/canada/paths.js';
+import { ukAdapterPaths } from '../../adapters/uk/paths.js';
 import { canadaDivisionKind } from '../../adapters/canada/provinces.js';
 import { censusAdapterPaths } from '../../adapters/census/paths.js';
 import { formatBytes, printSuccess, shortPath } from '../../src/pipeline/log.js';
@@ -33,15 +34,18 @@ import {
   buildGlobeRootManifest,
   writeGlobeNamespaceIndexes,
   writeCanadaNamespaceIndexes,
+  writeUkNamespaceIndexes,
 } from './globe-namespace.js';
 import { buildShapesCdnEdgeRoutes } from '../../../app/edge/index.js';
 import { buildStateIndexesFromCounties } from '../../layers/state/states-index.js';
 import { toCdnCountyCollection } from '../../layers/county/county-cdn-feature.js';
+import { exportStateCountyCollections } from '../../layers/county/export-state-counties.js';
 import { readDmaRegionMap } from '../../src/crosswalk/dma-region.js';
 import { buildCdnStatesCollection } from '../../layers/state/state-cdn-feature.js';
 import { readStateFeatures, resolveShapesCdnStatesSrc } from '../../layers/state/states-source.js';
 import { exportStateBoundaries } from '../../layers/state/export-state-boundaries.js';
 import { buildCanadaProvinceCdnCollection } from '../../layers/province/canada-province-cdn-feature.js';
+import { buildUkNationCdnCollection } from '../../layers/nation/uk-nation-cdn-feature.js';
 import { exportCellLayerBundles } from '../../layers/cell/export-cell-layers.js';
 import { writeLegacyCompatDistAssets } from '../deploy/write-legacy-compat-assets.js';
 import {
@@ -193,6 +197,7 @@ function buildExportUrlPreview(
     scope: {
       includeUs: scope.includeUs,
       includeCanada: scope.includeCanada,
+    includeUk: scope.includeUk,
       canadaProvinceCodes,
     },
   });
@@ -264,6 +269,7 @@ export async function exportShapesCdn(
   const buildPlan = buildGlobeBuildPlan({
     includeUs: scope.includeUs,
     includeCanada: scope.includeCanada,
+    includeUk: scope.includeUk,
     includeMarkets,
     dryRun,
     publish: options.publish,
@@ -281,7 +287,7 @@ export async function exportShapesCdn(
   let dmaMarketSlugs: string[] = [];
   let includeH3Crosswalk = false;
   let includeGeohashCrosswalk = false;
-  let canadaProvinceCatalogs: import('./export-census-places.js').StatePlaceCatalog[] = [];
+  let canadaProvinceCatalogs: import('../../layers/city/export-census-places.js').StatePlaceCatalog[] = [];
   const assets: GlobeAssetEntry[] = [];
   const builtAt = new Date().toISOString();
 
@@ -312,7 +318,7 @@ export async function exportShapesCdn(
     ensureDir(destRoot);
     removeLegacyGlobeCdnNamespaces(destRoot);
 
-    let cityStateCatalogs: import('./export-census-places.js').StatePlaceCatalog[] = [];
+    let cityStateCatalogs: import('../../layers/city/export-census-places.js').StatePlaceCatalog[] = [];
     let h3Export: Awaited<ReturnType<typeof exportH3Crosswalk>> = { cellCount: 0, shardCount: 0, tierCounts: {}, regionCount: 0, skipped: true };
     let geohashExport: Awaited<ReturnType<typeof exportGeohashCrosswalk>> = { cellCount: 0, shardCount: 0, tierCounts: {}, regionCount: 0, skipped: true };
 
@@ -388,6 +394,23 @@ export async function exportShapesCdn(
             writeBulk: false,
             countiesSrc,
           });
+          const stateCountyExport = exportStateCountyCollections({
+            destRoot,
+            countyFeatures: cdnCountyFeatures,
+            sourceMtimeMs: countiesSourceMtimeMs,
+            context: { dmaRegionBySlug },
+          });
+          for (const shardUrl of stateCountyExport.shardUrls) {
+            const stateCode = shardUrl.split('/').at(-2) ?? '';
+            const shardPath = path.join(destRoot, globeCountryRelPath('us', 'state', stateCode, 'counties.json'));
+            assets.push({
+              kind: 'counties',
+              country: 'us',
+              slug: stateCode,
+              url: shardUrl,
+              bytes: fs.statSync(shardPath).size,
+            });
+          }
           assets.push({
             kind: 'counties',
             country: 'us',
@@ -499,7 +522,7 @@ export async function exportShapesCdn(
         }
       }
 
-      if (fs.existsSync(censusAdapterPaths.places)) {
+      if (hasUsPlacesIngest()) {
         await runDistExportStep(
           distProgress,
           'cities',
@@ -517,9 +540,9 @@ export async function exportShapesCdn(
         );
       } else {
         if (distProgress?.isActive('cities')) {
-          distProgress.skip(distProgress.stepLabel('cities'), 'missing places ingest (yarn ingest:us:places)');
+          distProgress.skip(distProgress.stepLabel('cities'), 'missing places ingest (yarn shapes sync tiger-place --all)');
         } else {
-          console.warn(`  ${c.dim('city')}    skipped — ingest places (yarn ingest:us:places)`);
+          console.warn(`  ${c.dim('city')}    skipped — ingest places (yarn shapes sync tiger-place --all)`);
         }
       }
 
@@ -680,10 +703,67 @@ export async function exportShapesCdn(
     }
 
 
+
+    let ukNationFeatures: import('geojson').Feature<
+      import('geojson').Polygon | import('geojson').MultiPolygon
+    >[] = [];
+
+    if (scope.includeUk) {
+      if (fs.existsSync(ukAdapterPaths.statesAll)) {
+        await runDistExportStep(
+          distProgress,
+          'uk-admin',
+          () => {
+            const ukNationsCollection = buildUkNationCdnCollection(
+              readStateFeatures(ukAdapterPaths.statesAll)
+            );
+            const ukSourceMtimeMs = fs.statSync(ukAdapterPaths.statesAll).mtimeMs;
+            const ukExport = exportStateBoundaries({
+              destRoot,
+              statesCollection: ukNationsCollection,
+              country: 'gb',
+              sourceMtimeMs: ukSourceMtimeMs,
+            });
+            ukNationFeatures = ukNationsCollection.features;
+            assets.push({
+              kind: 'states',
+              country: 'gb',
+              slug: 'all',
+              url: ukExport.bulkUrl,
+              bytes: ukExport.bulkBytes,
+            });
+            for (const shardUrl of ukExport.shardUrls) {
+              const code = shardUrl.split('/').pop()?.replace('.json', '') ?? '';
+              const shardPath = path.join(destRoot, globeCountryRelPath('gb', 'nation', `${code}.json`));
+              assets.push({
+                kind: 'states',
+                country: 'gb',
+                slug: code,
+                url: shardUrl,
+                bytes: fs.existsSync(shardPath) ? fs.statSync(shardPath).size : 0,
+              });
+            }
+            if (!distProgress) {
+              logStatesExport(ukNationsCollection.features.length, ukExport);
+            }
+          },
+          () => `${ukNationFeatures.length} nations`
+        );
+      } else if (distProgress?.isActive('uk-admin')) {
+        distProgress.skip(distProgress.stepLabel('uk-admin'), 'ingest UK nations (yarn shapes sync uk-nations)');
+      } else {
+        console.warn(`  ${c.dim('gb')}      nations skipped — ingest UK nations (yarn shapes sync uk-nations)`);
+      }
+    }
+
     await runDistExportStep(
       distProgress,
       'manifest',
       () => {
+        if (scope.includeUk && ukNationFeatures.length > 0) {
+          writeUkNamespaceIndexes({ destRoot, nationFeatures: ukNationFeatures });
+        }
+
         if (scope.includeCanada && canadaProvinceFeatures.length > 0) {
           writeCanadaNamespaceIndexes({
             destRoot,
@@ -752,7 +832,7 @@ export async function exportShapesCdn(
           }
         }
 
-        if (scope.includeUs || scope.includeCanada) {
+        if (scope.includeUs || scope.includeCanada || scope.includeUk) {
           const browseCountryDir = path.join(destRoot, 'country');
           ensureDir(browseCountryDir);
           writeJson(
@@ -760,6 +840,7 @@ export async function exportShapesCdn(
             buildGlobeBrowseByCountryCatalog({
               includeUs: scope.includeUs,
               includeCanada: scope.includeCanada,
+              includeUk: scope.includeUk,
             })
           );
         }
@@ -768,6 +849,7 @@ export async function exportShapesCdn(
           includeMarkets: includeMarkets && dmaMarketSlugs.length > 0,
           includeUs: scope.includeUs,
           includeCanada: scope.includeCanada,
+              includeUk: scope.includeUk,
           includeH3: includeH3Crosswalk,
           includeGeohash: includeGeohashCrosswalk,
         });
@@ -792,7 +874,7 @@ export async function exportShapesCdn(
 
         if (!skipGeoJsonGate) {
           const extraBrowseIndexes = [
-            ...(scope.includeUs || scope.includeCanada ? ['/country/index.json'] : []),
+            ...(scope.includeUs || scope.includeCanada || scope.includeUk ? ['/country/index.json'] : []),
             ...(h3Export.skipped ? [] : ['/h3/index.json']),
             ...(geohashExport.skipped ? [] : ['/gh/index.json']),
             ...(includeMarkets && dmaMarketSlugs.length > 0
@@ -803,6 +885,7 @@ export async function exportShapesCdn(
             requiredIndexes: resolveRequiredBrowseIndexes({
               includeUs,
               includeCanada: scope.includeCanada,
+              includeUk: scope.includeUk,
               includeZips: zipCodes.length > 0,
               includeCities: cityStateCatalogs.length > 0,
             }),
@@ -868,6 +951,7 @@ export async function exportShapesCdn(
     includeMarkets: includeMarkets && dmaMarketSlugs.length > 0,
     includeUs: scope.includeUs,
     includeCanada: scope.includeCanada,
+    includeUk: scope.includeUk,
     includeH3: includeH3Crosswalk,
   });
 
@@ -961,7 +1045,7 @@ export async function runShapesCdn(options: RunShapesCdnOptions = {}): Promise<v
   console.log(`  ${c.dim('dist')}     ${c.green(shortPath(CDN_BUILD))}/`);
   console.log(`${' '.repeat(12)}${c.green('index.json')}${c.dim('  package manifest')}`);
   console.log(`${' '.repeat(12)}${c.green('urls.json')}${c.dim('  full url preview')}`);
-  const browseCountry = !scope.includeUs && scope.includeCanada ? '/ca' : '/us';
+  const browseCountry = !scope.includeUs && scope.includeCanada ? '/ca' : !scope.includeUs && !scope.includeCanada && scope.includeUk ? '/gb' : '/us';
   console.log(`${' '.repeat(12)}${c.green(browseCountry)}${c.dim('  country browse')}`);
 
   if (!options.dryRun) {

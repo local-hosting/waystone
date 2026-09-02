@@ -13,6 +13,7 @@ import type {
   GlobeManifestV2,
   GlobeMarketMeta,
   GlobeNavNode,
+  GlobeStatesIndex,
 } from '../../../app/types/globe.js';
 import { SHAPES_CDN_PACKAGE_ID } from '../../../app/types/globe.js';
 import { PLATFORM_GEOHASH_CROSSWALK_EXPORT_TIERS } from '../../src/geohash-resolution.js';
@@ -47,6 +48,8 @@ import {
   globeH3IndexUrl,
   globeGeohashIndexUrl,
   globeCountryOutlineUrl,
+  globeNationLayerIndexUrl,
+  globeNationShapeUrl,
   globeStatesBulkUrl,
   globeVenuesIndexUrl,
   NIELSEN_DMA_PROVIDER,
@@ -59,6 +62,8 @@ import {
   buildCanadaProvinceIndexes,
   canadaCityIndexStates,
 } from '../../layers/province/canada-provinces-index.js';
+import { buildUkNationIndexes } from '../../layers/nation/uk-nations-index.js';
+import { countryTaxonomy } from '../../../src/types/country-taxonomy.js';
 import type { Feature, MultiPolygon, Polygon } from 'geojson';
 import { groupZipCodesByStateFromZcta } from '../../src/census/zip-catalog.js';
 
@@ -115,6 +120,64 @@ function writeNamespaceJson(
     return;
   }
   writeJson(filePath, data);
+}
+
+/** National cities-by-state browse index and empty per-state stubs for unexported states. */
+export function writeUsCityBrowseIndexes(options: {
+  destRoot: string;
+  statesIndex: GlobeStatesIndex;
+  cityStateCatalogs: StatePlaceCatalog[];
+  catalogSourceMtimeMs?: number;
+  country?: typeof GLOBE_DEFAULT_COUNTRY;
+}): void {
+  const { destRoot } = options;
+  const country = options.country ?? GLOBE_DEFAULT_COUNTRY;
+  const writeIndex = (filePath: string, data: unknown) =>
+    writeNamespaceJson(filePath, data, options.catalogSourceMtimeMs);
+  const cityCatalogByState = new Map(
+    options.cityStateCatalogs.map((catalog) => [catalog.state.toLowerCase(), catalog])
+  );
+  const totalCityCount = options.cityStateCatalogs.reduce(
+    (sum, catalog) => sum + catalog.featureCount,
+    0
+  );
+
+  writeIndex(path.join(destRoot, globeCountryRelPath(country, 'city', 'index.json')), {
+    version: 1,
+    label: 'Cities by state',
+    count: totalCityCount,
+    states: options.statesIndex.states.map((state) => {
+      const catalog = cityCatalogByState.get(state.code);
+      return {
+        code: state.code,
+        name: state.name,
+        url: globeStateDivisionIndexUrl(state.code, country),
+        index: globeStateCityCatalogUrl(state.code, country),
+        geometry: globeStateCitiesBulkUrl(state.code, country),
+        placeCount: catalog?.featureCount ?? 0,
+      };
+    }),
+  });
+
+  for (const state of options.statesIndex.states) {
+    if (cityCatalogByState.has(state.code)) continue;
+    writeIndex(
+      path.join(
+        destRoot,
+        globeCountryRelPath(country, 'state', state.code, 'city', 'index.json')
+      ),
+      {
+        version: 1,
+        country,
+        state: state.code,
+        label: `${state.name} cities`,
+        count: 0,
+        geometry: globeStateCitiesBulkUrl(state.code, country),
+        index: globeStateCityCatalogUrl(state.code, country),
+        entries: [],
+      }
+    );
+  }
 }
 
 export function writeGlobeNamespaceIndexes(options: {
@@ -271,46 +334,13 @@ export function writeGlobeNamespaceIndexes(options: {
     );
   }
 
-  const cityCatalogByState = new Map(
-    cityStateCatalogs.map((catalog) => [catalog.state.toLowerCase(), catalog])
-  );
-  const totalCityCount = cityStateCatalogs.reduce((sum, catalog) => sum + catalog.featureCount, 0);
-
-  writeIndex(path.join(destRoot, globeCountryRelPath(country, 'city', 'index.json')), {
-    version: 1,
-    label: 'Cities by state',
-    count: totalCityCount,
-    states: statesIndex.states.map((state) => {
-      const catalog = cityCatalogByState.get(state.code);
-      return {
-        code: state.code,
-        name: state.name,
-        url: globeStateDivisionIndexUrl(state.code, country),
-        index: globeStateCityCatalogUrl(state.code, country),
-        geometry: globeStateCitiesBulkUrl(state.code, country),
-        placeCount: catalog?.featureCount ?? 0,
-      };
-    }),
+  writeUsCityBrowseIndexes({
+    destRoot,
+    statesIndex,
+    cityStateCatalogs,
+    catalogSourceMtimeMs,
+    country,
   });
-  for (const state of statesIndex.states) {
-    if (cityCatalogByState.has(state.code)) continue;
-    writeIndex(
-      path.join(
-        destRoot,
-        globeCountryRelPath(country, 'state', state.code, 'city', 'index.json')
-      ),
-      {
-        version: 1,
-        country,
-        state: state.code,
-        label: `${state.name} cities`,
-        count: 0,
-        geometry: globeStateCitiesBulkUrl(state.code, country),
-        index: globeStateCityCatalogUrl(state.code, country),
-        entries: [],
-      }
-    );
-  }
 
   const zctaGrouping =
     zctaSrc && fs.existsSync(zctaSrc)
@@ -516,13 +546,64 @@ export function writeCanadaNamespaceIndexes(options: {
 
 
 
+
+export function writeUkNamespaceIndexes(options: {
+  destRoot: string;
+  nationFeatures: Feature<Polygon | MultiPolygon>[];
+}): void {
+  const { destRoot, nationFeatures } = options;
+  const country = 'gb' as const;
+  const { nationsIndex, nationDetails } = buildUkNationIndexes(nationFeatures, country);
+  const taxonomy = countryTaxonomy(country);
+
+  const countryIndex: GlobeIndex = {
+    version: 1,
+    title: taxonomy.label,
+    url: globeCountryUrl(country),
+    geometry: globeCountryOutlineUrl(country),
+    children: taxonomy.browseLayers.map((layer) => ({
+      id: layer.id,
+      label: layer.label,
+      url: globeNationLayerIndexUrl(country),
+      index: globeNationLayerIndexUrl(country),
+      description: layer.description,
+    })),
+  };
+  writeJson(path.join(destRoot, globeCountryRelPath(country, 'index.json')), countryIndex);
+
+  writeJson(path.join(destRoot, globeCountryRelPath(country, 'nation', 'index.json')), {
+    version: 1,
+    country,
+    count: nationsIndex.count,
+    states: nationsIndex.states,
+  });
+
+  for (const detail of nationDetails) {
+    writeJson(
+      path.join(destRoot, globeCountryRelPath(country, 'nation', detail.state, 'index.json')),
+      {
+        version: 1,
+        country,
+        state: detail.state,
+        label: detail.name,
+        fips: detail.fips,
+        geometry: globeNationShapeUrl(detail.state, country),
+        index: globeNationLayerIndexUrl(country),
+        entries: [],
+      }
+    );
+  }
+}
+
 export function buildGlobeBrowseByCountryCatalog(options: {
   includeUs?: boolean;
   includeCanada?: boolean;
+  includeUk?: boolean;
 }): { version: 1; label: string; children: GlobeNavNode[] } {
   const children: GlobeNavNode[] = [];
   const includeUs = options.includeUs ?? true;
   const includeCanada = options.includeCanada ?? false;
+  const includeUk = options.includeUk ?? false;
 
   if (includeUs) {
     children.push({
@@ -541,6 +622,17 @@ export function buildGlobeBrowseByCountryCatalog(options: {
       url: globeCountryUrl('ca'),
       index: globeCountryUrl('ca'),
       description: 'Provinces, territories, and cities',
+    });
+  }
+
+
+  if (includeUk) {
+    children.push({
+      id: 'gb',
+      label: 'United Kingdom',
+      url: globeCountryUrl('gb'),
+      index: globeCountryUrl('gb'),
+      description: 'Constituent nation boundaries',
     });
   }
 
@@ -574,24 +666,26 @@ export function buildGlobeRootManifest(
     includeMarkets?: boolean;
     includeUs?: boolean;
     includeCanada?: boolean;
+    includeUk?: boolean;
     includeH3?: boolean;
   includeGeohash?: boolean;
   } = {}
 ): GlobeManifestV2 {
   const includeUs = options.includeUs ?? true;
   const includeCanada = options.includeCanada ?? false;
+  const includeUk = options.includeUk ?? false;
   const includeH3 = (options.includeH3 ?? false) && includeUs;
   const includeGeohash = (options.includeGeohash ?? false) && includeUs;
   const manifestProviders = providers;
   const children: GlobeNavNode[] = [];
 
-  if (includeUs || includeCanada) {
+  if (includeUs || includeCanada || includeUk) {
     children.push({
       id: 'country',
       label: 'By Country',
       url: '/country',
       index: '/country',
-      description: 'United States and Canada administrative shapes',
+      description: 'United States, Canada, and United Kingdom administrative shapes',
     });
   }
 
@@ -624,7 +718,7 @@ export function buildGlobeRootManifest(
   }
 
 
-  const defaultCountry = !includeUs && includeCanada ? 'ca' : GLOBE_DEFAULT_COUNTRY;
+  const defaultCountry = !includeUs && includeCanada ? 'ca' : !includeUs && !includeCanada && includeUk ? 'gb' : GLOBE_DEFAULT_COUNTRY;
 
   return {
     version: 2,

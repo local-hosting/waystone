@@ -34,6 +34,7 @@ const SHAPE_SAMPLE_LIMIT = 3;
 export type ShapesCdnUrlPreviewScope = {
   includeUs?: boolean;
   includeCanada?: boolean;
+  includeUk?: boolean;
   canadaProvinceCodes?: string[];
 };
 

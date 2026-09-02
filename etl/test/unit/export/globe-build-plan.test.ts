@@ -27,6 +27,7 @@ describe('globe-build-plan', () => {
 
   it('parses partial step names', () => {
     expect(parseGlobePartialStep('cell-layers')).toBe('cell-layers');
+    expect(parseGlobePartialStep('cities')).toBe('cities');
     expect(() => parseGlobePartialStep('nope')).toThrow(/unknown cdn --only step/);
   });
 });

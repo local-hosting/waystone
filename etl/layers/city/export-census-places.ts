@@ -60,6 +60,14 @@ function listStateCodes(placesSrc: string): string[] {
     .sort();
 }
 
+/** True when at least one state has ingested place GeoJSON under places/{code}/all.json. */
+export function hasUsPlacesIngest(placesSrc?: string): boolean {
+  const root = placesSrc ?? censusAdapterPaths.places;
+  return listStateCodes(root).some((stateCode) =>
+    fs.existsSync(path.join(root, stateCode, 'all.json'))
+  );
+}
+
 function annotateSlugs(features: CdnPlaceFeature[]): CdnPlaceFeature[] {
   const slugByIndex = assignPlaceSlugs(
     features.map((feature) => ({

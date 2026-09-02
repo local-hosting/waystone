@@ -4,8 +4,11 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
+import type { Feature, MultiPolygon, Polygon } from 'geojson';
 import { printSuccess } from '../../src/pipeline/log.js';
 import { printSectionBox } from '../../src/pipeline/section-box.js';
+import { canadaAdapterPaths } from '../../adapters/canada/paths.js';
+import { censusAdapterPaths } from '../../adapters/census/paths.js';
 import { CDN_BUILD, US_CROSSWALK_BUILD } from '../../src/repo-paths.js';
 import { exportStateBoundaries } from '../../layers/state/export-state-boundaries.js';
 import { exportCellLayerBundles } from '../../layers/cell/export-cell-layers.js';
@@ -13,13 +16,27 @@ import { writeLegacyCompatDistAssets } from '../deploy/write-legacy-compat-asset
 import { buildCdnStatesCollection } from '../../layers/state/state-cdn-feature.js';
 import { readStateFeatures, resolveShapesCdnStatesSrc } from '../../layers/state/states-source.js';
 import { resolveShapesCdnCountiesSrc } from '../../layers/county/counties-source.js';
-import { toCdnCountyCollection } from '../../layers/county/county-cdn-feature.js';
+import { buildStateIndexesFromCounties } from '../../layers/state/states-index.js';
 import type { CountyFeature } from '../../src/types/county-feature.js';
 import { validateShapesCdnStatesDocument } from '../deploy/validate-globe-shapes.js';
+import { buildCanadaProvinceCdnCollection } from '../../layers/province/canada-province-cdn-feature.js';
+import { exportCensusPlaces, hasUsPlacesIngest } from '../../layers/city/export-census-places.js';
+import {
+  buildGlobeBrowseByCountryCatalog,
+  writeCanadaNamespaceIndexes,
+  writeUsCityBrowseIndexes,
+} from './globe-namespace.js';
+import { hasCanadaProvinceData, hasUkNationData } from './dist-build-scope.js';
+import { ukAdapterPaths } from '../../adapters/uk/paths.js';
+import { buildUkNationCdnCollection } from '../../layers/nation/uk-nation-cdn-feature.js';
+import { writeUkNamespaceIndexes } from './globe-namespace.js';
 import {
   logCellLayerExport,
+  logCityExport,
   logStatesExport,
 } from './export-globe-log.js';
+import { ensureDir, writeJson } from '../../src/fs/io.js';
+import { globeCountryRelPath } from '../../../app/paths-node.js';
 import {
   buildGlobeBuildPlan,
   parseGlobePartialStep,
@@ -40,12 +57,120 @@ function readCountyFeaturesForExport(usCrosswalkBuild: string, countiesSrc?: str
   return features;
 }
 
+function writeBrowseCountryCatalog(destRoot: string): void {
+  const includeUs = fs.existsSync(path.join(destRoot, globeCountryRelPath('us', 'index.json')));
+  const includeCanada = fs.existsSync(path.join(destRoot, globeCountryRelPath('ca', 'index.json')));
+  const includeUk = fs.existsSync(path.join(destRoot, globeCountryRelPath('gb', 'index.json')));
+  ensureDir(path.join(destRoot, 'country'));
+  writeJson(
+    path.join(destRoot, 'country', 'index.json'),
+    buildGlobeBrowseByCountryCatalog({ includeUs, includeCanada, includeUk })
+  );
+}
+
+export async function runCanadaCdnPartial(options: { destRoot?: string } = {}): Promise<void> {
+  const destRoot = options.destRoot ?? CDN_BUILD;
+
+  if (!hasCanadaProvinceData()) {
+    throw new Error(
+      'cdn partial export: Canada ingest required — run: yarn shapes sync canada-pr'
+    );
+  }
+
+  printSectionBox('Globe CDN', 'partial · canada');
+
+  fs.mkdirSync(destRoot, { recursive: true });
+
+  const canadaStatesCollection = buildCanadaProvinceCdnCollection(
+    readStateFeatures(canadaAdapterPaths.statesAll)
+  );
+  const canadaStatesSourceMtimeMs = fs.statSync(canadaAdapterPaths.statesAll).mtimeMs;
+  const canadaStateExport = exportStateBoundaries({
+    destRoot,
+    statesCollection: canadaStatesCollection,
+    country: 'ca',
+    sourceMtimeMs: canadaStatesSourceMtimeMs,
+  });
+  logStatesExport(canadaStatesCollection.features.length, canadaStateExport);
+
+  let provinceCatalogs: Awaited<ReturnType<typeof exportCensusPlaces>>['stateCatalogs'] = [];
+  const canadaPlacesSrc = canadaAdapterPaths.places;
+  if (fs.existsSync(canadaPlacesSrc)) {
+    const canadaExport = exportCensusPlaces({
+      destRoot,
+      placesSrc: canadaPlacesSrc,
+      country: 'ca',
+      writeBulk: true,
+    });
+    provinceCatalogs = canadaExport.stateCatalogs;
+    if (canadaExport.totalPlaces > 0) {
+      logCityExport(canadaExport.totalPlaces, canadaExport.stateCatalogs, 'ca');
+    }
+  } else {
+    console.log('  places skipped — run yarn shapes sync canada-csd for city shards');
+  }
+
+  writeCanadaNamespaceIndexes({
+    destRoot,
+    provinceCatalogs,
+    provinceFeatures: canadaStatesCollection.features as Feature<Polygon | MultiPolygon>[],
+  });
+  writeBrowseCountryCatalog(destRoot);
+
+  printGlobeAssetSummary(destRoot);
+  printSuccess(`globe dist partial export done (canada) → ${path.relative(process.cwd(), destRoot)}`);
+}
+
+
+
+export async function runUkCdnPartial(options: { destRoot?: string } = {}): Promise<void> {
+  const destRoot = options.destRoot ?? CDN_BUILD;
+
+  if (!hasUkNationData()) {
+    throw new Error('cdn partial export: UK ingest required — run: yarn shapes sync uk-nations');
+  }
+
+  printSectionBox('Globe CDN', 'partial · uk');
+
+  fs.mkdirSync(destRoot, { recursive: true });
+
+  const ukNationsCollection = buildUkNationCdnCollection(
+    readStateFeatures(ukAdapterPaths.statesAll)
+  );
+  const ukSourceMtimeMs = fs.statSync(ukAdapterPaths.statesAll).mtimeMs;
+  const ukExport = exportStateBoundaries({
+    destRoot,
+    statesCollection: ukNationsCollection,
+    country: 'gb',
+    sourceMtimeMs: ukSourceMtimeMs,
+  });
+  logStatesExport(ukNationsCollection.features.length, ukExport);
+
+  writeUkNamespaceIndexes({
+    destRoot,
+    nationFeatures: ukNationsCollection.features as Feature<Polygon | MultiPolygon>[],
+  });
+  writeBrowseCountryCatalog(destRoot);
+
+  printGlobeAssetSummary(destRoot);
+  printSuccess(`globe dist partial export done (uk) → ${path.relative(process.cwd(), destRoot)}`);
+}
+
 export async function runShapesCdnPartial(options: {
-  step: GlobeBuildStepId;
+  step: GlobeBuildStepId | 'canada' | 'uk';
   destRoot?: string;
   usCrosswalkBuild?: string;
   countiesSrc?: string;
 }): Promise<void> {
+  if (options.step === 'canada') {
+    await runCanadaCdnPartial({ destRoot: options.destRoot });
+    return;
+  }
+  if (options.step === 'uk') {
+    await runUkCdnPartial({ destRoot: options.destRoot });
+    return;
+  }
+
   const step = options.step;
   const destRoot = options.destRoot ?? CDN_BUILD;
   const usCrosswalkBuild = options.usCrosswalkBuild ?? US_CROSSWALK_BUILD;
@@ -78,6 +203,27 @@ export async function runShapesCdnPartial(options: {
           `  legacy compat: cell/layers=${legacyCompat.wroteCellLayersCatalog}, markets=${legacyCompat.wroteMarketsIndex}`
         );
       }
+      break;
+    }
+    case 'cities': {
+      if (!hasUsPlacesIngest()) {
+        throw new Error(
+          'cdn partial export: places ingest required — run: yarn shapes sync tiger-place --all'
+        );
+      }
+      const countiesFeatures = readCountyFeaturesForExport(usCrosswalkBuild, options.countiesSrc);
+      const { statesIndex } = buildStateIndexesFromCounties(countiesFeatures);
+      const placesMtimeMs = fs.statSync(censusAdapterPaths.places).mtimeMs;
+      const placeExport = exportCensusPlaces({ destRoot, writeBulk: true });
+      if (placeExport.totalPlaces > 0) {
+        logCityExport(placeExport.totalPlaces, placeExport.stateCatalogs);
+      }
+      writeUsCityBrowseIndexes({
+        destRoot,
+        statesIndex,
+        cityStateCatalogs: placeExport.stateCatalogs,
+        catalogSourceMtimeMs: placesMtimeMs,
+      });
       break;
     }
     default:

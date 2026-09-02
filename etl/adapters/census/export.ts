@@ -148,5 +148,5 @@ export async function exportCensus(ctx: AdapterPhaseContext = {}): Promise<void>
 }
 
 /** Geo-only place shards for Globe CDN — requires ingestTigerPlaces output. */
-export { exportCensusPlaces } from '../../layers/city/export-census-places.js';
+export { exportCensusPlaces, hasUsPlacesIngest } from '../../layers/city/export-census-places.js';
 export type { StatePlaceCatalog, PlaceCatalogEntry } from '../../layers/city/export-census-places.js';
