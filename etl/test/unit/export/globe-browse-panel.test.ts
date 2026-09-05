@@ -143,6 +143,25 @@ describe('globe-browse-panel cell crosswalk', () => {
     });
   });
 
+  it('omits zip crosswalk counts from geohash cell rows', () => {
+    const links = collectBrowseLinks(
+      {
+        version: 1,
+        cells: [{ id: '87zdjb', url: '/gh/p6/87zdjb', zipCount: 4 }],
+      },
+      '/gh/p6'
+    );
+
+    expect(links).toEqual([
+      {
+        href: '/gh/p6/87zdjb',
+        label: '87ZDJB',
+        path: '/gh/p6/87zdjb',
+        count: undefined,
+      },
+    ]);
+  });
+
   it('collects all geohash cells without a hard cap', () => {
     const cells = Array.from({ length: 120 }, (_, index) => ({
       id: `cell-${index}`,

@@ -711,7 +711,8 @@ export function collectBrowseLinks(data: Record<string, unknown>, src: string): 
           ? formatBrowseLabel(cellId)
           : formatH3CellBrowseLabel(cellId, tierMaxCellIdLength),
         path: href,
-        count: typeof row.zipCount === 'number' ? row.zipCount : undefined,
+        count:
+          !geohashTier && typeof row.zipCount === 'number' ? row.zipCount : undefined,
       });
     }
   }

@@ -483,6 +483,7 @@ function collectLinks(data, src) {
     }
   }
   if (Array.isArray(data.cells)) {
+    const geohashTier = String(src ?? '').startsWith('/gh/');
     for (const cell of data.cells) {
       const href = cell.url ?? '';
       if (!href) continue;
@@ -490,7 +491,8 @@ function collectLinks(data, src) {
         href,
         label: cell.id ?? href,
         path: href,
-        note: cell.zipCount ? \`\${cell.zipCount} zips\` : undefined,
+        note:
+          !geohashTier && cell.zipCount ? \`\${cell.zipCount} zips\` : undefined,
       });
     }
   }

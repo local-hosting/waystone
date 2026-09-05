@@ -16,7 +16,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@doppler-group/fieldwise-shapes@workspace:."
   dependencies:
-    "@doppler-group/geokit": "patch:@doppler-group/geokit@npm:0.3.0#./.yarn/patches/@doppler-group-geokit-npm-0.3.0-e57bad3ae7.patch"
+    "@doppler-group/geokit": "npm:^0.3.4"
     "@fast-csv/parse": "npm:^5.0.5"
     "@turf/union": "npm:^7.3.5"
     "@types/geojson": "npm:^7946.0.16"
@@ -41,23 +41,10 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@doppler-group/geokit@npm:0.3.0":
-  version: 0.3.0
-  resolution: "@doppler-group/geokit@npm:0.3.0::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40doppler-group%2Fgeokit%2F0.3.0%2F67dfb8eea139bacbfc5c91a42e5be449b1d16919"
+"@doppler-group/geokit@npm:^0.3.4":
+  version: 0.3.4
+  resolution: "@doppler-group/geokit@npm:0.3.4::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40doppler-group%2Fgeokit%2F0.3.4%2F176b0d87b6162fc51b5e45821dc9bab29176970f"
   dependencies:
-    "@geokit/core": "link:./src/core"
-    "@geokit/crosswalk": "link:./src/crosswalk"
-    "@geokit/env": "link:./src/env"
-    "@geokit/esri": "link:./src/providers/esri"
-    "@geokit/foursquare": "link:./src/providers/foursquare"
-    "@geokit/google": "link:./src/providers/google"
-    "@geokit/h3": "link:./src/h3"
-    "@geokit/here": "link:./src/providers/here"
-    "@geokit/mapbox": "link:./src/providers/mapbox"
-    "@geokit/maptiler": "link:./src/providers/maptiler"
-    "@geokit/osm": "link:./src/providers/osm"
-    "@geokit/service": "link:./src/service"
-    "@geokit/ui": "link:./src/ui"
     "@maptiler/sdk": "npm:3.10.2"
     "@turf/along": "npm:^7.3.0"
     "@turf/area": "npm:^7.3.0"
@@ -81,63 +68,14 @@ __metadata:
     "@turf/simplify": "npm:^7.3.0"
     "@turf/union": "npm:^7.3.1"
     "@types/geojson": "npm:^7946.0.16"
+    h3-js: "npm:^4.3.0"
     latlon-geohash: "npm:^2.0.0"
     lru-cache: "npm:^11.2.4"
     mapbox-gl: "npm:^3.17.0"
     topojson-client: "npm:^3.1.0"
     topojson-server: "npm:^3.0.1"
     topojson-simplify: "npm:^3.0.3"
-  checksum: 10c0/a57177e433d7d9fe6e0344e847a18dcfbe79f58b303952c02cf11fce92e5b7962b2d19aa998367a7c7e25980901f90ac1594db61e1944a89b3bc7320bf9b6420
-  languageName: node
-  linkType: hard
-
-"@doppler-group/geokit@patch:@doppler-group/geokit@npm:0.3.0#./.yarn/patches/@doppler-group-geokit-npm-0.3.0-e57bad3ae7.patch::locator=%40doppler-group%2Ffieldwise-shapes%40workspace%3A.":
-  version: 0.3.0
-  resolution: "@doppler-group/geokit@patch:@doppler-group/geokit@npm%3A0.3.0%3A%3A__archiveUrl=https%253A%252F%252Fnpm.pkg.github.com%252Fdownload%252F%2540doppler-group%252Fgeokit%252F0.3.0%252F67dfb8eea139bacbfc5c91a42e5be449b1d16919#./.yarn/patches/@doppler-group-geokit-npm-0.3.0-e57bad3ae7.patch::version=0.3.0&hash=f61831&locator=%40doppler-group%2Ffieldwise-shapes%40workspace%3A."
-  dependencies:
-    "@geokit/core": "link:./src/core"
-    "@geokit/crosswalk": "link:./src/crosswalk"
-    "@geokit/env": "link:./src/env"
-    "@geokit/esri": "link:./src/providers/esri"
-    "@geokit/foursquare": "link:./src/providers/foursquare"
-    "@geokit/google": "link:./src/providers/google"
-    "@geokit/h3": "link:./src/h3"
-    "@geokit/here": "link:./src/providers/here"
-    "@geokit/mapbox": "link:./src/providers/mapbox"
-    "@geokit/maptiler": "link:./src/providers/maptiler"
-    "@geokit/osm": "link:./src/providers/osm"
-    "@geokit/service": "link:./src/service"
-    "@geokit/ui": "link:./src/ui"
-    "@maptiler/sdk": "npm:3.10.2"
-    "@turf/along": "npm:^7.3.0"
-    "@turf/area": "npm:^7.3.0"
-    "@turf/bbox": "npm:^7.3.0"
-    "@turf/bbox-polygon": "npm:^7.3.0"
-    "@turf/bearing": "npm:^7.3.0"
-    "@turf/boolean-contains": "npm:^7.3.0"
-    "@turf/boolean-point-in-polygon": "npm:^7.3.0"
-    "@turf/buffer": "npm:^7.3.0"
-    "@turf/center": "npm:^7.3.0"
-    "@turf/centroid": "npm:^7.3.0"
-    "@turf/convex": "npm:^7.3.0"
-    "@turf/destination": "npm:^7.3.0"
-    "@turf/difference": "npm:^7.3.1"
-    "@turf/helpers": "npm:^7.3.0"
-    "@turf/length": "npm:^7.3.0"
-    "@turf/line-intersect": "npm:^7.3.0"
-    "@turf/midpoint": "npm:^7.3.0"
-    "@turf/nearest-point-on-line": "npm:^7.3.0"
-    "@turf/point-to-line-distance": "npm:^7.3.0"
-    "@turf/simplify": "npm:^7.3.0"
-    "@turf/union": "npm:^7.3.1"
-    "@types/geojson": "npm:^7946.0.16"
-    latlon-geohash: "npm:^2.0.0"
-    lru-cache: "npm:^11.2.4"
-    mapbox-gl: "npm:^3.17.0"
-    topojson-client: "npm:^3.1.0"
-    topojson-server: "npm:^3.0.1"
-    topojson-simplify: "npm:^3.0.3"
-  checksum: 10c0/f5fb408686147b5180d1238e7356d8f7b0f6827aa7266c9952320e1d6be163588618b9eb3a332edfa7ddbf03b80ac638e54ff8a1a976a4caef857477a9d47106
+  checksum: 10c0/d1593a0217b7b9633d3f20701810d8f984b87fc5958120ab1091d5a9aad2112a89c7117ebe62987fa773afd70515c3c1ce3a6e3084bf5c237dd8bf239545fcb6
   languageName: node
   linkType: hard
 
@@ -923,162 +861,6 @@ __metadata:
   checksum: 10c0/6f8027a8cba7f8f7b736718b013f5a38c0476eea67034c94a0d3c375e2b114366ad4419e6a6fa7ffc2ef9c6d3e0435d76dd584a7a1cbac23962fda7650b579e3
   languageName: node
   linkType: hard
-
-"@geokit/core@link:./src/core::locator=%40doppler-group%2Fgeokit%40npm%3A0.3.0%3A%3A__archiveUrl%3Dhttps%253A%252F%252Fnpm.pkg.github.com%252Fdownload%252F%2540doppler-group%252Fgeokit%252F0.3.0%252F67dfb8eea139bacbfc5c91a42e5be449b1d16919":
-  version: 0.0.0-use.local
-  resolution: "@geokit/core@link:./src/core::locator=%40doppler-group%2Fgeokit%40npm%3A0.3.0%3A%3A__archiveUrl%3Dhttps%253A%252F%252Fnpm.pkg.github.com%252Fdownload%252F%2540doppler-group%252Fgeokit%252F0.3.0%252F67dfb8eea139bacbfc5c91a42e5be449b1d16919"
-  languageName: node
-  linkType: soft
-
-"@geokit/core@link:./src/core::locator=%40doppler-group%2Fgeokit%40patch%3A%40doppler-group%2Fgeokit%40npm%253A0.3.0%253A%253A__archiveUrl%3Dhttps%25253A%25252F%25252Fnpm.pkg.github.com%25252Fdownload%25252F%252540doppler-group%25252Fgeokit%25252F0.3.0%25252F67dfb8eea139bacbfc5c91a42e5be449b1d16919%23.%2F.yarn%2Fpatches%2F%40doppler-group-geokit-npm-0.3.0-e57bad3ae7.patch%3A%3Aversion%3D0.3.0%26hash%3Df61831%26locator%3D%2540doppler-group%252Ffieldwise-shapes%2540workspace%253A.":
-  version: 0.0.0-use.local
-  resolution: "@geokit/core@link:./src/core::locator=%40doppler-group%2Fgeokit%40patch%3A%40doppler-group%2Fgeokit%40npm%253A0.3.0%253A%253A__archiveUrl%3Dhttps%25253A%25252F%25252Fnpm.pkg.github.com%25252Fdownload%25252F%252540doppler-group%25252Fgeokit%25252F0.3.0%25252F67dfb8eea139bacbfc5c91a42e5be449b1d16919%23.%2F.yarn%2Fpatches%2F%40doppler-group-geokit-npm-0.3.0-e57bad3ae7.patch%3A%3Aversion%3D0.3.0%26hash%3Df61831%26locator%3D%2540doppler-group%252Ffieldwise-shapes%2540workspace%253A."
-  languageName: node
-  linkType: soft
-
-"@geokit/crosswalk@link:./src/crosswalk::locator=%40doppler-group%2Fgeokit%40npm%3A0.3.0%3A%3A__archiveUrl%3Dhttps%253A%252F%252Fnpm.pkg.github.com%252Fdownload%252F%2540doppler-group%252Fgeokit%252F0.3.0%252F67dfb8eea139bacbfc5c91a42e5be449b1d16919":
-  version: 0.0.0-use.local
-  resolution: "@geokit/crosswalk@link:./src/crosswalk::locator=%40doppler-group%2Fgeokit%40npm%3A0.3.0%3A%3A__archiveUrl%3Dhttps%253A%252F%252Fnpm.pkg.github.com%252Fdownload%252F%2540doppler-group%252Fgeokit%252F0.3.0%252F67dfb8eea139bacbfc5c91a42e5be449b1d16919"
-  languageName: node
-  linkType: soft
-
-"@geokit/crosswalk@link:./src/crosswalk::locator=%40doppler-group%2Fgeokit%40patch%3A%40doppler-group%2Fgeokit%40npm%253A0.3.0%253A%253A__archiveUrl%3Dhttps%25253A%25252F%25252Fnpm.pkg.github.com%25252Fdownload%25252F%252540doppler-group%25252Fgeokit%25252F0.3.0%25252F67dfb8eea139bacbfc5c91a42e5be449b1d16919%23.%2F.yarn%2Fpatches%2F%40doppler-group-geokit-npm-0.3.0-e57bad3ae7.patch%3A%3Aversion%3D0.3.0%26hash%3Df61831%26locator%3D%2540doppler-group%252Ffieldwise-shapes%2540workspace%253A.":
-  version: 0.0.0-use.local
-  resolution: "@geokit/crosswalk@link:./src/crosswalk::locator=%40doppler-group%2Fgeokit%40patch%3A%40doppler-group%2Fgeokit%40npm%253A0.3.0%253A%253A__archiveUrl%3Dhttps%25253A%25252F%25252Fnpm.pkg.github.com%25252Fdownload%25252F%252540doppler-group%25252Fgeokit%25252F0.3.0%25252F67dfb8eea139bacbfc5c91a42e5be449b1d16919%23.%2F.yarn%2Fpatches%2F%40doppler-group-geokit-npm-0.3.0-e57bad3ae7.patch%3A%3Aversion%3D0.3.0%26hash%3Df61831%26locator%3D%2540doppler-group%252Ffieldwise-shapes%2540workspace%253A."
-  languageName: node
-  linkType: soft
-
-"@geokit/env@link:./src/env::locator=%40doppler-group%2Fgeokit%40npm%3A0.3.0%3A%3A__archiveUrl%3Dhttps%253A%252F%252Fnpm.pkg.github.com%252Fdownload%252F%2540doppler-group%252Fgeokit%252F0.3.0%252F67dfb8eea139bacbfc5c91a42e5be449b1d16919":
-  version: 0.0.0-use.local
-  resolution: "@geokit/env@link:./src/env::locator=%40doppler-group%2Fgeokit%40npm%3A0.3.0%3A%3A__archiveUrl%3Dhttps%253A%252F%252Fnpm.pkg.github.com%252Fdownload%252F%2540doppler-group%252Fgeokit%252F0.3.0%252F67dfb8eea139bacbfc5c91a42e5be449b1d16919"
-  languageName: node
-  linkType: soft
-
-"@geokit/env@link:./src/env::locator=%40doppler-group%2Fgeokit%40patch%3A%40doppler-group%2Fgeokit%40npm%253A0.3.0%253A%253A__archiveUrl%3Dhttps%25253A%25252F%25252Fnpm.pkg.github.com%25252Fdownload%25252F%252540doppler-group%25252Fgeokit%25252F0.3.0%25252F67dfb8eea139bacbfc5c91a42e5be449b1d16919%23.%2F.yarn%2Fpatches%2F%40doppler-group-geokit-npm-0.3.0-e57bad3ae7.patch%3A%3Aversion%3D0.3.0%26hash%3Df61831%26locator%3D%2540doppler-group%252Ffieldwise-shapes%2540workspace%253A.":
-  version: 0.0.0-use.local
-  resolution: "@geokit/env@link:./src/env::locator=%40doppler-group%2Fgeokit%40patch%3A%40doppler-group%2Fgeokit%40npm%253A0.3.0%253A%253A__archiveUrl%3Dhttps%25253A%25252F%25252Fnpm.pkg.github.com%25252Fdownload%25252F%252540doppler-group%25252Fgeokit%25252F0.3.0%25252F67dfb8eea139bacbfc5c91a42e5be449b1d16919%23.%2F.yarn%2Fpatches%2F%40doppler-group-geokit-npm-0.3.0-e57bad3ae7.patch%3A%3Aversion%3D0.3.0%26hash%3Df61831%26locator%3D%2540doppler-group%252Ffieldwise-shapes%2540workspace%253A."
-  languageName: node
-  linkType: soft
-
-"@geokit/esri@link:./src/providers/esri::locator=%40doppler-group%2Fgeokit%40npm%3A0.3.0%3A%3A__archiveUrl%3Dhttps%253A%252F%252Fnpm.pkg.github.com%252Fdownload%252F%2540doppler-group%252Fgeokit%252F0.3.0%252F67dfb8eea139bacbfc5c91a42e5be449b1d16919":
-  version: 0.0.0-use.local
-  resolution: "@geokit/esri@link:./src/providers/esri::locator=%40doppler-group%2Fgeokit%40npm%3A0.3.0%3A%3A__archiveUrl%3Dhttps%253A%252F%252Fnpm.pkg.github.com%252Fdownload%252F%2540doppler-group%252Fgeokit%252F0.3.0%252F67dfb8eea139bacbfc5c91a42e5be449b1d16919"
-  languageName: node
-  linkType: soft
-
-"@geokit/esri@link:./src/providers/esri::locator=%40doppler-group%2Fgeokit%40patch%3A%40doppler-group%2Fgeokit%40npm%253A0.3.0%253A%253A__archiveUrl%3Dhttps%25253A%25252F%25252Fnpm.pkg.github.com%25252Fdownload%25252F%252540doppler-group%25252Fgeokit%25252F0.3.0%25252F67dfb8eea139bacbfc5c91a42e5be449b1d16919%23.%2F.yarn%2Fpatches%2F%40doppler-group-geokit-npm-0.3.0-e57bad3ae7.patch%3A%3Aversion%3D0.3.0%26hash%3Df61831%26locator%3D%2540doppler-group%252Ffieldwise-shapes%2540workspace%253A.":
-  version: 0.0.0-use.local
-  resolution: "@geokit/esri@link:./src/providers/esri::locator=%40doppler-group%2Fgeokit%40patch%3A%40doppler-group%2Fgeokit%40npm%253A0.3.0%253A%253A__archiveUrl%3Dhttps%25253A%25252F%25252Fnpm.pkg.github.com%25252Fdownload%25252F%252540doppler-group%25252Fgeokit%25252F0.3.0%25252F67dfb8eea139bacbfc5c91a42e5be449b1d16919%23.%2F.yarn%2Fpatches%2F%40doppler-group-geokit-npm-0.3.0-e57bad3ae7.patch%3A%3Aversion%3D0.3.0%26hash%3Df61831%26locator%3D%2540doppler-group%252Ffieldwise-shapes%2540workspace%253A."
-  languageName: node
-  linkType: soft
-
-"@geokit/foursquare@link:./src/providers/foursquare::locator=%40doppler-group%2Fgeokit%40npm%3A0.3.0%3A%3A__archiveUrl%3Dhttps%253A%252F%252Fnpm.pkg.github.com%252Fdownload%252F%2540doppler-group%252Fgeokit%252F0.3.0%252F67dfb8eea139bacbfc5c91a42e5be449b1d16919":
-  version: 0.0.0-use.local
-  resolution: "@geokit/foursquare@link:./src/providers/foursquare::locator=%40doppler-group%2Fgeokit%40npm%3A0.3.0%3A%3A__archiveUrl%3Dhttps%253A%252F%252Fnpm.pkg.github.com%252Fdownload%252F%2540doppler-group%252Fgeokit%252F0.3.0%252F67dfb8eea139bacbfc5c91a42e5be449b1d16919"
-  languageName: node
-  linkType: soft
-
-"@geokit/foursquare@link:./src/providers/foursquare::locator=%40doppler-group%2Fgeokit%40patch%3A%40doppler-group%2Fgeokit%40npm%253A0.3.0%253A%253A__archiveUrl%3Dhttps%25253A%25252F%25252Fnpm.pkg.github.com%25252Fdownload%25252F%252540doppler-group%25252Fgeokit%25252F0.3.0%25252F67dfb8eea139bacbfc5c91a42e5be449b1d16919%23.%2F.yarn%2Fpatches%2F%40doppler-group-geokit-npm-0.3.0-e57bad3ae7.patch%3A%3Aversion%3D0.3.0%26hash%3Df61831%26locator%3D%2540doppler-group%252Ffieldwise-shapes%2540workspace%253A.":
-  version: 0.0.0-use.local
-  resolution: "@geokit/foursquare@link:./src/providers/foursquare::locator=%40doppler-group%2Fgeokit%40patch%3A%40doppler-group%2Fgeokit%40npm%253A0.3.0%253A%253A__archiveUrl%3Dhttps%25253A%25252F%25252Fnpm.pkg.github.com%25252Fdownload%25252F%252540doppler-group%25252Fgeokit%25252F0.3.0%25252F67dfb8eea139bacbfc5c91a42e5be449b1d16919%23.%2F.yarn%2Fpatches%2F%40doppler-group-geokit-npm-0.3.0-e57bad3ae7.patch%3A%3Aversion%3D0.3.0%26hash%3Df61831%26locator%3D%2540doppler-group%252Ffieldwise-shapes%2540workspace%253A."
-  languageName: node
-  linkType: soft
-
-"@geokit/google@link:./src/providers/google::locator=%40doppler-group%2Fgeokit%40npm%3A0.3.0%3A%3A__archiveUrl%3Dhttps%253A%252F%252Fnpm.pkg.github.com%252Fdownload%252F%2540doppler-group%252Fgeokit%252F0.3.0%252F67dfb8eea139bacbfc5c91a42e5be449b1d16919":
-  version: 0.0.0-use.local
-  resolution: "@geokit/google@link:./src/providers/google::locator=%40doppler-group%2Fgeokit%40npm%3A0.3.0%3A%3A__archiveUrl%3Dhttps%253A%252F%252Fnpm.pkg.github.com%252Fdownload%252F%2540doppler-group%252Fgeokit%252F0.3.0%252F67dfb8eea139bacbfc5c91a42e5be449b1d16919"
-  languageName: node
-  linkType: soft
-
-"@geokit/google@link:./src/providers/google::locator=%40doppler-group%2Fgeokit%40patch%3A%40doppler-group%2Fgeokit%40npm%253A0.3.0%253A%253A__archiveUrl%3Dhttps%25253A%25252F%25252Fnpm.pkg.github.com%25252Fdownload%25252F%252540doppler-group%25252Fgeokit%25252F0.3.0%25252F67dfb8eea139bacbfc5c91a42e5be449b1d16919%23.%2F.yarn%2Fpatches%2F%40doppler-group-geokit-npm-0.3.0-e57bad3ae7.patch%3A%3Aversion%3D0.3.0%26hash%3Df61831%26locator%3D%2540doppler-group%252Ffieldwise-shapes%2540workspace%253A.":
-  version: 0.0.0-use.local
-  resolution: "@geokit/google@link:./src/providers/google::locator=%40doppler-group%2Fgeokit%40patch%3A%40doppler-group%2Fgeokit%40npm%253A0.3.0%253A%253A__archiveUrl%3Dhttps%25253A%25252F%25252Fnpm.pkg.github.com%25252Fdownload%25252F%252540doppler-group%25252Fgeokit%25252F0.3.0%25252F67dfb8eea139bacbfc5c91a42e5be449b1d16919%23.%2F.yarn%2Fpatches%2F%40doppler-group-geokit-npm-0.3.0-e57bad3ae7.patch%3A%3Aversion%3D0.3.0%26hash%3Df61831%26locator%3D%2540doppler-group%252Ffieldwise-shapes%2540workspace%253A."
-  languageName: node
-  linkType: soft
-
-"@geokit/h3@link:./src/h3::locator=%40doppler-group%2Fgeokit%40npm%3A0.3.0%3A%3A__archiveUrl%3Dhttps%253A%252F%252Fnpm.pkg.github.com%252Fdownload%252F%2540doppler-group%252Fgeokit%252F0.3.0%252F67dfb8eea139bacbfc5c91a42e5be449b1d16919":
-  version: 0.0.0-use.local
-  resolution: "@geokit/h3@link:./src/h3::locator=%40doppler-group%2Fgeokit%40npm%3A0.3.0%3A%3A__archiveUrl%3Dhttps%253A%252F%252Fnpm.pkg.github.com%252Fdownload%252F%2540doppler-group%252Fgeokit%252F0.3.0%252F67dfb8eea139bacbfc5c91a42e5be449b1d16919"
-  languageName: node
-  linkType: soft
-
-"@geokit/h3@link:./src/h3::locator=%40doppler-group%2Fgeokit%40patch%3A%40doppler-group%2Fgeokit%40npm%253A0.3.0%253A%253A__archiveUrl%3Dhttps%25253A%25252F%25252Fnpm.pkg.github.com%25252Fdownload%25252F%252540doppler-group%25252Fgeokit%25252F0.3.0%25252F67dfb8eea139bacbfc5c91a42e5be449b1d16919%23.%2F.yarn%2Fpatches%2F%40doppler-group-geokit-npm-0.3.0-e57bad3ae7.patch%3A%3Aversion%3D0.3.0%26hash%3Df61831%26locator%3D%2540doppler-group%252Ffieldwise-shapes%2540workspace%253A.":
-  version: 0.0.0-use.local
-  resolution: "@geokit/h3@link:./src/h3::locator=%40doppler-group%2Fgeokit%40patch%3A%40doppler-group%2Fgeokit%40npm%253A0.3.0%253A%253A__archiveUrl%3Dhttps%25253A%25252F%25252Fnpm.pkg.github.com%25252Fdownload%25252F%252540doppler-group%25252Fgeokit%25252F0.3.0%25252F67dfb8eea139bacbfc5c91a42e5be449b1d16919%23.%2F.yarn%2Fpatches%2F%40doppler-group-geokit-npm-0.3.0-e57bad3ae7.patch%3A%3Aversion%3D0.3.0%26hash%3Df61831%26locator%3D%2540doppler-group%252Ffieldwise-shapes%2540workspace%253A."
-  languageName: node
-  linkType: soft
-
-"@geokit/here@link:./src/providers/here::locator=%40doppler-group%2Fgeokit%40npm%3A0.3.0%3A%3A__archiveUrl%3Dhttps%253A%252F%252Fnpm.pkg.github.com%252Fdownload%252F%2540doppler-group%252Fgeokit%252F0.3.0%252F67dfb8eea139bacbfc5c91a42e5be449b1d16919":
-  version: 0.0.0-use.local
-  resolution: "@geokit/here@link:./src/providers/here::locator=%40doppler-group%2Fgeokit%40npm%3A0.3.0%3A%3A__archiveUrl%3Dhttps%253A%252F%252Fnpm.pkg.github.com%252Fdownload%252F%2540doppler-group%252Fgeokit%252F0.3.0%252F67dfb8eea139bacbfc5c91a42e5be449b1d16919"
-  languageName: node
-  linkType: soft
-
-"@geokit/here@link:./src/providers/here::locator=%40doppler-group%2Fgeokit%40patch%3A%40doppler-group%2Fgeokit%40npm%253A0.3.0%253A%253A__archiveUrl%3Dhttps%25253A%25252F%25252Fnpm.pkg.github.com%25252Fdownload%25252F%252540doppler-group%25252Fgeokit%25252F0.3.0%25252F67dfb8eea139bacbfc5c91a42e5be449b1d16919%23.%2F.yarn%2Fpatches%2F%40doppler-group-geokit-npm-0.3.0-e57bad3ae7.patch%3A%3Aversion%3D0.3.0%26hash%3Df61831%26locator%3D%2540doppler-group%252Ffieldwise-shapes%2540workspace%253A.":
-  version: 0.0.0-use.local
-  resolution: "@geokit/here@link:./src/providers/here::locator=%40doppler-group%2Fgeokit%40patch%3A%40doppler-group%2Fgeokit%40npm%253A0.3.0%253A%253A__archiveUrl%3Dhttps%25253A%25252F%25252Fnpm.pkg.github.com%25252Fdownload%25252F%252540doppler-group%25252Fgeokit%25252F0.3.0%25252F67dfb8eea139bacbfc5c91a42e5be449b1d16919%23.%2F.yarn%2Fpatches%2F%40doppler-group-geokit-npm-0.3.0-e57bad3ae7.patch%3A%3Aversion%3D0.3.0%26hash%3Df61831%26locator%3D%2540doppler-group%252Ffieldwise-shapes%2540workspace%253A."
-  languageName: node
-  linkType: soft
-
-"@geokit/mapbox@link:./src/providers/mapbox::locator=%40doppler-group%2Fgeokit%40npm%3A0.3.0%3A%3A__archiveUrl%3Dhttps%253A%252F%252Fnpm.pkg.github.com%252Fdownload%252F%2540doppler-group%252Fgeokit%252F0.3.0%252F67dfb8eea139bacbfc5c91a42e5be449b1d16919":
-  version: 0.0.0-use.local
-  resolution: "@geokit/mapbox@link:./src/providers/mapbox::locator=%40doppler-group%2Fgeokit%40npm%3A0.3.0%3A%3A__archiveUrl%3Dhttps%253A%252F%252Fnpm.pkg.github.com%252Fdownload%252F%2540doppler-group%252Fgeokit%252F0.3.0%252F67dfb8eea139bacbfc5c91a42e5be449b1d16919"
-  languageName: node
-  linkType: soft
-
-"@geokit/mapbox@link:./src/providers/mapbox::locator=%40doppler-group%2Fgeokit%40patch%3A%40doppler-group%2Fgeokit%40npm%253A0.3.0%253A%253A__archiveUrl%3Dhttps%25253A%25252F%25252Fnpm.pkg.github.com%25252Fdownload%25252F%252540doppler-group%25252Fgeokit%25252F0.3.0%25252F67dfb8eea139bacbfc5c91a42e5be449b1d16919%23.%2F.yarn%2Fpatches%2F%40doppler-group-geokit-npm-0.3.0-e57bad3ae7.patch%3A%3Aversion%3D0.3.0%26hash%3Df61831%26locator%3D%2540doppler-group%252Ffieldwise-shapes%2540workspace%253A.":
-  version: 0.0.0-use.local
-  resolution: "@geokit/mapbox@link:./src/providers/mapbox::locator=%40doppler-group%2Fgeokit%40patch%3A%40doppler-group%2Fgeokit%40npm%253A0.3.0%253A%253A__archiveUrl%3Dhttps%25253A%25252F%25252Fnpm.pkg.github.com%25252Fdownload%25252F%252540doppler-group%25252Fgeokit%25252F0.3.0%25252F67dfb8eea139bacbfc5c91a42e5be449b1d16919%23.%2F.yarn%2Fpatches%2F%40doppler-group-geokit-npm-0.3.0-e57bad3ae7.patch%3A%3Aversion%3D0.3.0%26hash%3Df61831%26locator%3D%2540doppler-group%252Ffieldwise-shapes%2540workspace%253A."
-  languageName: node
-  linkType: soft
-
-"@geokit/maptiler@link:./src/providers/maptiler::locator=%40doppler-group%2Fgeokit%40npm%3A0.3.0%3A%3A__archiveUrl%3Dhttps%253A%252F%252Fnpm.pkg.github.com%252Fdownload%252F%2540doppler-group%252Fgeokit%252F0.3.0%252F67dfb8eea139bacbfc5c91a42e5be449b1d16919":
-  version: 0.0.0-use.local
-  resolution: "@geokit/maptiler@link:./src/providers/maptiler::locator=%40doppler-group%2Fgeokit%40npm%3A0.3.0%3A%3A__archiveUrl%3Dhttps%253A%252F%252Fnpm.pkg.github.com%252Fdownload%252F%2540doppler-group%252Fgeokit%252F0.3.0%252F67dfb8eea139bacbfc5c91a42e5be449b1d16919"
-  languageName: node
-  linkType: soft
-
-"@geokit/maptiler@link:./src/providers/maptiler::locator=%40doppler-group%2Fgeokit%40patch%3A%40doppler-group%2Fgeokit%40npm%253A0.3.0%253A%253A__archiveUrl%3Dhttps%25253A%25252F%25252Fnpm.pkg.github.com%25252Fdownload%25252F%252540doppler-group%25252Fgeokit%25252F0.3.0%25252F67dfb8eea139bacbfc5c91a42e5be449b1d16919%23.%2F.yarn%2Fpatches%2F%40doppler-group-geokit-npm-0.3.0-e57bad3ae7.patch%3A%3Aversion%3D0.3.0%26hash%3Df61831%26locator%3D%2540doppler-group%252Ffieldwise-shapes%2540workspace%253A.":
-  version: 0.0.0-use.local
-  resolution: "@geokit/maptiler@link:./src/providers/maptiler::locator=%40doppler-group%2Fgeokit%40patch%3A%40doppler-group%2Fgeokit%40npm%253A0.3.0%253A%253A__archiveUrl%3Dhttps%25253A%25252F%25252Fnpm.pkg.github.com%25252Fdownload%25252F%252540doppler-group%25252Fgeokit%25252F0.3.0%25252F67dfb8eea139bacbfc5c91a42e5be449b1d16919%23.%2F.yarn%2Fpatches%2F%40doppler-group-geokit-npm-0.3.0-e57bad3ae7.patch%3A%3Aversion%3D0.3.0%26hash%3Df61831%26locator%3D%2540doppler-group%252Ffieldwise-shapes%2540workspace%253A."
-  languageName: node
-  linkType: soft
-
-"@geokit/osm@link:./src/providers/osm::locator=%40doppler-group%2Fgeokit%40npm%3A0.3.0%3A%3A__archiveUrl%3Dhttps%253A%252F%252Fnpm.pkg.github.com%252Fdownload%252F%2540doppler-group%252Fgeokit%252F0.3.0%252F67dfb8eea139bacbfc5c91a42e5be449b1d16919":
-  version: 0.0.0-use.local
-  resolution: "@geokit/osm@link:./src/providers/osm::locator=%40doppler-group%2Fgeokit%40npm%3A0.3.0%3A%3A__archiveUrl%3Dhttps%253A%252F%252Fnpm.pkg.github.com%252Fdownload%252F%2540doppler-group%252Fgeokit%252F0.3.0%252F67dfb8eea139bacbfc5c91a42e5be449b1d16919"
-  languageName: node
-  linkType: soft
-
-"@geokit/osm@link:./src/providers/osm::locator=%40doppler-group%2Fgeokit%40patch%3A%40doppler-group%2Fgeokit%40npm%253A0.3.0%253A%253A__archiveUrl%3Dhttps%25253A%25252F%25252Fnpm.pkg.github.com%25252Fdownload%25252F%252540doppler-group%25252Fgeokit%25252F0.3.0%25252F67dfb8eea139bacbfc5c91a42e5be449b1d16919%23.%2F.yarn%2Fpatches%2F%40doppler-group-geokit-npm-0.3.0-e57bad3ae7.patch%3A%3Aversion%3D0.3.0%26hash%3Df61831%26locator%3D%2540doppler-group%252Ffieldwise-shapes%2540workspace%253A.":
-  version: 0.0.0-use.local
-  resolution: "@geokit/osm@link:./src/providers/osm::locator=%40doppler-group%2Fgeokit%40patch%3A%40doppler-group%2Fgeokit%40npm%253A0.3.0%253A%253A__archiveUrl%3Dhttps%25253A%25252F%25252Fnpm.pkg.github.com%25252Fdownload%25252F%252540doppler-group%25252Fgeokit%25252F0.3.0%25252F67dfb8eea139bacbfc5c91a42e5be449b1d16919%23.%2F.yarn%2Fpatches%2F%40doppler-group-geokit-npm-0.3.0-e57bad3ae7.patch%3A%3Aversion%3D0.3.0%26hash%3Df61831%26locator%3D%2540doppler-group%252Ffieldwise-shapes%2540workspace%253A."
-  languageName: node
-  linkType: soft
-
-"@geokit/service@link:./src/service::locator=%40doppler-group%2Fgeokit%40npm%3A0.3.0%3A%3A__archiveUrl%3Dhttps%253A%252F%252Fnpm.pkg.github.com%252Fdownload%252F%2540doppler-group%252Fgeokit%252F0.3.0%252F67dfb8eea139bacbfc5c91a42e5be449b1d16919":
-  version: 0.0.0-use.local
-  resolution: "@geokit/service@link:./src/service::locator=%40doppler-group%2Fgeokit%40npm%3A0.3.0%3A%3A__archiveUrl%3Dhttps%253A%252F%252Fnpm.pkg.github.com%252Fdownload%252F%2540doppler-group%252Fgeokit%252F0.3.0%252F67dfb8eea139bacbfc5c91a42e5be449b1d16919"
-  languageName: node
-  linkType: soft
-
-"@geokit/service@link:./src/service::locator=%40doppler-group%2Fgeokit%40patch%3A%40doppler-group%2Fgeokit%40npm%253A0.3.0%253A%253A__archiveUrl%3Dhttps%25253A%25252F%25252Fnpm.pkg.github.com%25252Fdownload%25252F%252540doppler-group%25252Fgeokit%25252F0.3.0%25252F67dfb8eea139bacbfc5c91a42e5be449b1d16919%23.%2F.yarn%2Fpatches%2F%40doppler-group-geokit-npm-0.3.0-e57bad3ae7.patch%3A%3Aversion%3D0.3.0%26hash%3Df61831%26locator%3D%2540doppler-group%252Ffieldwise-shapes%2540workspace%253A.":
-  version: 0.0.0-use.local
-  resolution: "@geokit/service@link:./src/service::locator=%40doppler-group%2Fgeokit%40patch%3A%40doppler-group%2Fgeokit%40npm%253A0.3.0%253A%253A__archiveUrl%3Dhttps%25253A%25252F%25252Fnpm.pkg.github.com%25252Fdownload%25252F%252540doppler-group%25252Fgeokit%25252F0.3.0%25252F67dfb8eea139bacbfc5c91a42e5be449b1d16919%23.%2F.yarn%2Fpatches%2F%40doppler-group-geokit-npm-0.3.0-e57bad3ae7.patch%3A%3Aversion%3D0.3.0%26hash%3Df61831%26locator%3D%2540doppler-group%252Ffieldwise-shapes%2540workspace%253A."
-  languageName: node
-  linkType: soft
-
-"@geokit/ui@link:./src/ui::locator=%40doppler-group%2Fgeokit%40npm%3A0.3.0%3A%3A__archiveUrl%3Dhttps%253A%252F%252Fnpm.pkg.github.com%252Fdownload%252F%2540doppler-group%252Fgeokit%252F0.3.0%252F67dfb8eea139bacbfc5c91a42e5be449b1d16919":
-  version: 0.0.0-use.local
-  resolution: "@geokit/ui@link:./src/ui::locator=%40doppler-group%2Fgeokit%40npm%3A0.3.0%3A%3A__archiveUrl%3Dhttps%253A%252F%252Fnpm.pkg.github.com%252Fdownload%252F%2540doppler-group%252Fgeokit%252F0.3.0%252F67dfb8eea139bacbfc5c91a42e5be449b1d16919"
-  languageName: node
-  linkType: soft
-
-"@geokit/ui@link:./src/ui::locator=%40doppler-group%2Fgeokit%40patch%3A%40doppler-group%2Fgeokit%40npm%253A0.3.0%253A%253A__archiveUrl%3Dhttps%25253A%25252F%25252Fnpm.pkg.github.com%25252Fdownload%25252F%252540doppler-group%25252Fgeokit%25252F0.3.0%25252F67dfb8eea139bacbfc5c91a42e5be449b1d16919%23.%2F.yarn%2Fpatches%2F%40doppler-group-geokit-npm-0.3.0-e57bad3ae7.patch%3A%3Aversion%3D0.3.0%26hash%3Df61831%26locator%3D%2540doppler-group%252Ffieldwise-shapes%2540workspace%253A.":
-  version: 0.0.0-use.local
-  resolution: "@geokit/ui@link:./src/ui::locator=%40doppler-group%2Fgeokit%40patch%3A%40doppler-group%2Fgeokit%40npm%253A0.3.0%253A%253A__archiveUrl%3Dhttps%25253A%25252F%25252Fnpm.pkg.github.com%25252Fdownload%25252F%252540doppler-group%25252Fgeokit%25252F0.3.0%25252F67dfb8eea139bacbfc5c91a42e5be449b1d16919%23.%2F.yarn%2Fpatches%2F%40doppler-group-geokit-npm-0.3.0-e57bad3ae7.patch%3A%3Aversion%3D0.3.0%26hash%3Df61831%26locator%3D%2540doppler-group%252Ffieldwise-shapes%2540workspace%253A."
-  languageName: node
-  linkType: soft
 
 "@isaacs/balanced-match@npm:^4.0.1":
   version: 4.0.1
@@ -4147,7 +3929,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"h3-js@npm:^4.4.0":
+"h3-js@npm:^4.3.0, h3-js@npm:^4.4.0":
   version: 4.5.0
   resolution: "h3-js@npm:4.5.0"
   checksum: 10c0/93138b438bc7b50578c6cd6d17e6486ecf3e21438f41d39bd54935591196d50096ae4028cb90e3ae81a3a54035106a189e0cdf9fe0b252f45fbe4f8b10e9fa5d
