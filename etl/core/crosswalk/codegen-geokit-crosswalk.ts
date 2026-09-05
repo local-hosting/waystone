@@ -255,16 +255,12 @@ export function codegenGeokitCrosswalk(options: CodegenGeokitCrosswalkOptions): 
     files.push('county-to-dma.ts');
   }
 
-  const dmaRegionPath = path.join(crosswalksDir, 'dma-region.json');
-  if (fs.existsSync(dmaRegionPath)) {
-    const dmaRegion = readJson<Record<string, string>>(dmaRegionPath);
-    writeTs(path.join(outDir, 'dma-region.ts'), emitConst('DMA_REGION', dmaRegion));
-    files.push('dma-region.ts');
-  }
-
   const placeToDmaPath = path.join(crosswalksDir, 'place-to-dma.json');
   if (fs.existsSync(placeToDmaPath)) {
-    const placeToDma = readJson<Record<string, { dmaSlug: string; region: string }>>(placeToDmaPath);
+    const placeToDmaRaw = readJson<Record<string, { dmaSlug: string; region?: string }>>(placeToDmaPath);
+    const placeToDma = Object.fromEntries(
+      Object.entries(placeToDmaRaw).map(([key, entry]) => [key, { dmaSlug: entry.dmaSlug }])
+    );
     writeTs(path.join(outDir, 'place-to-dma.ts'), emitConst('PLACE_TO_DMA', placeToDma));
     files.push('place-to-dma.ts');
   }
@@ -311,9 +307,6 @@ export function codegenGeokitCrosswalk(options: CodegenGeokitCrosswalkOptions): 
         : '',
       fs.existsSync(path.join(outDir, 'county-to-dma.ts'))
         ? 'export { COUNTY_TO_DMA } from "./county-to-dma.js";'
-        : '',
-      fs.existsSync(path.join(outDir, 'dma-region.ts'))
-        ? 'export { DMA_REGION } from "./dma-region.js";'
         : '',
       fs.existsSync(path.join(outDir, 'place-to-dma.ts'))
         ? 'export { PLACE_TO_DMA } from "./place-to-dma.js";'
