@@ -49,6 +49,7 @@ jobs:
         working-directory: doppler-group/fieldwise-shapes
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          YARN_NPM_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: yarn install --immutable
 
       - name: Typecheck
@@ -93,10 +94,13 @@ jobs:
 
       - name: Install
         working-directory: doppler-group/fieldwise-shapes
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          YARN_NPM_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: yarn install --immutable
 
       - name: Build publish tree
-        if: ${{ !inputs.skip_dist_build }}
+        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.skip_dist_build }}
         working-directory: doppler-group/fieldwise-shapes
         run: yarn dist
 
@@ -122,10 +126,7 @@ jobs:
     name: deploy · vercel prebuilt
     needs: build-dist
     runs-on: ubuntu-latest
-    environment: >-
-      ${{ github.ref == 'refs/heads/prod' && 'Production'
-          || github.ref == 'refs/heads/main' && 'staging'
-          || 'development' }}
+    environment: ${{ github.ref == 'refs/heads/prod' && 'Production' || github.ref == 'refs/heads/main' && 'staging' || 'development' }}
     steps:
       - name: Prepare workspace layout
         run: mkdir -p doppler-group
