@@ -109,6 +109,7 @@ jobs:
         run: yarn pack:dist
 
       - name: Upload dist artifact
+        working-directory: doppler-group/fieldwise-shapes
         uses: actions/upload-artifact@v4
         with:
           name: shapes-dist-${{ github.sha }}
@@ -116,7 +117,6 @@ jobs:
             data/publish
             dist/publish-meta.json
           retention-days: 14
-        working-directory: doppler-group/fieldwise-shapes
 
   deploy:
     name: deploy · vercel prebuilt
