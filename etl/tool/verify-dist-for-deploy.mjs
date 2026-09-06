@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { resolveShapesCdnRootWithLegacyFallback } from '../../app/cdn-root.mjs';
 import { isShapesCdnLegacyCompatEnabled } from '../../app/edge/legacy-compat.ts';
 
-const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const strict = process.argv.includes('--strict');
 
 function fail(message) {
@@ -77,8 +77,8 @@ if (fs.existsSync(distLink)) {
       'dist is a symlink — run yarn sync:dist before yarn deploy so Vercel archive includes files'
     );
   }
-} else if (strict) {
-  fail('repo data/publish/ missing — run yarn sync:dist');
+} else if (strict && publishRoot !== path.resolve(distLink)) {
+  warn('dist/ missing — prebuilt deploy uses publish root directly; run yarn sync:dist if you need dist/');
 }
 
 console.log(`verify:dist OK — ${publishRoot}`);

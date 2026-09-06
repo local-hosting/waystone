@@ -1,8 +1,10 @@
-# Geo ETL — offline only; run `yarn export` locally before deploy
-etl/
+# Geo ETL — offline only; run `yarn dist` locally before deploy
+etl/**
 
-# Local dev — Vercel serves data/publish + middleware; no dev scripts on edge
-etl/tool/
+# vercel.json installCommand + ignoreCommand (required on Git-triggered builds)
+!etl/tool/vercel/install.sh
+!etl/tool/vercel/should-build.sh
+
 app/.env.example
 
 # Yarn / docs — not needed in deploy archive

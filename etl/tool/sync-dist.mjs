@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { resolveShapesCdnRoot } from '../../app/cdn-root.mjs';
 
-const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const publishRoot = path.resolve(resolveShapesCdnRoot());
 const distRoot = path.resolve(path.join(repoRoot, 'dist'));
 

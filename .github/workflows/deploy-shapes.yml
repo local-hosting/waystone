@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: read
+  packages: read
 
 concurrency:
   group: shapes-deploy-${{ github.ref }}
@@ -112,9 +113,10 @@ jobs:
         with:
           name: shapes-dist-${{ github.sha }}
           path: |
-            doppler-group/fieldwise-shapes/data/publish
-            doppler-group/fieldwise-shapes/dist/publish-meta.json
+            data/publish
+            dist/publish-meta.json
           retention-days: 14
+        working-directory: doppler-group/fieldwise-shapes
 
   deploy:
     name: deploy · vercel prebuilt
@@ -137,7 +139,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: shapes-dist-${{ github.sha }}
-          path: doppler-group/fieldwise-shapes/dist
+          path: doppler-group/fieldwise-shapes
 
       - uses: actions/setup-node@v4
         with:

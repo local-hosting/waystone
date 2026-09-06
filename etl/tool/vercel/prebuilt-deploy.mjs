@@ -1,16 +1,18 @@
 /**
  * Vercel prebuilt deploy — pull settings, build .vercel/output, deploy archive.
  *
- * Usage: node scripts/vercel-prebuilt-deploy.mjs [--prod]
+ * Usage: node etl/tool/vercel/prebuilt-deploy.mjs [--prod]
  *
  * Requires VERCEL_TOKEN (+ VERCEL_ORG_ID / VERCEL_PROJECT_ID in CI).
- * Run yarn sync:dist && yarn verify:dist --strict before this script.
+ * Run yarn verify:dist --strict before this script (publish tree in data/publish/).
  */
 import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { resolveShapesCdnRoot } from '../../../app/cdn-root.mjs';
 
-const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const production = process.argv.includes('--prod');
 const vercelEnvironment = production ? 'production' : 'preview';
 
@@ -29,7 +31,23 @@ function run(command, args) {
   }
 }
 
+function patchProjectOutputDirectory() {
+  const publishRoot = path.resolve(resolveShapesCdnRoot());
+  const outputDirectory = path.relative(repoRoot, publishRoot) || '.';
+  const projectJsonPath = path.join(repoRoot, '.vercel/project.json');
+  if (!fs.existsSync(projectJsonPath)) {
+    return;
+  }
+
+  const project = JSON.parse(fs.readFileSync(projectJsonPath, 'utf8'));
+  project.settings ??= {};
+  project.settings.outputDirectory = outputDirectory;
+  fs.writeFileSync(projectJsonPath, `${JSON.stringify(project, null, 2)}\n`);
+  console.log(`vercel-prebuilt-deploy: outputDirectory → ${outputDirectory}`);
+}
+
 run('vercel', ['pull', '--yes', `--environment=${vercelEnvironment}`]);
+patchProjectOutputDirectory();
 
 const buildArgs = ['build', '--standalone'];
 if (production) {
