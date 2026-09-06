@@ -10,7 +10,7 @@
 
 set -euo pipefail
 
-root="$(cd "$(dirname "$0")/../.." && pwd)"
+root="$(cd "$(dirname "$0")/../../.." && pwd)"
 dist_index="${root}/dist/index.json"
 
 if [[ -f "$dist_index" ]]; then
