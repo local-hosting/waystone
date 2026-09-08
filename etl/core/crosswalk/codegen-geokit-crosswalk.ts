@@ -221,29 +221,38 @@ export function codegenGeokitCrosswalk(options: CodegenGeokitCrosswalkOptions): 
 
   const files: string[] = [];
 
-  writeTs(path.join(outDir, 'h3-to-dma.ts'), emitConst('H3_TO_DMA', h3ToDma));
+  writeTs(path.join(outDir, 'h3-to-dma.ts'), emitConst('H3_TO_DMA', h3ToDma, 'Record<string, string>'));
   files.push('h3-to-dma.ts');
 
-  writeTs(path.join(outDir, 'h3-r5-to-zips.ts'), emitConst('H3_R5_TO_ZIPS', h3R5ToZips));
+  writeTs(
+    path.join(outDir, 'h3-r5-to-zips.ts'),
+    emitConst('H3_R5_TO_ZIPS', h3R5ToZips, 'Record<string, readonly string[]>'),
+  );
   files.push('h3-r5-to-zips.ts');
 
-  writeTs(path.join(outDir, 'zip-to-h3-r5.ts'), emitConst('ZIP_TO_H3_R5', zipToH3));
+  writeTs(path.join(outDir, 'zip-to-h3-r5.ts'), emitConst('ZIP_TO_H3_R5', zipToH3, 'Record<string, string>'));
   files.push('zip-to-h3-r5.ts');
 
   const geohashP8ToZips = buildGeohashNativeFromH3(h3R5ToZipsRaw, GEOHASH_ZIP_INDEX_PRECISION);
   const zipToGeohashP8 = invertZipToGeohash(geohashP8ToZips);
   const geohashToDma = buildGeohashToDma(geohashP8ToZips, zipToH3, h3ToDma);
 
-  writeTs(path.join(outDir, 'geohash-to-dma.ts'), emitConst('GEOHASH_TO_DMA', geohashToDma));
+  writeTs(path.join(outDir, 'geohash-to-dma.ts'), emitConst('GEOHASH_TO_DMA', geohashToDma, 'Record<string, string>'));
   files.push('geohash-to-dma.ts');
 
-  writeTs(path.join(outDir, 'geohash-p8-to-zips.ts'), emitConst('GEOHASH_P8_TO_ZIPS', geohashP8ToZips));
+  writeTs(
+    path.join(outDir, 'geohash-p8-to-zips.ts'),
+    emitConst('GEOHASH_P8_TO_ZIPS', geohashP8ToZips, 'Record<string, readonly string[]>'),
+  );
   files.push('geohash-p8-to-zips.ts');
 
-  writeTs(path.join(outDir, 'zip-to-geohash-p8.ts'), emitConst('ZIP_TO_GEOHASH_P8', zipToGeohashP8));
+  writeTs(path.join(outDir, 'zip-to-geohash-p8.ts'), emitConst('ZIP_TO_GEOHASH_P8', zipToGeohashP8, 'Record<string, string>'));
   files.push('zip-to-geohash-p8.ts');
 
-  writeTs(path.join(outDir, 'dma-to-zips.ts'), emitConst('DMA_TO_ZIPS', dmaToZips));
+  writeTs(
+    path.join(outDir, 'dma-to-zips.ts'),
+    emitConst('DMA_TO_ZIPS', dmaToZips, 'Record<string, readonly string[]>'),
+  );
   files.push('dma-to-zips.ts');
 
   if (Object.keys(dmaToCountiesForEnrich).length > 0) {
@@ -274,7 +283,7 @@ export function codegenGeokitCrosswalk(options: CodegenGeokitCrosswalkOptions): 
   for (const zipStatePath of zipStateCandidates) {
     if (!fs.existsSync(zipStatePath)) continue;
     const zipToState = readJson<Record<string, string>>(zipStatePath);
-    writeTs(path.join(outDir, 'zip-to-state.ts'), emitConst('ZIP_TO_STATE', zipToState));
+    writeTs(path.join(outDir, 'zip-to-state.ts'), emitConst('ZIP_TO_STATE', zipToState, 'Record<string, string>'));
     files.push('zip-to-state.ts');
     break;
   }
