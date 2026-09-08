@@ -128,8 +128,9 @@ function buildGeohashToDma(
   return out;
 }
 
-function emitConst(name: string, value: unknown): string {
-  return `export const ${name} = ${JSON.stringify(value)} as const;\n`;
+function emitConst(name: string, value: unknown, typeAnnotation?: string): string {
+  const suffix = typeAnnotation ? `: ${typeAnnotation}` : '';
+  return `export const ${name}${suffix} = ${JSON.stringify(value)} as const;\n`;
 }
 
 function writeTs(filePath: string, body: string): void {
@@ -278,6 +279,25 @@ export function codegenGeokitCrosswalk(options: CodegenGeokitCrosswalkOptions): 
     break;
   }
 
+  const tractToH3Path = path.join(crosswalksDir, 'tract-to-h3-r1.json');
+  let tractCount = 0;
+  if (fs.existsSync(tractToH3Path)) {
+    const tractToH3R1 = compactH3Keys(readJson<Record<string, string>>(tractToH3Path));
+    tractCount = Object.keys(tractToH3R1).length;
+    writeTs(path.join(outDir, 'tract-to-h3-r1.ts'), emitConst('TRACT_TO_H3_R1', tractToH3R1, 'Record<string, string>'));
+    files.push('tract-to-h3-r1.ts');
+  }
+
+  const h3R1ToTractsPath = path.join(crosswalksDir, 'h3-r1-to-tracts.json');
+  if (fs.existsSync(h3R1ToTractsPath)) {
+    const h3R1ToTracts = readJson<Record<string, readonly string[]>>(h3R1ToTractsPath);
+    writeTs(
+      path.join(outDir, 'h3-r1-to-tracts.ts'),
+      emitConst('H3_R1_TO_TRACTS', h3R1ToTracts, 'Record<string, readonly string[]>'),
+    );
+    files.push('h3-r1-to-tracts.ts');
+  }
+
   const meta = {
     builtAt: new Date().toISOString(),
     country: 'us',
@@ -287,6 +307,7 @@ export function codegenGeokitCrosswalk(options: CodegenGeokitCrosswalkOptions): 
     geohashP8Cells: Object.keys(geohashP8ToZips).length,
     zipCount: Object.keys(zipToH3).length,
     dmaCount: Object.keys(dmaToZips).length,
+    tractCount,
   };
   writeTs(path.join(outDir, 'meta.ts'), emitConst('US_CROSSWALK_META', meta));
   files.push('meta.ts');
@@ -314,6 +335,12 @@ export function codegenGeokitCrosswalk(options: CodegenGeokitCrosswalkOptions): 
       fs.existsSync(path.join(outDir, 'zip-to-state.ts'))
         ? 'export { ZIP_TO_STATE } from "./zip-to-state.js";'
         : '',
+      fs.existsSync(path.join(outDir, 'tract-to-h3-r1.ts'))
+        ? 'export { TRACT_TO_H3_R1 } from "./tract-to-h3-r1.js";'
+        : '',
+      fs.existsSync(path.join(outDir, 'h3-r1-to-tracts.ts'))
+        ? 'export { H3_R1_TO_TRACTS } from "./h3-r1-to-tracts.js";'
+        : '',
     ]
       .filter(Boolean)
       .join('\n') + '\n'
@@ -340,7 +367,7 @@ export function codegenGeokitCrosswalk(options: CodegenGeokitCrosswalkOptions): 
   }
 
   log.done(
-    `${files.length} files, ${meta.h3ToDmaCells} h3→dma, ${meta.h3R5Cells} h3→zips, ${meta.geohashP8Cells} geohash→zips, ${meta.zipCount} zips`
+    `${files.length} files, ${meta.h3ToDmaCells} h3→dma, ${meta.h3R5Cells} h3→zips, ${meta.geohashP8Cells} geohash→zips, ${meta.zipCount} zips, ${meta.tractCount} tracts`
   );
 
   return { outDir, files };

@@ -56,6 +56,7 @@ export const censusAdapterPaths: AdapterDeliverWorkspace &
   readonly zipH3Index: string;
   readonly zctaAll: string;
   readonly tractAll: string;
+  readonly tractGazetteer: string;
   readonly countiesAll: string;
   readonly statesAll: string;
 } = {
@@ -79,6 +80,7 @@ export const censusAdapterPaths: AdapterDeliverWorkspace &
   zipH3Index: resolveZipH3Index(),
   zctaAll: path.join(resolveZctaDir(), 'all.json'),
   tractAll: path.join(resolveTractDir(), 'all.json'),
+  tractGazetteer: path.join(resolveTractDir(), 'gazetteer-2024.txt'),
   countiesAll: path.join(data, 'counties', 'all.json'),
   statesAll: path.join(data, 'states', 'all.json'),
 };

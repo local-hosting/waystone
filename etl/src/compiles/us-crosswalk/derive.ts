@@ -82,6 +82,8 @@ export function buildUsCrosswalkShapes(): void {
       'county-to-dma',
       'dma-region',
       'place-to-dma',
+      'tract-to-h3-r1',
+      'h3-r1-to-tracts',
     ],
     shapes: ['counties/all'],
     syncShard: {

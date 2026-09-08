@@ -25,6 +25,11 @@ import { buildPlaceToDmaIndex, type PlaceDmaLookupInput } from '../../crosswalk/
 import { readDmaRegionMap } from '../../crosswalk/dma-region.js';
 import type { Polygon, MultiPolygon } from 'geojson';
 import { cleanupStaleUsCrosswalkArtifacts } from '../../../core/crosswalk/cleanup-stale-us-crosswalk-artifacts.js';
+import {
+  buildTractToH3R1FromFile,
+  buildTractToH3R1FromGazetteerSync,
+  invertTractToH3R1,
+} from '../../crosswalk/tract-h3-index.js';
 
 function buildCountyToDma(countiesPath: string): Record<
   string,
@@ -155,6 +160,28 @@ export function buildUsCrosswalkTables(): void {
     log.line(`place-to-dma: ${placeInputs.length} places`);
   }
 
+  const tractAllPath = censusAdapterPaths.tractAll;
+  const tractGazetteerPath = censusAdapterPaths.tractGazetteer;
+  let tractToH3R1: Record<string, string>;
+  let tractSource: string;
+  if (fs.existsSync(tractAllPath)) {
+    tractToH3R1 = buildTractToH3R1FromFile(tractAllPath);
+    tractSource = tractAllPath;
+  } else if (fs.existsSync(tractGazetteerPath)) {
+    tractToH3R1 = buildTractToH3R1FromGazetteerSync(tractGazetteerPath);
+    tractSource = tractGazetteerPath;
+  } else {
+    throw new Error(
+      `crosswalk us-crosswalk: missing tract centroids — run: yarn shapes sync tiger-tract (${tractGazetteerPath})`,
+    );
+  }
+  if (Object.keys(tractToH3R1).length === 0) {
+    throw new Error(`crosswalk us-crosswalk: tract-to-h3-r1 produced no assignments from ${tractSource}`);
+  }
+  writeJson(path.join(crosswalksDir, 'tract-to-h3-r1.json'), tractToH3R1);
+  writeJson(path.join(crosswalksDir, 'h3-r1-to-tracts.json'), invertTractToH3R1(tractToH3R1));
+  crosswalkStems.push('tract-to-h3-r1', 'h3-r1-to-tracts');
+  log.line(`tract-to-h3-r1: ${Object.keys(tractToH3R1).length.toLocaleString()} tracts from ${shortPath(tractSource, GEO_PIPELINE_ROOT)}`);
 
   logCrosswalkFiles(log, crosswalksDir, crosswalkStems);
   log.done(

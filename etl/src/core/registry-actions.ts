@@ -4,7 +4,6 @@
 
 import type { AdapterPhaseContext } from '../types/adapter-lifecycle.js';
 import { runAdapterPhase } from '../ingest/registry.js';
-import { resolveCompileIds } from '../compiles/definitions.js';
 import type { LayerId, MarketSchemeId, SourceId } from './registry.js';
 import { LAYERS, SOURCES, getLayer, getSource } from './registry.js';
 
@@ -44,13 +43,8 @@ export async function runSourcePhase(
 }
 
 export async function runCrosswalkBuild(): Promise<void> {
-  const { runCompile, listCompileTargets } = await import('../pipeline/run.js');
-  const crosswalk = listCompileTargets().find((target) => target.id === 'crosswalk');
-  if (!crosswalk) {
-    await runCompile(resolveCompileIds('crosswalk') as string[]);
-    return;
-  }
-  await runCompile(['crosswalk']);
+  const { runCompile } = await import('../pipeline/run.js');
+  await runCompile(['h3-index', 'us-crosswalk']);
 }
 
 export async function runLayerBuild(

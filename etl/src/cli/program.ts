@@ -562,6 +562,17 @@ export function buildProgram(): Command {
     });
 
   sync
+    .command('tiger-tract')
+    .description('Download Census tract internal-point gazetteer for tract→H3 crosswalk')
+    .option('--force', 're-download even if gazetteer exists')
+    .option('--year <year>', 'Gazetteer vintage (default: CENSUS_TIGER_YEAR or 2024)')
+    .action(async (options: { force?: boolean; year?: string }) => {
+      const { syncTractGazetteer } = await import('../../adapters/census/tiger/gazetteer-tract.js');
+      const result = await syncTractGazetteer({ force: options.force, year: options.year });
+      printSuccess('tiger-tract sync done', `${result.path} (${result.bytes.toLocaleString()} bytes)`);
+    });
+
+  sync
     .command('tiger-place')
     .description('Download TIGER place shapefiles and ingest per-state GeoJSON')
     .option('--state <fips>', '2-digit state FIPS (e.g. 06 for CA)')

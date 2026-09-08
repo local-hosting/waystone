@@ -10,7 +10,7 @@ export function validateUsCrosswalk(_ctx?: CompileContext): void {
   assertCatalogExists(US_CROSSWALK_BUILD, 'us-crosswalk');
 
   const crosswalksDir = path.join(US_CROSSWALK_BUILD, 'crosswalks');
-  const requiredCrosswalks = ['zip-to-h3-r5.json'];
+  const requiredCrosswalks = ['zip-to-h3-r5.json', 'tract-to-h3-r1.json', 'h3-r1-to-tracts.json'];
   for (const name of requiredCrosswalks) {
     const file = path.join(crosswalksDir, name);
     if (!fs.existsSync(file)) {

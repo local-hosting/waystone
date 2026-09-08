@@ -169,7 +169,7 @@
     "cleanup:us-crosswalk": "node --import tsx etl/tool/cleanup-us-crosswalk-stale.ts"
   },
   "dependencies": {
-    "@doppler-group/geokit": "^0.3.4",
+    "@doppler-group/geokit": "^0.4.1",
     "@fast-csv/parse": "^5.0.5",
     "@turf/union": "^7.3.5",
     "@types/geojson": "^7946.0.16",

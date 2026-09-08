@@ -6,8 +6,10 @@ import * as fs from 'fs';
 import * as path from 'path';
 import {
   CENSUS_COUNTIES_DIR,
+  TIGER_TRACT_OUT,
   ZIP_H3_INDEX,
 } from '../../repo-paths.js';
+import { censusAdapterPaths } from '../../../adapters/census/paths.js';
 import { readJson } from '../../fs/io.js';
 import { stepLog } from '../../pipeline/log.js';
 
@@ -27,6 +29,10 @@ export function extractUsCrosswalk(): void {
     missing.push(countiesAll);
   }
 
+  if (!fs.existsSync(TIGER_TRACT_OUT) && !fs.existsSync(censusAdapterPaths.tractGazetteer)) {
+    missing.push(censusAdapterPaths.tractGazetteer);
+  }
+
   if (missing.length > 0) {
     throw new Error(
       `extract us-crosswalk: missing inputs:\n${missing.map((p) => `  - ${p}`).join('\n')}`
@@ -44,6 +50,21 @@ export function extractUsCrosswalk(): void {
 
   const countyData = readJson<{ features: unknown[] }>(countiesAll);
   log.file('counties', countiesAll, `${countyData.features.length} features`);
+
+  if (fs.existsSync(TIGER_TRACT_OUT)) {
+    const tractData = readJson<{ features: unknown[] }>(TIGER_TRACT_OUT);
+    log.file('tracts', TIGER_TRACT_OUT, `${tractData.features.length} features`);
+  } else {
+    const gazetteerLines = fs
+      .readFileSync(censusAdapterPaths.tractGazetteer, 'utf8')
+      .split(/\r?\n/)
+      .filter((line) => line.trim()).length - 1;
+    log.file(
+      'tract gazetteer',
+      censusAdapterPaths.tractGazetteer,
+      `${Math.max(gazetteerLines, 0).toLocaleString()} tracts`,
+    );
+  }
 
   const countiesIndex = path.join(CENSUS_COUNTIES_DIR, 'index.json');
   if (fs.existsSync(countiesIndex)) {
