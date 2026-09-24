@@ -35,6 +35,7 @@ export type ShapesCdnUrlPreviewScope = {
   includeUs?: boolean;
   includeCanada?: boolean;
   includeUk?: boolean;
+  includeJapan?: boolean;
   canadaProvinceCodes?: string[];
 };
 

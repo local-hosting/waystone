@@ -24,12 +24,15 @@ import { exportCensusPlaces, hasUsPlacesIngest } from '../../layers/city/export-
 import {
   buildGlobeBrowseByCountryCatalog,
   writeCanadaNamespaceIndexes,
+  writeJapanNamespaceIndexes,
+  writeUkNamespaceIndexes,
   writeUsCityBrowseIndexes,
 } from './globe-namespace.js';
-import { hasCanadaProvinceData, hasUkNationData } from './dist-build-scope.js';
+import { hasCanadaProvinceData, hasJapanPrefectureData, hasUkNationData } from './dist-build-scope.js';
+import { japanAdapterPaths } from '../../adapters/japan/paths.js';
 import { ukAdapterPaths } from '../../adapters/uk/paths.js';
+import { buildJapanPrefectureCdnCollection } from '../../layers/prefecture/japan-prefecture-cdn-feature.js';
 import { buildUkNationCdnCollection } from '../../layers/nation/uk-nation-cdn-feature.js';
-import { writeUkNamespaceIndexes } from './globe-namespace.js';
 import {
   logCellLayerExport,
   logCityExport,
@@ -61,10 +64,11 @@ function writeBrowseCountryCatalog(destRoot: string): void {
   const includeUs = fs.existsSync(path.join(destRoot, globeCountryRelPath('us', 'index.json')));
   const includeCanada = fs.existsSync(path.join(destRoot, globeCountryRelPath('ca', 'index.json')));
   const includeUk = fs.existsSync(path.join(destRoot, globeCountryRelPath('gb', 'index.json')));
+  const includeJapan = fs.existsSync(path.join(destRoot, globeCountryRelPath('jp', 'index.json')));
   ensureDir(path.join(destRoot, 'country'));
   writeJson(
     path.join(destRoot, 'country', 'index.json'),
-    buildGlobeBrowseByCountryCatalog({ includeUs, includeCanada, includeUk })
+    buildGlobeBrowseByCountryCatalog({ includeUs, includeCanada, includeUk, includeJapan })
   );
 }
 
@@ -91,7 +95,7 @@ export async function runCanadaCdnPartial(options: { destRoot?: string } = {}): 
     country: 'ca',
     sourceMtimeMs: canadaStatesSourceMtimeMs,
   });
-  logStatesExport(canadaStatesCollection.features.length, canadaStateExport);
+  logStatesExport(canadaStatesCollection.features.length, canadaStateExport, 'ca');
 
   let provinceCatalogs: Awaited<ReturnType<typeof exportCensusPlaces>>['stateCatalogs'] = [];
   const canadaPlacesSrc = canadaAdapterPaths.places;
@@ -144,7 +148,7 @@ export async function runUkCdnPartial(options: { destRoot?: string } = {}): Prom
     country: 'gb',
     sourceMtimeMs: ukSourceMtimeMs,
   });
-  logStatesExport(ukNationsCollection.features.length, ukExport);
+  logStatesExport(ukNationsCollection.features.length, ukExport, 'gb');
 
   writeUkNamespaceIndexes({
     destRoot,
@@ -156,8 +160,43 @@ export async function runUkCdnPartial(options: { destRoot?: string } = {}): Prom
   printSuccess(`globe dist partial export done (uk) → ${path.relative(process.cwd(), destRoot)}`);
 }
 
+export async function runJapanCdnPartial(options: { destRoot?: string } = {}): Promise<void> {
+  const destRoot = options.destRoot ?? CDN_BUILD;
+
+  if (!hasJapanPrefectureData()) {
+    throw new Error(
+      'cdn partial export: Japan ingest required — run: yarn shapes sync japan-prefectures'
+    );
+  }
+
+  printSectionBox('Globe CDN', 'partial · japan');
+
+  fs.mkdirSync(destRoot, { recursive: true });
+
+  const japanCollection = buildJapanPrefectureCdnCollection(
+    readStateFeatures(japanAdapterPaths.statesAll)
+  );
+  const japanSourceMtimeMs = fs.statSync(japanAdapterPaths.statesAll).mtimeMs;
+  const japanExport = exportStateBoundaries({
+    destRoot,
+    statesCollection: japanCollection,
+    country: 'jp',
+    sourceMtimeMs: japanSourceMtimeMs,
+  });
+  logStatesExport(japanCollection.features.length, japanExport, 'jp');
+
+  writeJapanNamespaceIndexes({
+    destRoot,
+    prefectureFeatures: japanCollection.features as Feature<Polygon | MultiPolygon>[],
+  });
+  writeBrowseCountryCatalog(destRoot);
+
+  printGlobeAssetSummary(destRoot);
+  printSuccess(`globe dist partial export done (japan) → ${path.relative(process.cwd(), destRoot)}`);
+}
+
 export async function runShapesCdnPartial(options: {
-  step: GlobeBuildStepId | 'canada' | 'uk';
+  step: GlobeBuildStepId | 'canada' | 'uk' | 'japan';
   destRoot?: string;
   usCrosswalkBuild?: string;
   countiesSrc?: string;
@@ -168,6 +207,10 @@ export async function runShapesCdnPartial(options: {
   }
   if (options.step === 'uk') {
     await runUkCdnPartial({ destRoot: options.destRoot });
+    return;
+  }
+  if (options.step === 'japan') {
+    await runJapanCdnPartial({ destRoot: options.destRoot });
     return;
   }
 

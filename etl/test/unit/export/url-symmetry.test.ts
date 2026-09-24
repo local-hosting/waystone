@@ -10,7 +10,7 @@ import {
 const routes = emptyShapesCdnEdgeRoutes();
 
 type CountryCatalog = {
-  country: 'us' | 'ca' | 'gb';
+  country: 'us' | 'ca' | 'gb' | 'jp';
   layer: string;
 };
 
@@ -21,9 +21,10 @@ const SHARED_COUNTRY_CATALOGS: CountryCatalog[] = [
   { country: 'ca', layer: 'territory' },
   { country: 'ca', layer: 'city' },
   { country: 'gb', layer: 'nation' },
+  { country: 'jp', layer: 'prefecture' },
 ];
 
-describe('globe dist url symmetry (us/ca/gb)', () => {
+describe('globe dist url symmetry (us/ca/gb/jp)', () => {
   for (const { country, layer } of SHARED_COUNTRY_CATALOGS) {
     const browsePath = `/country/${country}/layer/${layer}`;
     const legacyBrowsePath = `/${country}/${layer}`;

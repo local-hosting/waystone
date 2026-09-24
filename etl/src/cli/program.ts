@@ -197,7 +197,7 @@ export function buildProgram(): Command {
     .option('--clean', 'wipe dist/ before export (default: preserve existing output)')
     .option(
       '--only <step>',
-      're-export one layer into existing build: states, cell-layers, cities, canada'
+      're-export one layer into existing build: states, cell-layers, cities, canada, uk, japan'
     )
     .action(async (
       options: JsonCapable & {
@@ -608,6 +608,18 @@ export function buildProgram(): Command {
       printSuccess('canada-csd sync done', `${count.toLocaleString()} places ingested`);
     });
 
+
+  sync
+    .command('japan-prefectures')
+    .description('Download and ingest Japan prefecture boundaries')
+    .option('--force', 're-download even if geojson exists')
+    .action(async (options: { force?: boolean }) => {
+      const { downloadJapanPrefectures } = await import('../../adapters/japan/download-prefectures.js');
+      const { ingestJapanPrefectures } = await import('../../adapters/japan/ingest-prefectures.js');
+      await downloadJapanPrefectures({ force: options.force });
+      const count = await ingestJapanPrefectures();
+      printSuccess('japan-prefectures sync done', `${count.toLocaleString()} prefectures ingested`);
+    });
 
   sync
     .command('uk-nations')

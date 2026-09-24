@@ -59,9 +59,15 @@ export function exportStateBoundaries(options: {
       `${stateCode}.json`
     );
     const shardPath = path.join(options.destRoot, shardRel);
-    if (sourceMtimeMs != null && !isDestOlderThan(shardPath, sourceMtimeMs)) continue;
+    const shardUrl = globeAdmin1ShapeUrl(stateCode, country);
+    if (sourceMtimeMs != null && !isDestOlderThan(shardPath, sourceMtimeMs)) {
+      if (fs.existsSync(shardPath)) {
+        shardUrls.push(shardUrl);
+      }
+      continue;
+    }
     writeJson(shardPath, feature satisfies Feature<Polygon | MultiPolygon>);
-    shardUrls.push(globeAdmin1ShapeUrl(stateCode, country));
+    shardUrls.push(shardUrl);
   }
 
   shardUrls.sort((a, b) => a.localeCompare(b));

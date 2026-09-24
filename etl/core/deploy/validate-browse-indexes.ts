@@ -23,10 +23,17 @@ export const FW_SHAPES_UK_BROWSE_INDEXES = [
   '/country/gb/layer/nation/index.json',
 ] as const;
 
+export const FW_SHAPES_JAPAN_BROWSE_INDEXES = [
+  '/index.json',
+  '/country/jp/index.json',
+  '/country/jp/prefecture/index.json',
+] as const;
+
 export function resolveRequiredBrowseIndexes(options: {
   includeUs?: boolean;
   includeCanada?: boolean;
   includeUk?: boolean;
+  includeJapan?: boolean;
   includeZips?: boolean;
   includeCities?: boolean;
 }): string[] {
@@ -41,6 +48,9 @@ export function resolveRequiredBrowseIndexes(options: {
   }
   if (options.includeUk) {
     indexes.push('/country/gb/index.json', '/country/gb/layer/nation/index.json');
+  }
+  if (options.includeJapan) {
+    indexes.push('/country/jp/index.json', '/country/jp/prefecture/index.json');
   }
   return indexes;
 }

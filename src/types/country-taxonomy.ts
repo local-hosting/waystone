@@ -2,9 +2,9 @@
  * Globe CDN country taxonomy — admin-1 layout and browse metadata per country.
  */
 
-export type GlobeCountry = 'us' | 'ca' | 'gb';
+export type GlobeCountry = 'us' | 'ca' | 'gb' | 'jp';
 
-export type Admin1LayerSegment = 'state' | 'province' | 'territory' | 'nation';
+export type Admin1LayerSegment = 'state' | 'province' | 'territory' | 'nation' | 'prefecture';
 
 export type CountryBrowseLayer = {
   id: string;
@@ -23,11 +23,11 @@ export type CountryTaxonomyEntry = {
   admin1BulkIndexFile: 'states.json';
 };
 
-export const GLOBE_COUNTRIES = ['us', 'ca', 'gb'] as const satisfies readonly GlobeCountry[];
+export const GLOBE_COUNTRIES = ['us', 'ca', 'gb', 'jp'] as const satisfies readonly GlobeCountry[];
 
 export const GLOBE_COUNTRY_CODES_PATTERN = GLOBE_COUNTRIES.join('|');
 
-export const ADMIN1_LAYER_SEGMENTS_PATTERN = 'state|province|territory|nation';
+export const ADMIN1_LAYER_SEGMENTS_PATTERN = 'state|province|territory|nation|prefecture';
 
 /** Territories vs provinces — mirrors Statistics Canada PRUID bands. */
 export function canadaDivisionKind(code: string): 'province' | 'territory' {
@@ -81,10 +81,28 @@ const GB_TAXONOMY: CountryTaxonomyEntry = {
   admin1BulkIndexFile: 'states.json',
 };
 
+const JP_TAXONOMY: CountryTaxonomyEntry = {
+  code: 'jp',
+  label: 'Japan',
+  countryOutlineName: 'Japan',
+  browseDescription: 'Prefecture boundaries',
+  browseLayers: [
+    {
+      id: 'prefecture',
+      label: 'Prefectures',
+      segment: 'prefecture',
+      description: 'Prefecture shapes at /country/jp/prefecture/{code}',
+    },
+  ],
+  admin1ShardSegment: () => 'prefecture',
+  admin1BulkIndexFile: 'states.json',
+};
+
 export const COUNTRY_TAXONOMY: Record<GlobeCountry, CountryTaxonomyEntry> = {
   us: US_TAXONOMY,
   ca: CA_TAXONOMY,
   gb: GB_TAXONOMY,
+  jp: JP_TAXONOMY,
 };
 
 export function countryTaxonomy(country: GlobeCountry): CountryTaxonomyEntry {

@@ -52,6 +52,8 @@ import {
   globeNationShapeUrl,
   globeStatesBulkUrl,
   globeVenuesIndexUrl,
+  globeJapanPrefectureLayerIndexUrl,
+  globeJapanPrefectureShapeUrl,
   NIELSEN_DMA_PROVIDER,
 } from '../../../app/paths-node.js';
 import { readDmaRegionMap } from '../../src/crosswalk/dma-region.js';
@@ -63,6 +65,7 @@ import {
   canadaCityIndexStates,
 } from '../../layers/province/canada-provinces-index.js';
 import { buildUkNationIndexes } from '../../layers/nation/uk-nations-index.js';
+import { buildJapanPrefectureIndexes } from '../../layers/prefecture/japan-prefectures-index.js';
 import { countryTaxonomy } from '../../../src/types/country-taxonomy.js';
 import type { Feature, MultiPolygon, Polygon } from 'geojson';
 import { groupZipCodesByStateFromZcta } from '../../src/census/zip-catalog.js';
@@ -595,15 +598,68 @@ export function writeUkNamespaceIndexes(options: {
   }
 }
 
+export function writeJapanNamespaceIndexes(options: {
+  destRoot: string;
+  prefectureFeatures: Feature<Polygon | MultiPolygon>[];
+}): void {
+  const { destRoot, prefectureFeatures } = options;
+  const country = 'jp' as const;
+  const { prefecturesIndex, prefectureDetails } = buildJapanPrefectureIndexes(
+    prefectureFeatures,
+    country
+  );
+  const taxonomy = countryTaxonomy(country);
+
+  const countryIndex: GlobeIndex = {
+    version: 1,
+    title: taxonomy.label,
+    url: globeCountryUrl(country),
+    geometry: globeCountryOutlineUrl(country),
+    children: taxonomy.browseLayers.map((layer) => ({
+      id: layer.id,
+      label: layer.label,
+      url: globeJapanPrefectureLayerIndexUrl(country),
+      index: globeJapanPrefectureLayerIndexUrl(country),
+      description: layer.description,
+    })),
+  };
+  writeJson(path.join(destRoot, globeCountryRelPath(country, 'index.json')), countryIndex);
+
+  writeJson(path.join(destRoot, globeCountryRelPath(country, 'prefecture', 'index.json')), {
+    version: 1,
+    country,
+    count: prefecturesIndex.count,
+    states: prefecturesIndex.states,
+  });
+
+  for (const detail of prefectureDetails) {
+    writeJson(
+      path.join(destRoot, globeCountryRelPath(country, 'prefecture', detail.state, 'index.json')),
+      {
+        version: 1,
+        country,
+        state: detail.state,
+        label: detail.name,
+        fips: detail.fips,
+        geometry: globeJapanPrefectureShapeUrl(detail.state, country),
+        index: globeJapanPrefectureLayerIndexUrl(country),
+        entries: [],
+      }
+    );
+  }
+}
+
 export function buildGlobeBrowseByCountryCatalog(options: {
   includeUs?: boolean;
   includeCanada?: boolean;
   includeUk?: boolean;
+  includeJapan?: boolean;
 }): { version: 1; label: string; children: GlobeNavNode[] } {
   const children: GlobeNavNode[] = [];
   const includeUs = options.includeUs ?? true;
   const includeCanada = options.includeCanada ?? false;
   const includeUk = options.includeUk ?? false;
+  const includeJapan = options.includeJapan ?? false;
 
   if (includeUs) {
     children.push({
@@ -633,6 +689,16 @@ export function buildGlobeBrowseByCountryCatalog(options: {
       url: globeCountryUrl('gb'),
       index: globeCountryUrl('gb'),
       description: 'Constituent nation boundaries',
+    });
+  }
+
+  if (includeJapan) {
+    children.push({
+      id: 'jp',
+      label: 'Japan',
+      url: globeCountryUrl('jp'),
+      index: globeCountryUrl('jp'),
+      description: 'Prefecture boundaries',
     });
   }
 
@@ -667,6 +733,7 @@ export function buildGlobeRootManifest(
     includeUs?: boolean;
     includeCanada?: boolean;
     includeUk?: boolean;
+    includeJapan?: boolean;
     includeH3?: boolean;
   includeGeohash?: boolean;
   } = {}
@@ -674,18 +741,19 @@ export function buildGlobeRootManifest(
   const includeUs = options.includeUs ?? true;
   const includeCanada = options.includeCanada ?? false;
   const includeUk = options.includeUk ?? false;
+  const includeJapan = options.includeJapan ?? false;
   const includeH3 = (options.includeH3 ?? false) && includeUs;
   const includeGeohash = (options.includeGeohash ?? false) && includeUs;
   const manifestProviders = providers;
   const children: GlobeNavNode[] = [];
 
-  if (includeUs || includeCanada || includeUk) {
+  if (includeUs || includeCanada || includeUk || includeJapan) {
     children.push({
       id: 'country',
       label: 'By Country',
       url: '/country',
       index: '/country',
-      description: 'United States, Canada, and United Kingdom administrative shapes',
+      description: 'United States, Canada, United Kingdom, and Japan administrative shapes',
     });
   }
 
@@ -718,7 +786,13 @@ export function buildGlobeRootManifest(
   }
 
 
-  const defaultCountry = !includeUs && includeCanada ? 'ca' : !includeUs && !includeCanada && includeUk ? 'gb' : GLOBE_DEFAULT_COUNTRY;
+  const defaultCountry = !includeUs && includeCanada
+    ? 'ca'
+    : !includeUs && !includeCanada && includeUk
+      ? 'gb'
+      : !includeUs && !includeCanada && !includeUk && includeJapan
+        ? 'jp'
+        : GLOBE_DEFAULT_COUNTRY;
 
   return {
     version: 2,

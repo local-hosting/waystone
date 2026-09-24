@@ -3,11 +3,13 @@ import * as os from 'os';
 import * as path from 'path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { canadaAdapterPaths } from '../../../adapters/canada/paths.js';
+import { japanAdapterPaths } from '../../../adapters/japan/paths.js';
 import { ukAdapterPaths } from '../../../adapters/uk/paths.js';
 import {
   hasCanadaData,
   hasCanadaPlaceData,
   hasCanadaProvinceData,
+  hasJapanData,
   hasUkData,
   resolveDistBuildScope,
 } from '../../../core/publish/dist-build-scope.js';
@@ -16,12 +18,14 @@ const tmpDirs: string[] = [];
 const originalCanadaStatesAll = canadaAdapterPaths.statesAll;
 const originalCanadaPlaces = canadaAdapterPaths.places;
 const originalUkStatesAll = ukAdapterPaths.statesAll;
+const originalJapanStatesAll = japanAdapterPaths.statesAll;
 
 afterEach(() => {
   vi.restoreAllMocks();
   Object.defineProperty(canadaAdapterPaths, 'statesAll', { value: originalCanadaStatesAll });
   Object.defineProperty(canadaAdapterPaths, 'places', { value: originalCanadaPlaces });
   Object.defineProperty(ukAdapterPaths, 'statesAll', { value: originalUkStatesAll });
+  Object.defineProperty(japanAdapterPaths, 'statesAll', { value: originalJapanStatesAll });
   for (const dir of tmpDirs.splice(0)) {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -31,6 +35,7 @@ function isolateAdapterPaths(options: {
   canadaStatesAll?: string;
   canadaPlaces?: string;
   ukStatesAll?: string;
+  japanStatesAll?: string;
 }): void {
   Object.defineProperty(canadaAdapterPaths, 'statesAll', {
     value: options.canadaStatesAll ?? path.join(os.tmpdir(), `missing-ca-states-${Date.now()}`),
@@ -40,6 +45,9 @@ function isolateAdapterPaths(options: {
   });
   Object.defineProperty(ukAdapterPaths, 'statesAll', {
     value: options.ukStatesAll ?? path.join(os.tmpdir(), `missing-uk-states-${Date.now()}`),
+  });
+  Object.defineProperty(japanAdapterPaths, 'statesAll', {
+    value: options.japanStatesAll ?? path.join(os.tmpdir(), `missing-jp-states-${Date.now()}`),
   });
 }
 
@@ -110,6 +118,24 @@ describe('resolveDistBuildScope', () => {
     expect(scope.includeUs).toBe(false);
     expect(scope.includeCanada).toBe(false);
     expect(scope.includeUk).toBe(true);
+    expect(scope.includeJapan).toBe(false);
+    expect(scope.autoSkippedUs).toBe(true);
+  });
+
+  it('auto-selects Japan when US, Canada, and UK ingest are missing', async () => {
+    const countiesModule = await import('../../../layers/county/counties-source.js');
+    vi.spyOn(countiesModule, 'tryResolveShapesCdnCountiesSrc').mockReturnValue(null);
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'scope-jp-only-'));
+    tmpDirs.push(root);
+    const japanStatesAll = path.join(root, 'japan', 'states', 'all.json');
+    fs.mkdirSync(path.dirname(japanStatesAll), { recursive: true });
+    fs.writeFileSync(japanStatesAll, '{"type":"FeatureCollection","features":[]}');
+    isolateAdapterPaths({ japanStatesAll });
+    const scope = resolveDistBuildScope({ usCrosswalkBuild: path.join(root, 'crosswalk-build') });
+    expect(scope.includeUs).toBe(false);
+    expect(scope.includeCanada).toBe(false);
+    expect(scope.includeUk).toBe(false);
+    expect(scope.includeJapan).toBe(true);
     expect(scope.autoSkippedUs).toBe(true);
   });
 });
@@ -142,5 +168,17 @@ describe('hasUkData', () => {
     fs.writeFileSync(statesAll, '{"type":"FeatureCollection","features":[]}');
     Object.defineProperty(ukAdapterPaths, 'statesAll', { value: statesAll });
     expect(hasUkData()).toBe(true);
+  });
+});
+
+describe('hasJapanData', () => {
+  it('is true when Japan prefecture boundaries are ingested', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'scope-jp-'));
+    tmpDirs.push(root);
+    const statesAll = path.join(root, 'states', 'all.json');
+    fs.mkdirSync(path.dirname(statesAll), { recursive: true });
+    fs.writeFileSync(statesAll, '{"type":"FeatureCollection","features":[]}');
+    Object.defineProperty(japanAdapterPaths, 'statesAll', { value: statesAll });
+    expect(hasJapanData()).toBe(true);
   });
 });

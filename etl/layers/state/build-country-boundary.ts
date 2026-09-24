@@ -35,6 +35,10 @@ function dissolveAdminDivisions(
     return trimMultipolygonForCdn(dissolved);
   }
 
+  if (country === 'jp' && dissolved.type === 'MultiPolygon') {
+    return trimMultipolygonForCdn(dissolved);
+  }
+
   return dissolved;
 }
 

@@ -33,7 +33,7 @@ export const NIELSEN_DMA_PROVIDER: GlobeProvider = {
   indexUrl: `${GLOBE_US_MARKET_BROWSE_PATH}/${GLOBE_US_MARKET_DMA_SCHEME}`,
 };
 
-const GLOBE_COUNTRY_CODES = new Set<GlobeCountry>(['us', 'ca', 'gb']);
+const GLOBE_COUNTRY_CODES = new Set<GlobeCountry>(['us', 'ca', 'gb', 'jp']);
 
 /** CDN path under namespace root; US/CA data lives under `/country/{cc}/`. */
 export function cdnUrl(...segments: string[]): string {
@@ -232,7 +232,8 @@ export function globeAdmin1ShapeUrl(
 ): string {
   if (country === 'ca') return globeCanadaDivisionShapeUrl(admin1Code);
   if (country === 'gb') return globeNationShapeUrl(admin1Code, country);
-  return globeStateShapeUrl(admin1Code, country);
+  if (country === 'jp') return globeJapanPrefectureShapeUrl(admin1Code, country);
+  return globeCountryUrl(country, 'state', `${admin1Code.toLowerCase()}.json`);
 }
 
 export function globeNationLayerIndexUrl(country: GlobeCountry = 'gb'): string {
@@ -256,6 +257,24 @@ export function globeCanadaProvinceIndexUrl(): string {
 
 export function globeCanadaTerritoryIndexUrl(): string {
   return globeCountryUrl('ca', 'layer', 'territory');
+}
+
+export function globeJapanPrefectureLayerIndexUrl(country: GlobeCountry = 'jp'): string {
+  return globeCountryUrl(country, 'layer', 'prefecture');
+}
+
+export function globeJapanPrefectureShapeUrl(
+  prefectureCode: string,
+  country: GlobeCountry = 'jp'
+): string {
+  return globeCountryUrl(country, 'prefecture', `${prefectureCode.trim()}.json`);
+}
+
+export function globeJapanPrefectureIndexUrl(
+  prefectureCode: string,
+  country: GlobeCountry = 'jp'
+): string {
+  return globeCountryUrl(country, 'prefecture', prefectureCode.trim());
 }
 
 /** Canada province or territory browse page (`/ca/province/{code}` or `/ca/territory/{code}`). */
@@ -300,6 +319,7 @@ export function globeStateDivisionIndexUrl(
 ): string {
   if (country === 'ca') return globeCanadaDivisionIndexUrl(state);
   if (country === 'gb') return globeCountryUrl(country, 'nation', state.toLowerCase());
+  if (country === 'jp') return globeJapanPrefectureIndexUrl(state, country);
   return globeCountryUrl(country, 'state', state.toLowerCase());
 }
 

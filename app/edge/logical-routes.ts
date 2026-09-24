@@ -15,7 +15,7 @@ import {
 import { normalizeShapesCdnPathname, resolveLegacyGeohashPath } from './edge-routes.js';
 
 export type GlobeCountryCode = GlobeCountry;
-export type GlobeDivisionKind = 'state' | 'province' | 'territory' | 'nation';
+export type GlobeDivisionKind = 'state' | 'province' | 'territory' | 'nation' | 'prefecture';
 export type GlobeLayerKind = 'city' | 'county' | 'zip';
 export type GlobeNationalLayerKind = GlobeLayerKind | GlobeDivisionKind;
 
@@ -66,6 +66,7 @@ const NATIONAL_LAYER_KEYS = new Set<string>([
   'province',
   'territory',
   'nation',
+  'prefecture',
 ]);
 
 /** Build a canonical KV path from alternating key/value segments. */
@@ -94,6 +95,13 @@ function isCatalogIndexValue(value: string): boolean {
   return value.toLowerCase().replace(/\.json$/, '') === 'index';
 }
 
+function legacyAdminDivisionKind(country: GlobeCountryCode, divisionCode: string): GlobeDivisionKind {
+  if (country === 'us') return 'state';
+  if (country === 'gb') return 'nation';
+  if (country === 'jp') return 'prefecture';
+  return canadaDivisionKind(divisionCode);
+}
+
 /** Normalize legacy `/us/...` paths into KV segment lists starting with `country`. */
 export function normalizeGlobeKvSegments(pathname: string): string[] | null {
   const path = normalizeShapesCdnPathname(pathname);
@@ -106,8 +114,7 @@ export function normalizeGlobeKvSegments(pathname: string): string[] | null {
       if (!isGlobeCountry(cc)) return null;
       const divisionCode = segments[3]!.toLowerCase();
       const slug = segments[4]!.toLowerCase();
-      const divisionKind =
-        cc === 'us' ? 'state' : cc === 'gb' ? 'nation' : canadaDivisionKind(divisionCode);
+      const divisionKind = legacyAdminDivisionKind(cc as GlobeCountryCode, divisionCode);
       return ['country', cc, divisionKind, divisionCode, 'city', slug];
     }
     return segments;
@@ -129,8 +136,7 @@ export function normalizeGlobeKvSegments(pathname: string): string[] | null {
   }
 
   if (rest.length === 3 && (rest[0] === 'place' || rest[0] === 'city')) {
-    const divisionKind =
-        cc === 'us' ? 'state' : cc === 'gb' ? 'nation' : canadaDivisionKind(rest[1]!);
+    const divisionKind = legacyAdminDivisionKind(cc as GlobeCountryCode, rest[1]!);
     return [...out, divisionKind, rest[1]!.toLowerCase(), 'city', rest[2]!.toLowerCase()];
   }
 

@@ -11,6 +11,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { exportCensusCounties, exportCensusPlaces, exportCensusZips, hasUsPlacesIngest } from '../../adapters/census/export.js';
 import { canadaAdapterPaths } from '../../adapters/canada/paths.js';
+import { japanAdapterPaths } from '../../adapters/japan/paths.js';
 import { ukAdapterPaths } from '../../adapters/uk/paths.js';
 import { canadaDivisionKind } from '../../adapters/canada/provinces.js';
 import { censusAdapterPaths } from '../../adapters/census/paths.js';
@@ -35,6 +36,7 @@ import {
   writeGlobeNamespaceIndexes,
   writeCanadaNamespaceIndexes,
   writeUkNamespaceIndexes,
+  writeJapanNamespaceIndexes,
 } from './globe-namespace.js';
 import { buildShapesCdnEdgeRoutes } from '../../../app/edge/index.js';
 import { buildStateIndexesFromCounties } from '../../layers/state/states-index.js';
@@ -45,6 +47,7 @@ import { buildCdnStatesCollection } from '../../layers/state/state-cdn-feature.j
 import { readStateFeatures, resolveShapesCdnStatesSrc } from '../../layers/state/states-source.js';
 import { exportStateBoundaries } from '../../layers/state/export-state-boundaries.js';
 import { buildCanadaProvinceCdnCollection } from '../../layers/province/canada-province-cdn-feature.js';
+import { buildJapanPrefectureCdnCollection } from '../../layers/prefecture/japan-prefecture-cdn-feature.js';
 import { buildUkNationCdnCollection } from '../../layers/nation/uk-nation-cdn-feature.js';
 import { exportCellLayerBundles } from '../../layers/cell/export-cell-layers.js';
 import { writeLegacyCompatDistAssets } from '../deploy/write-legacy-compat-assets.js';
@@ -198,6 +201,7 @@ function buildExportUrlPreview(
       includeUs: scope.includeUs,
       includeCanada: scope.includeCanada,
     includeUk: scope.includeUk,
+      includeJapan: scope.includeJapan,
       canadaProvinceCodes,
     },
   });
@@ -270,6 +274,7 @@ export async function exportShapesCdn(
     includeUs: scope.includeUs,
     includeCanada: scope.includeCanada,
     includeUk: scope.includeUk,
+    includeJapan: scope.includeJapan,
     includeMarkets,
     dryRun,
     publish: options.publish,
@@ -645,7 +650,7 @@ export async function exportShapesCdn(
               });
             }
             if (!distProgress) {
-              logStatesExport(canadaStatesCollection.features.length, canadaStateExport);
+              logStatesExport(canadaStatesCollection.features.length, canadaStateExport, 'ca');
             }
           },
           () => `${canadaProvinceFeatures.length} provinces`
@@ -744,7 +749,7 @@ export async function exportShapesCdn(
               });
             }
             if (!distProgress) {
-              logStatesExport(ukNationsCollection.features.length, ukExport);
+              logStatesExport(ukNationsCollection.features.length, ukExport, 'gb');
             }
           },
           () => `${ukNationFeatures.length} nations`
@@ -756,12 +761,79 @@ export async function exportShapesCdn(
       }
     }
 
+    let japanPrefectureFeatures: import('geojson').Feature<
+      import('geojson').Polygon | import('geojson').MultiPolygon
+    >[] = [];
+
+    if (scope.includeJapan) {
+      if (fs.existsSync(japanAdapterPaths.statesAll)) {
+        await runDistExportStep(
+          distProgress,
+          'japan-admin',
+          () => {
+            const japanCollection = buildJapanPrefectureCdnCollection(
+              readStateFeatures(japanAdapterPaths.statesAll)
+            );
+            const japanSourceMtimeMs = fs.statSync(japanAdapterPaths.statesAll).mtimeMs;
+            const japanExport = exportStateBoundaries({
+              destRoot,
+              statesCollection: japanCollection,
+              country: 'jp',
+              sourceMtimeMs: japanSourceMtimeMs,
+            });
+            japanPrefectureFeatures = japanCollection.features;
+            assets.push({
+              kind: 'states',
+              country: 'jp',
+              slug: 'all',
+              url: japanExport.bulkUrl,
+              bytes: japanExport.bulkBytes,
+            });
+            for (const shardUrl of japanExport.shardUrls) {
+              const code = shardUrl.split('/').pop()?.replace('.json', '') ?? '';
+              const shardPath = path.join(
+                destRoot,
+                globeCountryRelPath('jp', 'prefecture', `${code}.json`)
+              );
+              assets.push({
+                kind: 'states',
+                country: 'jp',
+                slug: code,
+                url: shardUrl,
+                bytes: fs.existsSync(shardPath) ? fs.statSync(shardPath).size : 0,
+              });
+            }
+            if (!distProgress) {
+              logStatesExport(japanCollection.features.length, japanExport, 'jp');
+            }
+          },
+          () => `${japanPrefectureFeatures.length} prefectures`
+        );
+      } else if (distProgress?.isActive('japan-admin')) {
+        distProgress.skip(
+          distProgress.stepLabel('japan-admin'),
+          'ingest Japan prefectures (yarn shapes sync japan-prefectures)'
+        );
+      } else {
+        console.warn(
+          `  ${c.dim('jp')}      prefectures skipped — ingest Japan prefectures (yarn shapes sync japan-prefectures)`
+        );
+      }
+    }
+
     await runDistExportStep(
       distProgress,
       'manifest',
       () => {
         if (scope.includeUk && ukNationFeatures.length > 0) {
           writeUkNamespaceIndexes({ destRoot, nationFeatures: ukNationFeatures });
+        }
+
+        if (scope.includeJapan && japanPrefectureFeatures.length > 0) {
+          writeJapanNamespaceIndexes({
+            destRoot,
+            prefectureFeatures: japanPrefectureFeatures,
+          });
         }
 
         if (scope.includeCanada && canadaProvinceFeatures.length > 0) {
@@ -832,7 +904,7 @@ export async function exportShapesCdn(
           }
         }
 
-        if (scope.includeUs || scope.includeCanada || scope.includeUk) {
+        if (scope.includeUs || scope.includeCanada || scope.includeUk || scope.includeJapan) {
           const browseCountryDir = path.join(destRoot, 'country');
           ensureDir(browseCountryDir);
           writeJson(
@@ -841,6 +913,7 @@ export async function exportShapesCdn(
               includeUs: scope.includeUs,
               includeCanada: scope.includeCanada,
               includeUk: scope.includeUk,
+              includeJapan: scope.includeJapan,
             })
           );
         }
@@ -850,6 +923,7 @@ export async function exportShapesCdn(
           includeUs: scope.includeUs,
           includeCanada: scope.includeCanada,
               includeUk: scope.includeUk,
+          includeJapan: scope.includeJapan,
           includeH3: includeH3Crosswalk,
           includeGeohash: includeGeohashCrosswalk,
         });
@@ -874,7 +948,9 @@ export async function exportShapesCdn(
 
         if (!skipGeoJsonGate) {
           const extraBrowseIndexes = [
-            ...(scope.includeUs || scope.includeCanada || scope.includeUk ? ['/country/index.json'] : []),
+            ...(scope.includeUs || scope.includeCanada || scope.includeUk || scope.includeJapan
+              ? ['/country/index.json']
+              : []),
             ...(h3Export.skipped ? [] : ['/h3/index.json']),
             ...(geohashExport.skipped ? [] : ['/gh/index.json']),
             ...(includeMarkets && dmaMarketSlugs.length > 0
@@ -886,6 +962,7 @@ export async function exportShapesCdn(
               includeUs,
               includeCanada: scope.includeCanada,
               includeUk: scope.includeUk,
+              includeJapan: scope.includeJapan,
               includeZips: zipCodes.length > 0,
               includeCities: cityStateCatalogs.length > 0,
             }),
@@ -952,6 +1029,7 @@ export async function exportShapesCdn(
     includeUs: scope.includeUs,
     includeCanada: scope.includeCanada,
     includeUk: scope.includeUk,
+    includeJapan: scope.includeJapan,
     includeH3: includeH3Crosswalk,
   });
 
@@ -1045,7 +1123,13 @@ export async function runShapesCdn(options: RunShapesCdnOptions = {}): Promise<v
   console.log(`  ${c.dim('dist')}     ${c.green(shortPath(CDN_BUILD))}/`);
   console.log(`${' '.repeat(12)}${c.green('index.json')}${c.dim('  package manifest')}`);
   console.log(`${' '.repeat(12)}${c.green('urls.json')}${c.dim('  full url preview')}`);
-  const browseCountry = !scope.includeUs && scope.includeCanada ? '/ca' : !scope.includeUs && !scope.includeCanada && scope.includeUk ? '/gb' : '/us';
+  const browseCountry = !scope.includeUs && scope.includeCanada
+    ? '/ca'
+    : !scope.includeUs && !scope.includeCanada && scope.includeUk
+      ? '/gb'
+      : !scope.includeUs && !scope.includeCanada && !scope.includeUk && scope.includeJapan
+        ? '/jp'
+        : '/us';
   console.log(`${' '.repeat(12)}${c.green(browseCountry)}${c.dim('  country browse')}`);
 
   if (!options.dryRun) {

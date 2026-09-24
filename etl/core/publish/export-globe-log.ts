@@ -24,10 +24,45 @@ export function logCountyExport(count: number, bulkUrl: string): void {
   cont('per-county /us/county/{fips} + /us/indexes/counties.json');
 }
 
-export function logStatesExport(count: number, exportResult: ExportStateBoundariesResult): void {
-  line('states', `${count.toLocaleString()} state/territory boundaries · ${exportResult.bulkUrl}`);
-  cont(`per-state /us/state/{code}.json (${exportResult.shardCount.toLocaleString()} shards)`);
-  cont('state browse /us/state/{code} + per-state county catalogs');
+export function logStatesExport(
+  count: number,
+  exportResult: ExportStateBoundariesResult,
+  country: GlobeCountry = 'us'
+): void {
+  const shards = exportResult.shardCount > 0 ? exportResult.shardCount : count;
+
+  switch (country) {
+    case 'ca': {
+      line(
+        'states',
+        `${count.toLocaleString()} provinces/territories · ${exportResult.bulkUrl}`
+      );
+      cont(
+        `per division /country/ca/{province|territory}/{code}.json (${shards.toLocaleString()} shards)`
+      );
+      cont('browse /country/ca/province/{code} and /country/ca/territory/{code}');
+      return;
+    }
+    case 'gb': {
+      line('states', `${count.toLocaleString()} nations · ${exportResult.bulkUrl}`);
+      cont(`per nation /country/gb/nation/{code}.json (${shards.toLocaleString()} shards)`);
+      cont('browse /country/gb/nation/{code}');
+      return;
+    }
+    case 'jp': {
+      line('states', `${count.toLocaleString()} prefectures · ${exportResult.bulkUrl}`);
+      cont(
+        `per prefecture /country/jp/prefecture/{code}.json (${shards.toLocaleString()} shards)`
+      );
+      cont('browse /country/jp/prefecture/{code}');
+      return;
+    }
+    default: {
+      line('states', `${count.toLocaleString()} state boundaries · ${exportResult.bulkUrl}`);
+      cont(`per state /country/us/state/{code}.json (${shards.toLocaleString()} shards)`);
+      cont('state browse /country/us/state/{code} + per-state county catalogs');
+    }
+  }
 }
 
 export function logZipExport(zipCount: number): void {

@@ -12,6 +12,7 @@ export type GlobeBuildStepId =
   | 'canada-admin'
   | 'canada-places'
   | 'uk-admin'
+  | 'japan-admin'
   | 'counties'
   | 'states'
   | 'cell-layers'
@@ -35,6 +36,7 @@ export type GlobeBuildPlanInput = {
   includeUs?: boolean;
   includeCanada?: boolean;
   includeUk?: boolean;
+  includeJapan?: boolean;
   includeMarkets?: boolean;
   dryRun?: boolean;
   publish?: boolean;
@@ -49,15 +51,16 @@ export type GlobeBuildPlan = {
   activeStepIds: Set<GlobeBuildStepId>;
 };
 
-const PARTIAL_STEPS: Record<string, GlobeBuildStepId | 'canada' | 'uk'> = {
+const PARTIAL_STEPS: Record<string, GlobeBuildStepId | 'canada' | 'uk' | 'japan'> = {
   states: 'states',
   'cell-layers': 'cell-layers',
   cities: 'cities',
   canada: 'canada',
   uk: 'uk',
+  japan: 'japan',
 };
 
-export function parseGlobePartialStep(raw: string | undefined): GlobeBuildStepId | 'canada' | 'uk' | null {
+export function parseGlobePartialStep(raw: string | undefined): GlobeBuildStepId | 'canada' | 'uk' | 'japan' | null {
   if (!raw?.trim()) return null;
   const step = PARTIAL_STEPS[raw.trim().toLowerCase()];
   if (!step) {
@@ -81,6 +84,21 @@ function ukNationSteps(): GlobeBuildStep[] {
       id: 'manifest',
       label: 'Package manifest, edge routes, browse indexes',
       paths: ['/index.json', '/urls.json', '/_edge/routes.json', '/country/gb/index.json'],
+    },
+  ];
+}
+
+function japanPrefectureSteps(): GlobeBuildStep[] {
+  return [
+    {
+      id: 'japan-admin',
+      label: 'Japan prefecture boundaries',
+      paths: ['/country/jp/prefecture/{code}.json'],
+    },
+    {
+      id: 'manifest',
+      label: 'Package manifest, edge routes, browse indexes',
+      paths: ['/index.json', '/urls.json', '/_edge/routes.json', '/country/jp/index.json'],
     },
   ];
 }
@@ -181,14 +199,18 @@ export function buildGlobeBuildPlan(input: GlobeBuildPlanInput = {}): GlobeBuild
   const includeUs = input.includeUs ?? true;
   const includeCanada = input.includeCanada ?? false;
   const includeUk = input.includeUk ?? false;
+  const includeJapan = input.includeJapan ?? false;
   const includeMarkets = (input.includeMarkets ?? true) && includeUs;
   const partialStep = input.partialStep ?? null;
   const steps = (() => {
-    if (!includeUs && includeCanada && !includeUk) {
+    if (!includeUs && includeCanada && !includeUk && !includeJapan) {
       return canadaPlaceSteps();
     }
-    if (!includeUs && !includeCanada && includeUk) {
+    if (!includeUs && !includeCanada && includeUk && !includeJapan) {
       return ukNationSteps();
+    }
+    if (!includeUs && !includeCanada && !includeUk && includeJapan) {
+      return japanPrefectureSteps();
     }
     const usSteps = includeUs
       ? allSteps({ includeMarkets }).filter((step) => step.id !== 'manifest')
@@ -197,7 +219,10 @@ export function buildGlobeBuildPlan(input: GlobeBuildPlanInput = {}): GlobeBuild
       ? canadaPlaceSteps().filter((step) => step.id !== 'manifest')
       : [];
     const ukSteps = includeUk ? ukNationSteps().filter((step) => step.id !== 'manifest') : [];
-    return [...usSteps, ...canadaSteps, ...ukSteps, manifestStep()];
+    const japanSteps = includeJapan
+      ? japanPrefectureSteps().filter((step) => step.id !== 'manifest')
+      : [];
+    return [...usSteps, ...canadaSteps, ...ukSteps, ...japanSteps, manifestStep()];
   })();
 
   const activeStepIds = partialStep
