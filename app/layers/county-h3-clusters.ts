@@ -3,7 +3,7 @@
  */
 
 import { createCellLayerLoader } from './cell-layers.js';
-import type { CellLayerViewport } from '@doppler-group/geokit/h3';
+import type { CellLayerViewport } from '@doppler/geokit/h3';
 import type { ShapesCdnFetchOptions } from '../core/fetch.js';
 
 /** Minimum map zoom before county H3 shards load. */

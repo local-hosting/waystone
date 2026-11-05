@@ -12,7 +12,7 @@ import {
   removeBoundaryOutlineLayer,
   type BoundaryOutlineLayerConfig,
 } from './boundary-outline-layer.js';
-import { type BoundaryMapLike, isBoundaryMapReady } from '@doppler-group/geokit/ui/boundary-map';
+import { type BoundaryMapLike, isBoundaryMapReady } from '@doppler/geokit/ui/boundary-map';
 
 export type BoundaryOutlinePresetKind = 'county' | 'state' | 'city' | 'zip';
 

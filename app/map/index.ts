@@ -1,4 +1,4 @@
-import { registerLayerDatasetMount } from '@doppler-group/geokit/ui/geojson-loader';
+import { registerLayerDatasetMount } from '@doppler/geokit/ui/geojson-loader';
 import { mountCountyDataset } from '../layers/county-dataset.js';
 import { mountDmaDataset } from '../layers/dma-dataset.js';
 import { mountCityDataset } from '../layers/city-dataset.js';

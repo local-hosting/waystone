@@ -16,394 +16,394 @@
     ],
     "paths": {
       "@geokit/core": [
-        "../node_modules/@doppler-group/geokit/src/core/src/index.ts"
+        "../node_modules/@doppler/geokit/src/core/src/index.ts"
       ],
       "@geokit/core/bounds": [
-        "../node_modules/@doppler-group/geokit/src/core/src/utils/bounds/index.ts"
+        "../node_modules/@doppler/geokit/src/core/src/utils/bounds/index.ts"
       ],
       "@geokit/core/config/env": [
-        "../node_modules/@doppler-group/geokit/src/core/src/config/env/index.ts"
+        "../node_modules/@doppler/geokit/src/core/src/config/env/index.ts"
       ],
       "@geokit/core/config/env/map-credentials": [
-        "../node_modules/@doppler-group/geokit/src/core/src/config/env/map-credentials.ts"
+        "../node_modules/@doppler/geokit/src/core/src/config/env/map-credentials.ts"
       ],
       "@geokit/core/config/env/primitives": [
-        "../node_modules/@doppler-group/geokit/src/core/src/config/env/primitives.ts"
+        "../node_modules/@doppler/geokit/src/core/src/config/env/primitives.ts"
       ],
       "@geokit/core/config/env/service-keys": [
-        "../node_modules/@doppler-group/geokit/src/core/src/config/env/service-keys.ts"
+        "../node_modules/@doppler/geokit/src/core/src/config/env/service-keys.ts"
       ],
       "@geokit/core/config/map-style": [
-        "../node_modules/@doppler-group/geokit/ui/config/map-style"
+        "../node_modules/@doppler/geokit/ui/config/map-style"
       ],
       "@geokit/core/config/tile-cdn": [
-        "../node_modules/@doppler-group/geokit/ui/config/tile-cdn"
+        "../node_modules/@doppler/geokit/ui/config/tile-cdn"
       ],
       "@geokit/core/contract": [
-        "../node_modules/@doppler-group/geokit/src/core/src/contract/index.ts"
+        "../node_modules/@doppler/geokit/src/core/src/contract/index.ts"
       ],
       "@geokit/core/coordinates": [
-        "../node_modules/@doppler-group/geokit/src/core/src/utils/coordinates/index.ts"
+        "../node_modules/@doppler/geokit/src/core/src/utils/coordinates/index.ts"
       ],
       "@geokit/core/core": [
-        "../node_modules/@doppler-group/geokit/src/core/src/core/index.ts"
+        "../node_modules/@doppler/geokit/src/core/src/core/index.ts"
       ],
       "@geokit/core/distance": [
-        "../node_modules/@doppler-group/geokit/src/core/src/utils/distance/index.ts"
+        "../node_modules/@doppler/geokit/src/core/src/utils/distance/index.ts"
       ],
       "@geokit/core/geohash": [
-        "../node_modules/@doppler-group/geokit/src/core/src/utils/geohash/index.ts"
+        "../node_modules/@doppler/geokit/src/core/src/utils/geohash/index.ts"
       ],
       "@geokit/core/geojson": [
-        "../node_modules/@doppler-group/geokit/src/core/src/utils/geojson/index.ts"
+        "../node_modules/@doppler/geokit/src/core/src/utils/geojson/index.ts"
       ],
       "@geokit/core/geojson-loader": [
-        "../node_modules/@doppler-group/geokit/ui/geojson-loader"
+        "../node_modules/@doppler/geokit/ui/geojson-loader"
       ],
       "@geokit/core/h3": [
-        "../node_modules/@doppler-group/geokit/src/core/src/utils/h3/index.ts"
+        "../node_modules/@doppler/geokit/src/core/src/utils/h3/index.ts"
       ],
       "@geokit/core/h3/lite": [
-        "../node_modules/@doppler-group/geokit/src/core/src/utils/h3/lite.ts"
+        "../node_modules/@doppler/geokit/src/core/src/utils/h3/lite.ts"
       ],
       "@geokit/core/normalize": [
-        "../node_modules/@doppler-group/geokit/src/core/src/utils/normalize/index.ts"
+        "../node_modules/@doppler/geokit/src/core/src/utils/normalize/index.ts"
       ],
       "@geokit/core/simplify": [
-        "../node_modules/@doppler-group/geokit/src/core/src/utils/simplify/index.ts"
+        "../node_modules/@doppler/geokit/src/core/src/utils/simplify/index.ts"
       ],
       "@geokit/core/spatial": [
-        "../node_modules/@doppler-group/geokit/src/core/src/utils/spatial/index.ts"
+        "../node_modules/@doppler/geokit/src/core/src/utils/spatial/index.ts"
       ],
       "@geokit/core/spatial/decode": [
-        "../node_modules/@doppler-group/geokit/src/core/src/utils/spatial/decode/index.ts"
+        "../node_modules/@doppler/geokit/src/core/src/utils/spatial/decode/index.ts"
       ],
       "@geokit/core/static-map": [
-        "../node_modules/@doppler-group/geokit/src/core/src/static-map/index.ts"
+        "../node_modules/@doppler/geokit/src/core/src/static-map/index.ts"
       ],
       "@geokit/core/storage": [
-        "../node_modules/@doppler-group/geokit/ui/storage"
+        "../node_modules/@doppler/geokit/ui/storage"
       ],
       "@geokit/core/turf": [
-        "../node_modules/@doppler-group/geokit/src/core/src/utils/turf/index.ts"
+        "../node_modules/@doppler/geokit/src/core/src/utils/turf/index.ts"
       ],
       "@geokit/core/types": [
-        "../node_modules/@doppler-group/geokit/src/core/src/types/index.ts"
+        "../node_modules/@doppler/geokit/src/core/src/types/index.ts"
       ],
       "@geokit/core/types/env": [
-        "../node_modules/@doppler-group/geokit/src/core/src/types/env.ts"
+        "../node_modules/@doppler/geokit/src/core/src/types/env.ts"
       ],
       "@geokit/core/types/geojson-loader": [
-        "../node_modules/@doppler-group/geokit/src/core/src/types/geojson-loader.ts"
+        "../node_modules/@doppler/geokit/src/core/src/types/geojson-loader.ts"
       ],
       "@geokit/core/types/map-display": [
-        "../node_modules/@doppler-group/geokit/src/core/src/types/map-display.ts"
+        "../node_modules/@doppler/geokit/src/core/src/types/map-display.ts"
       ],
       "@geokit/core/types/map-provider": [
-        "../node_modules/@doppler-group/geokit/src/core/src/types/map-provider.ts"
+        "../node_modules/@doppler/geokit/src/core/src/types/map-provider.ts"
       ],
       "@geokit/core/ui": [
-        "../node_modules/@doppler-group/geokit/ui"
+        "../node_modules/@doppler/geokit/ui"
       ],
       "@geokit/core/adapters/shared": [
-        "../node_modules/@doppler-group/geokit/ui/adapters/shared"
+        "../node_modules/@doppler/geokit/ui/adapters/shared"
       ],
       "@geokit/core/vue": [
-        "../node_modules/@doppler-group/geokit/ui/vue"
+        "../node_modules/@doppler/geokit/ui/vue"
       ],
       "@geokit/core/react": [
-        "../node_modules/@doppler-group/geokit/ui/react"
+        "../node_modules/@doppler/geokit/ui/react"
       ],
       "@geokit/core/svelte": [
-        "../node_modules/@doppler-group/geokit/ui/svelte"
+        "../node_modules/@doppler/geokit/ui/svelte"
       ],
       "@geokit/core/h3/cell-to-region-index": [
-        "../node_modules/@doppler-group/geokit/src/core/src/utils/h3/cell-to-region-index.ts"
+        "../node_modules/@doppler/geokit/src/core/src/utils/h3/cell-to-region-index.ts"
       ],
       "@geokit/core/utils/cache": [
-        "../node_modules/@doppler-group/geokit/src/core/src/utils/cache.ts"
+        "../node_modules/@doppler/geokit/src/core/src/utils/cache.ts"
       ],
       "@geokit/core/utils/retry": [
-        "../node_modules/@doppler-group/geokit/src/core/src/utils/retry.ts"
+        "../node_modules/@doppler/geokit/src/core/src/utils/retry.ts"
       ],
       "@geokit/core/src/providers/registry": [
-        "../node_modules/@doppler-group/geokit/src/core/src/integrations/src/providers/registry.ts"
+        "../node_modules/@doppler/geokit/src/core/src/integrations/src/providers/registry.ts"
       ],
       "@geokit/core/src/providers/setup-capability-routers": [
-        "../node_modules/@doppler-group/geokit/src/core/src/integrations/src/providers/setup-capability-routers.ts"
+        "../node_modules/@doppler/geokit/src/core/src/integrations/src/providers/setup-capability-routers.ts"
       ],
       "@geokit/core/buffer-point": [
-        "../node_modules/@doppler-group/geokit/src/core/src/utils/buffer/buffer-point.ts"
+        "../node_modules/@doppler/geokit/src/core/src/utils/buffer/buffer-point.ts"
       ],
       "@geokit/core/containment": [
-        "../node_modules/@doppler-group/geokit/src/core/src/utils/containment/index.ts"
+        "../node_modules/@doppler/geokit/src/core/src/utils/containment/index.ts"
       ],
       "@geokit/core/buffer": [
-        "../node_modules/@doppler-group/geokit/src/core/src/utils/buffer/buffer-turf.ts"
+        "../node_modules/@doppler/geokit/src/core/src/utils/buffer/buffer-turf.ts"
       ],
       "@geokit/core/config/maptiler-dev-proxy": [
-        "../node_modules/@doppler-group/geokit/src/core/src/config/maptiler-dev-proxy.ts"
+        "../node_modules/@doppler/geokit/src/core/src/config/maptiler-dev-proxy.ts"
       ],
       "@geokit/core/types/layer-datasets": [
-        "../node_modules/@doppler-group/geokit/src/core/src/types/layer-datasets.ts"
+        "../node_modules/@doppler/geokit/src/core/src/types/layer-datasets.ts"
       ],
       "@geokit/core/contract/bootstrap": [
-        "../node_modules/@doppler-group/geokit/ui/bootstrap/ensure-map-ready"
+        "../node_modules/@doppler/geokit/ui/bootstrap/ensure-map-ready"
       ],
       "@geokit/core/contract/lifecycle": [
-        "../node_modules/@doppler-group/geokit/ui/lifecycle"
+        "../node_modules/@doppler/geokit/ui/lifecycle"
       ],
       "@geokit/core/storage/map-offline-context-loader": [
-        "../node_modules/@doppler-group/geokit/ui/storage/map-offline-context-loader"
+        "../node_modules/@doppler/geokit/ui/storage/map-offline-context-loader"
       ],
       "@geokit/core/types/cell-layers.types": [
-        "../node_modules/@doppler-group/geokit/src/core/src/types/cell-layers.types.ts"
+        "../node_modules/@doppler/geokit/src/core/src/types/cell-layers.types.ts"
       ],
       "@geokit/core/contract/offline": [
-        "../node_modules/@doppler-group/geokit/src/core/src/contract/offline.ts"
+        "../node_modules/@doppler/geokit/src/core/src/contract/offline.ts"
       ],
       "@geokit/core/storage/map-local-store": [
-        "../node_modules/@doppler-group/geokit/ui/storage/map-local-store"
+        "../node_modules/@doppler/geokit/ui/storage/map-local-store"
       ],
       "@geokit/core/storage/map-offline-tile-cache": [
-        "../node_modules/@doppler-group/geokit/ui/storage/map-offline-tile-cache"
+        "../node_modules/@doppler/geokit/ui/storage/map-offline-tile-cache"
       ],
       "@geokit/core/storage/indexed-db": [
-        "../node_modules/@doppler-group/geokit/ui/storage/indexed-db"
+        "../node_modules/@doppler/geokit/ui/storage/indexed-db"
       ],
       "@geokit/crosswalk": [
-        "../node_modules/@doppler-group/geokit/src/crosswalk/src/index.ts"
+        "../node_modules/@doppler/geokit/src/crosswalk/src/index.ts"
       ],
       "@geokit/crosswalk/us": [
-        "../node_modules/@doppler-group/geokit/src/crosswalk/src/us/index.ts"
+        "../node_modules/@doppler/geokit/src/crosswalk/src/us/index.ts"
       ],
       "@geokit/crosswalk/geohash": [
-        "../node_modules/@doppler-group/geokit/src/crosswalk/src/lookup/geohash.ts"
+        "../node_modules/@doppler/geokit/src/crosswalk/src/lookup/geohash.ts"
       ],
       "@geokit/crosswalk/h3/project": [
-        "../node_modules/@doppler-group/geokit/src/crosswalk/src/h3/project.ts"
+        "../node_modules/@doppler/geokit/src/crosswalk/src/h3/project.ts"
       ],
       "@geokit/crosswalk/generated/us": [
-        "../node_modules/@doppler-group/geokit/src/crosswalk/generated/us/index.ts"
+        "../node_modules/@doppler/geokit/src/crosswalk/generated/us/index.ts"
       ],
       "@geokit/crosswalk/market-cells": [
-        "../node_modules/@doppler-group/geokit/src/crosswalk/src/h3/market-cells.ts"
+        "../node_modules/@doppler/geokit/src/crosswalk/src/h3/market-cells.ts"
       ],
       "@geokit/env": [
-        "../node_modules/@doppler-group/geokit/src/env/src/index.ts"
+        "../node_modules/@doppler/geokit/src/env/src/index.ts"
       ],
       "@geokit/env/service-keys": [
-        "../node_modules/@doppler-group/geokit/src/env/src/service-keys.ts"
+        "../node_modules/@doppler/geokit/src/env/src/service-keys.ts"
       ],
       "@geokit/env/map-credentials": [
-        "../node_modules/@doppler-group/geokit/src/env/src/map-credentials.ts"
+        "../node_modules/@doppler/geokit/src/env/src/map-credentials.ts"
       ],
       "@geokit/env/primitives": [
-        "../node_modules/@doppler-group/geokit/src/env/src/primitives.ts"
+        "../node_modules/@doppler/geokit/src/env/src/primitives.ts"
       ],
       "@geokit/env/bootstrap": [
-        "../node_modules/@doppler-group/geokit/src/env/src/bootstrap.ts"
+        "../node_modules/@doppler/geokit/src/env/src/bootstrap.ts"
       ],
       "@geokit/h3": [
-        "../node_modules/@doppler-group/geokit/src/h3/src/index.ts"
+        "../node_modules/@doppler/geokit/src/h3/src/index.ts"
       ],
       "@geokit/h3/lite": [
-        "../node_modules/@doppler-group/geokit/src/h3/src/lite.ts"
+        "../node_modules/@doppler/geokit/src/h3/src/lite.ts"
       ],
       "@geokit/h3/cell-to-region-index": [
-        "../node_modules/@doppler-group/geokit/src/h3/src/cell/cell-to-region-index.ts"
+        "../node_modules/@doppler/geokit/src/h3/src/cell/cell-to-region-index.ts"
       ],
       "@geokit/service": [
-        "../node_modules/@doppler-group/geokit/src/service/src/index.ts"
+        "../node_modules/@doppler/geokit/src/service/src/index.ts"
       ],
       "@geokit/service/registry": [
-        "../node_modules/@doppler-group/geokit/src/service/src/services/registry.ts"
+        "../node_modules/@doppler/geokit/src/service/src/services/registry.ts"
       ],
       "@geokit/service/types": [
-        "../node_modules/@doppler-group/geokit/src/service/src/services/types.ts"
+        "../node_modules/@doppler/geokit/src/service/src/services/types.ts"
       ],
       "@geokit/service/types/api-composite": [
-        "../node_modules/@doppler-group/geokit/src/service/src/types/api-composite.ts"
+        "../node_modules/@doppler/geokit/src/service/src/types/api-composite.ts"
       ],
       "@geokit/service/plugin": [
-        "../node_modules/@doppler-group/geokit/src/service/src/plugin.ts"
+        "../node_modules/@doppler/geokit/src/service/src/plugin.ts"
       ],
       "@geokit/service/builtins": [
-        "../node_modules/@doppler-group/geokit/src/service/src/builtins.ts"
+        "../node_modules/@doppler/geokit/src/service/src/builtins.ts"
       ],
       "@geokit/service/setup-capability-routers": [
-        "../node_modules/@doppler-group/geokit/src/service/src/setup-capability-routers.ts"
+        "../node_modules/@doppler/geokit/src/service/src/setup-capability-routers.ts"
       ],
       "@geokit/ui": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/index.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/index.ts"
       ],
       "@geokit/ui/theme.css": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/theme.css"
+        "../node_modules/@doppler/geokit/src/ui/src/theme.css"
       ],
       "@geokit/ui/bootstrap/ensure-map-ready": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/bootstrap/ensure-map-ready.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/bootstrap/ensure-map-ready.ts"
       ],
       "@geokit/ui/adapters/shared": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/adapters/shared/index.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/adapters/shared/index.ts"
       ],
       "@geokit/ui/vue": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/adapters/vue/index.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/adapters/vue/index.ts"
       ],
       "@geokit/ui/react": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/adapters/react/index.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/adapters/react/index.ts"
       ],
       "@geokit/ui/svelte": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/adapters/svelte/index.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/adapters/svelte/index.ts"
       ],
       "@geokit/ui/shared-points": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/shared-points.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/shared-points.ts"
       ],
       "@geokit/ui/lazy-popup": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/lazy-popup.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/lazy-popup.ts"
       ],
       "@geokit/ui/map-facet-filters": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/map-facet-filters.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/map-facet-filters.ts"
       ],
       "@geokit/ui/layer-styles": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/utils/layer-styles.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/utils/layer-styles.ts"
       ],
       "@geokit/ui/layer-stack": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/utils/layer-stack.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/utils/layer-stack.ts"
       ],
       "@geokit/ui/layer-datasets": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/components/elements/layer/layer-datasets.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/components/elements/layer/layer-datasets.ts"
       ],
       "@geokit/ui/layer-dataset-shared": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/components/elements/layer/layer-dataset-shared.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/components/elements/layer/layer-dataset-shared.ts"
       ],
       "@geokit/ui/boundary-outline-controller": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/utils/boundary-outline-controller.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/utils/boundary-outline-controller.ts"
       ],
       "@geokit/ui/boundary-map": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/utils/boundary-map.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/utils/boundary-map.ts"
       ],
       "@geokit/ui/choropleth-fill-layer": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/utils/choropleth-fill-layer.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/utils/choropleth-fill-layer.ts"
       ],
       "@geokit/ui/choropleth-fill-paint": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/utils/choropleth-fill-paint.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/utils/choropleth-fill-paint.ts"
       ],
       "@geokit/ui/geojson-source-options": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/utils/geojson-source-options.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/utils/geojson-source-options.ts"
       ],
       "@geokit/ui/fill-antialias": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/utils/fill-antialias.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/utils/fill-antialias.ts"
       ],
       "@geokit/ui/map-terrain-disable": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/utils/map-terrain-disable.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/utils/map-terrain-disable.ts"
       ],
       "@geokit/ui/map-events": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/utils/map-events.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/utils/map-events.ts"
       ],
       "@geokit/ui/map-utils": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/utils/map-utils.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/utils/map-utils.ts"
       ],
       "@geokit/ui/h3-grid-layer-controller": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/utils/h3-grid-layer-controller.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/utils/h3-grid-layer-controller.ts"
       ],
       "@geokit/ui/lazy-choropleth-controller": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/utils/lazy-choropleth-controller.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/utils/lazy-choropleth-controller.ts"
       ],
       "@geokit/ui/shared-point-map-orchestrator": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/utils/shared-point-map-orchestrator.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/utils/shared-point-map-orchestrator.ts"
       ],
       "@geokit/ui/shared-point-layer-controller": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/utils/shared-point-layer-controller.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/utils/shared-point-layer-controller.ts"
       ],
       "@geokit/ui/shared-point-controller": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/utils/shared-point-layer-controller.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/utils/shared-point-layer-controller.ts"
       ],
       "@geokit/ui/gk-dma-layer-bind": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/utils/gk-dma-layer-bind.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/utils/gk-dma-layer-bind.ts"
       ],
       "@geokit/ui/feature-state-hover": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/utils/feature-state-hover.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/utils/feature-state-hover.ts"
       ],
       "@geokit/ui/debug/layer-draw-profiler": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/debug/layer-draw-profiler.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/debug/layer-draw-profiler.ts"
       ],
       "@geokit/ui/outline-ops": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/utils/outline-ops.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/utils/outline-ops.ts"
       ],
       "@geokit/ui/boundary-outline-preset": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/utils/boundary-outline-preset.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/utils/boundary-outline-preset.ts"
       ],
       "@geokit/ui/elements/isochrone": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/components/elements/isochrone/isochrone.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/components/elements/isochrone/isochrone.ts"
       ],
       "@geokit/ui/elements/layer": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/components/elements/layer/layer.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/components/elements/layer/layer.ts"
       ],
       "@geokit/ui/elements/map-collection": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/components/elements/map-collection/map-collection.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/components/elements/map-collection/map-collection.ts"
       ],
       "@geokit/ui/elements/popup": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/components/elements/popup/popup.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/components/elements/popup/popup.ts"
       ],
       "@geokit/ui/lifecycle": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/lifecycle.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/lifecycle.ts"
       ],
       "@geokit/ui/dev-proxy/maptiler": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/dev-proxy/maptiler-dev-proxy.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/dev-proxy/maptiler-dev-proxy.ts"
       ],
       "@geokit/ui/elements-lite": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/elements-lite.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/elements-lite.ts"
       ],
       "@geokit/ui/storage": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/storage/index.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/storage/index.ts"
       ],
       "@geokit/ui/geojson-loader": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/geojson-loader/index.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/geojson-loader/index.ts"
       ],
       "@geokit/ui/config/map-style": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/config/map-style.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/config/map-style.ts"
       ],
       "@geokit/ui/config/tile-cdn": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/config/tile-cdn.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/config/tile-cdn.ts"
       ],
       "@geokit/ui/config/maptiler-dev-proxy": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/config/maptiler-dev-proxy.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/config/maptiler-dev-proxy.ts"
       ],
       "@geokit/ui/storage/map-local-store": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/storage/map-local-store.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/storage/map-local-store.ts"
       ],
       "@geokit/ui/storage/map-offline-tile-cache": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/storage/map-offline-tile-cache.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/storage/map-offline-tile-cache.ts"
       ],
       "@geokit/ui/storage/indexed-db": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/storage/indexed-db.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/storage/indexed-db.ts"
       ],
       "@geokit/ui/storage/map-offline-context-loader": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/storage/map-offline-context-loader.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/storage/map-offline-context-loader.ts"
       ],
       "@geokit/ui/geojson-loader/shard-loader": [
-        "../node_modules/@doppler-group/geokit/src/ui/src/geojson-loader/shard-loader.ts"
+        "../node_modules/@doppler/geokit/src/ui/src/geojson-loader/shard-loader.ts"
       ],
       "@geokit/mapbox": [
-        "../node_modules/@doppler-group/geokit/src/providers/mapbox/src/index.ts"
+        "../node_modules/@doppler/geokit/src/providers/mapbox/src/index.ts"
       ],
       "@geokit/google": [
-        "../node_modules/@doppler-group/geokit/src/providers/google/src/index.ts"
+        "../node_modules/@doppler/geokit/src/providers/google/src/index.ts"
       ],
       "@geokit/foursquare": [
-        "../node_modules/@doppler-group/geokit/src/providers/foursquare/src/index.ts"
+        "../node_modules/@doppler/geokit/src/providers/foursquare/src/index.ts"
       ],
       "@geokit/osm": [
-        "../node_modules/@doppler-group/geokit/src/providers/osm/src/index.ts"
+        "../node_modules/@doppler/geokit/src/providers/osm/src/index.ts"
       ],
       "@geokit/maptiler": [
-        "../node_modules/@doppler-group/geokit/src/providers/maptiler/src/index.ts"
+        "../node_modules/@doppler/geokit/src/providers/maptiler/src/index.ts"
       ],
       "@geokit/here": [
-        "../node_modules/@doppler-group/geokit/src/providers/here/src/index.ts"
+        "../node_modules/@doppler/geokit/src/providers/here/src/index.ts"
       ],
       "@geokit/esri": [
-        "../node_modules/@doppler-group/geokit/src/providers/esri/src/index.ts"
+        "../node_modules/@doppler/geokit/src/providers/esri/src/index.ts"
       ]
     }
   },
