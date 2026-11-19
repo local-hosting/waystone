@@ -6,7 +6,7 @@ import { latLngToCell } from 'h3-js';
 import type { MultiPolygon, Polygon } from 'geojson';
 import { createReadStream, readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
-import { compactH3CellId } from '@doppler-group/geokit/h3';
+import { compactH3CellId } from '@local-hosting/geokit/h3';
 import { readJson } from '../fs/io.js';
 import { geometryCentroidLatLon } from './place-dma-index.js';
 import { PLATFORM_H3_RESOLUTION } from '../h3-resolution.js';

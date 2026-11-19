@@ -3,7 +3,7 @@
  */
 
 import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson';
-import { unionAll } from '@doppler-group/geokit/core';
+import { unionAll } from '@local-hosting/geokit/core';
 import type { GlobeCountry } from '../../../app/types/globe.js';
 import { countryOutlineName } from '../../../src/types/country-taxonomy.js';
 import {

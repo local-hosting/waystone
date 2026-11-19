@@ -1,8 +1,8 @@
 /**
- * DMA → ZIP helpers via @doppler-group/geokit/crosswalk dmaToZips table.
+ * DMA → ZIP helpers via @local-hosting/geokit/crosswalk dmaToZips table.
  */
 
-import { zipsInDma } from '@doppler-group/geokit/crosswalk';
+import { zipsInDma } from '@local-hosting/geokit/crosswalk';
 import { canonicalDmaSlug } from '../crosswalk/county-dma-index.js';
 
 type H3ZipIndex = Record<string, string[]>;

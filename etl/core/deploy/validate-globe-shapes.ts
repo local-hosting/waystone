@@ -4,7 +4,7 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { validateGeoJSON } from '@doppler-group/geokit/core/geojson';
+import { validateGeoJSON } from '@local-hosting/geokit/core/geojson';
 import type {
   GlobeGeoJsonGateError,
   GlobeGeoJsonGateResult,

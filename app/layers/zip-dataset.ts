@@ -1,8 +1,8 @@
 import { datasetFetchBaseUrl } from '../map/dataset-options.js';
 import { createOutlineOps } from '../outline-ops.js';
 import { fetchZipFeatures, resolveShapesCdnBaseUrl } from '@doppler-group/fieldwise-shapes/client';
-import type { LayerDatasetContext, LayerDatasetHandle } from '@doppler/geokit/ui/layer-datasets';
-import { buildOutlineLayerConfig, mountLoadedOutlineDataset } from '@doppler/geokit/ui/layer-dataset-shared';
+import type { LayerDatasetContext, LayerDatasetHandle } from '@local-hosting/geokit/ui/layer-datasets';
+import { buildOutlineLayerConfig, mountLoadedOutlineDataset } from '@local-hosting/geokit/ui/layer-dataset-shared';
 
 export const ZIP_DATASET_IDS = {
   polygonSourceId: 'gk-dataset-zip',

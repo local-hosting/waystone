@@ -38,7 +38,7 @@ export function buildH3IndexCatalog(): void {
     packageId: 'h3-index',
     version: 1,
     description: 'Global H3 cell crosswalk index (resolution rollups).',
-    geokit: '@doppler-group/geokit/core',
+    geokit: '@local-hosting/geokit/core',
     cdn: {
       cellCrosswalkIndex: '/h3/index.json',
       crosswalkByStem: '/h3/crosswalks/{stem}.json',

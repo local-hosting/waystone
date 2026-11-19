@@ -2,7 +2,7 @@
   "name": "@doppler-group/fieldwise-shapes",
   "version": "0.1.0",
   "private": true,
-  "description": "Doppler Globe — Vercel host, CDN paths, edge routing, and shape ETL pipeline",
+  "description": "Doppler Globe \u2014 Vercel host, CDN paths, edge routing, and shape ETL pipeline",
   "license": "UNLICENSED",
   "packageManager": "yarn@4.14.1",
   "type": "module",
@@ -169,7 +169,7 @@
     "cleanup:us-crosswalk": "node --import tsx etl/tool/cleanup-us-crosswalk-stale.ts"
   },
   "dependencies": {
-    "@doppler-group/geokit": "^0.4.2",
+    "@local-hosting/geokit": "link:../../local-hosting/geokit",
     "@fast-csv/parse": "^5.0.5",
     "@turf/union": "^7.3.5",
     "@types/geojson": "^7946.0.16",

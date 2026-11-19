@@ -1026,7 +1026,7 @@ export function resolveMaptilerKey(): string {
 
 
 function geokitUiRoot(): string {
-  return resolveGeokitPackageRoot('@doppler-group/geokit/ui');
+  return resolveGeokitPackageRoot('@local-hosting/geokit/ui');
 }
 
 function resolveGeokitThemeCss(): string {
@@ -1034,8 +1034,8 @@ function resolveGeokitThemeCss(): string {
   const candidates = [
     path.join(uiRoot, 'src/theme.css'),
     path.join(uiRoot, 'dist/ui/theme.css'),
-    path.join(GEO_PIPELINE_ROOT, 'node_modules/@doppler-group/geokit/ui/src/theme.css'),
-    path.join(GEO_PIPELINE_ROOT, 'node_modules/@doppler-group/geokit/ui/dist/ui/theme.css'),
+    path.join(GEO_PIPELINE_ROOT, 'node_modules/@local-hosting/geokit/ui/src/theme.css'),
+    path.join(GEO_PIPELINE_ROOT, 'node_modules/@local-hosting/geokit/ui/dist/ui/theme.css'),
   ];
   for (const candidate of candidates) {
     if (fs.existsSync(candidate)) {

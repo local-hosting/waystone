@@ -7,14 +7,14 @@ import {
   fetchStatePlacesForViewport,
   resolveShapesCdnBaseUrl,
 } from '@doppler-group/fieldwise-shapes/client';
-import { mapViewportBounds } from '@doppler/geokit/h3';
-import type { LayerDatasetContext, LayerDatasetHandle, LayerDatasetOptions } from '@doppler/geokit/ui/layer-datasets';
+import { mapViewportBounds } from '@local-hosting/geokit/h3';
+import type { LayerDatasetContext, LayerDatasetHandle, LayerDatasetOptions } from '@local-hosting/geokit/ui/layer-datasets';
 import {
   bindOutlineViewportRefresh,
   buildOutlineLayerConfig,
   mountLoadedOutlineDataset,
   type OutlineLayerConfig,
-} from '@doppler/geokit/ui/layer-dataset-shared';
+} from '@local-hosting/geokit/ui/layer-dataset-shared';
 
 const CITY_VIEWPORT_SYNC_DEBOUNCE_MS = 400;
 

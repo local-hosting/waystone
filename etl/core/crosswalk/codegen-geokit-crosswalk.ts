@@ -1,5 +1,5 @@
 /**
- * Emit readonly lookup tables into @doppler-group/geokit/crosswalk/generated from us-crosswalk crosswalks.
+ * Emit readonly lookup tables into @local-hosting/geokit/crosswalk/generated from us-crosswalk crosswalks.
  */
 
 import * as fs from 'fs';
@@ -13,7 +13,7 @@ import { ensureDir, readJson, writeJson } from '../../src/fs/io.js';
 import { H3_INDEX_BUILD } from '../../src/repo-paths.js';
 import { shortPath, stepLog } from '../../src/pipeline/log.js';
 import { GEO_PIPELINE_ROOT } from '../../src/repo-paths.js';
-import { compactH3CellId, expandH3CellId } from '@doppler-group/geokit/h3';
+import { compactH3CellId, expandH3CellId } from '@local-hosting/geokit/h3';
 import { buildGeohashNativeFromH3 } from '../../src/crosswalk/geohash-native.js';
 import {
   formatCrosswalkParityReport,
@@ -170,7 +170,7 @@ export function codegenGeokitCrosswalk(options: CodegenGeokitCrosswalkOptions): 
   const crosswalksDir = path.join(usCrosswalkBuild, 'crosswalks');
   const outRoot = resolveCodegenGeokitCrosswalkRoot(options.geokitCrosswalkRoot);
   if (!outRoot) {
-    log.line('skip geokit crosswalk codegen — using published @doppler-group/geokit/crosswalk');
+    log.line('skip geokit crosswalk codegen — using published @local-hosting/geokit/crosswalk');
     return { outDir: '', files: [] };
   }
   if (outRoot.includes(`${path.sep}node_modules${path.sep}`)) {

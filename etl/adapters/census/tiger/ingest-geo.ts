@@ -19,7 +19,7 @@ import {
   type FeatureCollection,
   type MultiPolygon,
   type Polygon,
-} from '@doppler-group/geokit/core';
+} from '@local-hosting/geokit/core';
 import { convertToGeoJSONStream } from '../../../src/formats/index.js';
 import { relFromRoot } from '../../../src/adapters/root.js';
 import { censusAdapterPaths } from '../paths.js';

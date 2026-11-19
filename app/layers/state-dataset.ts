@@ -6,12 +6,12 @@ import {
   fetchStateShapeFeature,
   resolveShapesCdnBaseUrl,
 } from '@doppler-group/fieldwise-shapes/client';
-import type { LayerDatasetContext, LayerDatasetHandle, LayerDatasetOptions } from '@doppler/geokit/ui/layer-datasets';
+import type { LayerDatasetContext, LayerDatasetHandle, LayerDatasetOptions } from '@local-hosting/geokit/ui/layer-datasets';
 import {
   buildOutlineLayerConfig,
   mountLoadedOutlineDataset,
   type OutlineLayerConfig,
-} from '@doppler/geokit/ui/layer-dataset-shared';
+} from '@local-hosting/geokit/ui/layer-dataset-shared';
 
 const DEFAULT_STATE_LINE_WIDTH: unknown[] = [
   'interpolate', ['linear'], ['zoom'], 3, 0.75, 6, 0.9, 9, 1.1,

@@ -13,9 +13,9 @@ export type PackageExportEntry =
   | { source?: string; import?: string; default?: string };
 
 export function resolveGeokitMonorepoRoot(): string {
-  const candidate = path.join(GEO_PIPELINE_ROOT, '../node_modules/@doppler-group/geokit/package.json');
+  const candidate = path.join(GEO_PIPELINE_ROOT, '../node_modules/@local-hosting/geokit/package.json');
   if (!fs.existsSync(candidate)) {
-    throw new Error('Missing @doppler-group/geokit — run yarn install with GitHub Packages auth');
+    throw new Error('Missing @local-hosting/geokit — run yarn install with GitHub Packages auth');
   }
   return path.dirname(candidate);
 }
@@ -33,7 +33,7 @@ export function resolveGeokitModuleRoot(module: GeokitModule): string {
 }
 
 export function resolveGeokitPackageRoot(
-  packageRef: `@doppler-group/geokit/${string}` | `@doppler-group/geokit/${string}`
+  packageRef: `@local-hosting/geokit/${string}` | `@local-hosting/geokit/${string}`
 ): string {
   return resolveGeokitModuleRoot(parseGeokitModuleRef(packageRef));
 }
@@ -129,8 +129,8 @@ function geokitServiceManualAliases(monorepoRoot: string): Record<string, string
 
 function mirrorLegacyGeokitAliases(aliases: Record<string, string>): void {
   for (const [find, replacement] of Object.entries({ ...aliases })) {
-    if (!find.startsWith('@doppler-group/geokit/')) continue;
-    aliases[find.replace('@doppler-group/geokit/', '@geokit/')] = replacement;
+    if (!find.startsWith('@local-hosting/geokit/')) continue;
+    aliases[find.replace('@local-hosting/geokit/', '@geokit/')] = replacement;
   }
 }
 
@@ -148,7 +148,7 @@ export function buildGeokitResolveAliases(
       const resolved = resolvePackageExportPath(monorepoRoot, entry, preferSource);
       if (!resolved) continue;
       const suffix = key === '.' ? '' : `/${key.slice(2)}`;
-      aliases[`@doppler-group/geokit/${module}${suffix}`] = resolved;
+      aliases[`@local-hosting/geokit/${module}${suffix}`] = resolved;
     }
   }
 

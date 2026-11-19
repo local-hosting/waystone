@@ -16,7 +16,7 @@ const moduleDir = path.dirname(fileURLToPath(import.meta.url));
 const VIEW_MAP_EXTERNALS = ['@maptiler/sdk', 'maplibre-gl', 'mapbox-gl'] as const;
 
 function geokitUiRoot(): string {
-  return resolveGeokitPackageRoot('@doppler-group/geokit/ui');
+  return resolveGeokitPackageRoot('@local-hosting/geokit/ui');
 }
 
 function shapeViewerEntry(): string {
@@ -36,9 +36,9 @@ function shapeViewerEsbuildOptions(outFile: string): esbuild.BuildOptions {
   const geokitAliases = buildGeokitResolveAliases({
     preferSource,
     extra: {
-      '@doppler-group/geokit/core/geojson-loader': uiSrc('geojson-loader/index.ts'),
-      '@doppler-group/geokit/ui/dev-proxy/maptiler': uiSrc('dev-proxy/maptiler-dev-proxy.ts'),
-      '@doppler-group/geokit/ui/components/elements/map/map': uiSrc('components/elements/map/map.ts'),
+      '@local-hosting/geokit/core/geojson-loader': uiSrc('geojson-loader/index.ts'),
+      '@local-hosting/geokit/ui/dev-proxy/maptiler': uiSrc('dev-proxy/maptiler-dev-proxy.ts'),
+      '@local-hosting/geokit/ui/components/elements/map/map': uiSrc('components/elements/map/map.ts'),
       '@globe/polygon/register': uiSrc('components/elements/polygon.ts'),
     },
   });

@@ -15,10 +15,10 @@
  */
 
 import type { Polygon, MultiPolygon } from 'geojson';
-import { pointInGeometry, getBounds, haversineMeters, GeoCache } from '@doppler-group/geokit/core';
-import { coordinatesToH3 } from '@doppler-group/geokit/h3';
-import { getServiceForCapability, ensureGeocodingRouterReady } from '@doppler-group/geokit/service';
-import { polygonToH3 } from '@doppler-group/geokit/h3';
+import { pointInGeometry, getBounds, haversineMeters, GeoCache } from '@local-hosting/geokit/core';
+import { coordinatesToH3 } from '@local-hosting/geokit/h3';
+import { getServiceForCapability, ensureGeocodingRouterReady } from '@local-hosting/geokit/service';
+import { polygonToH3 } from '@local-hosting/geokit/h3';
 
 /**
  * H3-to-ZIP index for instant lookups

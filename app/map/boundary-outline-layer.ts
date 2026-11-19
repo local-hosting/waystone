@@ -8,19 +8,19 @@
 import {
   capPolygonCollectionForMapLibre,
   polygonsToBoundaryLines,
-} from '@doppler/geokit/core/geojson';
+} from '@local-hosting/geokit/core/geojson';
 import {
   COUNTY_BOUNDARY_GEOJSON_SOURCE_OPTIONS,
   STATE_BOUNDARY_GEOJSON_SOURCE_OPTIONS,
   ZIP_BOUNDARY_GEOJSON_SOURCE_OPTIONS,
   BOUNDARY_LINE_GEOJSON_SOURCE_OPTIONS,
-} from '@doppler/geokit/ui/geojson-source-options';
+} from '@local-hosting/geokit/ui/geojson-source-options';
 import {
   hasBoundaryOutlineLineLayers,
   restoreBasemapBorders,
   suppressBasemapBorders,
   type BoundaryMapLike,
-} from '@doppler/geokit/ui/boundary-map';
+} from '@local-hosting/geokit/ui/boundary-map';
 
 /** Nearly invisible fill so interactive layers remain queryable. */
 export const BOUNDARY_OUTLINE_HIT_FILL_OPACITY = 0.01;

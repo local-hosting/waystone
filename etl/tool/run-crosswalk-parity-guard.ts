@@ -14,7 +14,7 @@ const usCrosswalkBuild =
 const h3IndexBuild =
   process.env.H3_INDEX_BUILD?.trim() || shapesCompilePath('h3-index');
 const crosswalksDir = path.join(usCrosswalkBuild, 'crosswalks');
-const geokitGenerated = path.join(resolveGeokitPackageRoot('@doppler-group/geokit/crosswalk'), 'generated', 'us');
+const geokitGenerated = path.join(resolveGeokitPackageRoot('@local-hosting/geokit/crosswalk'), 'generated', 'us');
 
 function readOptionalJson<T>(filePath: string): T | undefined {
   try {

@@ -1,4 +1,4 @@
-import { compactH3CellId, expandH3CellId } from '@doppler/geokit/h3';
+import { compactH3CellId, expandH3CellId } from '@local-hosting/geokit/h3';
 import { getResolution } from 'h3-js';
 
 /** Venue locker cell ids — compact hex without trailing f padding. */

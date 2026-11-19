@@ -1,5 +1,5 @@
-import { expandH3CellId, h3ToPolygon } from '@doppler-group/geokit/h3';
-import { geohashToPolygon } from '@doppler-group/geokit/core/geohash';
+import { expandH3CellId, h3ToPolygon } from '@local-hosting/geokit/h3';
+import { geohashToPolygon } from '@local-hosting/geokit/core/geohash';
 
 export type H3CrosswalkShardV1 = {
   version: 1 | 2;
