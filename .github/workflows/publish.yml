@@ -26,7 +26,7 @@ jobs:
 
       - run: corepack enable
 
-      - uses: westlane/foothold/.github/actions/install@9d4cb6078dcbdfb89f4e9113edd26b76947bc564
+      - uses: westlane/foothold/.github/actions/install@a817961b28c89a6b6f4e3e992e7ca83501097516
         with:
           immutable: 'true'
 

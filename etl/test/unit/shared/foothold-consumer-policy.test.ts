@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { listRepoPackageTokenViolations } from './lib/no-repo-package-tokens'
 
 const repoRoot = resolve(import.meta.dirname, '../../../..')
 
@@ -25,5 +26,9 @@ describe('foothold consumer policy', () => {
     expect(pkg.scripts?.postinstall).toMatch(/fix-geokit-symlinks/)
     expect(pkg.dependencies?.foothold ?? pkg.devDependencies?.foothold).toBeDefined()
     expect(pkg.consumerInstall).toBeUndefined()
+  })
+
+  it('does not commit GitHub Packages tokens in workflows (desk/gh auth + github.token only)', () => {
+    expect(listRepoPackageTokenViolations(repoRoot)).toEqual([])
   })
 })

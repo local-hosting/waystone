@@ -190,7 +190,7 @@
     "commander": "^13.1.0",
     "dotenv": "^17.2.3",
     "fflate": "^0.8.2",
-    "foothold": ">=0.0.10",
+    "foothold": ">=0.0.13",
     "h3-js": "^4.4.0",
     "jose": "^6.2.3",
     "shapefile": "^0.6.6",

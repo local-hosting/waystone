@@ -48,8 +48,8 @@ jobs:
       - name: Install
         working-directory: fieldwisehq/fieldwise-shapes
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          YARN_NPM_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ github.token }}
+          YARN_NPM_AUTH_TOKEN: ${{ github.token }}
         run: yarn install --immutable
 
       - name: Typecheck
@@ -95,8 +95,8 @@ jobs:
       - name: Install
         working-directory: fieldwisehq/fieldwise-shapes
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          YARN_NPM_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ github.token }}
+          YARN_NPM_AUTH_TOKEN: ${{ github.token }}
         run: yarn install --immutable
 
       - name: Build publish tree
