@@ -1,0 +1,63 @@
+{
+  "registryOnlyEnv": ["CONSUMER_REGISTRY_ONLY", "GITHUB_ACTIONS"],
+  "probePackages": ["@accord-labs/trustbase-core"],
+  "scopes": {
+    "@accord-labs": {
+      "registry": "https://npm.pkg.github.com",
+      "monorepos": [
+        {
+          "id": "trustbase-ts",
+          "rootEnv": "TRUSTBASE_TS_ROOT",
+          "defaultRoot": "../../accord-labs/trustbase-ts",
+          "marker": "packages/core/package.json",
+          "packages": {
+            "trustbase-core": "packages/core",
+            "trustbase-sdk": "packages/sdk",
+            "trustbase-spec": "packages/spec",
+            "trustbase-reactive": "packages/reactive",
+            "trustbase-sync": "packages/sync"
+          }
+        }
+      ]
+    },
+    "@local-hosting": {
+      "registry": "https://registry.npmjs.org",
+      "monorepos": [
+        {
+          "id": "geokit",
+          "rootEnv": "GEOKIT_ROOT",
+          "defaultRoot": "../../local-hosting/geokit",
+          "marker": "package.json",
+          "packages": { "geokit": "." }
+        }
+      ]
+    },
+    "@twinfile": {
+      "registry": "https://npm.pkg.github.com",
+      "monorepos": [
+        {
+          "id": "twinfile",
+          "rootEnv": "TWINFILE_ROOT",
+          "defaultRoot": "../../twinfile/twinfile",
+          "marker": "packages/twinfile/package.json",
+          "discoverPackages": true
+        }
+      ]
+    },
+    "@fieldwisehq": {
+      "registry": "https://npm.pkg.github.com",
+      "monorepos": [
+        {
+          "id": "fieldwisehq",
+          "rootEnv": "FIELDWISEHQ_ROOT",
+          "defaultRoot": "..",
+          "marker": "fieldwise-canvas/package.json",
+          "discoverPackages": true
+        }
+      ]
+    },
+    "@westlane": {
+      "registry": "https://npm.pkg.github.com"
+    }
+  }
+}

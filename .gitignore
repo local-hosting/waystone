@@ -2,6 +2,7 @@
 data/
 node_modules/
 consumer-scopes.json
+!.github/foothold/consumer-scopes.json
 consumer.npmrc.template
 .DS_Store
 

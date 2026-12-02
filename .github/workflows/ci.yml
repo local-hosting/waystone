@@ -2,52 +2,37 @@ name: CI
 
 on:
   push:
-    branches: [dev, main, prod]
+    branches: ['**']
   pull_request:
-    branches: [dev, main, prod]
 
 permissions:
   contents: read
   packages: read
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  group: ci-fieldwise-shapes-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  test:
+  verify:
     name: typecheck · unit
     runs-on: ubuntu-latest
+    env:
+      FOOTHOLD_SCOPES_PATH: .github/foothold/consumer-scopes.json
+      CONSUMER_SCOPES_PATH: .github/foothold/consumer-scopes.json
+      YARN_ENABLE_SCRIPTS: '0'
     steps:
-      - name: Prepare workspace layout
-        run: mkdir -p fieldwisehq
-
-      - name: Checkout fieldwise-shapes
-        uses: actions/checkout@v4
-        with:
-          path: fieldwisehq/fieldwise-shapes
+      - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          registry-url: https://npm.pkg.github.com
-          scope: '@fieldwisehq'
 
-      - name: Enable Corepack
-        run: corepack enable
+      - run: corepack enable
 
-      - name: Install
-        working-directory: fieldwisehq/fieldwise-shapes
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: yarn install --immutable
+      - uses: westlane/foothold/.github/actions/install@9d4cb6078dcbdfb89f4e9113edd26b76947bc564
+        with:
+          immutable: 'true'
 
-      - name: Typecheck
-        working-directory: fieldwisehq/fieldwise-shapes
-        # etl ambient + pipeline types. app/ typecheck:src is broken on main (client barrel
-        # imports modules not in tree) — keep foothold PR green on the surface we changed.
-        run: yarn typecheck
-
-      - name: Unit tests
-        working-directory: fieldwisehq/fieldwise-shapes
-        run: yarn test:unit
+      - run: yarn typecheck
+      - run: yarn test:unit

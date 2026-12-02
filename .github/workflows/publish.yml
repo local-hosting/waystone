@@ -1,0 +1,33 @@
+name: publish
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      FOOTHOLD_SCOPES_PATH: .github/foothold/consumer-scopes.json
+      CONSUMER_SCOPES_PATH: .github/foothold/consumer-scopes.json
+      YARN_ENABLE_SCRIPTS: '0'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - run: corepack enable
+
+      - uses: westlane/foothold/.github/actions/install@9d4cb6078dcbdfb89f4e9113edd26b76947bc564
+        with:
+          immutable: 'true'
+
+      - run: yarn publish:registry
