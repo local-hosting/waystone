@@ -1,12 +1,19 @@
 {
-  "registryOnlyEnv": ["CONSUMER_REGISTRY_ONLY", "GITHUB_ACTIONS"],
-  "probePackages": ["@accord-labs/trustbase-core"],
+  "_doc": "CI + default install contract. Prefer ~/.config/foothold/consumer-scopes.fieldwisehq.json for machine paths.",
+  "registryOnlyEnv": [
+    "CONSUMER_REGISTRY_ONLY",
+    "GITHUB_ACTIONS"
+  ],
+  "probePackages": [
+    "@accord-labs/trustbase-core"
+  ],
   "scopes": {
     "@accord-labs": {
       "registry": "https://npm.pkg.github.com",
-      "monorepos": [
+      "checkouts": [
         {
           "id": "trustbase-ts",
+          "layout": "packages-monorepo",
           "rootEnv": "TRUSTBASE_TS_ROOT",
           "defaultRoot": "../../accord-labs/trustbase-ts",
           "marker": "packages/core/package.json",
@@ -22,39 +29,39 @@
     },
     "@local-hosting": {
       "registry": "https://registry.npmjs.org",
-      "monorepos": [
+      "checkouts": [
         {
           "id": "geokit",
           "rootEnv": "GEOKIT_ROOT",
           "defaultRoot": "../../local-hosting/geokit",
           "marker": "package.json",
-          "packages": { "geokit": "." }
+          "packages": {
+            "geokit": "."
+          }
         }
       ]
     },
     "@twinfile": {
       "registry": "https://npm.pkg.github.com",
-      "monorepos": [
+      "checkouts": [
         {
           "id": "twinfile",
+          "layout": "packages-monorepo",
           "rootEnv": "TWINFILE_ROOT",
           "defaultRoot": "../../twinfile/twinfile",
           "marker": "packages/twinfile/package.json",
-          "discoverPackages": true
+          "discoverUnderPackages": true
         }
       ]
     },
     "@fieldwisehq": {
       "registry": "https://npm.pkg.github.com",
-      "monorepos": [
-        {
-          "id": "fieldwisehq",
-          "rootEnv": "FIELDWISEHQ_ROOT",
-          "defaultRoot": "..",
-          "marker": "fieldwise-canvas/package.json",
-          "discoverPackages": true
-        }
-      ]
+      "deskRoot": {
+        "id": "fieldwisehq",
+        "rootEnv": "FIELDWISEHQ_ROOT",
+        "defaultRoot": "..",
+        "marker": "fieldwise-canvas/package.json"
+      }
     },
     "@westlane": {
       "registry": "https://npm.pkg.github.com"
