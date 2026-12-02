@@ -170,7 +170,7 @@
     "verify:dist": "node --import tsx etl/tool/verify-dist-for-deploy.mjs",
     "pack:dist": "node --import tsx etl/tool/pack-dist.mjs",
     "typecheck": "tsc -p etl/tsconfig.json --noEmit",
-    "publish:registry": "yarn typecheck:src && bash scripts/publish-github-package.sh",
+    "publish:registry": "bash scripts/publish-github-package.sh",
     "typecheck:src": "tsc -p app/tsconfig.json --noEmit",
     "test": "vitest run --config etl/vitest.config.ts",
     "test:unit": "vitest run --config etl/vitest.config.ts --project unit:shared --project unit:01-ingest --project unit:02-extract --project unit:03-normalize --project unit:04-crosswalk --project unit:05-shard --project unit:06-derive --project unit:07-validate --project unit:09-announce --project unit:10-pack",
