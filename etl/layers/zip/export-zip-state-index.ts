@@ -44,14 +44,20 @@ export function exportZipStateIndex(
     );
   }
 
-  const statesSrc =
-    options.statesSrc ?? resolveShapesCdnStatesSrc(US_CROSSWALK_BUILD);
+  let statesSrc = options.statesSrc;
+  if (statesSrc == null) {
+    try {
+      statesSrc = resolveShapesCdnStatesSrc(US_CROSSWALK_BUILD);
+    } catch {
+      statesSrc = undefined;
+    }
+  }
   const zipFilter =
     options.zipCodes != null ? [...options.zipCodes] : undefined;
   const { zipState } = groupZipCodesByStateFromZcta(
     zctaSrc,
     zipFilter,
-    fs.existsSync(statesSrc) ? { statesSrc } : undefined
+    statesSrc && fs.existsSync(statesSrc) ? { statesSrc } : undefined
   );
   const zipCount = Object.keys(zipState).length;
 

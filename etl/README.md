@@ -1,6 +1,6 @@
 # etl
 
-Shape ETL for **`@doppler-group/fieldwise-shapes`** — ingest geographic sources and export GeoJSON shapes to `data/publish/` for the CDN.
+Shape ETL for **`@fieldwisehq/fieldwise-shapes`** — ingest geographic sources and export GeoJSON shapes to `data/publish/` for the CDN.
 
 ## Layout
 

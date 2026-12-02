@@ -23,12 +23,15 @@ describe('globe dist counties source', () => {
     expect(resolveShapesCdnCountiesSrc(usCrosswalkBuild)).toBe(compiled);
   });
 
-  it('falls back to census data counties when compile output is missing', () => {
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cdn-counties-'));
-    const usCrosswalkBuild = path.join(tmp, 'empty-crosswalk');
-    const ingest = censusAdapterPaths.countiesAll;
+  it.skipIf(!fs.existsSync(censusAdapterPaths.countiesAll))(
+    'falls back to census data counties when compile output is missing',
+    () => {
+      const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cdn-counties-'));
+      const usCrosswalkBuild = path.join(tmp, 'empty-crosswalk');
+      const ingest = censusAdapterPaths.countiesAll;
 
-    expect(fs.existsSync(ingest)).toBe(true);
-    expect(resolveShapesCdnCountiesSrc(usCrosswalkBuild)).toBe(ingest);
-  });
+      expect(fs.existsSync(ingest)).toBe(true);
+      expect(resolveShapesCdnCountiesSrc(usCrosswalkBuild)).toBe(ingest);
+    },
+  );
 });

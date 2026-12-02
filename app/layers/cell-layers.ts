@@ -78,7 +78,7 @@ export type CellLayerLoaderOptions = ShapesCdnFetchOptions & {
   onCellBundleRequest?: CellLayerBundleRequestHook;
 };
 
-/** Platform grid resolution — keep in sync with @doppler-group/fieldwise-shapes PLATFORM_H3_RESOLUTION. */
+/** Platform grid resolution — keep in sync with @fieldwisehq/fieldwise-shapes PLATFORM_H3_RESOLUTION. */
 export const DMA_CELL_LAYER_RESOLUTION = 1;
 
 /** Low-zoom hero DMA uses r0 when published on CDN. */

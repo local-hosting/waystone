@@ -1,6 +1,8 @@
 .vercel
 data/
 node_modules/
+consumer-scopes.json
+consumer.npmrc.template
 .DS_Store
 
 # TypeScript source package — exports .ts directly; block accidental tsc emit in app/

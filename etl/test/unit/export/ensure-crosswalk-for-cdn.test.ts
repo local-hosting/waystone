@@ -3,6 +3,7 @@ import * as os from 'os';
 import * as path from 'path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { crosswalkNeedsCompileForCdn } from '../../../core/crosswalk/ensure-crosswalk-for-cdn.js';
+import { resolveCountiesPathForBuild } from '../../../src/crosswalk/paths.js';
 
 describe('crosswalkNeedsCompileForCdn', () => {
   let tmpDir: string | undefined;
@@ -19,22 +20,30 @@ describe('crosswalkNeedsCompileForCdn', () => {
     expect(crosswalkNeedsCompileForCdn(tmpDir)).toBe(true);
   });
 
-  it('returns false when artifacts exist and county source is not newer', () => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'crosswalk-cdn-'));
-    const crosswalksDir = path.join(tmpDir, 'crosswalks');
-    const shapesDir = path.join(tmpDir, 'shapes/counties');
-    fs.mkdirSync(crosswalksDir, { recursive: true });
-    fs.mkdirSync(shapesDir, { recursive: true });
+  it.skipIf(!fs.existsSync(resolveCountiesPathForBuild()))(
+    'returns false when artifacts exist and county source is not newer',
+    () => {
+      tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'crosswalk-cdn-'));
+      const usCrosswalkBuild = path.join(tmpDir, 'us-crosswalk');
+      const h3IndexBuild = path.join(tmpDir, 'h3-index');
+      const crosswalksDir = path.join(usCrosswalkBuild, 'crosswalks');
+      const shapesDir = path.join(usCrosswalkBuild, 'shapes/counties');
+      const h3CrosswalksDir = path.join(h3IndexBuild, 'crosswalks');
+      fs.mkdirSync(crosswalksDir, { recursive: true });
+      fs.mkdirSync(shapesDir, { recursive: true });
+      fs.mkdirSync(h3CrosswalksDir, { recursive: true });
 
-    const now = Date.now();
-    fs.writeFileSync(path.join(crosswalksDir, 'meta.json'), '{}');
-    fs.writeFileSync(path.join(crosswalksDir, 'county-to-dma.json'), '{}');
-    fs.writeFileSync(path.join(crosswalksDir, 'dma-region.json'), '{}');
-    fs.writeFileSync(path.join(shapesDir, 'all.json'), '{"type":"FeatureCollection","features":[]}');
+      fs.writeFileSync(path.join(h3CrosswalksDir, 'meta.json'), '{}');
+      fs.writeFileSync(path.join(h3CrosswalksDir, 'h3-r5-to-zips.json'), '{}');
+      fs.writeFileSync(path.join(crosswalksDir, 'meta.json'), '{}');
+      fs.writeFileSync(path.join(crosswalksDir, 'county-to-dma.json'), '{}');
+      fs.writeFileSync(path.join(crosswalksDir, 'dma-region.json'), '{}');
+      fs.writeFileSync(path.join(shapesDir, 'all.json'), '{"type":"FeatureCollection","features":[]}');
 
-    const future = new Date(now + 60_000);
-    fs.utimesSync(path.join(crosswalksDir, 'meta.json'), future, future);
+      const future = new Date(Date.now() + 60_000);
+      fs.utimesSync(path.join(crosswalksDir, 'county-to-dma.json'), future, future);
 
-    expect(crosswalkNeedsCompileForCdn(tmpDir)).toBe(false);
-  });
+      expect(crosswalkNeedsCompileForCdn(usCrosswalkBuild, h3IndexBuild)).toBe(false);
+    },
+  );
 });

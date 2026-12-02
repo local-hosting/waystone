@@ -27,7 +27,7 @@ import {
 import { GEOHASH_ZIP_INDEX_PRECISION } from '../../src/geohash-resolution.js';
 import {
   resolveSiblingGeokitCrosswalkRoot,
-} from '../../src/lib/geokit-package-root.js';
+} from '../../src/lib/geokit-install-paths.js';
 
 const MODULE_DIR = path.dirname(fileURLToPath(import.meta.url));
 function resolveCodegenGeokitCrosswalkRoot(explicit?: string): string | null {

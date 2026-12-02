@@ -24,12 +24,12 @@ yarn shapes graph     # registry dependency graph
 
 ## Package exports
 
-`@doppler-group/fieldwise-shapes` exports host + pipeline surfaces:
+`@fieldwisehq/fieldwise-shapes` exports host + pipeline surfaces:
 
 - `./paths`, `./client`, `./core`, `./layers`, `./edge`, `./types`, `./map`
 - `./h3-resolution`, `./geohash-resolution`, `./build`, `./build/paths`
 
-No demographics. No `@doppler-group/geo`.
+No demographics. No `@fieldwisehq/geo`.
 
 
 Crosswalk indexes export to `/us/indexes/zip-h3-index.json` and `/us/indexes/crosswalks-group/geokit.json` during `yarn build`.
@@ -50,7 +50,7 @@ npm login --scope=@geokit --registry=https://npm.pkg.github.com
 # or append to ~/.npmrc: //npm.pkg.github.com/:_authToken=YOUR_GITHUB_PAT
 ```
 
-**First-time / version bump:** publish from `doppler-group/geokit` at the versions in `etl/deps/geokit.versions.json`, then `yarn sync:geokit`.
+**First-time / version bump:** publish from `local-hosting/geokit` at the versions in `etl/deps/geokit.versions.json`, then `yarn sync:geokit`.
 
 Vercel: set `NODE_AUTH_TOKEN` (PAT with `read:packages`) on project `fieldwise-shapes-hz3f`.
 

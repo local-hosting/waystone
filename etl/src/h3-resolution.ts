@@ -1,5 +1,5 @@
 /**
- * Platform H3 resolution — single source of truth (@doppler-group/fieldwise-shapes).
+ * Platform H3 resolution — single source of truth (@fieldwisehq/fieldwise-shapes).
  *
  * r0: coarse global hero tier (CDN crosswalk rollup).
  * r1: place pairing, Fieldwise map grid (default CDN tier).

@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { codegenGeokitCrosswalk } from '../core/crosswalk/codegen-geokit-crosswalk.js';
-import { resolveSiblingGeokitCrosswalkRoot } from '../src/lib/geokit-package-root.js';
+import { resolveSiblingGeokitCrosswalkRoot } from '../src/lib/geokit-install-paths.js';
 import {
   feedsCompilePath,
   shapesCompilePath,

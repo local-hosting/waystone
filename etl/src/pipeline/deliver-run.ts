@@ -1,7 +1,7 @@
 import { DELIVER_STEP_ORDER, type DeliverStepId, type PublishContext } from './deliver-types.js';
 
 const LOCKER_PUBLISH_MESSAGE =
-  'Locker publish moved to @doppler-group/fieldwise-feeds — run `yarn lockers` in fieldwise-feeds.';
+  'Locker publish moved to @fieldwisehq/fieldwise-feeds — run `yarn lockers` in fieldwise-feeds.';
 
 export async function runDeliverStep(
   stepId: DeliverStepId,

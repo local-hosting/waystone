@@ -1,48 +1,51 @@
 /**
  * Browser bundle for the globe shape viewer — shared by dist export and `yarn dev` watch.
  */
+import { createConsumerPortalResolve } from 'foothold/vite';
 import * as esbuild from 'esbuild';
-import * as fs from 'fs';
+import fs from 'node:fs';
 import * as path from 'path';
 import { fileURLToPath } from 'url';
-import {
-  buildGeokitResolveAliases,
-  resolveGeokitPackageRoot,
-} from '../../src/lib/geokit-package-root.js';
+import { geokitInstallRoot } from '../../src/lib/geokit-install-paths.js';
+import { GEO_PIPELINE_ROOT } from '../../src/repo-paths.js';
 import { ensureDir } from '../../src/fs/io.js';
 
 const moduleDir = path.dirname(fileURLToPath(import.meta.url));
+const shapesRoot = path.resolve(GEO_PIPELINE_ROOT, '..');
 
-const VIEW_MAP_EXTERNALS = ['@maptiler/sdk', 'maplibre-gl', 'mapbox-gl'] as const;
+const VIEW_MAP_EXTERNALS = [
+  '@maptiler/sdk',
+  'maplibre-gl',
+  'mapbox-gl',
+  '@protomaps/basemaps',
+] as const;
 
-function geokitUiRoot(): string {
-  return resolveGeokitPackageRoot('@local-hosting/geokit/ui');
-}
+const { esbuildPlugin } = createConsumerPortalResolve(shapesRoot, {
+  scopePattern: /^@local-hosting\/geokit/,
+  name: 'shapes-geokit-exports',
+});
 
 function shapeViewerEntry(): string {
   return path.join(moduleDir, 'shape-viewer.entry.ts');
 }
 
-function shapeViewerEsbuildOptions(outFile: string): esbuild.BuildOptions {
-  const uiRoot = geokitUiRoot();
-  const preferSource = fs.existsSync(path.join(uiRoot, 'src', 'index.ts'));
-  const uiSrc = (rel: string) => {
-    const sourcePath = path.join(uiRoot, 'src', rel);
-    if (fs.existsSync(sourcePath)) return sourcePath;
-    const distPath = path.join(uiRoot, 'dist/esm', rel.replace(/\.ts$/, '.js'));
-    if (fs.existsSync(distPath)) return distPath;
-    return sourcePath;
-  };
-  const geokitAliases = buildGeokitResolveAliases({
-    preferSource,
-    extra: {
-      '@local-hosting/geokit/core/geojson-loader': uiSrc('geojson-loader/index.ts'),
-      '@local-hosting/geokit/ui/dev-proxy/maptiler': uiSrc('dev-proxy/maptiler-dev-proxy.ts'),
-      '@local-hosting/geokit/ui/components/elements/map/map': uiSrc('components/elements/map/map.ts'),
-      '@globe/polygon/register': uiSrc('components/elements/polygon.ts'),
-    },
-  });
+/** Published geokit ships `src/ui/dist` only; sibling/portal installs may have sources. */
+function resolvePolygonRegisterEntry(): string {
+  const root = geokitInstallRoot();
+  const candidates = [
+    path.join(root, 'src/ui/src/components/elements/polygon.ts'),
+    path.join(root, 'src/ui/dist/esm/components/elements/polygon.js'),
+  ];
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  throw new Error(
+    `Missing geokit polygon register under ${root} (tried src + dist). Run yarn install.`,
+  );
+}
 
+function shapeViewerEsbuildOptions(outFile: string): esbuild.BuildOptions {
+  const polygonEntry = resolvePolygonRegisterEntry();
   return {
     entryPoints: [shapeViewerEntry()],
     outfile: outFile,
@@ -54,7 +57,10 @@ function shapeViewerEsbuildOptions(outFile: string): esbuild.BuildOptions {
     sourcemap: true,
     treeShaking: true,
     external: [...VIEW_MAP_EXTERNALS],
-    alias: geokitAliases,
+    alias: {
+      '@globe/polygon/register': polygonEntry,
+    },
+    plugins: [esbuildPlugin],
   };
 }
 
@@ -63,9 +69,9 @@ export function resolveShapeViewerBundlePath(destRoot: string): string {
 }
 
 /** One-shot esbuild of `shape-viewer.entry.ts` (dist export and dev cold start). */
-export function buildShapeViewerBundle(outFile: string): void {
+export async function buildShapeViewerBundle(outFile: string): Promise<void> {
   ensureDir(path.dirname(outFile));
-  esbuild.buildSync({
+  await esbuild.build({
     ...shapeViewerEsbuildOptions(outFile),
     logLevel: 'silent',
     sourcemap: false,
@@ -74,7 +80,7 @@ export function buildShapeViewerBundle(outFile: string): void {
 
 /** Watch viewer sources and rewrite `outFile` on change (`yarn dev`). */
 export async function watchShapeViewerBundle(
-  outFile: string
+  outFile: string,
 ): Promise<{ dispose: () => Promise<void> }> {
   ensureDir(path.dirname(outFile));
   const context = await esbuild.context(shapeViewerEsbuildOptions(outFile));

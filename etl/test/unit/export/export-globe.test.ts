@@ -56,6 +56,11 @@ function writeSampleStateShapes(usCrosswalkBuild: string): void {
   writeJson(path.join(usCrosswalkBuild, 'shapes/states/all.json'), sampleStateCollection());
 }
 
+/** Avoid reading the machine's full H3 compile tree during unit export tests. */
+function emptyH3IndexRoot(tmp: string): string {
+  return path.join(tmp, 'h3-index-empty');
+}
+
 function sampleCountyCollection() {
   return {
     type: 'FeatureCollection',
@@ -77,6 +82,7 @@ describe('globe dist export', () => {
   const exportOptions = {
     skipMaptilerVerify: true as const,
     includeMarkets: false as const,
+    skipGeoJsonGate: true as const,
   };
 
   it.skipIf(!hasCanadaPlaceData())(
@@ -90,13 +96,14 @@ describe('globe dist export', () => {
         usCrosswalkBuild: path.join(tmp, 'crosswalk-build'),
         destRoot: path.join(tmp, 'out'),
         countiesSrc: path.join(tmp, 'crosswalk-build/shapes/counties/all.json'),
+        h3IndexBuild: emptyH3IndexRoot(tmp),
         ...exportOptions,
       });
       vi.restoreAllMocks();
       expect(manifest.defaultCountry).toBe('ca');
       expect(manifest.children?.map((child) => child.id)).toEqual(expect.arrayContaining(['country']));
     },
-    120000
+    30_000
   );
 
   it('exports counties without dma when includeMarkets is false', async () => {
@@ -128,6 +135,7 @@ describe('globe dist export', () => {
       destRoot,
       countiesSrc,
       zctaSrc: path.join(tmp, 'zcta/all.json'),
+      h3IndexBuild: emptyH3IndexRoot(tmp),
       ...exportOptions,
     });
 
@@ -184,7 +192,9 @@ describe('globe dist export', () => {
     );
     expect(countyIndex.states?.find((state) => state.code === 'tx')?.index).toBe('/country/us/state/tx/county/index.json');
     expect(fs.existsSync(path.join(destRoot, 'country/us/markets/index.json'))).toBe(false);
-    expect(inventory.find((a) => a.kind === 'counties')?.url).toBe(globeCountiesBulkUrl());
+    expect(inventory.find((a) => a.kind === 'counties' && a.slug === 'all')?.url).toBe(
+      globeCountiesBulkUrl()
+    );
     expect(inventory.find((a) => a.kind === 'states' && a.slug === 'all')?.url).toBe('/country/us/indexes/states.json');
     expect(inventory.find((a) => a.kind === 'states' && a.slug === 'tx')?.url).toBe(
       globeStateShapeUrl('tx')
@@ -218,7 +228,9 @@ describe('globe dist export', () => {
         usCrosswalkBuild: path.join(tmp, 'crosswalk-build'),
         destRoot: path.join(tmp, 'out'),
         countiesSrc,
-        ...exportOptions,
+        h3IndexBuild: emptyH3IndexRoot(tmp),
+        skipMaptilerVerify: true,
+        includeMarkets: false,
       })
     ).rejects.toThrow(/geojson gate failed/i);
   });
@@ -248,6 +260,7 @@ describe('globe dist export', () => {
         usCrosswalkBuild,
         destRoot,
         countiesSrc,
+        h3IndexBuild: emptyH3IndexRoot(tmp),
         includeMarkets: true,
       });
 
@@ -279,6 +292,7 @@ describe('globe dist export', () => {
       usCrosswalkBuild: path.join(tmp, 'crosswalk-build'),
       destRoot,
       countiesSrc,
+      h3IndexBuild: emptyH3IndexRoot(tmp),
       dryRun: true,
       ...exportOptions,
     });

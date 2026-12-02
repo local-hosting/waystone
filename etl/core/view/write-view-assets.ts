@@ -8,11 +8,11 @@ import * as path from 'path';
 import { fileURLToPath } from 'url';
 import { GEO_PIPELINE_ROOT } from '../../src/repo-paths.js';
 import {
+  geokitInstallRoot,
   resolveGeokitModuleRoot,
-  resolveGeokitMonorepoRoot,
   resolveGeokitPackageRoot,
-  resolveSiblingGeokitMonorepoRoot,
-} from '../../src/lib/geokit-package-root.js';
+  resolveGeokitSpecifier,
+} from '../../src/lib/geokit-install-paths.js';
 import { ensureDir } from '../../src/fs/io.js';
 import { buildShapeViewerBundle } from './shape-viewer-bundle.js';
 
@@ -1007,13 +1007,11 @@ export function resolveMaptilerKey(): string {
   const fromEnv = process.env.MAPTILER_KEY ?? process.env.VITE_MAPTILER_KEY;
   if (fromEnv) return fromEnv;
 
-  const geokitSibling = resolveSiblingGeokitMonorepoRoot();
   const candidates = [
     path.join(GEO_PIPELINE_ROOT, 'secrets.env'),
-    path.join(resolveGeokitMonorepoRoot(), '.env'),
-    geokitSibling ? path.join(geokitSibling, '.env') : null,
+    path.join(geokitInstallRoot(), '.env'),
     path.join(GEO_PIPELINE_ROOT, '../../../apps/fieldwise-app/.env'),
-  ].filter((candidate): candidate is string => Boolean(candidate));
+  ];
 
   for (const filePath of candidates) {
     const value = readEnvValue(filePath, 'MAPTILER_KEY');
@@ -1030,12 +1028,17 @@ function geokitUiRoot(): string {
 }
 
 function resolveGeokitThemeCss(): string {
-  const uiRoot = geokitUiRoot();
+  const fromExport = resolveGeokitSpecifier('@local-hosting/geokit/ui/theme.css');
+  if (fromExport && fs.existsSync(fromExport)) {
+    return fs.readFileSync(fromExport, 'utf8');
+  }
+
+  const geokitRoot = geokitInstallRoot();
   const candidates = [
-    path.join(uiRoot, 'src/theme.css'),
-    path.join(uiRoot, 'dist/ui/theme.css'),
-    path.join(GEO_PIPELINE_ROOT, 'node_modules/@local-hosting/geokit/ui/src/theme.css'),
-    path.join(GEO_PIPELINE_ROOT, 'node_modules/@local-hosting/geokit/ui/dist/ui/theme.css'),
+    path.join(geokitRoot, 'src/ui/src/theme.css'),
+    path.join(geokitRoot, 'src/ui/dist/ui/theme.css'),
+    path.join(geokitUiRoot(), 'src/theme.css'),
+    path.join(geokitUiRoot(), 'dist/ui/theme.css'),
   ];
   for (const candidate of candidates) {
     if (fs.existsSync(candidate)) {
@@ -1103,10 +1106,10 @@ function withShapeScriptCacheBust(html: string, builtAt?: string): string {
   return html.replace('/_view/shape.js', `/_view/shape.js?v=${version}`);
 }
 
-export function writeShapesCdnViewAssets(
+export async function writeShapesCdnViewAssets(
   destRoot: string,
   options: { rootManifest?: unknown } = {}
-): void {
+): Promise<void> {
   const viewDir = path.join(destRoot, '_view');
   const vendorDir = path.join(viewDir, VIEW_VENDOR_DIR);
   ensureDir(viewDir);
@@ -1142,7 +1145,7 @@ export function writeShapesCdnViewAssets(
   fs.writeFileSync(path.join(destRoot, 'index.html'), withShapeScriptCacheBust(indexHtml, viewCacheVersion), 'utf8');
   writeLocalViewConfig(viewDir);
 
-  buildShapeViewerBundle(path.join(viewDir, 'shape.js'));
+  await buildShapeViewerBundle(path.join(viewDir, 'shape.js'));
   writeShapeViewStyles(viewDir);
 }
 

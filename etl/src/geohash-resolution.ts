@@ -1,5 +1,5 @@
 /**
- * Platform geohash precision — single source of truth (@doppler-group/fieldwise-shapes).
+ * Platform geohash precision — single source of truth (@fieldwisehq/fieldwise-shapes).
  *
  * p1–p5: coarse browse tiers (rollup from native).
  * p6: default map grid (parallel to H3 r1).

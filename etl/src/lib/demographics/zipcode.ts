@@ -25,7 +25,7 @@ import { polygonToH3 } from '@local-hosting/geokit/h3';
  * Loaded lazily when first needed
  */
 let h3ZipIndex: Record<string, string[]> | null = null;
-/** Native zip-h3-index resolution (r5); platform grid rolls up via @doppler-group/fieldwise-shapes. */
+/** Native zip-h3-index resolution (r5); platform grid rolls up via @fieldwisehq/fieldwise-shapes. */
 const H3_INDEX_RESOLUTION = 5;
 
 /**

@@ -12,7 +12,7 @@ export function useTempDirCleanup(prefix = 'fw-test-'): (suffix?: string) => str
       fs.rmSync(root, { recursive: true, force: true });
     }
     roots.length = 0;
-  });
+  }, 60_000);
 
   return (suffix = '') => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix + suffix));

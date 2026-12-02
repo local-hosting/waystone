@@ -22,9 +22,12 @@ const GEO_FIXTURE_ROOT =
   process.env.H3_INDEX_BUILD?.trim() || shapesCompilePath('h3-index');
 
 function fixtureExists(): boolean {
+  const crosswalksDir = path.join(US_FIXTURE_ROOT, 'crosswalks');
   return (
     fs.existsSync(path.join(GEO_FIXTURE_ROOT, 'crosswalks/h3-r5-to-zips.json')) &&
-    fs.existsSync(path.join(US_FIXTURE_ROOT, 'crosswalks/h3-to-dma.json'))
+    fs.existsSync(path.join(crosswalksDir, 'h3-to-dma.json')) &&
+    fs.existsSync(path.join(crosswalksDir, 'county-to-dma.json')) &&
+    fs.existsSync(path.join(crosswalksDir, 'dma-to-counties.json'))
   );
 }
 

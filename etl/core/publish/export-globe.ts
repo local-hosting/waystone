@@ -130,6 +130,8 @@ export type ExportShapesCdnOptions = {
   canadaPlacesSrc?: string;
   /** Wipe dist/ before export (default: preserve existing output). */
   cleanDist?: boolean;
+  /** Override compiled H3 index root (default `data/compile/h3-index`). */
+  h3IndexBuild?: string;
 };
 
 export type ExportShapesCdnResult = {
@@ -244,6 +246,7 @@ export async function exportShapesCdn(
 ): Promise<ExportShapesCdnResult> {
   const usCrosswalkBuild = options.usCrosswalkBuild ?? US_CROSSWALK_BUILD;
   const destRoot = options.destRoot ?? CDN_BUILD;
+  const h3IndexBuild = options.h3IndexBuild ?? H3_INDEX_BUILD;
   const dryRun = options.dryRun ?? false;
 
   const scope = resolveDistBuildScope({
@@ -332,7 +335,7 @@ export async function exportShapesCdn(
         distProgress,
         'h3-crosswalk',
         () => {
-          h3Export = exportH3Crosswalk({ destRoot, h3IndexBuild: H3_INDEX_BUILD });
+          h3Export = exportH3Crosswalk({ destRoot, h3IndexBuild });
         },
         () =>
           h3Export.skipped
@@ -345,7 +348,7 @@ export async function exportShapesCdn(
         distProgress,
         'geohash-crosswalk',
         () => {
-          geohashExport = exportGeohashCrosswalk({ destRoot, h3IndexBuild: H3_INDEX_BUILD });
+          geohashExport = exportGeohashCrosswalk({ destRoot, h3IndexBuild });
         },
         () =>
           geohashExport.skipped
@@ -358,8 +361,8 @@ export async function exportShapesCdn(
 
     let usCrosswalkExport: Awaited<ReturnType<typeof copyUsCrosswalkToDist>> | null = null;
     if (includeUs) {
-      copyH3IndexToDist({ destRoot, h3IndexBuild: H3_INDEX_BUILD });
-      usCrosswalkExport = copyUsCrosswalkToDist({ destRoot, usCrosswalkBuild, h3IndexBuild: H3_INDEX_BUILD });
+      copyH3IndexToDist({ destRoot, h3IndexBuild });
+      usCrosswalkExport = copyUsCrosswalkToDist({ destRoot, usCrosswalkBuild, h3IndexBuild });
     }
     if (usCrosswalkExport?.skipped.length) {
       console.log(
@@ -824,7 +827,7 @@ export async function exportShapesCdn(
     await runDistExportStep(
       distProgress,
       'manifest',
-      () => {
+      async () => {
         if (scope.includeUk && ukNationFeatures.length > 0) {
           writeUkNamespaceIndexes({ destRoot, nationFeatures: ukNationFeatures });
         }
@@ -928,7 +931,7 @@ export async function exportShapesCdn(
           includeGeohash: includeGeohashCrosswalk,
         });
 
-        writeShapesCdnViewAssets(destRoot, { rootManifest: manifest });
+        await writeShapesCdnViewAssets(destRoot, { rootManifest: manifest });
         writeJson(path.join(destRoot, 'index.json'), manifest);
 
         const urlPreview = buildExportUrlPreview(

@@ -11,7 +11,7 @@ import {
 
   createCellLayerLoader,
   fetchCellLayerCatalog,
-} from '@doppler-group/fieldwise-shapes/client';
+} from '@fieldwisehq/fieldwise-shapes/client';
 import { bindIncrementalViewportSync } from '@local-hosting/geokit/ui/geojson-loader';
 import { buildChoroplethFillPaint } from '@local-hosting/geokit/ui/choropleth-fill-paint';
 import { CHOROPLETH_BOUNDARY_GEOJSON_SOURCE_OPTIONS } from '@local-hosting/geokit/ui/geojson-source-options';

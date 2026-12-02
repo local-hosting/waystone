@@ -20,7 +20,7 @@ const destRoot = resolveShapesCdnRootWithLegacyFallback();
 const shapeBundlePath = resolveShapeViewerBundlePath(destRoot);
 const watchServeScript = path.join(repoRoot, 'etl/tool/watch-serve-local.mjs');
 
-function ensurePublishViewShell(): void {
+async function ensurePublishViewShell(): Promise<void> {
   const viewDir = path.join(destRoot, '_view');
   const shapeHtml = path.join(viewDir, 'shape.html');
   const shapeCss = path.join(viewDir, 'shape.css');
@@ -42,7 +42,7 @@ function ensurePublishViewShell(): void {
     rootManifest = JSON.parse(fs.readFileSync(indexPath, 'utf8')) as unknown;
   }
 
-  writeShapesCdnViewAssets(destRoot, rootManifest ? { rootManifest } : {});
+  await writeShapesCdnViewAssets(destRoot, rootManifest ? { rootManifest } : {});
 }
 
 function spawnServe(): ChildProcess {
@@ -57,10 +57,10 @@ function spawnServe(): ChildProcess {
 }
 
 async function main(): Promise<void> {
-  ensurePublishViewShell();
+  await ensurePublishViewShell();
 
   console.log(`[shapes dev] building viewer → ${shapeBundlePath}`);
-  buildShapeViewerBundle(shapeBundlePath);
+  await buildShapeViewerBundle(shapeBundlePath);
 
   const watcher = await watchShapeViewerBundle(shapeBundlePath);
   console.log('[shapes dev] watching etl/core/view for viewer changes');

@@ -6,7 +6,7 @@ import {
   fetchStatePlaceFeature,
   fetchStatePlacesForViewport,
   resolveShapesCdnBaseUrl,
-} from '@doppler-group/fieldwise-shapes/client';
+} from '@fieldwisehq/fieldwise-shapes/client';
 import { mapViewportBounds } from '@local-hosting/geokit/h3';
 import type { LayerDatasetContext, LayerDatasetHandle, LayerDatasetOptions } from '@local-hosting/geokit/ui/layer-datasets';
 import {

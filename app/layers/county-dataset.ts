@@ -10,7 +10,7 @@ import {
   COUNTY_H3_MIN_ZOOM,
   countyFeaturesToCollection,
   resolveShapesCdnBaseUrl,
-} from '@doppler-group/fieldwise-shapes/client';
+} from '@fieldwisehq/fieldwise-shapes/client';
 import { bindIncrementalViewportSync } from '@local-hosting/geokit/ui/geojson-loader';
 import { boundaryOutlinePreset, refreshBoundaryOutlineForPreset } from '../map/boundary-outline-preset.js';
 import type {

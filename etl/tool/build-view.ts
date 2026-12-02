@@ -9,5 +9,5 @@ import {
 
 const destRoot = resolveShapesCdnRootWithLegacyFallback();
 const outFile = resolveShapeViewerBundlePath(destRoot);
-buildShapeViewerBundle(outFile);
+await buildShapeViewerBundle(outFile);
 console.log(`[build:view] wrote ${outFile}`);

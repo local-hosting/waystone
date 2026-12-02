@@ -2,8 +2,8 @@
  * Provider beam validation before ledger write (R-P5).
  */
 
-import { validateBeamPayload } from '@doppler-group/venue-platform/beam';
-import type { VodsTypeId } from '@doppler-group/venue-platform';
+import { validateBeamPayload } from '@fieldwisehq/venue-platform/beam';
+import type { VodsTypeId } from '@fieldwisehq/venue-platform';
 
 export { validateBeamPayload };
 

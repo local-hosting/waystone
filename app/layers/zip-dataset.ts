@@ -1,6 +1,6 @@
 import { datasetFetchBaseUrl } from '../map/dataset-options.js';
 import { createOutlineOps } from '../outline-ops.js';
-import { fetchZipFeatures, resolveShapesCdnBaseUrl } from '@doppler-group/fieldwise-shapes/client';
+import { fetchZipFeatures, resolveShapesCdnBaseUrl } from '@fieldwisehq/fieldwise-shapes/client';
 import type { LayerDatasetContext, LayerDatasetHandle } from '@local-hosting/geokit/ui/layer-datasets';
 import { buildOutlineLayerConfig, mountLoadedOutlineDataset } from '@local-hosting/geokit/ui/layer-dataset-shared';
 

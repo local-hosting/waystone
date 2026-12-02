@@ -1,9 +1,9 @@
-declare module '@doppler-group/venue-platform' {
+declare module '@fieldwisehq/venue-platform' {
   export type VodsTypeId = string;
 }
 
-declare module '@doppler-group/venue-platform/beam' {
-  import type { VodsTypeId } from '@doppler-group/venue-platform';
+declare module '@fieldwisehq/venue-platform/beam' {
+  import type { VodsTypeId } from '@fieldwisehq/venue-platform';
 
   export function validateBeamPayload(input: {
     vodsType: VodsTypeId;
