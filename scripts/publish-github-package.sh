@@ -4,7 +4,7 @@ set -euo pipefail
 
 set +e
 log="$(mktemp)"
-npm publish --registry https://npm.pkg.github.com 2>&1 | tee "$log"
+npm publish --ignore-scripts --registry https://npm.pkg.github.com 2>&1 | tee "$log"
 code="${PIPESTATUS[0]}"
 set -e
 
