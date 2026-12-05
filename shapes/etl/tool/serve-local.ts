@@ -5,9 +5,10 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { resolveMaptilerKey } from '../core/view/write-view-assets.ts';
 import { writeShapesCdnViewAssets } from '../core/view/write-view-assets.ts';
-import { resolveShapesCdnRootWithLegacyFallback } from '../../app/cdn-root.mjs';
+import { resolveShapesCdnRoot } from '../../app/cdn-root.mjs';
 import {
   WAYSTONE_SHAPES_VIEW_BROWSE_PATH,
   WAYSTONE_SHAPES_VIEW_SHAPE_PATH,
@@ -22,7 +23,7 @@ import {
 
 const logPrefix = process.env.GLOBE_DEV_MODE === 'live' ? '[shapes dev:serve]' : '[shapes stage]';
 
-const distRoot = resolveShapesCdnRootWithLegacyFallback();
+const distRoot = resolveShapesCdnRoot();
 
 const indexPath = path.join(distRoot, 'index.json');
 const shapeHtmlPath = path.join(distRoot, '_view', 'shape.html');
@@ -35,6 +36,26 @@ async function ensureLocalViewShell(): Promise<void> {
   if (process.env.WAYSTONE_SHAPES_AUTO_BUILD !== '1') return;
   await writeShapesCdnViewAssets(distRoot, {});
   console.log(`${logPrefix} built local view shell`);
+}
+
+function ensureLocalPublishCache(): void {
+  if (fs.existsSync(indexPath)) return;
+  if (process.env.WAYSTONE_SHAPES_AUTO_BUILD !== '1') return;
+
+  const repoRoot = path.resolve(distRoot, '..', '..');
+  const statesSrc = path.join(repoRoot, 'data', 'ingest', 'census', 'states', 'all.json');
+  const countiesSrc = path.join(repoRoot, 'data', 'ingest', 'census', 'counties', 'all.json');
+  if (!fs.existsSync(statesSrc) && !fs.existsSync(countiesSrc)) return;
+
+  const cli = path.resolve(repoRoot, 'etl', 'src', 'cli.ts');
+  const result = spawnSync(process.execPath, ['--import', 'tsx', cli, 'dist', '--skip-crosswalk', '--no-markets'], {
+    cwd: repoRoot,
+    stdio: 'inherit',
+    env: process.env,
+  });
+  if (result.status !== 0) {
+    throw new Error(`publish cache build exited with status ${result.status ?? 'unknown'}`);
+  }
 }
 
 if (!publishDataAvailable) {
@@ -260,14 +281,12 @@ async function handleRequest(
       sendFile(res, filePath);
       return;
     }
-    if (url.pathname === '/index.json') {
-      sendText(res, 200, JSON.stringify({ countries: [] }), {
-        'Content-Type': 'application/json; charset=utf-8',
-        'Cache-Control': 'no-store',
-        'Access-Control-Allow-Origin': '*',
-      });
-      return;
-    }
+    sendText(res, 404, 'Root publish index not built', {
+      'Content-Type': 'text/plain; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'Access-Control-Allow-Origin': '*',
+    });
+    return;
   }
 
   if (url.pathname === '/country/us/indexes/zip-state.json') {
@@ -276,8 +295,8 @@ async function handleRequest(
       sendFile(res, filePath);
       return;
     }
-    sendText(res, 200, JSON.stringify({}), {
-      'Content-Type': 'application/json; charset=utf-8',
+    sendText(res, 404, 'ZIP state index not built', {
+      'Content-Type': 'text/plain; charset=utf-8',
       'Access-Control-Allow-Origin': '*',
       'Cache-Control': 'no-store',
     });
@@ -299,8 +318,8 @@ async function handleRequest(
       sendFile(res, filePath);
       return;
     }
-    sendText(res, 200, JSON.stringify({}), {
-      'Content-Type': 'application/json; charset=utf-8',
+    sendText(res, 404, 'MapTiler config unavailable', {
+      'Content-Type': 'text/plain; charset=utf-8',
       'Cache-Control': 'private, no-store',
       'Access-Control-Allow-Origin': '*',
     });
@@ -385,7 +404,9 @@ async function handleRequest(
   sendFile(res, filePath);
 }
 
-ensureLocalViewShell()
+Promise.resolve()
+  .then(() => ensureLocalPublishCache())
+  .then(() => ensureLocalViewShell())
   .then(() => http
   .createServer((req, res) => {
     handleRequest(req, res).catch((error: unknown) => {

@@ -157,7 +157,7 @@
   },
   "scripts": {
     "dev": "tsx etl/tool/dev.ts",
-    "serve:stage": "tsx etl/tool/serve-local.ts",
+    "serve:stage": "WAYSTONE_SHAPES_AUTO_BUILD=1 tsx etl/tool/serve-local.ts",
     "build:view": "tsx etl/tool/build-view.ts",
     "shapes": "NODE_OPTIONS='--preserve-symlinks' node --import tsx etl/src/cli.ts",
     "build": "yarn dist",
