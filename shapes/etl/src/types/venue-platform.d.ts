@@ -1,9 +1,9 @@
-declare module '@fieldwisehq/venue-platform' {
+declare module '@waystonehq/venue-platform' {
   export type VodsTypeId = string;
 }
 
-declare module '@fieldwisehq/venue-platform/beam' {
-  import type { VodsTypeId } from '@fieldwisehq/venue-platform';
+declare module '@waystonehq/venue-platform/beam' {
+  import type { VodsTypeId } from '@waystonehq/venue-platform';
 
   export function validateBeamPayload(input: {
     vodsType: VodsTypeId;

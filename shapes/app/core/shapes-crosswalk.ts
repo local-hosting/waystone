@@ -1,5 +1,5 @@
 /**
- * US geo index crosswalk loaders — fieldwise-shapes CDN only (not lockers).
+ * US geo index crosswalk loaders — waystone-shapes CDN only (not lockers).
  */
 
 import type { ShapesCdnClient } from '../paths.js';

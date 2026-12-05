@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  FW_SHAPES_VIEW_BROWSE_PATH,
+  WAYSTONE_SHAPES_VIEW_BROWSE_PATH,
   isShapesCdnBrowsePath,
   resolveShapesCdnBrowseJsonPath,
 } from '../../../../app/edge/index.js';
@@ -61,6 +61,6 @@ describe('globe dist browse view', () => {
   });
 
   it('uses the shared browse viewer path constant', () => {
-    expect(FW_SHAPES_VIEW_BROWSE_PATH).toBe('/_view/browse.html');
+    expect(WAYSTONE_SHAPES_VIEW_BROWSE_PATH).toBe('/_view/browse.html');
   });
 });

@@ -1,5 +1,5 @@
 /**
- * Platform geohash precision — single source of truth (@fieldwisehq/fieldwise-shapes).
+ * Platform geohash precision — single source of truth (@waystonehq/waystone-shapes).
  *
  * p1–p5: coarse browse tiers (rollup from native).
  * p6: default map grid (parallel to H3 r1).
@@ -8,11 +8,11 @@
  * p9–p12: finer tiers re-encoded from H3 r5 footprints.
  */
 
-/** Valid geohash precision range (@local-hosting/geokit/core). */
+/** Valid geohash precision range (@local-hosting/waystone/core). */
 export const GEOHASH_MIN_PRECISION = 1;
 export const GEOHASH_MAX_PRECISION = 12;
 
-/** Fieldwise map grid and default CDN browse tier. */
+/** Waystone map grid and default CDN browse tier. */
 export const PLATFORM_GEOHASH_PRECISION = 6;
 
 /** Native geohash precision for ZIP index (built from H3 r5 centroids). */

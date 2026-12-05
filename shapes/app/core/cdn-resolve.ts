@@ -3,7 +3,7 @@ import {
   globeAuthHeaderFromEnv,
   readRuntimeEnv,
   type GlobeRuntimeEnv,
-} from './fw-shapes-env.js';
+} from './waystone-shapes-env.js';
 
 export function resolveShapesCdnFetchOptions(
   env: GlobeRuntimeEnv = readRuntimeEnv(),

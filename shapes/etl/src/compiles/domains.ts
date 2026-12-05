@@ -1,6 +1,6 @@
 import type { CompileStepId } from '../pipeline/types.js';
 
-/** GeoJSON / CDN compile targets — attribute layers live in fieldwise-feeds. */
+/** GeoJSON / CDN compile targets — attribute layers live in waystone-feeds. */
 export type PlatformDomain = {
   targetId: string;
   description: string;

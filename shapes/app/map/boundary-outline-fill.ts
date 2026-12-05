@@ -1,5 +1,5 @@
 import type { BoundaryOutlineLayerConfig } from './boundary-outline-layer.js';
-import type { LayerDatasetContext, LayerDatasetOptions } from '@local-hosting/geokit/ui/layer-datasets';
+import type { LayerDatasetContext, LayerDatasetOptions } from '@local-hosting/waystone/ui/layer-datasets';
 import {
   type BoundaryColorMode,
   getShapesCdnMapPaintConfig,

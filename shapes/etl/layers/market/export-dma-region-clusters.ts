@@ -17,7 +17,7 @@ import { readDmaRegionMap, type DmaRegionMap } from '../../src/crosswalk/dma-reg
 import { buildRegionShapeCollection } from '../province/build-region-geo.js';
 import { placeGeometryBbox } from '../city/place-cdn-feature.js';
 import { ensureDir, maxSourceMtimeMs, readJson, writeJsonIfStale } from '../../src/fs/io.js';
-import { compactH3CellId } from '@local-hosting/geokit/h3';
+import { compactH3CellId } from '@local-hosting/waystone/h3';
 import { PLATFORM_H3_RESOLUTION } from '../../src/h3-resolution.js';
 import { US_MAP_REGIONS } from '../../src/types/us-map-regions.js';
 

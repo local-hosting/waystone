@@ -1,12 +1,12 @@
 /**
- * Deploy fieldwise-shapes/dist/ to Vercel globe project.
+ * Deploy waystone-shapes/dist/ to Vercel globe project.
  */
 
 import { spawnSync } from 'node:child_process';
 import * as path from 'node:path';
 import { GEO_PIPELINE_ROOT } from '../../src/repo-paths.js';
 
-/** Vercel project root (`fieldwise-shapes/`; contains `vercel.json`). */
+/** Vercel project root (`waystone-shapes/`; contains `vercel.json`). */
 const SHAPES_CDN_DEPLOY_ROOT = path.resolve(GEO_PIPELINE_ROOT, '..');
 
 export type DeployShapesCdnOptions = {

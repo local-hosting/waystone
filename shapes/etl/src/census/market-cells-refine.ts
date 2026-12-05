@@ -4,7 +4,7 @@
  */
 
 import { gridDisk } from 'h3-js';
-import { compactH3CellId, expandH3CellId } from '@local-hosting/geokit/h3';
+import { compactH3CellId, expandH3CellId } from '@local-hosting/waystone/h3';
 
 /** ZIP count per DMA slug within one H3 cell. */
 export type CellZipCounts = Map<string, Map<string, number>>;
@@ -116,7 +116,7 @@ export function pruneMarketCellOutliers(
 }
 
 
-export { buildCellToDmaMap } from '@local-hosting/geokit/crosswalk';
+export { buildCellToDmaMap } from '@local-hosting/waystone/crosswalk';
 
 export function assertEveryDmaHasMarketCell(
   marketCells: Record<string, string[]>,

@@ -10,7 +10,7 @@ import {
   geojsonToTopology,
   topoGeometriesByProperty,
   topoMerge,
-} from '@local-hosting/geokit/core';
+} from '@local-hosting/waystone/core';
 import type { CountyFeature } from '../../src/types/county-feature.js';
 import { FIPS_TO_STATE } from '../../src/census/fips-to-state.js';
 import { optimizeCdnOutlineGeometry } from '../../core/publish/cdn-outline-geometry.js';

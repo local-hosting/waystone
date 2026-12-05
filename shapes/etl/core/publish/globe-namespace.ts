@@ -70,7 +70,7 @@ import { countryTaxonomy } from '../../../src/types/country-taxonomy.js';
 import type { Feature, MultiPolygon, Polygon } from 'geojson';
 import { groupZipCodesByStateFromZcta } from '../../src/census/zip-catalog.js';
 
-export const FW_SHAPES_NAMESPACE = CDN_NAMESPACE;
+export const WAYSTONE_SHAPES_NAMESPACE = CDN_NAMESPACE;
 
 export function readGlobeMarketMeta(sourceDir: string): GlobeMarketMeta[] {
   return fs

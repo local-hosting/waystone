@@ -22,7 +22,7 @@ const countyFeature: GeoJSON.Feature = {
   },
 };
 
-describe('fieldwise-shapes resolve-shape', () => {
+describe('waystone-shapes resolve-shape', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
@@ -42,7 +42,7 @@ describe('fieldwise-shapes resolve-shape', () => {
 
     const bounds = await resolveShapeBounds(
       { countyFips: '36047' },
-      { baseUrl: 'https://mapto.link' }
+      { baseUrl: 'https://shapes.example' }
     );
 
     expect(bounds).toEqual([-74.05, 40.65, -73.85, 40.85]);
@@ -58,7 +58,7 @@ describe('fieldwise-shapes resolve-shape', () => {
     vi.stubGlobal('fetch', fetchMock);
 
     const bounds = await resolvePlaceOrBoroughBounds('ny', 'brooklyn', {
-      baseUrl: 'https://mapto.link',
+      baseUrl: 'https://shapes.example',
     });
 
     expect(bounds).toEqual([-74.05, 40.65, -73.85, 40.85]);

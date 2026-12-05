@@ -4,7 +4,7 @@ import type {
   Geometry,
   MultiPolygon,
   Polygon,
-} from '@local-hosting/geokit/core';
+} from '@local-hosting/waystone/core';
 
 export type { Feature, FeatureCollection, Geometry, MultiPolygon, Polygon };
 

@@ -40,7 +40,7 @@ export async function resolveUsCountyShapeFeature(
   if (!stateFips) return null;
 
   const targetName = normalizeCountyName(countyName);
-  const { fetchCountiesBulkGeoJson } = await import('./bulk.js');
+  const { fetchCountiesBulkGeoJson } = await import('../core/bulk.js');
   const bulk = await fetchCountiesBulkGeoJson(options);
   const match = bulk?.features.find((feature) => {
     const props = feature.properties as { fips?: string; name?: string } | undefined;

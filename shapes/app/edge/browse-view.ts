@@ -4,7 +4,7 @@
 
 import { isGlobeLogicalBrowsePath } from './logical-routes.js';
 import {
-  FW_SHAPES_CATALOG_INDEX_PATHS,
+  WAYSTONE_SHAPES_CATALOG_INDEX_PATHS,
   isShapesCdnH3TierCatalogPath,
   isShapesCdnGeohashTierCatalogPath,
   isShapesCdnLegacyCaCityProvinceCatalogPath,
@@ -18,12 +18,12 @@ import {
   resolveLegacyCountryScopedPath,
   resolveLegacyGeohashPath,
   resolveLegacyCellPath,
-  FW_SHAPES_LEGACY_GEOHASH_TIER_CATALOG_RE,
-  FW_SHAPES_LEGACY_CELL_TIER_CATALOG_RE,
+  WAYSTONE_SHAPES_LEGACY_GEOHASH_TIER_CATALOG_RE,
+  WAYSTONE_SHAPES_LEGACY_CELL_TIER_CATALOG_RE,
   resolveShapesCdnIndexPath,
 } from './edge-routes.js';
 
-export const FW_SHAPES_VIEW_BROWSE_PATH = '/_view/browse.html';
+export const WAYSTONE_SHAPES_VIEW_BROWSE_PATH = '/_view/browse.html';
 
 /** Index and catalog paths that should render as HTML link pages in a browser. */
 export function isShapesCdnBrowsePath(pathname: string): boolean {
@@ -37,7 +37,7 @@ export function isShapesCdnBrowsePath(pathname: string): boolean {
   if (normalized === '/_view/browse.html') return false;
   if (normalized === '/') return true;
   if (isGlobeLogicalBrowsePath(normalized)) return true;
-  if (FW_SHAPES_CATALOG_INDEX_PATHS.has(scoped)) return true;
+  if (WAYSTONE_SHAPES_CATALOG_INDEX_PATHS.has(scoped)) return true;
   if (isShapesCdnStateCatalogPath(scoped)) return true;
   if (isShapesCdnStateCitiesCatalogPath(scoped)) return true;
   if (isShapesCdnStateCountyCatalogPath(scoped)) return true;
@@ -46,9 +46,9 @@ export function isShapesCdnBrowsePath(pathname: string): boolean {
   if (isShapesCdnLegacyCaCityProvinceCatalogPath(normalized)) return true;
   if (isShapesCdnVenueTypeCatalogPath(scoped)) return true;
   if (isShapesCdnH3TierCatalogPath(scoped) || isShapesCdnGeohashTierCatalogPath(scoped)) return true;
-  if (FW_SHAPES_LEGACY_GEOHASH_TIER_CATALOG_RE.test(normalized)) return true;
+  if (WAYSTONE_SHAPES_LEGACY_GEOHASH_TIER_CATALOG_RE.test(normalized)) return true;
   if (normalized === '/geohash') return true;
-  if (FW_SHAPES_LEGACY_CELL_TIER_CATALOG_RE.test(normalized)) return true;
+  if (WAYSTONE_SHAPES_LEGACY_CELL_TIER_CATALOG_RE.test(normalized)) return true;
   if (normalized === '/cell') return true;
   if (scoped.endsWith('/index')) return true;
 

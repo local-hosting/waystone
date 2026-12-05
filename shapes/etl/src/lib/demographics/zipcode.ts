@@ -15,17 +15,17 @@
  */
 
 import type { Polygon, MultiPolygon } from 'geojson';
-import { pointInGeometry, getBounds, haversineMeters, GeoCache } from '@local-hosting/geokit/core';
-import { coordinatesToH3 } from '@local-hosting/geokit/h3';
-import { getServiceForCapability, ensureGeocodingRouterReady } from '@local-hosting/geokit/service';
-import { polygonToH3 } from '@local-hosting/geokit/h3';
+import { pointInGeometry, getBounds, haversineMeters, GeoCache } from '@local-hosting/waystone/core';
+import { coordinatesToH3 } from '@local-hosting/waystone/h3';
+import { getServiceForCapability, ensureGeocodingRouterReady } from '@local-hosting/waystone/service';
+import { polygonToH3 } from '@local-hosting/waystone/h3';
 
 /**
  * H3-to-ZIP index for instant lookups
  * Loaded lazily when first needed
  */
 let h3ZipIndex: Record<string, string[]> | null = null;
-/** Native zip-h3-index resolution (r5); platform grid rolls up via @fieldwisehq/fieldwise-shapes. */
+/** Native zip-h3-index resolution (r5); platform grid rolls up via @waystonehq/waystone-shapes. */
 const H3_INDEX_RESOLUTION = 5;
 
 /**

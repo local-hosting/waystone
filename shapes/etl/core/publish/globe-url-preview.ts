@@ -4,7 +4,7 @@
 
 import type { GlobeAssetEntry, GlobeManifestV2 } from '../../../app/types/globe.js';
 import {
-  FW_SHAPES_SHORT_ALIAS_REWRITES,
+  WAYSTONE_SHAPES_SHORT_ALIAS_REWRITES,
   type EdgePatternRewrite,
 } from '../../../app/edge/index.js';
 import {
@@ -305,7 +305,7 @@ export function buildShapesCdnUrlPreview(options: {
     version: 1,
     builtAt: manifest.builtAt,
     groups,
-    shortcuts: includeUs ? FW_SHAPES_SHORT_ALIAS_REWRITES : [],
+    shortcuts: includeUs ? WAYSTONE_SHAPES_SHORT_ALIAS_REWRITES : [],
     totalUrls,
   };
 }

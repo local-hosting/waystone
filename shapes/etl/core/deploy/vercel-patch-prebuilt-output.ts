@@ -38,7 +38,7 @@ export function patchMiddlewarePackageJson(targetDir = middlewareFuncDir): boole
     targetPackageJson,
     `${JSON.stringify(
       {
-        name: 'fieldwise-shapes-middleware',
+        name: 'waystone-shapes-middleware',
         private: true,
         type: 'module',
         dependencies: EDGE_DEPENDENCIES,

@@ -1,5 +1,5 @@
 /**
- * Deliver-phase step ids — implemented in fieldwise-feeds, not fieldwise-shapes.
+ * Deliver-phase step ids — implemented in waystone-feeds, not waystone-shapes.
  */
 
 export type DeliverStepId = 'publish' | 'announce' | 'pack';

@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { describe, expect, it } from 'vitest';
-import { geokitInstallRoot } from '../../../src/lib/geokit-install-paths.js';
+import { waystoneInstallRoot } from '../../../src/lib/waystone-install-paths.js';
 import { resolveMaptilerKey } from '../../../core/view/write-view-assets.js';
 
 describe('resolveMaptilerKey', () => {
@@ -16,9 +16,9 @@ describe('resolveMaptilerKey', () => {
     }
   });
 
-  it('falls back to geokit install .env when env is unset', () => {
-    const geokitEnv = path.join(geokitInstallRoot(), '.env');
-    if (!fs.existsSync(geokitEnv)) return;
+  it('falls back to waystone install .env when env is unset', () => {
+    const waystoneEnv = path.join(waystoneInstallRoot(), '.env');
+    if (!fs.existsSync(waystoneEnv)) return;
 
     const previous = process.env.MAPTILER_KEY;
     const previousVite = process.env.VITE_MAPTILER_KEY;

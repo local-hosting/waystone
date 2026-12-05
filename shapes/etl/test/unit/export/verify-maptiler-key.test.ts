@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  FW_SHAPES_MAPTILER_ALLOWLIST,
+  WAYSTONE_SHAPES_MAPTILER_ALLOWLIST,
   verifyMaptilerAllowlist,
   verifyMaptilerKey,
 } from '../../../core/deploy/verify-maptiler-key.js';
@@ -52,13 +52,13 @@ describe('verifyMaptilerKey', () => {
     );
 
     const result = await verifyMaptilerKey('browser-key', {
-      referer: 'https://mapto.link/',
-      dashboardOrigin: 'mapto.link',
+      referer: 'https://shapes.example/',
+      dashboardOrigin: 'shapes.example',
     });
     expect(result.ok).toBe(false);
     expect(result.verified).toBe(false);
     expect(result.status).toBe(403);
-    expect(result.referer).toBe('https://mapto.link/');
+    expect(result.referer).toBe('https://shapes.example/');
     expect(result.error).toMatch(/mapto\.link/);
   });
 
@@ -67,7 +67,7 @@ describe('verifyMaptilerKey', () => {
       'fetch',
       vi.fn(async (_url: string, init?: RequestInit) => {
         const referer = (init?.headers as Record<string, string> | undefined)?.Referer;
-        if (referer?.includes('mapto.link')) {
+        if (referer?.includes('shapes.example')) {
           return new Response('{}', { status: 200 });
         }
         return new Response('forbidden', { status: 403 });
@@ -75,7 +75,7 @@ describe('verifyMaptilerKey', () => {
     );
 
     const result = await verifyMaptilerKey('browser-key', {
-      referer: 'https://mapto.link/',
+      referer: 'https://shapes.example/',
     });
     expect(result.ok).toBe(true);
     expect(result.verified).toBe(true);
@@ -116,7 +116,7 @@ describe('verifyMaptilerAllowlist', () => {
       vi.fn(async (_url: string, init?: RequestInit) => {
         const referer = (init?.headers as Record<string, string> | undefined)?.Referer;
         if (!referer) return new Response('forbidden', { status: 403 });
-        if (referer.includes('mapto.link') || referer.includes('vercel.app')) {
+        if (referer.includes('shapes.example') || referer.includes('vercel.app')) {
           return new Response('{}', { status: 200 });
         }
         return new Response('forbidden', { status: 403 });
@@ -126,7 +126,7 @@ describe('verifyMaptilerAllowlist', () => {
     const check = await verifyMaptilerAllowlist('browser-key');
     expect(check.ok).toBe(true);
     expect(check.server.verified).toBe(false);
-    expect(check.allowlist.some((entry) => entry.host === 'mapto.link' && entry.verified)).toBe(
+    expect(check.allowlist.some((entry) => entry.host === 'shapes.example' && entry.verified)).toBe(
       true
     );
   });

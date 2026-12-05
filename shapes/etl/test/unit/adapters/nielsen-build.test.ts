@@ -12,7 +12,7 @@ describe('Nielsen DMA build', () => {
   });
 
   it('build verifies existing DMA JSON without --fetch', async () => {
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'fieldwise-nielsen-'));
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'waystone-nielsen-'));
     const dataHome = path.join(tmp, 'data');
     const nielsenDir = path.join(dataHome, 'ingest', 'nielsen');
     const priorHome = process.env.FIELDWISE_DATA_HOME;

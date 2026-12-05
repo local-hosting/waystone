@@ -2,10 +2,10 @@ import { describe, expect, it, beforeEach } from 'vitest';
 import {
   clearLayerDatasetMounts,
   resolveLayerDatasetMount,
-} from '@local-hosting/geokit/ui/geojson-loader';
+} from '@local-hosting/waystone/ui/geojson-loader';
 import { registerShapesCdnLayerDatasets } from '../../../../app/map/index.js';
 
-describe('fieldwise-shapes map datasets', () => {
+describe('waystone-shapes map datasets', () => {
   beforeEach(() => {
     clearLayerDatasetMounts();
   });

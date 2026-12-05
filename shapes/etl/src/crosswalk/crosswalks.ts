@@ -1,11 +1,11 @@
 /**
- * H3 ↔ ZCTA crosswalk builders — @local-hosting/geokit/core (h3ToParent, validateH3).
+ * H3 ↔ ZCTA crosswalk builders — @local-hosting/waystone/core (h3ToParent, validateH3).
  * Shared across crosswalk, shard, and related compile steps.
  */
 
-import { h3ToChildren, h3ToParent, validateH3 } from '@local-hosting/geokit/h3';
+import { h3ToChildren, h3ToParent, validateH3 } from '@local-hosting/waystone/h3';
 import { buildGeohashNativeFromH3 } from './geohash-native.js';
-import { rollupGeohashMap } from '@local-hosting/geokit/core/geohash';
+import { rollupGeohashMap } from '@local-hosting/waystone/core/geohash';
 
 export type H3ToZips = Record<string, string[]>;
 
@@ -106,7 +106,7 @@ export function resolveH3ToZipsAtResolution(
   return out;
 }
 
-/** Roll up or refine native geohash cell→ZIP index to any geokit precision. */
+/** Roll up or refine native geohash cell→ZIP index to any waystone precision. */
 export function resolveGeohashToZipsAtPrecision(
   h3ToZips: H3ToZips,
   nativeGeohashToZips: GeohashToZips,

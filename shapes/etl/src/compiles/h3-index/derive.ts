@@ -13,7 +13,7 @@ export type H3IndexCatalogV1 = {
   packageId: 'h3-index';
   version: 1;
   description: string;
-  geokit: string;
+  waystone: string;
   cdn: {
     cellCrosswalkIndex: string;
     crosswalkByStem: string;
@@ -38,7 +38,7 @@ export function buildH3IndexCatalog(): void {
     packageId: 'h3-index',
     version: 1,
     description: 'Global H3 cell crosswalk index (resolution rollups).',
-    geokit: '@local-hosting/geokit/core',
+    waystone: '@local-hosting/waystone/core',
     cdn: {
       cellCrosswalkIndex: '/h3/index.json',
       crosswalkByStem: '/h3/crosswalks/{stem}.json',

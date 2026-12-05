@@ -2,7 +2,7 @@
  * Verify a MapTiler API key with a minimal style.json request.
  *
  * Browser-restricted keys often return 403 from server-side checks but still
- * work in the geokit map preview when the Referer matches the allowlist.
+ * work in the waystone map preview when the Referer matches the allowlist.
  */
 
 export type MaptilerKeyVerifyOptions = {
@@ -31,14 +31,14 @@ export type MaptilerAllowlistHost = {
 };
 
 /** Production + preview hosts that should appear on the MapTiler key allowlist. */
-export const FW_SHAPES_MAPTILER_ALLOWLIST: readonly MaptilerAllowlistHost[] = [
-  { referer: 'https://mapto.link/', dashboardOrigin: 'mapto.link' },
+export const WAYSTONE_SHAPES_MAPTILER_ALLOWLIST: readonly MaptilerAllowlistHost[] = [
+  { referer: 'https://shapes.example/', dashboardOrigin: 'shapes.example' },
   { referer: 'https://corio-cdn.vercel.app/', dashboardOrigin: '*.vercel.app' },
 ] as const;
 
 /** Dashboard copy for CLI errors (MapTiler rejects https:// in origin rules). */
 export function maptilerDashboardOrigins(
-  hosts: readonly MaptilerAllowlistHost[] = FW_SHAPES_MAPTILER_ALLOWLIST
+  hosts: readonly MaptilerAllowlistHost[] = WAYSTONE_SHAPES_MAPTILER_ALLOWLIST
 ): string[] {
   return hosts.map((host) => host.dashboardOrigin);
 }
@@ -112,7 +112,7 @@ export type MaptilerAllowlistCheck = {
 /** Check the resolved key server-side and against globe CDN referrer allowlist hosts. */
 export async function verifyMaptilerAllowlist(
   key: string,
-  hosts: readonly MaptilerAllowlistHost[] = FW_SHAPES_MAPTILER_ALLOWLIST
+  hosts: readonly MaptilerAllowlistHost[] = WAYSTONE_SHAPES_MAPTILER_ALLOWLIST
 ): Promise<MaptilerAllowlistCheck> {
   const keyPresent = key.trim().length > 0;
   const server = await verifyMaptilerKey(key);

@@ -1,4 +1,4 @@
-/** @deprecated Import from `./fw-shapes-env.js` */
+/** @deprecated Import from `./waystone-shapes-env.js` */
 export {
   readRuntimeEnv,
   firstEnv,
@@ -15,4 +15,4 @@ export {
   GEO_CDN_JWT_KEYS,
   GEO_CDN_JWT_SECRET_KEYS,
   type GlobeRuntimeEnv,
-} from './fw-shapes-env.js';
+} from './waystone-shapes-env.js';

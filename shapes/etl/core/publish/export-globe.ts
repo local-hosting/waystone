@@ -999,7 +999,7 @@ export async function exportShapesCdn(
         }
         console.log(`  ${c.yellow('map')}       ${message}`);
         console.log(
-          `  ${c.dim('map')}       in MapTiler → Allowed HTTP origins add mapto.link (no https://) for key ${maptilerKey.slice(0, 8)}…${maptilerKey.slice(-4)}`
+          `  ${c.dim('map')}       in MapTiler → Allowed HTTP origins add shapes.example (no https://) for key ${maptilerKey.slice(0, 8)}…${maptilerKey.slice(-4)}`
         );
       }
       if (check.server.verified) {

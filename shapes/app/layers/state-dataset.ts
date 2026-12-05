@@ -1,17 +1,17 @@
 import { datasetFetchBaseUrl } from '../map/dataset-options.js';
 import { applyBoundaryOutlineFill } from '../map/boundary-outline-fill.js';
-import { createOutlineOps } from '../outline-ops.js';
+import { createOutlineOps } from '../map/outline-ops.js';
 import {
   fetchStatesBulkGeoJson,
   fetchStateShapeFeature,
   resolveShapesCdnBaseUrl,
-} from '@fieldwisehq/fieldwise-shapes/client';
-import type { LayerDatasetContext, LayerDatasetHandle, LayerDatasetOptions } from '@local-hosting/geokit/ui/layer-datasets';
+} from '../client/index.js';
+import type { LayerDatasetContext, LayerDatasetHandle, LayerDatasetOptions } from '@local-hosting/waystone/ui/layer-datasets';
 import {
   buildOutlineLayerConfig,
   mountLoadedOutlineDataset,
   type OutlineLayerConfig,
-} from '@local-hosting/geokit/ui/layer-dataset-shared';
+} from '@local-hosting/waystone/ui/layer-dataset-shared';
 
 const DEFAULT_STATE_LINE_WIDTH: unknown[] = [
   'interpolate', ['linear'], ['zoom'], 3, 0.75, 6, 0.9, 9, 1.1,

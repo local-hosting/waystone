@@ -16,7 +16,7 @@ import {
   type FeatureCollection,
   type MultiPolygon,
   type Polygon,
-} from '@local-hosting/geokit/core';
+} from '@local-hosting/waystone/core';
 import { convertToGeoJSON } from '../../../src/formats/index.js';
 import { relFromRoot } from '../../../src/adapters/root.js';
 import { censusAdapterPaths } from '../paths.js';

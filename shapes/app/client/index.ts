@@ -6,14 +6,14 @@ export {
   loadShapesCrosswalkStemFromCdn,
   type ShapesCdnClientLog,
   type LoadShapesCrosswalkFromCdnOptions,
-} from './shapes-crosswalk.js';
+} from '../core/shapes-crosswalk.js';
 export {
   loadMarketDemographicsFromCdn,
   prefetchCdnDemographicsIndexes,
   type LoadMarketDemographicsFromCdnOptions,
-} from './demographics.js';
+} from '../core/demographics.js';
 
-export { isGeoCdnConfigured, isShapesCdnConfigured, resolveGeoCdnBaseUrl, resolveShapesCdnBaseUrl } from './config.js';
+export { isGeoCdnConfigured, isShapesCdnConfigured, resolveGeoCdnBaseUrl, resolveShapesCdnBaseUrl } from '../core/config.js';
 export {
   fetchShapesCdn,
   fetchShapesCdnJson,
@@ -23,7 +23,7 @@ export {
   type ShapesCdnBytesDetail,
   type ShapesCdnBytesObserver,
   type ShapesCdnFetchOptions,
-} from './fetch.js';
+} from '../core/fetch.js';
 export {
   CANADA_PROVINCE_BY_PRUID,
   CANADA_PROVINCE_NAMES,
@@ -31,15 +31,15 @@ export {
   provinceCodeFromPruid,
   provinceCodeFromShortCode,
   provinceNameFromCode,
-} from './canada-provinces.js';
+} from '../layers/canada-provinces.js';
 
-export { boundsFromFeature, boundsFromFeatures } from './bounds.js';
+export { boundsFromFeature, boundsFromFeatures } from '../core/bounds.js';
 
 export {
   fetchShapesCdnDmaColorCatalog,
   type DmaColorCatalogRequest,
-} from './dma-color-catalog.js';
-export { geoCdnStartupNote, resolveShapesCdnFetchOptions } from './cdn-resolve.js';
+} from '../layers/dma-color-catalog.js';
+export { geoCdnStartupNote, resolveShapesCdnFetchOptions } from '../core/cdn-resolve.js';
 
 export {
   clearCountyViewportCache,
@@ -48,7 +48,7 @@ export {
   mergeCountyFeaturesByFips,
   resolveStateCodesForViewportBounds,
   type CountyViewportLoaderOptions,
-} from './county-viewport.js';
+} from '../layers/county-viewport.js';
 export {
   clearCellLayerCache,
   cellLayerResolutionForZoom,
@@ -66,7 +66,7 @@ export {
   type CellLayerBundleRequestHook,
   type CellLayerBundleV1,
   type CellLayerId,
-} from './cell-layers.js';
+} from '../layers/cell-layers.js';
 export {
   clearCountyH3ClusterCache,
   countyH3ResolutionForZoom,
@@ -74,20 +74,20 @@ export {
   createCountyH3ClusterLoader,
   COUNTY_H3_MAX_CELLS,
   type CountyH3ClusterLoaderOptions,
-} from './county-h3-clusters.js';
+} from '../layers/county-h3-clusters.js';
 export {
   fetchCountyShapeFeature,
   fetchCountyShapesForFips,
   normalizeCountyFips,
   normalizeCountyName,
   resolveUsCountyShapeFeature,
-} from './county.js';
+} from '../layers/county.js';
 export {
   fetchStateShapeFeature,
   normalizeStateCode,
   resolveUsStateShapeFeature,
   stateFeatureMatchesHint,
-} from './state.js';
+} from '../layers/state.js';
 export {
   fetchStateCitiesGeoJson,
   fetchStatePlaceCatalog,
@@ -96,7 +96,7 @@ export {
   fetchStatePlacesForViewport,
   findStatePlaceEntry,
   type StatePlaceCatalogEntry,
-} from './place.js';
+} from '../layers/place.js';
 export {
   cdnPlaceDivisionCode,
   cdnPlaceDivisionKind,
@@ -105,21 +105,21 @@ export {
   withUsPlaceStateCode,
   type CdnPlaceDivisionKind,
   type CdnPlaceProperties,
-} from './place-properties.js';
+} from '../layers/place-properties.js';
 export {
   clearZipCatalogCache,
   fetchZipCatalog,
   fetchZipFeature,
   fetchZipFeatures,
   type ZipCatalogEntry,
-} from './zip.js';
+} from '../layers/zip.js';
 export {
   BOROUGH_COUNTY_ALIASES,
   resolvePlaceOrBoroughBounds,
   resolveShapeBounds,
   type GlobeShapeRef,
   type ResolveShapeBoundsOptions,
-} from './resolve-shape.js';
+} from '../core/resolve-shape.js';
 export {
   clearBoundaryOutlineCache,
   fetchCountiesBulkGeoJson,
@@ -127,7 +127,7 @@ export {
   prefetchBoundaryOutlines,
   prefetchCountyBoundaries,
   prefetchStateBoundaries,
-} from './bulk.js';
+} from '../core/bulk.js';
 export {
   LEGACY_DMA_SLUG_ALIASES,
   canonicalDmaCdnSlug,
@@ -135,12 +135,12 @@ export {
   isLegacyDmaSlug,
   slugToDmaDisplayName,
   placesDataDemographicsSlugCandidates,
-} from './dma-slug.js';
+} from '../layers/dma-slug.js';
 export {
   dmaSlugFromFeature,
   mergeDmaFeatureGeometries,
   upsertDmaFeatureBySlug,
-} from './dma-feature-merge.js';
+} from '../layers/dma-feature-merge.js';
 export {
   clearDmaMarketCatalogCache,
   fetchDmaMarketCatalog,
@@ -151,8 +151,8 @@ export {
   resolveDmaMarketFromCatalog,
   type DmaCatalogSlugMatch,
   type ResolvedDmaMarketCatalogEntry,
-} from './dma-catalog.js';
-export { dmaSlugFromQuery, fetchDmaMarketShapeFeature, resolveDmaShapeFromQuery } from './dma.js';
+} from '../layers/dma-catalog.js';
+export { dmaSlugFromQuery, fetchDmaMarketShapeFeature, resolveDmaShapeFromQuery } from '../layers/dma.js';
 export {
   clearDmaRegionClusterCache,
   createDmaRegionClusterLoader,
@@ -167,18 +167,18 @@ export {
   resolveRegionIdsForViewportBounds,
   type DmaRegionClusterLoader,
   type DmaRegionClusterLoaderOptions,
-} from './dma-regions.js';
+} from '../layers/dma-regions.js';
 export {
-  FW_SHAPES_DEV_PROXY_PREFIX,
+  WAYSTONE_SHAPES_DEV_PROXY_PREFIX,
   rewriteShapesCdnUrlForDevProxy,
   type ShapesCdnDevProxyOptions,
-} from './dev-proxy.js';
+} from '../core/dev-proxy.js';
 export {
   shapesCdnOriginFromBaseUrl,
   injectShapesCdnPreconnect,
   shouldInjectCrossOriginPreconnect,
-} from './browser.js';
-export { createShapesCdnOptions, type CreateShapesCdnOptionsInput } from './options.js';
+} from '../core/browser.js';
+export { createShapesCdnOptions, type CreateShapesCdnOptionsInput } from '../core/options.js';
 export {
   countiesBulkUrl,
   countyShapeUrl,

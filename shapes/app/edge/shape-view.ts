@@ -5,7 +5,7 @@
 import type { ShapesCdnEdgeRoutes } from './edge-routes.js';
 import { isShapesCdnBrowsePath } from './browse-view.js';
 import {
-  FW_SHAPES_LEGACY_REWRITES,
+  WAYSTONE_SHAPES_LEGACY_REWRITES,
   resolveLegacyGeohashPath,
   resolveLegacyCellPath,
   matchPatternRewrite,
@@ -14,10 +14,10 @@ import {
   resolveShapesCdnShortAliasPath,
 } from './edge-routes.js';
 import {
-  FW_SHAPES_COUNTY_FIPS_RE,
-  FW_SHAPES_SHAPE_ROUTES,
-  FW_SHAPES_STATE_COUNTY_FIPS_RE,
-  FW_SHAPES_ZIP_CODE_RE,
+  WAYSTONE_SHAPES_COUNTY_FIPS_RE,
+  WAYSTONE_SHAPES_SHAPE_ROUTES,
+  WAYSTONE_SHAPES_STATE_COUNTY_FIPS_RE,
+  WAYSTONE_SHAPES_ZIP_CODE_RE,
   isShapesCdnShapeRouteKind,
   isShapesCdnSingleShapePath,
   resolveShapesCdnJsonShapePath,
@@ -36,13 +36,13 @@ import {
 import { resolveGlobeLogicalCanonicalPath } from './logical-routes.js';
 import { isGlobeLogicalBrowsePath } from './logical-routes.js';
 
-export const FW_SHAPES_VIEW_SHAPE_PATH = '/_view/shape.html';
+export const WAYSTONE_SHAPES_VIEW_SHAPE_PATH = '/_view/shape.html';
 
 export {
-  FW_SHAPES_COUNTY_FIPS_RE,
-  FW_SHAPES_SHAPE_ROUTES,
-  FW_SHAPES_STATE_COUNTY_FIPS_RE,
-  FW_SHAPES_ZIP_CODE_RE,
+  WAYSTONE_SHAPES_COUNTY_FIPS_RE,
+  WAYSTONE_SHAPES_SHAPE_ROUTES,
+  WAYSTONE_SHAPES_STATE_COUNTY_FIPS_RE,
+  WAYSTONE_SHAPES_ZIP_CODE_RE,
   resolveShapesCdnJsonShapePath,
   resolveShapesCdnShapeStoragePath,
   resolveShapesCdnStateCountyPath,
@@ -79,7 +79,7 @@ export function resolveShapesCdnShapeSrc(options: {
   }
 
   const path = normalizeShapesCdnPathname(options.pathname);
-  if (path === FW_SHAPES_VIEW_SHAPE_PATH) return null;
+  if (path === WAYSTONE_SHAPES_VIEW_SHAPE_PATH) return null;
   const stateCountyPath = resolveShapesCdnStateCountyPath(path);
   if (stateCountyPath) return toStorage(stateCountyPath);
 
@@ -119,7 +119,7 @@ export type ShapesCdnMiddlewareRewrite =
   | { kind: 'path'; targetPath: string }
   | { kind: 'redirect'; targetPath: string };
 
-const FW_SHAPES_DEPRECATED_CITIES_INDEX_RE =
+const WAYSTONE_SHAPES_DEPRECATED_CITIES_INDEX_RE =
   /^\/(?:us\/state|ca\/(?:province|territory))\/[a-z]{2}\/cities-index$/;
 
 export function resolveShapesCdnMiddlewareRewrite(options: {
@@ -128,10 +128,10 @@ export function resolveShapesCdnMiddlewareRewrite(options: {
   prefersHtml: boolean;
   legacy?: ShapesCdnEdgeRoutes['legacy'];
 }): ShapesCdnMiddlewareRewrite | null {
-  const legacy = options.legacy ?? FW_SHAPES_LEGACY_REWRITES;
+  const legacy = options.legacy ?? WAYSTONE_SHAPES_LEGACY_REWRITES;
   const requestPath = normalizeShapesCdnPathname(options.pathname);
 
-  if (options.prefersHtml && FW_SHAPES_DEPRECATED_CITIES_INDEX_RE.test(requestPath)) {
+  if (options.prefersHtml && WAYSTONE_SHAPES_DEPRECATED_CITIES_INDEX_RE.test(requestPath)) {
     const cityCatalog = requestPath.replace(/\/cities-index$/, '/city');
     const targetPath = resolveGlobeLogicalCanonicalPath(cityCatalog) ?? cityCatalog;
     return { kind: 'redirect', targetPath };
@@ -242,7 +242,7 @@ export function resolveShapesCdnMiddlewareRewrite(options: {
 }
 
 export function shapesCdnViewUrl(baseUrl: string, canonicalShapePath: string): URL {
-  const url = new URL(FW_SHAPES_VIEW_SHAPE_PATH, baseUrl);
+  const url = new URL(WAYSTONE_SHAPES_VIEW_SHAPE_PATH, baseUrl);
   url.searchParams.set('src', canonicalShapePath);
   return url;
 }

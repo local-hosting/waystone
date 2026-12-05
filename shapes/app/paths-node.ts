@@ -8,7 +8,7 @@ import type { ShapesCdnCountry as GlobeCountry, ShapesCdnProvider as GlobeProvid
 
 export {
   CDN_NAMESPACE,
-  FW_SHAPES_ROOT,
+  WAYSTONE_SHAPES_ROOT,
   GLOBE_DEFAULT_COUNTRY,
   NIELSEN_DMA_PROVIDER,
   cdnUrl,

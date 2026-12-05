@@ -26,11 +26,11 @@ import {
   type ViewportBounds,
   h3GetResolution,
   h3ToPolygon,
-} from '@local-hosting/geokit/h3';
+} from '@local-hosting/waystone/h3';
 import {
   h3CellIdsForViewportLoad,
   loadFeatureCollectionShardsForH3Cells,
-} from '@local-hosting/geokit/ui/geojson-loader';
+} from '@local-hosting/waystone/ui/geojson-loader';
 import { countyH3ResolutionForZoom, COUNTY_H3_MAX_CELLS } from './county-h3-clusters.js';
 
 export type { CellLayerBundleV1, CellLayerId };
@@ -62,8 +62,8 @@ function notifyCellLayerBundleRequest(detail: CellLayerBundleRequestDetail): voi
     }
   }
 
-  const globalHook = (globalThis as { __GEOKIT_CELL_LAYER_REQUEST__?: CellLayerBundleRequestHook })
-    .__GEOKIT_CELL_LAYER_REQUEST__;
+  const globalHook = (globalThis as { __WAYSTONE_CELL_LAYER_REQUEST__?: CellLayerBundleRequestHook })
+    .__WAYSTONE_CELL_LAYER_REQUEST__;
   if (globalHook) {
     try {
       globalHook(detail);
@@ -78,7 +78,7 @@ export type CellLayerLoaderOptions = ShapesCdnFetchOptions & {
   onCellBundleRequest?: CellLayerBundleRequestHook;
 };
 
-/** Platform grid resolution — keep in sync with @fieldwisehq/fieldwise-shapes PLATFORM_H3_RESOLUTION. */
+/** Platform grid resolution — keep in sync with @waystonehq/waystone-shapes PLATFORM_H3_RESOLUTION. */
 export const DMA_CELL_LAYER_RESOLUTION = 1;
 
 /** Low-zoom hero DMA uses r0 when published on CDN. */

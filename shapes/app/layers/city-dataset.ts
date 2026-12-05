@@ -1,20 +1,20 @@
 import { datasetAttr, datasetFetchBaseUrl } from '../map/dataset-options.js';
 import { applyBoundaryOutlineFill } from '../map/boundary-outline-fill.js';
-import { createOutlineOps } from '../outline-ops.js';
+import { createOutlineOps } from '../map/outline-ops.js';
 import {
   fetchStateCitiesGeoJson,
   fetchStatePlaceFeature,
   fetchStatePlacesForViewport,
   resolveShapesCdnBaseUrl,
-} from '@fieldwisehq/fieldwise-shapes/client';
-import { mapViewportBounds } from '@local-hosting/geokit/h3';
-import type { LayerDatasetContext, LayerDatasetHandle, LayerDatasetOptions } from '@local-hosting/geokit/ui/layer-datasets';
+} from '../client/index.js';
+import { mapViewportBounds } from '@local-hosting/waystone/h3';
+import type { LayerDatasetContext, LayerDatasetHandle, LayerDatasetOptions } from '@local-hosting/waystone/ui/layer-datasets';
 import {
   bindOutlineViewportRefresh,
   buildOutlineLayerConfig,
   mountLoadedOutlineDataset,
   type OutlineLayerConfig,
-} from '@local-hosting/geokit/ui/layer-dataset-shared';
+} from '@local-hosting/waystone/ui/layer-dataset-shared';
 
 const CITY_VIEWPORT_SYNC_DEBOUNCE_MS = 400;
 

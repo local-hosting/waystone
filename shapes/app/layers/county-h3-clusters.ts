@@ -3,7 +3,7 @@
  */
 
 import { createCellLayerLoader } from './cell-layers.js';
-import type { CellLayerViewport } from '@local-hosting/geokit/h3';
+import type { CellLayerViewport } from '@local-hosting/waystone/h3';
 import type { ShapesCdnFetchOptions } from '../core/fetch.js';
 
 /** Minimum map zoom before county H3 shards load. */

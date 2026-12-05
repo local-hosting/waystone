@@ -7,14 +7,14 @@
  * - ZIP file extraction for shapefile components
  */
 
-// Re-export geokit types
+// Re-export waystone types
 export type {
   Polygon,
   MultiPolygon,
   Geometry,
   Feature,
   FeatureCollection
-} from '@local-hosting/geokit/core'
+} from '@local-hosting/waystone/core'
 
 // Export geodrop-specific types
 export type {

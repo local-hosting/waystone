@@ -11,7 +11,7 @@ import {
   stripDegenerateInteriorRings,
   topoMerge,
   unionAll,
-} from '@local-hosting/geokit/core';
+} from '@local-hosting/waystone/core';
 
 const GEO_PRECISION = 5;
 

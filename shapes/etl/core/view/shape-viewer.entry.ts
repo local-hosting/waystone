@@ -2,8 +2,8 @@
  * Browser map preview for a single county shape (/us/county/{fips}).
  */
 
-import { configure, MapElement, parseUrlHashState } from '@local-hosting/geokit/ui/elements-lite';
-import { mapTilerProviderConfig } from '@local-hosting/geokit/ui/dev-proxy/maptiler';
+import { configure, MapElement, parseUrlHashState } from '@local-hosting/waystone/ui/elements-lite';
+import { mapTilerProviderConfig } from '@local-hosting/waystone/ui/dev-proxy/maptiler';
 import {
   isStateAdminCatalogPath,
   isStateCitiesCatalogPath,
@@ -1453,7 +1453,7 @@ async function main(): Promise<void> {
   await loadZipStateLookup();
   if (!config.maptilerKey?.trim()) {
     throw new Error(
-      'MapTiler API key missing — set MAPTILER_KEY on the Vercel globe project, add it to geokit/.env, or run yarn dev / yarn stage locally'
+      'MapTiler API key missing — set MAPTILER_KEY on the Vercel globe project, add it to waystone/.env, or run yarn dev / yarn stage locally'
     );
   }
   configure({

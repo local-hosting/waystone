@@ -16,7 +16,7 @@ describe('globe dist deploy', () => {
     expect(spawnSync).toHaveBeenCalledWith(
       process.execPath,
       expect.arrayContaining(['--import', 'tsx', expect.stringMatching(/prebuilt-deploy.mjs$/), '--prod']),
-      expect.objectContaining({ cwd: expect.stringMatching(/fieldwise-shapes$/), stdio: 'inherit' })
+      expect.objectContaining({ cwd: expect.stringMatching(/waystone-shapes$/), stdio: 'inherit' })
     );
   });
 

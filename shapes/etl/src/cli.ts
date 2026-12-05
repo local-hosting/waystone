@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** Shape build CLI — ingest TIGER, export GeoJSON to dist/. Lockers: pipelines/fieldwise-feeds */
+/** Shape build CLI — ingest TIGER, export GeoJSON to dist/. Lockers: pipelines/waystone-feeds */
 
 import { runCli } from './cli/program.js';
 

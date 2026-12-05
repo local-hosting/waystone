@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   ingestPath,
-  resolveFieldwiseDataHome,
+  resolveWaystoneDataHome,
   resolveShapesRepoRoot,
   shapesCompilePath,
   shapesPublishPath,
@@ -145,7 +145,7 @@ let exitCode = 0;
 
 console.log(`${PREFIX} workspace`);
 console.log(`  repo    ${resolveShapesRepoRoot()}`);
-console.log(`  data    ${resolveFieldwiseDataHome()}`);
+console.log(`  data    ${resolveWaystoneDataHome()}`);
 console.log(`  publish ${shapesPublishPath()}`);
 console.log('');
 

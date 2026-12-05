@@ -4,7 +4,7 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { roundGeometry, type MultiPolygon, type Polygon } from '@local-hosting/geokit/core';
+import { roundGeometry, type MultiPolygon, type Polygon } from '@local-hosting/waystone/core';
 import {
   US_CROSSWALK_BUILD,
   CENSUS_COUNTIES_DIR,

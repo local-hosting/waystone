@@ -17,7 +17,7 @@ describe('vercel-patch-prebuilt-output', () => {
   });
 
   it('writes a minimal middleware package.json without portal deps', () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fw-shapes-mw-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'waystone-shapes-mw-'));
     tempDirs.push(dir);
 
     expect(patchMiddlewarePackageJson(dir)).toBe(true);
@@ -27,11 +27,11 @@ describe('vercel-patch-prebuilt-output', () => {
       '@vercel/functions': '^2.2.12',
       jose: '^6.2.3',
     });
-    expect(pkg.dependencies['@local-hosting/geokit/core']).toBeUndefined();
+    expect(pkg.dependencies['@local-hosting/waystone/core']).toBeUndefined();
   });
 
   it('installs edge deps into middleware.func without portal errors', () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fw-shapes-mw-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'waystone-shapes-mw-'));
     tempDirs.push(dir);
 
     patchMiddlewarePackageJson(dir);

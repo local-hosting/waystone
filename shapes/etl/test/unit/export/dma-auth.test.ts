@@ -13,8 +13,8 @@ describe('globe dist dma auth', () => {
   });
 
   it('does not enforce DMA auth on the CDN (public geo)', () => {
-    expect(isShapesCdnDmaAuthEnforced({ FW_SHAPES_JWT_SECRET: 'secret' })).toBe(false);
-    expect(isShapesCdnDmaAuthEnforced({ FW_SHAPES_DMA_AUTH: '0', FW_SHAPES_JWT_SECRET: 'secret' })).toBe(false);
+    expect(isShapesCdnDmaAuthEnforced({ WAYSTONE_SHAPES_JWT_SECRET: 'secret' })).toBe(false);
+    expect(isShapesCdnDmaAuthEnforced({ WAYSTONE_SHAPES_DMA_AUTH: '0', WAYSTONE_SHAPES_JWT_SECRET: 'secret' })).toBe(false);
     expect(isShapesCdnDmaAuthEnforced({})).toBe(false);
   });
 });

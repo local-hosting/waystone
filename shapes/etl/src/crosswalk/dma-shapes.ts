@@ -17,7 +17,7 @@ import {
   type MultiPolygon,
   type Position,
   type Topology,
-} from '@local-hosting/geokit/core';
+} from '@local-hosting/waystone/core';
 import { writeJson } from '../fs/io.js';
 import type { CountyFeature } from '../types/county-feature.js';
 

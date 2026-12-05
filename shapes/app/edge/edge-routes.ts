@@ -6,8 +6,8 @@
 import { canadaDivisionKind } from '../layers/canada-provinces.js';
 import { buildGlobeKvPath, resolveGlobeLogicalDistPath } from './logical-routes.js';
 import {
-  FW_SHAPES_LEGACY_COMPAT_CATALOG_JSON_ALIASES,
-  FW_SHAPES_LEGACY_COMPAT_CATALOG_INDEX_PATHS,
+  WAYSTONE_SHAPES_LEGACY_COMPAT_CATALOG_JSON_ALIASES,
+  WAYSTONE_SHAPES_LEGACY_COMPAT_CATALOG_INDEX_PATHS,
   isShapesCdnDmaSubcatalogPath,
   isLegacyCellLayersDistPath,
   isShapesCdnLegacyCompatEnabled,
@@ -26,10 +26,10 @@ export type ShapesCdnEdgeRoutes = {
 };
 
 /** Optional extra rewrites merged into `_edge/routes.json` (empty by default). */
-export const FW_SHAPES_LEGACY_REWRITES: EdgePatternRewrite[] = [];
+export const WAYSTONE_SHAPES_LEGACY_REWRITES: EdgePatternRewrite[] = [];
 
 /** Singular shortcuts → canonical browse paths (entity + nested city browse). */
-export const FW_SHAPES_SHORT_ALIAS_REWRITES: EdgePatternRewrite[] = [
+export const WAYSTONE_SHAPES_SHORT_ALIAS_REWRITES: EdgePatternRewrite[] = [
   { source: '/state/:code', destination: '/country/us/state/:code' },
   { source: '/county/:state/:city', destination: '/country/us/layer/city' },
   { source: '/city/:state/:slug', destination: '/country/us/state/:state/city/:slug' },
@@ -38,14 +38,14 @@ export const FW_SHAPES_SHORT_ALIAS_REWRITES: EdgePatternRewrite[] = [
 ];
 
 /** `/county/{fips}` when fips is five digits (distinct from `/county/{state}/{city}`). */
-export const FW_SHAPES_COUNTY_FIPS_ALIAS_RE = /^\/county\/(\d{5})$/;
+export const WAYSTONE_SHAPES_COUNTY_FIPS_ALIAS_RE = /^\/county\/(\d{5})$/;
 
 export function resolveShapesCdnShortAliasPath(pathname: string): string | null {
   const normalized = normalizeShapesCdnPathname(pathname);
-  const countyFips = FW_SHAPES_COUNTY_FIPS_ALIAS_RE.exec(normalized);
+  const countyFips = WAYSTONE_SHAPES_COUNTY_FIPS_ALIAS_RE.exec(normalized);
   if (countyFips?.[1]) return `/country/us/county/${countyFips[1]}`;
 
-  for (const rule of FW_SHAPES_SHORT_ALIAS_REWRITES) {
+  for (const rule of WAYSTONE_SHAPES_SHORT_ALIAS_REWRITES) {
     const target = matchPatternRewrite(normalized, [rule]);
     if (target) return target;
   }
@@ -118,7 +118,7 @@ export function matchPatternRewrite(
 }
 
 /** Catalog browse roots that ship `index.json` shards (not `{path}.json`). */
-export const FW_SHAPES_CATALOG_INDEX_PATHS = new Set([
+export const WAYSTONE_SHAPES_CATALOG_INDEX_PATHS = new Set([
   '/country',
   '/country/us/county',
   '/country/us/state',
@@ -136,33 +136,33 @@ export const FW_SHAPES_CATALOG_INDEX_PATHS = new Set([
 ]);
 
 /** Venue type browse catalogs: `/country/us/venues/types/{type}` → `…/index.json`. */
-export const FW_SHAPES_VENUE_TYPE_CATALOG_RE = /^\/(?:country\/)?us\/venues\/types\/[^/]+$/;
+export const WAYSTONE_SHAPES_VENUE_TYPE_CATALOG_RE = /^\/(?:country\/)?us\/venues\/types\/[^/]+$/;
 
 export function isShapesCdnVenueTypeCatalogPath(pathname: string): boolean {
-  return FW_SHAPES_VENUE_TYPE_CATALOG_RE.test(pathname);
+  return WAYSTONE_SHAPES_VENUE_TYPE_CATALOG_RE.test(pathname);
 }
 
 /** Cell crosswalk tier catalogs: `/h3/r2` → `/h3/r2/index.json`. */
-export const FW_SHAPES_H3_TIER_CATALOG_RE = /^\/h3\/r\d+$/;
-/** @deprecated Use FW_SHAPES_H3_TIER_CATALOG_RE */
-export const FW_SHAPES_CELL_TIER_CATALOG_RE = /^\/cell\/r\d+$/;
+export const WAYSTONE_SHAPES_H3_TIER_CATALOG_RE = /^\/h3\/r\d+$/;
+/** @deprecated Use WAYSTONE_SHAPES_H3_TIER_CATALOG_RE */
+export const WAYSTONE_SHAPES_CELL_TIER_CATALOG_RE = /^\/cell\/r\d+$/;
 
 export function isShapesCdnH3TierCatalogPath(pathname: string): boolean {
-  return FW_SHAPES_H3_TIER_CATALOG_RE.test(pathname) || FW_SHAPES_CELL_TIER_CATALOG_RE.test(pathname);
+  return WAYSTONE_SHAPES_H3_TIER_CATALOG_RE.test(pathname) || WAYSTONE_SHAPES_CELL_TIER_CATALOG_RE.test(pathname);
 }
 
 /** Geohash crosswalk tier catalogs: `/gh/p6` → `/gh/p6/index.json`. */
-export const FW_SHAPES_GEOHASH_TIER_CATALOG_RE = /^\/gh\/p\d+$/;
+export const WAYSTONE_SHAPES_GEOHASH_TIER_CATALOG_RE = /^\/gh\/p\d+$/;
 
 /** Legacy geohash tier catalogs: `/geohash/p6` → `/gh/p6`. */
-export const FW_SHAPES_LEGACY_GEOHASH_TIER_CATALOG_RE = /^\/geohash\/p\d+$/;
+export const WAYSTONE_SHAPES_LEGACY_GEOHASH_TIER_CATALOG_RE = /^\/geohash\/p\d+$/;
 
 /** Map legacy `/geohash/…` browse paths to `/gh/…`. */
 
 export function resolveLegacyGeohashPath(pathname: string): string | null {
   const normalized = normalizeShapesCdnPathname(pathname);
   if (normalized === '/geohash') return '/gh';
-  if (FW_SHAPES_LEGACY_GEOHASH_TIER_CATALOG_RE.test(normalized)) {
+  if (WAYSTONE_SHAPES_LEGACY_GEOHASH_TIER_CATALOG_RE.test(normalized)) {
     return normalized.replace(/^\/geohash/, '/gh');
   }
   if (/^\/geohash\/p\d+\//.test(normalized)) {
@@ -175,14 +175,14 @@ export function resolveLegacyGeohashPath(pathname: string): string | null {
 }
 
 /** Legacy cell tier catalogs: `/cell/r2` → `/h3/r2`. */
-export const FW_SHAPES_LEGACY_CELL_TIER_CATALOG_RE = /^\/cell\/r\d+$/;
+export const WAYSTONE_SHAPES_LEGACY_CELL_TIER_CATALOG_RE = /^\/cell\/r\d+$/;
 
 /** Map legacy `/cell/…` browse paths to `/h3/…`. */
 export function resolveLegacyCellPath(pathname: string): string | null {
   const normalized = normalizeShapesCdnPathname(pathname);
   if (isLegacyCellLayersDistPath(normalized)) return null;
   if (normalized === '/cell') return '/h3';
-  if (FW_SHAPES_LEGACY_CELL_TIER_CATALOG_RE.test(normalized)) {
+  if (WAYSTONE_SHAPES_LEGACY_CELL_TIER_CATALOG_RE.test(normalized)) {
     return normalized.replace(/^\/cell/, '/h3');
   }
   if (/^\/cell\/r\d+\//.test(normalized)) {
@@ -196,7 +196,7 @@ export function resolveLegacyCellPath(pathname: string): string | null {
 
 
 export function isShapesCdnGeohashTierCatalogPath(pathname: string): boolean {
-  return FW_SHAPES_GEOHASH_TIER_CATALOG_RE.test(pathname);
+  return WAYSTONE_SHAPES_GEOHASH_TIER_CATALOG_RE.test(pathname);
 }
 
 /** @deprecated Use isShapesCdnH3TierCatalogPath */
@@ -205,68 +205,68 @@ export function isShapesCdnCellTierCatalogPath(pathname: string): boolean {
 }
 
 /** Per-US-state catalogs: `/country/us/state/{code}` → `…/index.json`. */
-export const FW_SHAPES_STATE_CATALOG_RE = /^\/(?:country\/)?us\/state\/[a-z]{2}$/;
+export const WAYSTONE_SHAPES_STATE_CATALOG_RE = /^\/(?:country\/)?us\/state\/[a-z]{2}$/;
 
 /** Per-Canada province or territory catalogs. */
-export const FW_SHAPES_CA_DIVISION_CATALOG_RE = /^\/(?:country\/)?ca\/(?:province|territory)\/[a-z]{2}$/;
+export const WAYSTONE_SHAPES_CA_DIVISION_CATALOG_RE = /^\/(?:country\/)?ca\/(?:province|territory)\/[a-z]{2}$/;
 
 /** Legacy city state list: `/us/city/ca` (national index links to /us/state). */
-export const FW_SHAPES_LEGACY_CITY_STATE_CATALOG_RE = /^\/(?:country\/)?us\/city\/[a-z]{2}$/;
+export const WAYSTONE_SHAPES_LEGACY_CITY_STATE_CATALOG_RE = /^\/(?:country\/)?us\/city\/[a-z]{2}$/;
 
 /** Legacy province subdivision list: `/ca/city/qc` → `/country/ca/province/qc/city/index.json`. */
-export const FW_SHAPES_LEGACY_CA_CITY_PROVINCE_CATALOG_RE = /^\/(?:country\/)?ca\/city\/[a-z]{2}$/;
+export const WAYSTONE_SHAPES_LEGACY_CA_CITY_PROVINCE_CATALOG_RE = /^\/(?:country\/)?ca\/city\/[a-z]{2}$/;
 
 export function isShapesCdnLegacyCityStateCatalogPath(pathname: string): boolean {
-  return FW_SHAPES_LEGACY_CITY_STATE_CATALOG_RE.test(pathname);
+  return WAYSTONE_SHAPES_LEGACY_CITY_STATE_CATALOG_RE.test(pathname);
 }
 
 export function isShapesCdnLegacyCaCityProvinceCatalogPath(pathname: string): boolean {
-  return FW_SHAPES_LEGACY_CA_CITY_PROVINCE_CATALOG_RE.test(pathname);
+  return WAYSTONE_SHAPES_LEGACY_CA_CITY_PROVINCE_CATALOG_RE.test(pathname);
 }
 
 /** State or Canada division place catalog. */
-export const FW_SHAPES_STATE_CITY_CATALOG_RE =
+export const WAYSTONE_SHAPES_STATE_CITY_CATALOG_RE =
   /^\/(?:country\/)?(?:us\/state|ca\/(?:province|territory))\/[a-z]{2}\/city$/;
 
 /** State county catalog: `/country/us/state/{st}/county` → `…/county/index.json`. */
-export const FW_SHAPES_STATE_COUNTY_CATALOG_RE = /^\/(?:country\/)?us\/state\/[a-z]{2}\/county$/;
+export const WAYSTONE_SHAPES_STATE_COUNTY_CATALOG_RE = /^\/(?:country\/)?us\/state\/[a-z]{2}\/county$/;
 
 /** State ZIP catalog: `/{cc}/state/{st}/zip` → `…/zip/index.json`. */
-export const FW_SHAPES_STATE_ZIP_CATALOG_RE = /^\/(?:country\/)?us\/state\/[a-z]{2}\/zip$/;
+export const WAYSTONE_SHAPES_STATE_ZIP_CATALOG_RE = /^\/(?:country\/)?us\/state\/[a-z]{2}\/zip$/;
 
 /** @deprecated Prefer `/{cc}/state/{st}/city` or `/ca/{province|territory}/{code}/city` */
-export const FW_SHAPES_STATE_CITIES_INDEX_RE =
+export const WAYSTONE_SHAPES_STATE_CITIES_INDEX_RE =
   /^\/(?:country\/)?(?:us\/state\/[a-z]{2}|ca\/(?:province|territory)\/[a-z]{2})\/cities-index$/;
 
 export function isShapesCdnStateCityCatalogPath(pathname: string): boolean {
-  return FW_SHAPES_STATE_CITY_CATALOG_RE.test(pathname);
+  return WAYSTONE_SHAPES_STATE_CITY_CATALOG_RE.test(pathname);
 }
 
 export function isShapesCdnStateCountyCatalogPath(pathname: string): boolean {
-  return FW_SHAPES_STATE_COUNTY_CATALOG_RE.test(pathname);
+  return WAYSTONE_SHAPES_STATE_COUNTY_CATALOG_RE.test(pathname);
 }
 
 export function isShapesCdnStateZipCatalogPath(pathname: string): boolean {
-  return FW_SHAPES_STATE_ZIP_CATALOG_RE.test(pathname);
+  return WAYSTONE_SHAPES_STATE_ZIP_CATALOG_RE.test(pathname);
 }
 
 export function isShapesCdnStateCitiesCatalogPath(pathname: string): boolean {
   return (
     isShapesCdnStateCityCatalogPath(pathname) ||
-    FW_SHAPES_STATE_CITIES_INDEX_RE.test(pathname)
+    WAYSTONE_SHAPES_STATE_CITIES_INDEX_RE.test(pathname)
   );
 }
 
 export function isShapesCdnStateCatalogPath(pathname: string): boolean {
-  return FW_SHAPES_STATE_CATALOG_RE.test(pathname) || FW_SHAPES_CA_DIVISION_CATALOG_RE.test(pathname);
+  return WAYSTONE_SHAPES_STATE_CATALOG_RE.test(pathname) || WAYSTONE_SHAPES_CA_DIVISION_CATALOG_RE.test(pathname);
 }
 
 export function isShapesCdnCaDivisionCatalogPath(pathname: string): boolean {
-  return FW_SHAPES_CA_DIVISION_CATALOG_RE.test(pathname);
+  return WAYSTONE_SHAPES_CA_DIVISION_CATALOG_RE.test(pathname);
 }
 
 /** Singular catalog `.json` aliases → `index.json`. */
-export const FW_SHAPES_CATALOG_JSON_ALIASES: Record<string, string> = {
+export const WAYSTONE_SHAPES_CATALOG_JSON_ALIASES: Record<string, string> = {
   '/us.json': '/country/us/index.json',
   '/country/us.json': '/country/us/index.json',
   '/us/county.json': '/country/us/county/index.json',
@@ -315,19 +315,19 @@ export function resolveShapesCdnIndexPath(pathname: string): string | null {
   }
 
   if (isShapesCdnLegacyCompatEnabled()) {
-    const legacyAlias = FW_SHAPES_LEGACY_COMPAT_CATALOG_JSON_ALIASES[scoped];
+    const legacyAlias = WAYSTONE_SHAPES_LEGACY_COMPAT_CATALOG_JSON_ALIASES[scoped];
     if (legacyAlias) return legacyAlias;
   }
 
-  const alias = FW_SHAPES_CATALOG_JSON_ALIASES[scoped];
+  const alias = WAYSTONE_SHAPES_CATALOG_JSON_ALIASES[scoped];
   if (alias) return alias;
 
-  if (FW_SHAPES_CATALOG_INDEX_PATHS.has(scoped)) {
+  if (WAYSTONE_SHAPES_CATALOG_INDEX_PATHS.has(scoped)) {
     return `${scoped}/index.json`;
   }
 
   if (isShapesCdnLegacyCompatEnabled()) {
-    if (FW_SHAPES_LEGACY_COMPAT_CATALOG_INDEX_PATHS.has(scoped)) {
+    if (WAYSTONE_SHAPES_LEGACY_COMPAT_CATALOG_INDEX_PATHS.has(scoped)) {
       return `${scoped}/index.json`;
     }
     if (isShapesCdnDmaSubcatalogPath(scoped)) {
@@ -354,7 +354,7 @@ export function resolveShapesCdnIndexPath(pathname: string): string | null {
     return `${scoped}/index.json`;
   }
 
-  if (FW_SHAPES_STATE_CITIES_INDEX_RE.test(scoped)) {
+  if (WAYSTONE_SHAPES_STATE_CITIES_INDEX_RE.test(scoped)) {
     return scoped.replace(/\/cities-index$/, '/city/index.json');
   }
 
@@ -449,13 +449,13 @@ export function buildShapesCdnEdgeRoutes(options?: {
   void (options?.legacyCompat ?? isShapesCdnLegacyCompatEnabled());
   return {
     version: 1,
-    legacy: options?.legacy ?? FW_SHAPES_LEGACY_REWRITES,
+    legacy: options?.legacy ?? WAYSTONE_SHAPES_LEGACY_REWRITES,
   };
 }
 
 export function emptyShapesCdnEdgeRoutes(): ShapesCdnEdgeRoutes {
   return {
     version: 1,
-    legacy: FW_SHAPES_LEGACY_REWRITES,
+    legacy: WAYSTONE_SHAPES_LEGACY_REWRITES,
   };
 }

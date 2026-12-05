@@ -8,7 +8,7 @@ import {
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-/** Fieldwise feeds pipeline root (`services/fieldwise-shapes/pipeline`; legacy folder names: geo-pipeline, doppler). */
+/** Waystone feeds pipeline root (`services/waystone-shapes/pipeline`; legacy folder names: geo-pipeline, doppler). */
 export const GEO_PIPELINE_ROOT = path.resolve(__dirname, '..');
 
 /** Pipeline package root. */

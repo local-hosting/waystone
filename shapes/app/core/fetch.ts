@@ -1,5 +1,5 @@
 import { isPublishedCellLayerId, resolvePublishedCellLayerId } from '../layers/cell-catalog-alias.js';
-import { compactH3CellId } from '@local-hosting/geokit/h3';
+import { compactH3CellId } from '@local-hosting/waystone/h3';
 import { resolveShapesCdnBaseUrl } from './config.js';
 
 import type { ShapesCdnFetchOptions } from './fetch-options.js';
@@ -76,7 +76,7 @@ export function resolveShapesCdnRequestUrl(pathOrUrl: string, base: string): str
     return pathOrUrl;
   }
   // Same-origin dev proxy prefix — do not rebase onto the remote CDN origin.
-  if (pathOrUrl.startsWith('/__fw-shapes')) {
+  if (pathOrUrl.startsWith('/__waystone-shapes')) {
     return pathOrUrl;
   }
   const clean = pathOrUrl.startsWith('/') ? pathOrUrl : `/${pathOrUrl}`;

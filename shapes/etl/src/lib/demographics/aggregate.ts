@@ -7,7 +7,7 @@
 
 import type { DemographicsResult } from './types.js';
 import type { Polygon, MultiPolygon, Position, Geometry } from 'geojson';
-import { pointInGeometry, getBounds } from '@local-hosting/geokit/core';
+import { pointInGeometry, getBounds } from '@local-hosting/waystone/core';
 
 /**
  * Aggregate multiple demographic results into a single result
@@ -483,7 +483,7 @@ export function filterDemographicsByPolygon(
 
 /**
  * Get bounds from a polygon (convenience wrapper)
- * Uses geokit's existing getBounds utility
+ * Uses waystone's existing getBounds utility
  */
 export function getPolygonBounds(
   polygon: Polygon | MultiPolygon

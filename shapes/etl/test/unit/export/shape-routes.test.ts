@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  FW_SHAPES_SHAPE_ROUTES,
+  WAYSTONE_SHAPES_SHAPE_ROUTES,
   isShapesCdnSingleShapePath,
   isShapesCdnShapeRouteKind,
   resolveShapesCdnJsonShapePath,
@@ -14,7 +14,7 @@ import {
 
 describe('globe dist shape routes', () => {
   it('registers county and zip shape routes', () => {
-    expect(FW_SHAPES_SHAPE_ROUTES.map((route) => route.kind)).toEqual([
+    expect(WAYSTONE_SHAPES_SHAPE_ROUTES.map((route) => route.kind)).toEqual([
       'county',
       'zip',
       'city-shape',

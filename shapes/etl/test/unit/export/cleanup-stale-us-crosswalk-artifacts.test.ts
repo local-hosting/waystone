@@ -18,7 +18,7 @@ describe('cleanupStaleUsCrosswalkArtifacts', () => {
   });
 
   function makeRoot(): string {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'fw-us-geo-cleanup-'));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'waystone-us-geo-cleanup-'));
     tempRoots.push(root);
     return root;
   }

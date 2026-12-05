@@ -2,8 +2,8 @@
  * County outline helpers — viewport loads via `/h3/{cellId}.json` (`layers.county`).
  */
 
-import type { ViewportBounds } from '@local-hosting/geokit/h3';
-import { featuresMapToCollection, mergeFeaturesById } from '@local-hosting/geokit/ui/geojson-loader';
+import type { ViewportBounds } from '@local-hosting/waystone/h3';
+import { featuresMapToCollection, mergeFeaturesById } from '@local-hosting/waystone/ui/geojson-loader';
 import { boundsFromFeature } from '../core/bounds.js';
 import { fetchStatesBulkGeoJson } from '../core/bulk.js';
 import { createCellLayerLoader } from './cell-layers.js';

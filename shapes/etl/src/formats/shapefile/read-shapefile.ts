@@ -1,4 +1,4 @@
-import type { Feature, FeatureCollection } from '@local-hosting/geokit/core'
+import type { Feature, FeatureCollection } from '@local-hosting/waystone/core'
 import type { ConversionOptions } from '../types/index.js'
 
 /**

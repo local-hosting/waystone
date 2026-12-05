@@ -4,7 +4,7 @@ import * as path from 'path';
 import { afterEach } from 'vitest';
 
 /** Register vitest teardown that removes dirs from {@link useTempDirCleanup}. */
-export function useTempDirCleanup(prefix = 'fw-test-'): (suffix?: string) => string {
+export function useTempDirCleanup(prefix = 'waystone-test-'): (suffix?: string) => string {
   const roots: string[] = [];
 
   afterEach(() => {

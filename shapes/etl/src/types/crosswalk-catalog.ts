@@ -9,12 +9,12 @@ export type CrosswalkCatalogMeta = {
   zipH3Index: string;
 };
 
-/** CDN-only geo-catalog — locker indexes live in fieldwise-feeds. */
+/** CDN-only geo-catalog — locker indexes live in waystone-feeds. */
 export interface CrosswalkCatalogV3 {
   packageId: 'us-crosswalk';
   version: 4;
   description: string;
-  geokit: string;
+  waystone: string;
   regions: string[];
   dependsOn?: string[];
   cdn: {

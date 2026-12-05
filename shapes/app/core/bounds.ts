@@ -1,5 +1,5 @@
 import type { Bounds } from '../types/bounds.js';
-import { getBounds } from '@local-hosting/geokit/core/bounds';
+import { getBounds } from '@local-hosting/waystone/core/bounds';
 
 export type { Bounds };
 

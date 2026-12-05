@@ -5,14 +5,10 @@ export {
   normalizeCountyName,
   resolveUsCountyShapeFeature,
 } from './county.js';
-export { fetchStateShapeFeature, fetchStateShapesForCodes } from './state.js';
-export { fetchPlaceShapeFeature, resolvePlaceShapeFeature } from './place.js';
-export { fetchZipShapeFeature, fetchZipShapesForCodes } from './zip.js';
-export {
-  fetchDmaShapeFeature,
-  fetchDmaShapesForSlugs,
-  listDmaCatalogFromCdn,
-} from './dma.js';
+export { fetchStateShapeFeature, normalizeStateCode, resolveUsStateShapeFeature } from './state.js';
+export { fetchStatePlaceFeature, findStatePlaceEntry, fetchStatePlacesForViewport } from './place.js';
+export { fetchZipFeature, fetchZipFeatures } from './zip.js';
+export { fetchDmaMarketShapeFeature, resolveDmaShapeFromQuery } from './dma.js';
 export {
   clearCellLayerCache,
   createCellLayerLoader,

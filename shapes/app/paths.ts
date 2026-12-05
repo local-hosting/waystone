@@ -4,17 +4,17 @@
 
 import type { ShapesCdnCountry as GlobeCountry, ShapesCdnProvider as GlobeProvider } from './types/globe-cdn.js';
 import { canadaDivisionKind } from './layers/canada-provinces.js';
-import { compactH3CellId, expandH3CellId } from '@local-hosting/geokit/h3';
+import { compactH3CellId, expandH3CellId } from '@local-hosting/waystone/h3';
 import { buildGlobeKvPath } from './edge/logical-routes.js';
 
 export { canonicalVenueH3CellId } from './h3-cell-id.js';
-export { compactH3CellId, expandH3CellId } from '@local-hosting/geokit/h3';
+export { compactH3CellId, expandH3CellId } from '@local-hosting/waystone/h3';
 
 export const CDN_NAMESPACE = '/' as const;
 export const GLOBE_DEFAULT_COUNTRY: GlobeCountry = 'us';
 
 /** @deprecated Use CDN_NAMESPACE */
-export const FW_SHAPES_ROOT = CDN_NAMESPACE;
+export const WAYSTONE_SHAPES_ROOT = CDN_NAMESPACE;
 
 /** Scheme-aware US market browse root (`/country/us/market/dma`). */
 export const GLOBE_US_MARKET_BROWSE_PATH = '/country/us/market';
@@ -688,7 +688,7 @@ export const globeDmaMarketBundlePath = () => cdnUrl(NIELSEN_DMA_PROVIDER.basePa
 export { globeDmaRegionIndexUrl as globeDmaRegionIndexPath, globeDmaRegionShardUrl as globeDmaRegionShardPath };
 
 
-/** Resolve full CDN URLs from a deployment origin (e.g. https://mapto.link). */
+/** Resolve full CDN URLs from a deployment origin (e.g. https://shapes.example). */
 export function createShapesCdnClient(baseUrl: string): ShapesCdnClient {
   const base = baseUrl.trim().replace(/\/$/, '');
   return {

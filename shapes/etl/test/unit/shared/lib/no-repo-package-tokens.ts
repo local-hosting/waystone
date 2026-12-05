@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-/** Keep in sync with foothold `WORKFLOW_PACKAGE_TOKEN_RULES` until `foothold scan` pins the new release. */
+/** Repository workflows must not embed package credentials. */
 const BANNED_IN_WORKFLOWS: RegExp[] = [
   /secrets\.TF_PACKAGES/i,
   /TF_PACKAGES_TOKEN/i,

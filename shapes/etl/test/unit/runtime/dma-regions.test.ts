@@ -30,7 +30,7 @@ const regionIndex: DmaRegionClusterIndex = {
   ],
 };
 
-describe('fieldwise-shapes dma regions', () => {
+describe('waystone-shapes dma regions', () => {
   it('dmaCatalogEntriesFromRegionIndex flattens region slugs', () => {
     const entries = dmaCatalogEntriesFromRegionIndex(regionIndex);
     expect(entries).toEqual([

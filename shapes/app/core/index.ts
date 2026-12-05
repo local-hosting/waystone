@@ -25,7 +25,7 @@ export {
   type LoadShapesCrosswalkFromCdnOptions,
 } from './shapes-crosswalk.js';
 export {
-  isFwShapesConfiguredFromEnv,
-  resolveFwShapesBaseUrlFromEnv,
+  isWaystoneShapesConfiguredFromEnv,
+  resolveWaystoneShapesBaseUrlFromEnv,
   type GlobeRuntimeEnv,
-} from './fw-shapes-env.js';
+} from './waystone-shapes-env.js';

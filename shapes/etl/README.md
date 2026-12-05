@@ -1,6 +1,6 @@
 # etl
 
-Shape ETL for **`@fieldwisehq/fieldwise-shapes`** — ingest geographic sources and export GeoJSON shapes to `data/publish/` for the CDN.
+Shape ETL for **`@waystonehq/waystone-shapes`** — ingest geographic sources and export GeoJSON shapes to `data/publish/` for the CDN.
 
 ## Layout
 
@@ -30,8 +30,8 @@ yarn test:unit             # unit tests
 
 This repo owns **shapes + US geo index** on the CDN (`yarn dist` → `data/publish/us/indexes/…`).
 
-- Trustbase locker publish → [`pipelines/fieldwise-feeds`](../../pipelines/fieldwise-feeds)
-- ACS / migration / weather attribute layers → fieldwise-feeds
+- Trustbase locker publish → [`pipelines/waystone-feeds`](../../pipelines/waystone-feeds)
+- ACS / migration / weather attribute layers → waystone-feeds
 - Crosswalk indexes are CDN assets, not Trustbase lockers
 
-See root [`README.md`](../README.md) for deploy, Geokit auth, and package exports.
+See root [`README.md`](../README.md) for deploy, Waystone auth, and package exports.

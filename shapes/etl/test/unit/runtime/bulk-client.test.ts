@@ -17,7 +17,7 @@ const statesCollection: GeoJSON.FeatureCollection = {
   ],
 };
 
-describe('fieldwise-shapes bulk client', () => {
+describe('waystone-shapes bulk client', () => {
   beforeEach(() => {
     clearBoundaryOutlineCache();
   });
@@ -34,7 +34,7 @@ describe('fieldwise-shapes bulk client', () => {
     }));
     vi.stubGlobal('fetch', fetchMock);
 
-    const data = await fetchStatesBulkGeoJson({ baseUrl: 'https://mapto.link' });
+    const data = await fetchStatesBulkGeoJson({ baseUrl: 'https://shapes.example' });
     expect(data?.features).toHaveLength(1);
     expect(fetchMock).toHaveBeenCalledOnce();
   });
@@ -47,7 +47,7 @@ describe('fieldwise-shapes bulk client', () => {
     }));
     vi.stubGlobal('fetch', fetchMock);
 
-    const data = await fetchCountiesBulkGeoJson({ baseUrl: 'https://mapto.link' });
+    const data = await fetchCountiesBulkGeoJson({ baseUrl: 'https://shapes.example' });
     expect(data).toBeNull();
   });
 
@@ -59,7 +59,7 @@ describe('fieldwise-shapes bulk client', () => {
     }));
     vi.stubGlobal('fetch', fetchMock);
 
-    prefetchBoundaryOutlines({ baseUrl: 'https://mapto.link' });
+    prefetchBoundaryOutlines({ baseUrl: 'https://shapes.example' });
     expect(fetchMock).toHaveBeenCalledOnce();
   });
 
@@ -71,7 +71,7 @@ describe('fieldwise-shapes bulk client', () => {
     }));
     vi.stubGlobal('fetch', fetchMock);
 
-    prefetchBoundaryOutlines({ baseUrl: 'https://mapto.link', counties: true });
+    prefetchBoundaryOutlines({ baseUrl: 'https://shapes.example', counties: true });
     expect(fetchMock.mock.calls.length).toBeGreaterThanOrEqual(2);
   });
 });

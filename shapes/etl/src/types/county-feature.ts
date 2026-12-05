@@ -1,4 +1,4 @@
-import type { MultiPolygon, Polygon } from '@local-hosting/geokit/core';
+import type { MultiPolygon, Polygon } from '@local-hosting/waystone/core';
 
 export interface CountyFeature {
   type: 'Feature';

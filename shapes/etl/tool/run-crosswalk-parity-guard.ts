@@ -6,7 +6,7 @@ import {
   formatCrosswalkParityReport,
   runCrosswalkParityGuard,
 } from '../core/crosswalk/crosswalk-parity-guard.js';
-import { resolveGeokitPackageRoot } from '../src/lib/geokit-install-paths.js';
+import { resolveWaystonePackageRoot } from '../src/lib/waystone-install-paths.js';
 import { shapesCompilePath } from '../src/pipeline/workspace/data-home.js';
 
 const usCrosswalkBuild =
@@ -14,7 +14,7 @@ const usCrosswalkBuild =
 const h3IndexBuild =
   process.env.H3_INDEX_BUILD?.trim() || shapesCompilePath('h3-index');
 const crosswalksDir = path.join(usCrosswalkBuild, 'crosswalks');
-const geokitGenerated = path.join(resolveGeokitPackageRoot('@local-hosting/geokit/crosswalk'), 'generated', 'us');
+const waystoneGenerated = path.join(resolveWaystonePackageRoot('@local-hosting/waystone/crosswalk'), 'generated', 'us');
 
 function readOptionalJson<T>(filePath: string): T | undefined {
   try {
@@ -29,7 +29,7 @@ async function loadGeohashTables(): Promise<{
   geohashP8ToZips: Record<string, string[]>;
   zipToH3: Record<string, string>;
 }> {
-  const indexPath = path.join(geokitGenerated, 'index.ts');
+  const indexPath = path.join(waystoneGenerated, 'index.ts');
   if (!fs.existsSync(indexPath)) {
     return { geohashToDma: {}, geohashP8ToZips: {}, zipToH3: {} };
   }

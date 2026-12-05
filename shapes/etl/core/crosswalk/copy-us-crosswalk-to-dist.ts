@@ -3,7 +3,7 @@
  *
  * Published US crosswalk stems go to `/us/indexes/crosswalks/{stem}.json`.
  * H3 rollups are read from `h3-index` (`zip-h3-index.json` on the US indexes tree).
- * Internal tables (zip-to-h3-r5, dma-to-counties) stay in compile for geokit codegen.
+ * Internal tables (zip-to-h3-r5, dma-to-counties) stay in compile for waystone codegen.
  */
 
 import * as fs from 'fs';

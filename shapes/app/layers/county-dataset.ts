@@ -10,14 +10,14 @@ import {
   COUNTY_H3_MIN_ZOOM,
   countyFeaturesToCollection,
   resolveShapesCdnBaseUrl,
-} from '@fieldwisehq/fieldwise-shapes/client';
-import { bindIncrementalViewportSync } from '@local-hosting/geokit/ui/geojson-loader';
+} from '../client/index.js';
+import { bindIncrementalViewportSync } from '@local-hosting/waystone/ui/geojson-loader';
 import { boundaryOutlinePreset, refreshBoundaryOutlineForPreset } from '../map/boundary-outline-preset.js';
 import type {
   LayerDatasetContext,
   LayerDatasetHandle,
   LayerDatasetOptions,
-} from '@local-hosting/geokit/ui/layer-datasets';
+} from '@local-hosting/waystone/ui/layer-datasets';
 import {
   mountLoadedOutlineDataset,
   attachOutlineLayers,
@@ -30,7 +30,7 @@ import {
   type OutlineLayerConfig,
   type CellLayerLoaderForViewport,
   type OutlineLayerOps,
-} from '@local-hosting/geokit/ui/layer-dataset-shared';
+} from '@local-hosting/waystone/ui/layer-dataset-shared';
 
 export const COUNTY_DATASET_IDS = {
   polygonSourceId: 'gk-dataset-county',

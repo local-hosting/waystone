@@ -17,12 +17,12 @@ describe('legacy compat feature flag', () => {
 
   it('defaults to enabled', () => {
     expect(isShapesCdnLegacyCompatEnabled({})).toBe(true);
-    expect(isShapesCdnLegacyCompatEnabled({ FW_SHAPES_LEGACY_COMPAT: '1' })).toBe(true);
+    expect(isShapesCdnLegacyCompatEnabled({ WAYSTONE_SHAPES_LEGACY_COMPAT: '1' })).toBe(true);
   });
 
-  it('disables when FW_SHAPES_LEGACY_COMPAT=0', () => {
-    expect(isShapesCdnLegacyCompatEnabled({ FW_SHAPES_LEGACY_COMPAT: '0' })).toBe(false);
-    expect(isShapesCdnLegacyCompatEnabled({ FW_SHAPES_LEGACY_COMPAT: 'false' })).toBe(false);
+  it('disables when WAYSTONE_SHAPES_LEGACY_COMPAT=0', () => {
+    expect(isShapesCdnLegacyCompatEnabled({ WAYSTONE_SHAPES_LEGACY_COMPAT: '0' })).toBe(false);
+    expect(isShapesCdnLegacyCompatEnabled({ WAYSTONE_SHAPES_LEGACY_COMPAT: 'false' })).toBe(false);
   });
 });
 
@@ -44,15 +44,15 @@ describe('legacy compat path rewrites', () => {
   });
 
   it('does not rewrite /markets/dma when compat disabled', () => {
-    const prev = process.env.FW_SHAPES_LEGACY_COMPAT;
-    process.env.FW_SHAPES_LEGACY_COMPAT = '0';
+    const prev = process.env.WAYSTONE_SHAPES_LEGACY_COMPAT;
+    process.env.WAYSTONE_SHAPES_LEGACY_COMPAT = '0';
     try {
       expect(resolveShapesCdnPath('/markets/dma', routes)).toBeNull();
       expect(isShapesCdnDmaProtectedPath('/markets/dma')).toBe(false);
       expect(resolveLegacyMarketsDmaPath('/markets/dma')).toBe('/country/us/market/dma');
     } finally {
-      if (prev === undefined) delete process.env.FW_SHAPES_LEGACY_COMPAT;
-      else process.env.FW_SHAPES_LEGACY_COMPAT = prev;
+      if (prev === undefined) delete process.env.WAYSTONE_SHAPES_LEGACY_COMPAT;
+      else process.env.WAYSTONE_SHAPES_LEGACY_COMPAT = prev;
     }
   });
 

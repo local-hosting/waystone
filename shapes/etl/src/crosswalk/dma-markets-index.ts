@@ -1,6 +1,6 @@
 /**
- * DMA browse metadata (Nielsen slug, display name, rank) for CDN / fieldwise-feeds geo-catalog.
- * Ranks change by vintage — publish via fieldwise-feeds, not app bootstrap.
+ * DMA browse metadata (Nielsen slug, display name, rank) for CDN / waystone-feeds geo-catalog.
+ * Ranks change by vintage — publish via waystone-feeds, not app bootstrap.
  */
 
 import * as fs from 'fs';

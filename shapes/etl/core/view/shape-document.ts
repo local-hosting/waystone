@@ -1,5 +1,5 @@
-import { expandH3CellId, h3ToPolygon } from '@local-hosting/geokit/h3';
-import { geohashToPolygon } from '@local-hosting/geokit/core/geohash';
+import { expandH3CellId, h3ToPolygon } from '@local-hosting/waystone/h3';
+import { geohashToPolygon } from '@local-hosting/waystone/core/geohash';
 
 export type H3CrosswalkShardV1 = {
   version: 1 | 2;

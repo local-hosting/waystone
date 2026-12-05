@@ -254,7 +254,7 @@ __metadata:
   resolution: "@fieldwisehq/fieldwise-shapes@workspace:."
   dependencies:
     "@fast-csv/parse": "npm:^5.0.5"
-    "@local-hosting/geokit": "npm:^0.4.15"
+    "@local-hosting/waystone": "npm:^0.4.15"
     "@local-hosting/logger": "npm:^0.1.10"
     "@maptiler/sdk": "npm:^5.0.0"
     "@turf/union": "npm:^7.3.5"
@@ -314,9 +314,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@local-hosting/geokit@npm:^0.4.15":
+"@local-hosting/waystone@npm:^0.4.15":
   version: 0.4.15
-  resolution: "@local-hosting/geokit@npm:0.4.15"
+  resolution: "@local-hosting/waystone@npm:0.4.15"
   dependencies:
     "@turf/along": "npm:^7.3.0"
     "@turf/area": "npm:^7.3.0"

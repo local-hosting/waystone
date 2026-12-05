@@ -6,7 +6,7 @@ import * as fs from 'fs';
 import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
 import { point } from '@turf/helpers';
 import { cellToLatLng } from 'h3-js';
-import { compactH3CellId, expandH3CellId } from '@local-hosting/geokit/h3';
+import { compactH3CellId, expandH3CellId } from '@local-hosting/waystone/h3';
 import { readJson } from '../../src/fs/io.js';
 import { canonicalDmaSlug } from '../../../app/layers/dma-slug.js';
 import type { CountyFeature } from '../../src/types/county-feature.js';

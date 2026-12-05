@@ -18,7 +18,7 @@ describe('prune-crosswalk-dist', () => {
   });
 
   function makeTempRoot(): string {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fw-prune-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'waystone-prune-'));
     tempDirs.push(dir);
     return dir;
   }

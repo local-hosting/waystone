@@ -9,14 +9,23 @@ import { fileURLToPath } from 'node:url';
 const geokitRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 export function resolveGeokitSwiftParityFixturePath() {
-  return resolve(geokitRoot, '../waystone-swift/Tests/GeoKitCoreTests/Fixtures/parity-fixtures.json');
+  const waystonePath = resolve(
+    geokitRoot,
+    '../waystone-swift/Tests/GeoKitCoreTests/Fixtures/parity-fixtures.json',
+  );
+  if (existsSync(waystonePath)) return waystonePath;
+
+  return resolve(
+    geokitRoot,
+    '../geokit-swift/Tests/GeoKitCoreTests/Fixtures/parity-fixtures.json',
+  );
 }
 
 export function assertGeokitSwiftParityFixturePath() {
   const path = resolveGeokitSwiftParityFixturePath();
   if (!existsSync(path)) {
     throw new Error(
-      `geokit-swift parity fixture missing at ${path} (checkout local-hosting/waystone-swift as a sibling of geokit)`,
+      `Swift parity fixture missing at ${path} (checkout local-hosting/waystone-swift or local-hosting/geokit-swift as a sibling)`,
     );
   }
   return path;

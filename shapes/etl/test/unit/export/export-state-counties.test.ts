@@ -34,7 +34,7 @@ describe('exportStateCountyCollections', () => {
   });
 
   it('writes one counties.json shard per state', () => {
-    tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'fieldwise-state-counties-'));
+    tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'waystone-state-counties-'));
     const result = exportStateCountyCollections({
       destRoot: tmp,
       sourceMtimeMs: Date.now(),

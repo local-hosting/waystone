@@ -1,12 +1,11 @@
 /**
  * Browser bundle for the globe shape viewer — shared by dist export and `yarn dev` watch.
  */
-import { createConsumerPortalResolve } from 'foothold/vite';
 import * as esbuild from 'esbuild';
 import fs from 'node:fs';
 import * as path from 'path';
 import { fileURLToPath } from 'url';
-import { geokitInstallRoot } from '../../src/lib/geokit-install-paths.js';
+import { waystoneInstallRoot } from '../../src/lib/waystone-install-paths.js';
 import { GEO_PIPELINE_ROOT } from '../../src/repo-paths.js';
 import { ensureDir } from '../../src/fs/io.js';
 
@@ -20,18 +19,13 @@ const VIEW_MAP_EXTERNALS = [
   '@protomaps/basemaps',
 ] as const;
 
-const { esbuildPlugin } = createConsumerPortalResolve(shapesRoot, {
-  scopePattern: /^@local-hosting\/geokit/,
-  name: 'shapes-geokit-exports',
-});
-
 function shapeViewerEntry(): string {
   return path.join(moduleDir, 'shape-viewer.entry.ts');
 }
 
-/** Published geokit ships `src/ui/dist` only; sibling/portal installs may have sources. */
+/** Published waystone ships `src/ui/dist` only; sibling/portal installs may have sources. */
 function resolvePolygonRegisterEntry(): string {
-  const root = geokitInstallRoot();
+  const root = waystoneInstallRoot();
   const candidates = [
     path.join(root, 'src/ui/src/components/elements/polygon.ts'),
     path.join(root, 'src/ui/dist/esm/components/elements/polygon.js'),
@@ -40,7 +34,7 @@ function resolvePolygonRegisterEntry(): string {
     if (fs.existsSync(candidate)) return candidate;
   }
   throw new Error(
-    `Missing geokit polygon register under ${root} (tried src + dist). Run yarn install.`,
+    `Missing waystone polygon register under ${root} (tried src + dist). Run yarn install.`,
   );
 }
 
@@ -60,7 +54,6 @@ function shapeViewerEsbuildOptions(outFile: string): esbuild.BuildOptions {
     alias: {
       '@globe/polygon/register': polygonEntry,
     },
-    plugins: [esbuildPlugin],
   };
 }
 

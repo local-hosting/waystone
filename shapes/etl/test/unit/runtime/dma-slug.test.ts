@@ -6,7 +6,7 @@ import {
   slugToDmaDisplayName,
 } from '../../../../app/layers/dma-slug.js';
 
-describe('fieldwise-shapes dma slug', () => {
+describe('waystone-shapes dma slug', () => {
   it('canonicalDmaCdnSlug maps legacy bootstrap slugs', () => {
     expect(canonicalDmaCdnSlug('grand-forks')).toBe('great-falls');
     expect(canonicalDmaCdnSlug('hawaii')).toBe('honolulu');

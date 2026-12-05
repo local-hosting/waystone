@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  FW_SHAPES_VIEW_SHAPE_PATH,
+  WAYSTONE_SHAPES_VIEW_SHAPE_PATH,
   isShapesCdnCountyShapePath,
   isShapesCdnShapePath,
   prefersHtmlResponse,
@@ -90,7 +90,7 @@ describe('globe dist shape view', () => {
     ).toEqual({ kind: 'json', canonicalShapePath: '/country/us/state/tx/index.json' });
   });
 
-  it('rewrites html county shape requests to the geokit viewer', () => {
+  it('rewrites html county shape requests to the waystone viewer', () => {
     const rewrite = resolveShapesCdnMiddlewareRewrite({
       pathname: '/us/county/48453',
       routes,
@@ -126,7 +126,7 @@ describe('globe dist shape view', () => {
     expect(rewrite).toEqual({ kind: 'json', canonicalShapePath: '/country/us/county/48453' });
   });
 
-  it('rewrites html zip shape requests to the geokit viewer', () => {
+  it('rewrites html zip shape requests to the waystone viewer', () => {
     expect(isShapesCdnShapePath('/us/zip/01003')).toBe(true);
     const rewrite = resolveShapesCdnMiddlewareRewrite({
       pathname: '/us/zip/01003',
@@ -195,10 +195,10 @@ describe('globe dist shape view', () => {
   });
 
   it('uses the shared viewer path constant', () => {
-    expect(FW_SHAPES_VIEW_SHAPE_PATH).toBe('/_view/shape.html');
+    expect(WAYSTONE_SHAPES_VIEW_SHAPE_PATH).toBe('/_view/shape.html');
   });
 
-  it('rewrites html canada subdivision browse requests to the geokit viewer', () => {
+  it('rewrites html canada subdivision browse requests to the waystone viewer', () => {
     const rewrite = resolveShapesCdnMiddlewareRewrite({
       pathname: '/ca/city',
       routes: { legacy: [] },

@@ -4,7 +4,7 @@ Vitest suites under `etl/test/`. Pipeline compile implementations live in `etl/s
 
 ```text
 etl/test/
-  mocks/               geokit seed helpers
+  mocks/               waystone seed helpers
   helpers/             shared test utilities
   unit/
     01-ingest/ … 07-validate/   one folder per pipeline step

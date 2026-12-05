@@ -8,8 +8,8 @@ import path from 'node:path';
 import { resolveMaptilerKey } from '../core/view/write-view-assets.ts';
 import { resolveShapesCdnRootWithLegacyFallback } from '../../app/cdn-root.mjs';
 import {
-  FW_SHAPES_VIEW_BROWSE_PATH,
-  FW_SHAPES_VIEW_SHAPE_PATH,
+  WAYSTONE_SHAPES_VIEW_BROWSE_PATH,
+  WAYSTONE_SHAPES_VIEW_SHAPE_PATH,
   shapesCdnPreflightResponse,
   normalizeShapesCdnPathname,
   prefersHtmlResponse,
@@ -255,7 +255,7 @@ async function handleRequest(
     return;
   }
 
-  if (url.pathname === FW_SHAPES_VIEW_SHAPE_PATH || url.pathname === FW_SHAPES_VIEW_BROWSE_PATH) {
+  if (url.pathname === WAYSTONE_SHAPES_VIEW_SHAPE_PATH || url.pathname === WAYSTONE_SHAPES_VIEW_BROWSE_PATH) {
     const src = url.searchParams.get('src')?.trim();
     if (!src) {
       res.statusCode = 302;

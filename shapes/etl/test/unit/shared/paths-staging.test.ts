@@ -5,13 +5,13 @@ import { nielsenAdapterPaths } from '../../../adapters/nielsen/paths.js';
 import { getAdapterPaths } from '../../../src/adapters/index.js';
 import { GEO_PIPELINE_ROOT } from '../../../src/repo-paths.js';
 import {
-  resolveFieldwiseDataHome,
+  resolveWaystoneDataHome,
   resolveShapesRepoRoot,
   shapesPublishPath,
 } from '../../../src/pipeline/workspace/data-home.js';
 
 const repoRoot = resolveShapesRepoRoot();
-const dataHome = resolveFieldwiseDataHome();
+const dataHome = resolveWaystoneDataHome();
 
 describe('adapter path APIs', () => {
   it('uses repo data/ for ingest and compile and repo data/publish/ for CDN publish', () => {

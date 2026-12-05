@@ -1,15 +1,15 @@
 {
-  "name": "@fieldwisehq/fieldwise-shapes",
+  "name": "@local-hosting/waystone-shapes",
   "version": "0.1.1",
-  "description": "Doppler Globe — Vercel host, CDN paths, edge routing, and shape ETL pipeline",
-  "license": "UNLICENSED",
+  "description": "Waystone — reusable shape CDN, edge routing, and shape ETL pipeline",
+  "license": "MPL-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/fieldwisehq/fieldwise-shapes.git"
+    "url": "git+https://github.com/local-hosting/waystone.git"
   },
   "publishConfig": {
-    "registry": "https://npm.pkg.github.com",
-    "access": "restricted"
+    "registry": "https://registry.npmjs.org",
+    "access": "public"
   },
   "files": [
     "app",
@@ -19,7 +19,7 @@
   "packageManager": "yarn@4.14.1",
   "type": "module",
   "bin": {
-    "globe-shapes": "./etl/bin/globe.js",
+    "waystone-shapes": "./etl/bin/globe.js",
     "shapes": "./etl/bin/globe.js"
   },
   "exports": {
@@ -93,10 +93,10 @@
       "import": "./app/types/place-properties.ts",
       "default": "./app/types/place-properties.ts"
     },
-    "./client/fw-shapes-env": {
-      "types": "./app/core/fw-shapes-env.ts",
-      "import": "./app/core/fw-shapes-env.ts",
-      "default": "./app/core/fw-shapes-env.ts"
+    "./client/waystone-shapes-env": {
+      "types": "./app/core/waystone-shapes-env.ts",
+      "import": "./app/core/waystone-shapes-env.ts",
+      "default": "./app/core/waystone-shapes-env.ts"
     },
     "./build": {
       "types": "./etl/src/index.ts",
@@ -178,19 +178,17 @@
     "hooks:install": "git config core.hooksPath etl/tool/githooks",
     "check:layout": "node etl/tool/check-layout.mjs",
     "graph": "node --import tsx etl/tool/shapes-graph.mjs",
-    "postinstall": "node etl/tool/fix-geokit-symlinks.mjs && node ./node_modules/foothold/dist/cli.js consumer-install",
     "cleanup:us-crosswalk": "node --import tsx etl/tool/cleanup-us-crosswalk-stale.ts"
   },
   "dependencies": {
     "@fast-csv/parse": "^5.0.5",
-    "@local-hosting/geokit": "npm:^0.4.15",
+    "@local-hosting/waystone": "^0.5.0",
     "@turf/union": "^7.3.5",
     "@types/geojson": "^7946.0.16",
     "@vercel/functions": "^2.2.12",
     "commander": "^13.1.0",
     "dotenv": "^17.2.3",
     "fflate": "^0.8.2",
-    "foothold": ">=0.0.13",
     "h3-js": "^4.4.0",
     "jose": "^6.2.3",
     "shapefile": "^0.6.6",
@@ -209,7 +207,7 @@
     "vitest": "^4.0.18"
   },
   "resolutions": {
-    "@local-hosting/geokit": "npm:^0.4.15",
+    "@local-hosting/waystone": "^0.5.0",
     "vite": "npm:^8.4.0",
     "esbuild": "npm:^0.27.0"
   }

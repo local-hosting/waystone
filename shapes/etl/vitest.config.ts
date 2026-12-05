@@ -1,6 +1,5 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createConsumerPortalResolve } from 'foothold/vite';
 import { defineConfig } from 'vitest/config';
 
 const STEP_UNITS = [
@@ -40,22 +39,15 @@ const TEST_PROJECTS = [
 const etlRoot = path.dirname(fileURLToPath(import.meta.url));
 const shapesRoot = path.resolve(etlRoot, '..');
 
-const { vitePlugin } = createConsumerPortalResolve(shapesRoot, {
-  scopePattern: /^@local-hosting\/geokit/,
-  name: 'shapes-vitest-geokit-exports',
-});
-
 const RESOLVE_CONFIG = {
   preserveSymlinks: true,
   conditions: ['source', 'development', 'import', 'module', 'browser', 'default'],
 } as const;
 
 export default defineConfig({
-  plugins: [vitePlugin],
   resolve: RESOLVE_CONFIG,
   test: {
     projects: TEST_PROJECTS.map(({ name, include }) => ({
-      plugins: [vitePlugin],
       resolve: RESOLVE_CONFIG,
       test: {
         name,

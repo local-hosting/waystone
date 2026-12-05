@@ -18,7 +18,7 @@ const countyFeature: GeoJSON.Feature = {
   },
 };
 
-describe('fieldwise-shapes client bounds', () => {
+describe('waystone-shapes client bounds', () => {
   it('boundsFromFeature returns bbox for a polygon feature', () => {
     expect(boundsFromFeature(countyFeature)).toEqual([-74.05, 40.65, -73.85, 40.85]);
   });

@@ -1,5 +1,5 @@
 /**
- * Write geokit map preview assets into deliver/dist/_view/.
+ * Write waystone map preview assets into deliver/dist/_view/.
  */
 
 import * as esbuild from 'esbuild';
@@ -8,11 +8,11 @@ import * as path from 'path';
 import { fileURLToPath } from 'url';
 import { GEO_PIPELINE_ROOT } from '../../src/repo-paths.js';
 import {
-  geokitInstallRoot,
-  resolveGeokitModuleRoot,
-  resolveGeokitPackageRoot,
-  resolveGeokitSpecifier,
-} from '../../src/lib/geokit-install-paths.js';
+  waystoneInstallRoot,
+  resolveWaystoneModuleRoot,
+  resolveWaystonePackageRoot,
+  resolveWaystoneSpecifier,
+} from '../../src/lib/waystone-install-paths.js';
 import { ensureDir } from '../../src/fs/io.js';
 import { buildShapeViewerBundle } from './shape-viewer-bundle.js';
 
@@ -1009,8 +1009,8 @@ export function resolveMaptilerKey(): string {
 
   const candidates = [
     path.join(GEO_PIPELINE_ROOT, 'secrets.env'),
-    path.join(geokitInstallRoot(), '.env'),
-    path.join(GEO_PIPELINE_ROOT, '../../../apps/fieldwise-app/.env'),
+    path.join(waystoneInstallRoot(), '.env'),
+    path.join(GEO_PIPELINE_ROOT, '../../../apps/waystone-app/.env'),
   ];
 
   for (const filePath of candidates) {
@@ -1023,29 +1023,29 @@ export function resolveMaptilerKey(): string {
 
 
 
-function geokitUiRoot(): string {
-  return resolveGeokitPackageRoot('@local-hosting/geokit/ui');
+function waystoneUiRoot(): string {
+  return resolveWaystonePackageRoot('@local-hosting/waystone/ui');
 }
 
-function resolveGeokitThemeCss(): string {
-  const fromExport = resolveGeokitSpecifier('@local-hosting/geokit/ui/theme.css');
+function resolveWaystoneThemeCss(): string {
+  const fromExport = resolveWaystoneSpecifier('@local-hosting/waystone/ui/theme.css');
   if (fromExport && fs.existsSync(fromExport)) {
     return fs.readFileSync(fromExport, 'utf8');
   }
 
-  const geokitRoot = geokitInstallRoot();
+  const waystoneRoot = waystoneInstallRoot();
   const candidates = [
-    path.join(geokitRoot, 'src/ui/src/theme.css'),
-    path.join(geokitRoot, 'src/ui/dist/ui/theme.css'),
-    path.join(geokitUiRoot(), 'src/theme.css'),
-    path.join(geokitUiRoot(), 'dist/ui/theme.css'),
+    path.join(waystoneRoot, 'src/ui/src/theme.css'),
+    path.join(waystoneRoot, 'src/ui/dist/ui/theme.css'),
+    path.join(waystoneUiRoot(), 'src/theme.css'),
+    path.join(waystoneUiRoot(), 'dist/ui/theme.css'),
   ];
   for (const candidate of candidates) {
     if (fs.existsSync(candidate)) {
       return fs.readFileSync(candidate, 'utf8');
     }
   }
-  throw new Error('globe dist view: missing geokit theme.css');
+  throw new Error('globe dist view: missing waystone theme.css');
 }
 
 
@@ -1127,7 +1127,7 @@ export async function writeShapesCdnViewAssets(
   fs.writeFileSync(path.join(viewDir, 'browse.html'), viewHtml, 'utf8');
   fs.writeFileSync(path.join(viewDir, 'browse.css'), BROWSE_CSS, 'utf8');
   fs.writeFileSync(path.join(viewDir, 'browse.js'), BROWSE_JS, 'utf8');
-  fs.writeFileSync(path.join(viewDir, 'theme.css'), resolveGeokitThemeCss(), 'utf8');
+  fs.writeFileSync(path.join(viewDir, 'theme.css'), resolveWaystoneThemeCss(), 'utf8');
   fs.writeFileSync(path.join(viewDir, 'favicon.svg'), FAVICON_SVG, 'utf8');
   fs.writeFileSync(path.join(destRoot, 'favicon.svg'), FAVICON_SVG, 'utf8');
 

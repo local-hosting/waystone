@@ -7,11 +7,11 @@
 import { canonicalVenueH3CellId } from './h3-cell-id.js';
 import { normalizeShapesCdnPathname } from './edge-routes.js';
 
-export const FW_SHAPES_VENUE_H3_ATOM_RE = /^\/us\/venues\/h3\/([0-9a-f]+)$/;
+export const WAYSTONE_SHAPES_VENUE_H3_ATOM_RE = /^\/us\/venues\/h3\/([0-9a-f]+)$/;
 
 export function resolveShapesCdnVenueH3AtomPath(pathname: string): string | null {
   const normalized = normalizeShapesCdnPathname(pathname);
-  const match = FW_SHAPES_VENUE_H3_ATOM_RE.exec(normalized);
+  const match = WAYSTONE_SHAPES_VENUE_H3_ATOM_RE.exec(normalized);
   if (!match?.[1]) return null;
   const cell = canonicalVenueH3CellId(match[1]);
   if (!/^[0-9a-f]+$/.test(cell)) return null;

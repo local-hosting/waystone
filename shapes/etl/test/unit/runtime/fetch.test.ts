@@ -6,7 +6,7 @@ import {
   resolveShapesCdnRequestUrl,
 } from '../../../../app/core/fetch.js';
 
-describe('fieldwise-shapes client fetch', () => {
+describe('waystone-shapes client fetch', () => {
   beforeEach(() => {
     clearPublishedCellLayerIdsCache();
   });
@@ -16,8 +16,8 @@ describe('fieldwise-shapes client fetch', () => {
   });
 
   it('resolveShapesCdnRequestUrl joins base and path', () => {
-    expect(resolveShapesCdnRequestUrl('/us/indexes/counties.json', 'https://mapto.link')).toBe(
-      'https://mapto.link/us/indexes/counties.json'
+    expect(resolveShapesCdnRequestUrl('/us/indexes/counties.json', 'https://shapes.example')).toBe(
+      'https://shapes.example/us/indexes/counties.json'
     );
   });
 
@@ -30,7 +30,7 @@ describe('fieldwise-shapes client fetch', () => {
     vi.stubGlobal('fetch', fetchMock);
 
     const data = await fetchShapesCdnJson<{ ok: boolean }>('/us/indexes/states.json', {
-      baseUrl: 'https://mapto.link',
+      baseUrl: 'https://shapes.example',
     });
 
     expect(fetchMock).toHaveBeenCalledOnce();
@@ -47,7 +47,7 @@ describe('fieldwise-shapes client fetch', () => {
     vi.stubGlobal('fetch', fetchMock);
 
     const res = await fetchShapesCdn('/us/indexes/states.json', {
-      baseUrl: 'https://mapto.link',
+      baseUrl: 'https://shapes.example',
       init: { method: 'GET' },
     });
 

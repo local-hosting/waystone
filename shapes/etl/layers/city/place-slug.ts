@@ -2,7 +2,7 @@
  * URL slugs for Census place (city/CDP) features — disambiguate duplicate names within a state.
  */
 
-import { slugify } from '@local-hosting/geokit/core';
+import { slugify } from '@local-hosting/waystone/core';
 
 /** Strip accents so Montréal → montreal (not montral). */
 function normalizePlaceNameForSlug(name: string): string {

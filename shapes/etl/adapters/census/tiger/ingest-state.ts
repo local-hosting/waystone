@@ -7,7 +7,7 @@ import * as path from 'path';
 import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 import { open as openShapefile } from 'shapefile';
 import yauzl from 'yauzl';
-import { roundGeometry } from '@local-hosting/geokit/core';
+import { roundGeometry } from '@local-hosting/waystone/core';
 import { convertToGeoJSON } from '../../../src/formats/index.js';
 import { relFromRoot } from '../../../src/adapters/root.js';
 import { ensureDir, writeJson } from '../../../src/fs/io.js';

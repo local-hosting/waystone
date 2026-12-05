@@ -21,7 +21,7 @@ export type ShapesCdnManifestV2 = GlobeManifestV2;
 export type ShapesCdnManifestV1 = GlobeManifestV2;
 
 export {
-  FW_SHAPES_NAMESPACE,
+  WAYSTONE_SHAPES_NAMESPACE,
   readGlobeMarketMeta,
   globeLayerIndexUrl,
   globeLayerRelPath,
@@ -30,7 +30,7 @@ export {
 
 export {
   CDN_NAMESPACE,
-  FW_SHAPES_ROOT,
+  WAYSTONE_SHAPES_ROOT,
   GLOBE_DEFAULT_COUNTRY,
   NIELSEN_DMA_PROVIDER,
   globeCountiesBulkUrl,

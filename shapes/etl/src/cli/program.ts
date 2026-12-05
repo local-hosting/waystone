@@ -111,7 +111,7 @@ export function buildProgram(): Command {
 
   pipeline
     .command('run [step]')
-    .description('Run steps 1 through N (compile only — feeds: fieldwise-feeds)')
+    .description('Run steps 1 through N (compile only — feeds: waystone-feeds)')
     .option('-t, --to <number>', 'max step number', (value) => Number(value))
     .option('--fetch', 'download / regenerate ingest sources')
     .option('--download', 'alias for --fetch')
@@ -184,7 +184,7 @@ export function buildProgram(): Command {
 
   const dist = program
     .command('dist')
-    .description('Build fieldwise-shapes dist/ (GeoJSON shards, indexes, viewer) for Vercel');
+    .description('Build waystone-shapes dist/ (GeoJSON shards, indexes, viewer) for Vercel');
 
   dist
     .option('--dry-run', 'validate census + nielsen inputs; write nothing')
@@ -284,13 +284,13 @@ export function buildProgram(): Command {
       const {
         verifyMaptilerAllowlist,
         verifyMaptilerKey,
-        FW_SHAPES_MAPTILER_ALLOWLIST,
+        WAYSTONE_SHAPES_MAPTILER_ALLOWLIST,
         maptilerDashboardOrigins,
       } = await import('../../core/deploy/verify-maptiler-key.js');
 
       const key = resolveMaptilerKey();
       if (!key) {
-        const payload = { ok: false, error: 'MAPTILER_KEY not set (env or packages/geokit/.env)' };
+        const payload = { ok: false, error: 'MAPTILER_KEY not set (env or packages/waystone/.env)' };
         if (options.json) {
           printJson(payload, true);
         } else {
@@ -336,7 +336,7 @@ export function buildProgram(): Command {
       }
       if (!check.ok) {
         console.error(
-          `maptiler allowlist incomplete — in MapTiler dashboard add (one per line, no https://): ${maptilerDashboardOrigins(FW_SHAPES_MAPTILER_ALLOWLIST).join(', ')}`
+          `maptiler allowlist incomplete — in MapTiler dashboard add (one per line, no https://): ${maptilerDashboardOrigins(WAYSTONE_SHAPES_MAPTILER_ALLOWLIST).join(', ')}`
         );
         process.exitCode = 1;
       } else {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { boundaryOutlinePresetConfig } from '../../../../app/map/boundary-outline-preset.js';
 
-describe('fieldwise-shapes boundary outline preset', () => {
+describe('waystone-shapes boundary outline preset', () => {
   it('boundaryOutlinePresetConfig applies state polygon source defaults', () => {
     const config = boundaryOutlinePresetConfig('state', {
       polygonSourceId: 'state-demo-polygons',

@@ -14,7 +14,7 @@ describe('exportZipStateIndex', () => {
   });
 
   it('writes zip-state.json from ZCTA features', () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'fw-zip-state-'));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'waystone-zip-state-'));
     tmpDirs.push(root);
     const zctaSrc = path.join(root, 'zcta.json');
     fs.writeFileSync(

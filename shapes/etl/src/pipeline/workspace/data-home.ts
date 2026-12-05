@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 
 export const FIELDWISE_DATA_HOME_ENV = 'FIELDWISE_DATA_HOME';
 
-/** Repo root (`fieldwise-shapes/`). */
+/** Repo root (`waystone-shapes/`). */
 export function resolveShapesRepoRoot(): string {
   return path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 }
@@ -12,7 +12,7 @@ export function resolveShapesRepoRoot(): string {
  * Workspace data root for ingest + compile artifacts.
  * Default: `<repo>/data`. Override with {@link FIELDWISE_DATA_HOME_ENV}.
  */
-export function resolveFieldwiseDataHome(): string {
+export function resolveWaystoneDataHome(): string {
   const env = process.env.FIELDWISE_DATA_HOME?.trim();
   if (env) return path.resolve(env);
   return path.join(resolveShapesRepoRoot(), 'data');
@@ -25,11 +25,11 @@ export function ingestPath(...segments: string[]): string {
     const root = path.resolve(legacy);
     return segments.length === 0 ? root : path.join(root, ...segments);
   }
-  return path.join(resolveFieldwiseDataHome(), 'ingest', ...segments);
+  return path.join(resolveWaystoneDataHome(), 'ingest', ...segments);
 }
 
 /** Canonical publish-root override. */
-export const FW_SHAPES_PUBLISH_ROOT_ENV_KEYS = ['FW_SHAPES_PUBLISH_ROOT'] as const;
+export const WAYSTONE_SHAPES_PUBLISH_ROOT_ENV_KEYS = ['WAYSTONE_SHAPES_PUBLISH_ROOT'] as const;
 
 function firstProcessEnv(keys: readonly string[]): string | undefined {
   for (const key of keys) {
@@ -41,9 +41,9 @@ function firstProcessEnv(keys: readonly string[]): string | undefined {
 
 /** CDN publish tree — default `<repo>/data/publish`. */
 export function shapesPublishPath(): string {
-  const env = firstProcessEnv(FW_SHAPES_PUBLISH_ROOT_ENV_KEYS);
+  const env = firstProcessEnv(WAYSTONE_SHAPES_PUBLISH_ROOT_ENV_KEYS);
   if (env) return path.resolve(env);
-  return path.join(resolveFieldwiseDataHome(), 'publish');
+  return path.join(resolveWaystoneDataHome(), 'publish');
 }
 
 /** Compile targets (`data/compile/us-crosswalk`, …). */
@@ -59,10 +59,10 @@ export function shapesCompilePath(...segments: string[]): string {
     const root = path.resolve(legacy);
     return segments.length === 0 ? root : path.join(root, ...segments);
   }
-  return path.join(resolveFieldwiseDataHome(), 'compile', ...segments);
+  return path.join(resolveWaystoneDataHome(), 'compile', ...segments);
 }
 
-/** fieldwise-feeds locker compile inputs under `data/feeds/compile`. */
+/** waystone-feeds locker compile inputs under `data/feeds/compile`. */
 export function feedsCompilePath(...segments: string[]): string {
   const override =
     process.env.FEEDS_COMPILE_ROOT?.trim() ??
@@ -79,15 +79,15 @@ export function feedsCompilePath(...segments: string[]): string {
     const root = path.resolve(legacy);
     return segments.length === 0 ? root : path.join(root, ...segments);
   }
-  return path.join(resolveFieldwiseDataHome(), 'feeds', 'compile', ...segments);
+  return path.join(resolveWaystoneDataHome(), 'feeds', 'compile', ...segments);
 }
 
-/** fieldwise-feeds pack manifest under `data/feeds/pack`. */
+/** waystone-feeds pack manifest under `data/feeds/pack`. */
 export function feedsPackPath(...segments: string[]): string {
   const override = process.env.FIELDWISE_FEEDS_BUILD_ROOT?.trim() ?? process.env.FEEDS_BUILD_ROOT?.trim();
   if (override) {
     const root = path.resolve(override);
     return segments.length === 0 ? root : path.join(root, ...segments);
   }
-  return path.join(resolveFieldwiseDataHome(), 'feeds', 'pack', ...segments);
+  return path.join(resolveWaystoneDataHome(), 'feeds', 'pack', ...segments);
 }

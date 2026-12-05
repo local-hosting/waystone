@@ -1,10 +1,10 @@
 /**
- * Platform H3 resolution — single source of truth (@fieldwisehq/fieldwise-shapes).
+ * Platform H3 resolution — single source of truth (@waystonehq/waystone-shapes).
  *
  * r0: coarse global hero tier (CDN crosswalk rollup).
- * r1: place pairing, Fieldwise map grid (default CDN tier).
+ * r1: place pairing, Waystone map grid (default CDN tier).
  * r2–r4: optional CDN crosswalk tiers between grid and native index.
- * r5: native ZIP↔H3 index (geokit zip-h3-index).
+ * r5: native ZIP↔H3 index (waystone zip-h3-index).
  * r6–r15: finer CDN crosswalk tiers refined from native r5 index.
  */
 
@@ -15,7 +15,7 @@ export const H3_MAX_RESOLUTION = 15;
 /** Coarse global hero / low-zoom DMA tier. */
 export const PLATFORM_H3_HERO_RESOLUTION = 0;
 
-/** Place sync and Fieldwise map grid. */
+/** Place sync and Waystone map grid. */
 export const PLATFORM_H3_RESOLUTION = 1;
 
 /** Native zip-h3-index resolution (do not use for platform grid). */

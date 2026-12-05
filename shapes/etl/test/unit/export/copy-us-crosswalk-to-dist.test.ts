@@ -18,7 +18,7 @@ describe('copy-us-crosswalk-to-dist', () => {
   });
 
   function makeTempRoot(): string {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fw-copy-crosswalk-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'waystone-copy-crosswalk-'));
     tempDirs.push(dir);
     return dir;
   }

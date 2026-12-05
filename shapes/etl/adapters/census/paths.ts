@@ -33,7 +33,7 @@ function resolveTractDir(): string {
 }
 
 function resolveZipH3Index(): string {
-  const override = process.env.ZIP_H3_INDEX ?? process.env.GEOKIT_ZIP_H3_INDEX;
+  const override = process.env.ZIP_H3_INDEX ?? process.env.WAYSTONE_ZIP_H3_INDEX;
   if (override) return path.resolve(override);
   return path.join(resolveDataDir(), 'zip-h3-index.json');
 }

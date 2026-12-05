@@ -3,17 +3,17 @@
  */
 
 import {
-  FW_SHAPES_LEGACY_DMA_MARKET_SLUG_RE,
-  FW_SHAPES_LEGACY_MARKETS_DMA_PATH_RE,
+  WAYSTONE_SHAPES_LEGACY_DMA_MARKET_SLUG_RE,
+  WAYSTONE_SHAPES_LEGACY_MARKETS_DMA_PATH_RE,
   isShapesCdnLegacyCompatEnabled,
 } from './legacy-compat.js';
 
 const LEGACY_US_DMA_PREFIX = '/country/us/dma';
 const CANONICAL_US_DMA_PREFIX = '/country/us/market/dma';
 
-export const FW_SHAPES_DMA_PATH_RE = /^\/country\/us\/market\/dma(\/|$)/;
-export const FW_SHAPES_DMA_MARKET_SLUG_RE = /^\/country\/us\/market\/dma\/(?!index$)([a-z0-9][a-z0-9-]*)$/;
-export const FW_SHAPES_LEGACY_DMA_PATH_RE = /^\/country\/us\/dma(\/|$)/;
+export const WAYSTONE_SHAPES_DMA_PATH_RE = /^\/country\/us\/market\/dma(\/|$)/;
+export const WAYSTONE_SHAPES_DMA_MARKET_SLUG_RE = /^\/country\/us\/market\/dma\/(?!index$)([a-z0-9][a-z0-9-]*)$/;
+export const WAYSTONE_SHAPES_LEGACY_DMA_PATH_RE = /^\/country\/us\/dma(\/|$)/;
 
 export function normalizeShapesCdnAuthPathname(pathname: string): string {
   if (!pathname || pathname === '/') return '/';
@@ -27,11 +27,11 @@ export function isShapesCdnDmaProtectedPath(
 ): boolean {
   const normalized = normalizeShapesCdnAuthPathname(pathname);
   if (normalized === `${CANONICAL_US_DMA_PREFIX}.json`) return true;
-  if (FW_SHAPES_DMA_PATH_RE.test(normalized)) return true;
-  if (FW_SHAPES_LEGACY_DMA_PATH_RE.test(normalized)) return true;
+  if (WAYSTONE_SHAPES_DMA_PATH_RE.test(normalized)) return true;
+  if (WAYSTONE_SHAPES_LEGACY_DMA_PATH_RE.test(normalized)) return true;
   if (isShapesCdnLegacyCompatEnabled(env)) {
     if (normalized === '/markets/dma.json') return true;
-    return FW_SHAPES_LEGACY_MARKETS_DMA_PATH_RE.test(normalized);
+    return WAYSTONE_SHAPES_LEGACY_MARKETS_DMA_PATH_RE.test(normalized);
   }
   return false;
 }
@@ -62,7 +62,7 @@ export function isShapesCdnDmaAuthEnforced(
   return false;
 }
 
-export const FW_SHAPES_CORS_HEADERS: Record<string, string> = {
+export const WAYSTONE_SHAPES_CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, OPTIONS',
   'Access-Control-Allow-Headers': 'Authorization, Content-Type, Accept',
@@ -73,6 +73,6 @@ export const FW_SHAPES_CORS_HEADERS: Record<string, string> = {
 export function shapesCdnPreflightResponse(): Response {
   return new Response(null, {
     status: 204,
-    headers: FW_SHAPES_CORS_HEADERS,
+    headers: WAYSTONE_SHAPES_CORS_HEADERS,
   });
 }

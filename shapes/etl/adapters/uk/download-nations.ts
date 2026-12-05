@@ -3,7 +3,7 @@
  */
 
 import * as fs from 'fs';
-import type { FeatureCollection } from '@local-hosting/geokit/core';
+import type { FeatureCollection } from '@local-hosting/waystone/core';
 import { ukAdapterPaths } from './paths.js';
 import { ensureDir, writeJson } from '../../src/fs/io.js';
 import { formatBytes } from '../../src/pipeline/log.js';

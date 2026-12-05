@@ -7,11 +7,11 @@ import { nielsenAdapter } from '../../../adapters/nielsen/index.js';
 import { CENSUS_CLEAN_TARGETS } from '../../../adapters/census/clean.js';
 import { NIELSEN_CLEAN_TARGETS } from '../../../adapters/nielsen/clean.js';
 import {
-  resolveFieldwiseDataHome,
+  resolveWaystoneDataHome,
   shapesPublishPath,
 } from '../../../src/pipeline/workspace/data-home.js';
 
-const dataHome = resolveFieldwiseDataHome();
+const dataHome = resolveWaystoneDataHome();
 
 vi.mock('../../../core/publish/export-globe.js', () => ({
   runShapesCdn: vi.fn().mockResolvedValue(undefined),

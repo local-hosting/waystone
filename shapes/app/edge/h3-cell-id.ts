@@ -1,5 +1,5 @@
 /**
- * Edge-safe H3 cell id helpers for middleware (no @local-hosting/geokit/core or h3-js).
+ * Edge-safe H3 cell id helpers for middleware (no @local-hosting/waystone/core or h3-js).
  */
 
 const H3_INDEX_HEX_LEN = 15;

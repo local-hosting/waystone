@@ -1,10 +1,10 @@
 /**
- * DMA → ZIP / H3 cell catalog (Nielsen slug list + @local-hosting/geokit/crosswalk dmaToZips).
+ * DMA → ZIP / H3 cell catalog (Nielsen slug list + @local-hosting/waystone/crosswalk dmaToZips).
  */
 
 import * as fs from 'fs';
-import { compactH3CellId } from '@local-hosting/geokit/h3';
-import { zipsInDma } from '@local-hosting/geokit/crosswalk';
+import { compactH3CellId } from '@local-hosting/waystone/h3';
+import { zipsInDma } from '@local-hosting/waystone/crosswalk';
 import { zipToH3ParentCell } from '../crosswalk/crosswalks.js';
 import { NIELSEN_DIR } from '../repo-paths.js';
 import { canonicalDmaSlug } from '../crosswalk/county-dma-index.js';

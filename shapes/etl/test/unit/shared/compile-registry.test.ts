@@ -8,7 +8,7 @@ import {
 } from '../../../src/compiles/compile-registry.js';
 
 describe('compile registry', () => {
-  it('registers CDN compile targets only (attribute layers: fieldwise-feeds)', () => {
+  it('registers CDN compile targets only (attribute layers: waystone-feeds)', () => {
     expect(COMPILE_ADAPTER_ORDER).toEqual(['h3-index', 'us-crosswalk']);
     expect(listCompileAdapters()).toHaveLength(2);
   });

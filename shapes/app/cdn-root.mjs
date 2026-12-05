@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const srcRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)));
 const repoRoot = path.resolve(srcRoot, '..');
 
-const FW_SHAPES_PUBLISH_ROOT_ENV_KEYS = ['FW_SHAPES_PUBLISH_ROOT'];
+const WAYSTONE_SHAPES_PUBLISH_ROOT_ENV_KEYS = ['WAYSTONE_SHAPES_PUBLISH_ROOT'];
 
 function firstProcessEnv(keys) {
   for (const key of keys) {
@@ -15,9 +15,9 @@ function firstProcessEnv(keys) {
   return undefined;
 }
 
-/** CDN publish tree — default `<repo>/data/publish`. Override with `FW_SHAPES_PUBLISH_ROOT`. */
+/** CDN publish tree — default `<repo>/data/publish`. Override with `WAYSTONE_SHAPES_PUBLISH_ROOT`. */
 export function resolveShapesCdnRoot() {
-  const env = firstProcessEnv(FW_SHAPES_PUBLISH_ROOT_ENV_KEYS);
+  const env = firstProcessEnv(WAYSTONE_SHAPES_PUBLISH_ROOT_ENV_KEYS);
   if (env) return path.resolve(env);
   return path.join(repoRoot, 'data', 'publish');
 }

@@ -1,12 +1,12 @@
 /**
  * Globe CDN URL rewrite for apps that opt into a same-origin dev proxy.
- * Geokit demos and gk-layer fetch mapto.link directly.
+ * Waystone demos and gk-layer fetch shapes.example directly.
  */
 
-import { FW_SHAPES_DEV_PREFIX } from './fw-shapes-env.js';
+import { WAYSTONE_SHAPES_DEV_PREFIX } from './waystone-shapes-env.js';
 
-export const FW_SHAPES_DEV_PROXY_PREFIX = FW_SHAPES_DEV_PREFIX;
-export { FW_SHAPES_DEV_PREFIX };
+export const WAYSTONE_SHAPES_DEV_PROXY_PREFIX = WAYSTONE_SHAPES_DEV_PREFIX;
+export { WAYSTONE_SHAPES_DEV_PREFIX };
 
 export type ShapesCdnDevProxyOptions = {
   enabled: boolean;
@@ -25,7 +25,7 @@ export function rewriteShapesCdnUrlForDevProxy(
 ): string {
   if (!options.enabled || typeof url !== 'string') return url;
 
-  const prefix = options.proxyPrefix ?? FW_SHAPES_DEV_PREFIX;
+  const prefix = options.proxyPrefix ?? WAYSTONE_SHAPES_DEV_PREFIX;
 
   try {
     const parsed = new URL(url, options.cdnBaseUrl);

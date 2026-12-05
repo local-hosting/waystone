@@ -3,7 +3,7 @@ import { usCrosswalkCompileAdapter } from './us-crosswalk/adapter.js';
 import type { CompileStepId, CompileContext } from '../pipeline/types.js';
 import type { CompileAdapter, CompileStepRunner } from './types.js';
 
-/** GeoJSON / CDN compile targets — attribute layers: fieldwise-feeds */
+/** GeoJSON / CDN compile targets — attribute layers: waystone-feeds */
 export const COMPILE_ADAPTERS: CompileAdapter[] = [h3IndexCompileAdapter, usCrosswalkCompileAdapter];
 
 export const COMPILE_ADAPTER_ORDER = COMPILE_ADAPTERS.map((adapter) => adapter.targetId);
@@ -16,7 +16,7 @@ export function getCompileAdapter(targetId: string): CompileAdapter {
   const adapter = ADAPTER_BY_ID.get(targetId);
   if (!adapter) {
     throw new Error(
-      `compile: unknown compile target "${targetId}". Known: ${COMPILE_ADAPTER_ORDER.join(', ')}. Attribute layers: fieldwise-feeds`
+      `compile: unknown compile target "${targetId}". Known: ${COMPILE_ADAPTER_ORDER.join(', ')}. Attribute layers: waystone-feeds`
     );
   }
   return adapter;

@@ -1,6 +1,6 @@
 /**
- * @legacy-compat — on-disk assets for live mapto.link URL layout.
- * Gated by `FW_SHAPES_LEGACY_COMPAT` (default on). Remove module when flag defaults off.
+ * @legacy-compat — on-disk assets for live shapes.example URL layout.
+ * Gated by `WAYSTONE_SHAPES_LEGACY_COMPAT` (default on). Remove module when flag defaults off.
  */
 
 import * as fs from 'fs';

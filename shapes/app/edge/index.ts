@@ -5,15 +5,15 @@
 export {
   buildShapesCdnEdgeRoutes,
   emptyShapesCdnEdgeRoutes,
-  FW_SHAPES_COUNTY_FIPS_ALIAS_RE,
-  FW_SHAPES_LEGACY_REWRITES,
-  FW_SHAPES_SHORT_ALIAS_REWRITES,
-  FW_SHAPES_STATE_CITY_CATALOG_RE,
+  WAYSTONE_SHAPES_COUNTY_FIPS_ALIAS_RE,
+  WAYSTONE_SHAPES_LEGACY_REWRITES,
+  WAYSTONE_SHAPES_SHORT_ALIAS_REWRITES,
+  WAYSTONE_SHAPES_STATE_CITY_CATALOG_RE,
   isShapesCdnLegacyCityStateCatalogPath,
   isShapesCdnStateCityCatalogPath,
   isShapesCdnStateCitiesCatalogPath,
-  FW_SHAPES_STATE_COUNTY_CATALOG_RE,
-  FW_SHAPES_STATE_ZIP_CATALOG_RE,
+  WAYSTONE_SHAPES_STATE_COUNTY_CATALOG_RE,
+  WAYSTONE_SHAPES_STATE_ZIP_CATALOG_RE,
   isShapesCdnStateCountyCatalogPath,
   isShapesCdnStateZipCatalogPath,
   matchPatternRewrite,
@@ -25,16 +25,16 @@ export {
   type ShapesCdnEdgeRoutes,
 } from './edge-routes.js';
 export {
-  FW_SHAPES_VIEW_BROWSE_PATH,
+  WAYSTONE_SHAPES_VIEW_BROWSE_PATH,
   isShapesCdnBrowsePath,
   resolveShapesCdnBrowseJsonPath,
 } from './browse-view.js';
 export {
-  FW_SHAPES_COUNTY_FIPS_RE,
-  FW_SHAPES_SHAPE_ROUTES,
-  FW_SHAPES_STATE_COUNTY_FIPS_RE,
-  FW_SHAPES_VIEW_SHAPE_PATH,
-  FW_SHAPES_ZIP_CODE_RE,
+  WAYSTONE_SHAPES_COUNTY_FIPS_RE,
+  WAYSTONE_SHAPES_SHAPE_ROUTES,
+  WAYSTONE_SHAPES_STATE_COUNTY_FIPS_RE,
+  WAYSTONE_SHAPES_VIEW_SHAPE_PATH,
+  WAYSTONE_SHAPES_ZIP_CODE_RE,
   shapesCdnViewUrl,
   isShapesCdnCountyShapePath,
   isShapesCdnShapePath,
@@ -56,23 +56,23 @@ export {
   isShapesCdnStateBoundaryShapePath,
 } from './shape-routes.js';
 export {
-  FW_SHAPES_VENUE_H3_ATOM_RE,
+  WAYSTONE_SHAPES_VENUE_H3_ATOM_RE,
   isShapesCdnVenueH3AtomPath,
   resolveShapesCdnJsonVenueH3AtomPath,
   resolveShapesCdnVenueH3AtomPath,
 } from './venue-atom-routes.js';
 export {
   extractShapesCdnDmaMarketSlug,
-  FW_SHAPES_CORS_HEADERS,
+  WAYSTONE_SHAPES_CORS_HEADERS,
   shapesCdnPreflightResponse,
   isShapesCdnDmaAuthEnforced,
   isShapesCdnDmaProtectedPath,
   normalizeShapesCdnDmaSlug,
 } from './dma-auth.js';
 export {
-  FW_SHAPES_LEGACY_COMPAT_ENV,
-  FW_SHAPES_LEGACY_COMPAT_TAG,
-  FW_SHAPES_LEGACY_MARKETS_DMA_PATH_RE,
+  WAYSTONE_SHAPES_LEGACY_COMPAT_ENV,
+  WAYSTONE_SHAPES_LEGACY_COMPAT_TAG,
+  WAYSTONE_SHAPES_LEGACY_MARKETS_DMA_PATH_RE,
   isShapesCdnLegacyCompatEnabled,
   isLegacyCellLayersDistPath,
   resolveLegacyMarketsDmaPath,

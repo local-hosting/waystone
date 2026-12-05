@@ -8,7 +8,7 @@ import {
   type LatLon,
   type MultiPolygon,
   type Polygon,
-} from '@local-hosting/geokit/core';
+} from '@local-hosting/waystone/core';
 import { canonicalDmaSlug } from './county-dma-index.js';
 import type { DmaRegionMap } from './dma-region.js';
 import type { CountyFeature } from '../types/county-feature.js';

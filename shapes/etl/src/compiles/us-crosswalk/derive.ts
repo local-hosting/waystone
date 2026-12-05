@@ -19,7 +19,7 @@ import {
 import type { CrosswalkCatalogMeta, CrosswalkCatalogV3 } from '../../types/crosswalk-catalog.js';
 import { shortPath, stepLog } from '../../pipeline/log.js';
 import { buildDmaRegionMap, writeDmaRegionMap } from '../../crosswalk/dma-region.js';
-import { codegenGeokitCrosswalk } from '../../../core/crosswalk/codegen-geokit-crosswalk.js';
+import { codegenWaystoneCrosswalk } from '../../../core/crosswalk/codegen-waystone-crosswalk.js';
 import { US_MAP_REGIONS } from '../../types/us-map-regions.js';
 
 export function buildUsCrosswalkShapes(): void {
@@ -63,7 +63,7 @@ export function buildUsCrosswalkShapes(): void {
     version: 4,
     description:
       'US crosswalk: ZIP/DMA/county crosswalks and shapes on Globe CDN (H3 rollups in h3-index).',
-    geokit: '@local-hosting/geokit/core',
+    waystone: '@local-hosting/waystone/core',
     regions: [...US_MAP_REGIONS],
     cdn: {
       countiesAll: globeCountiesBulkUrl(),
@@ -74,7 +74,7 @@ export function buildUsCrosswalkShapes(): void {
       cellCrosswalkIndex: '/h3/index.json',
     },
     dependsOn: ['h3-index'],
-    /** Full compile set (codegen → @local-hosting/geokit/crosswalk). CDN publish is subset — see US_CROSSWALK_CDN_STEMS. */
+    /** Full compile set (codegen → @local-hosting/waystone/crosswalk). CDN publish is subset — see US_CROSSWALK_CDN_STEMS. */
     crosswalks: [
       'zip-to-h3-r5',
       'h3-to-dma',
@@ -96,7 +96,7 @@ export function buildUsCrosswalkShapes(): void {
   writeJson(catalogPath, catalog);
   log.file('catalog', catalogPath);
 
-  codegenGeokitCrosswalk({ usCrosswalkBuild: US_CROSSWALK_BUILD, h3IndexBuild: H3_INDEX_BUILD });
+  codegenWaystoneCrosswalk({ usCrosswalkBuild: US_CROSSWALK_BUILD, h3IndexBuild: H3_INDEX_BUILD });
 
   log.done(`counties normalized, sync shard r${H3_RES_SYNC} × ${meta.h3R5CellCount} cells`);
 }

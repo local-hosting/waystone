@@ -51,7 +51,7 @@ export type ShapesCdnShapeRoute = {
   canonical: (match: RegExpExecArray) => string;
 };
 
-export const FW_SHAPES_SHAPE_ROUTES: readonly ShapesCdnShapeRoute[] = [
+export const WAYSTONE_SHAPES_SHAPE_ROUTES: readonly ShapesCdnShapeRoute[] = [
   {
     kind: 'county',
     match: /^\/(?:country\/us\/county|us\/county)\/(\d{5})$/,
@@ -138,26 +138,26 @@ export const FW_SHAPES_SHAPE_ROUTES: readonly ShapesCdnShapeRoute[] = [
   },
 ] as const;
 
-export const FW_SHAPES_STATE_COUNTY_FIPS_RE =
+export const WAYSTONE_SHAPES_STATE_COUNTY_FIPS_RE =
   /^\/(?:country\/us\/state|us\/state)\/[a-z]{2}\/(\d{5})$/;
 
 /** Per-US-state dissolved boundary shard: `/us/state/{code}.json`. */
-export const FW_SHAPES_STATE_BOUNDARY_JSON_RE =
+export const WAYSTONE_SHAPES_STATE_BOUNDARY_JSON_RE =
   /^\/(?:country\/us\/state|us\/state)\/[a-z]{2}\.json$/;
 
 /** Per-Canada province or territory dissolved boundary shard. */
-export const FW_SHAPES_CA_DIVISION_BOUNDARY_JSON_RE =
+export const WAYSTONE_SHAPES_CA_DIVISION_BOUNDARY_JSON_RE =
   /^\/(?:country\/ca\/(?:province|territory)|ca\/(?:province|territory))\/[a-z]{2}\.json$/;
 
-/** @deprecated Use FW_SHAPES_SHAPE_ROUTES */
-export const FW_SHAPES_COUNTY_FIPS_RE = FW_SHAPES_SHAPE_ROUTES[0]!.match;
+/** @deprecated Use WAYSTONE_SHAPES_SHAPE_ROUTES */
+export const WAYSTONE_SHAPES_COUNTY_FIPS_RE = WAYSTONE_SHAPES_SHAPE_ROUTES[0]!.match;
 
-/** @deprecated Use FW_SHAPES_SHAPE_ROUTES */
-export const FW_SHAPES_ZIP_CODE_RE = FW_SHAPES_SHAPE_ROUTES[1]!.match;
+/** @deprecated Use WAYSTONE_SHAPES_SHAPE_ROUTES */
+export const WAYSTONE_SHAPES_ZIP_CODE_RE = WAYSTONE_SHAPES_SHAPE_ROUTES[1]!.match;
 
 export function matchShapesCdnShapeRoute(pathname: string): ShapesCdnShapeRoute | null {
   const normalized = normalizeShapesCdnPathname(pathname);
-  for (const route of FW_SHAPES_SHAPE_ROUTES) {
+  for (const route of WAYSTONE_SHAPES_SHAPE_ROUTES) {
     if (route.match.test(normalized)) return route;
   }
   return null;
@@ -216,8 +216,8 @@ export function isShapesCdnSingleShapePath(pathname: string): boolean {
 
 export function resolveShapesCdnStateBoundaryJsonPath(pathname: string): string | null {
   const normalized = normalizeShapesCdnPathname(pathname);
-  if (FW_SHAPES_STATE_BOUNDARY_JSON_RE.test(normalized)) return normalized;
-  if (FW_SHAPES_CA_DIVISION_BOUNDARY_JSON_RE.test(normalized)) return normalized;
+  if (WAYSTONE_SHAPES_STATE_BOUNDARY_JSON_RE.test(normalized)) return normalized;
+  if (WAYSTONE_SHAPES_CA_DIVISION_BOUNDARY_JSON_RE.test(normalized)) return normalized;
   return null;
 }
 
@@ -227,7 +227,7 @@ export function isShapesCdnStateBoundaryShapePath(pathname: string): boolean {
 
 export function resolveShapesCdnStateCountyPath(pathname: string): string | null {
   const normalized = normalizeShapesCdnPathname(pathname);
-  const match = FW_SHAPES_STATE_COUNTY_FIPS_RE.exec(normalized);
+  const match = WAYSTONE_SHAPES_STATE_COUNTY_FIPS_RE.exec(normalized);
   if (!match?.[1]) return null;
   return `/country/us/county/${match[1]}`;
 }

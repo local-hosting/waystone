@@ -16,7 +16,7 @@ export type { GlobeManifestV2, ShapesCdnManifestV1, GlobeAssetEntry, GlobeProvid
 export {
   shapesCdnAssetRelPath,
   CDN_NAMESPACE,
-  FW_SHAPES_NAMESPACE,
+  WAYSTONE_SHAPES_NAMESPACE,
   NIELSEN_DMA_PROVIDER,
   globeCountiesBulkUrl,
   globeMarketUrl,
@@ -32,7 +32,7 @@ export {
   runGlobeGeoJsonGateForSources,
 } from '../deploy/validate-globe-shapes.js';
 export {
-  FW_SHAPES_VIEW_SHAPE_PATH,
+  WAYSTONE_SHAPES_VIEW_SHAPE_PATH,
   isShapesCdnShapePath,
   prefersHtmlResponse,
   resolveShapesCdnMiddlewareRewrite,

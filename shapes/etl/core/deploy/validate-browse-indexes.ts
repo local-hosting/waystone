@@ -2,7 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 /** Browse index files that must exist after every CDN export. */
-export const FW_SHAPES_REQUIRED_BROWSE_INDEXES = [
+export const WAYSTONE_SHAPES_REQUIRED_BROWSE_INDEXES = [
   '/index.json',
   '/country/us/index.json',
   '/country/us/county/index.json',
@@ -11,19 +11,19 @@ export const FW_SHAPES_REQUIRED_BROWSE_INDEXES = [
   '/country/us/zip/index.json',
 ] as const;
 
-export const FW_SHAPES_CANADA_BROWSE_INDEXES = [
+export const WAYSTONE_SHAPES_CANADA_BROWSE_INDEXES = [
   '/index.json',
   '/country/ca/index.json',
   '/country/ca/city/index.json',
 ] as const;
 
-export const FW_SHAPES_UK_BROWSE_INDEXES = [
+export const WAYSTONE_SHAPES_UK_BROWSE_INDEXES = [
   '/index.json',
   '/country/gb/index.json',
   '/country/gb/layer/nation/index.json',
 ] as const;
 
-export const FW_SHAPES_JAPAN_BROWSE_INDEXES = [
+export const WAYSTONE_SHAPES_JAPAN_BROWSE_INDEXES = [
   '/index.json',
   '/country/jp/index.json',
   '/country/jp/prefecture/index.json',
@@ -66,8 +66,8 @@ export function assertShapesCdnBrowseIndexesExist(
   const required =
     options.requiredIndexes ??
     (options.country === 'ca'
-      ? FW_SHAPES_CANADA_BROWSE_INDEXES
-      : FW_SHAPES_REQUIRED_BROWSE_INDEXES);
+      ? WAYSTONE_SHAPES_CANADA_BROWSE_INDEXES
+      : WAYSTONE_SHAPES_REQUIRED_BROWSE_INDEXES);
   const missing: string[] = [];
   for (const rel of [...required, ...extraIndexes]) {
     const filePath = path.join(destRoot, rel.replace(/^\//, ''));
