@@ -1,0 +1,165 @@
+name: Deploy shapes CDN
+
+on:
+  push:
+    branches: [dev, main, prod]
+  workflow_dispatch:
+    inputs:
+      skip_dist_build:
+        description: Reuse cached data/ingest only (dist must exist in cache)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: shapes-deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+
+jobs:
+  test:
+    name: gate · typecheck · unit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Prepare workspace layout
+        run: mkdir -p fieldwisehq
+
+      - name: Checkout fieldwise-shapes
+        uses: actions/checkout@v4
+        with:
+          path: fieldwisehq/fieldwise-shapes
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: https://npm.pkg.github.com
+          scope: '@fieldwisehq'
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Install
+        working-directory: fieldwisehq/fieldwise-shapes
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+          YARN_NPM_AUTH_TOKEN: ${{ github.token }}
+        run: yarn install --immutable
+
+      - name: Typecheck
+        working-directory: fieldwisehq/fieldwise-shapes
+        run: yarn typecheck
+
+      - name: Unit tests
+        working-directory: fieldwisehq/fieldwise-shapes
+        run: yarn test:unit
+
+  build-dist:
+    name: build · data/publish
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Prepare workspace layout
+        run: mkdir -p fieldwisehq
+
+      - name: Checkout fieldwise-shapes
+        uses: actions/checkout@v4
+        with:
+          path: fieldwisehq/fieldwise-shapes
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: https://npm.pkg.github.com
+          scope: '@fieldwisehq'
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Restore shapes workspace cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            fieldwisehq/fieldwise-shapes/data/ingest
+            fieldwisehq/fieldwise-shapes/data/compile
+          key: shapes-workspace-${{ hashFiles('fieldwisehq/fieldwise-shapes/etl/adapters/**', 'fieldwisehq/fieldwise-shapes/etl/src/**', 'fieldwisehq/fieldwise-shapes/yarn.lock') }}
+          restore-keys: |
+            shapes-workspace-
+
+      - name: Install
+        working-directory: fieldwisehq/fieldwise-shapes
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+          YARN_NPM_AUTH_TOKEN: ${{ github.token }}
+        run: yarn install --immutable
+
+      - name: Build publish tree
+        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.skip_dist_build }}
+        working-directory: fieldwisehq/fieldwise-shapes
+        run: yarn dist
+
+      - name: Verify publish tree
+        working-directory: fieldwisehq/fieldwise-shapes
+        run: node --import tsx etl/tool/verify-dist-for-deploy.mjs --strict
+
+      - name: Pack dist metadata
+        working-directory: fieldwisehq/fieldwise-shapes
+        run: yarn pack:dist
+
+      - name: Upload dist artifact
+        working-directory: fieldwisehq/fieldwise-shapes
+        uses: actions/upload-artifact@v4
+        with:
+          name: shapes-dist-${{ github.sha }}
+          path: |
+            data/publish
+            dist/publish-meta.json
+          retention-days: 14
+
+  deploy:
+    name: deploy · vercel prebuilt
+    needs: build-dist
+    runs-on: ubuntu-latest
+    environment: ${{ github.ref == 'refs/heads/prod' && 'Production' || github.ref == 'refs/heads/main' && 'staging' || 'development' }}
+    steps:
+      - name: Prepare workspace layout
+        run: mkdir -p fieldwisehq
+
+      - name: Checkout fieldwise-shapes
+        uses: actions/checkout@v4
+        with:
+          path: fieldwisehq/fieldwise-shapes
+
+      - name: Download dist artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: shapes-dist-${{ github.sha }}
+          path: fieldwisehq/fieldwise-shapes
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Vercel CLI
+        run: npm install -g vercel@latest
+
+      - name: Verify publish tree
+        working-directory: fieldwisehq/fieldwise-shapes
+        run: node --import tsx etl/tool/verify-dist-for-deploy.mjs --strict
+
+      - name: Deploy to Vercel (prebuilt)
+        working-directory: fieldwisehq/fieldwise-shapes
+        env:
+          DEPLOY_PROD: ${{ github.ref == 'refs/heads/prod' && '1' || '' }}
+        run: |
+          if [ "$DEPLOY_PROD" = "1" ]; then
+            node --import tsx etl/tool/vercel/prebuilt-deploy.mjs --prod
+          else
+            node --import tsx etl/tool/vercel/prebuilt-deploy.mjs
+          fi

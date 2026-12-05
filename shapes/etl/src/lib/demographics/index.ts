@@ -1,0 +1,31 @@
+export type {
+  DemographicField,
+  DemographicsOptions,
+  DemographicsResult,
+} from './types.js';
+
+export {
+  aggregateDemographics,
+  filterDemographicsByBounds,
+  filterDemographicsByPolygon,
+  getPolygonBounds,
+} from './aggregate.js';
+
+export {
+  loadH3ZipIndex,
+  loadH3ZipIndexFromUrl,
+  isH3IndexLoaded,
+  getH3IndexStats,
+  findZipsInPolygonLocal,
+  loadDemographicsData,
+  isDemographicsDataLoaded,
+  getLocalDemographics,
+  findZipsInPolygon,
+  estimateTravelRadius,
+  estimateTravelRadiusMiles,
+} from './zipcode.js';
+
+export {
+  initializeZipIndex,
+  loadZipIndexData,
+} from './zip-h3-index.js';

@@ -1,0 +1,20 @@
+# Geo ETL — offline only; run `yarn dist` locally before deploy
+/etl/**
+
+# vercel.json installCommand + ignoreCommand (required on Git-triggered builds)
+!/etl/tool/
+/etl/tool/**
+!/etl/tool/vercel/
+/etl/tool/vercel/**
+!/etl/tool/vercel/install.sh
+!/etl/tool/vercel/should-build.sh
+
+/app/.env.example
+
+# Yarn / docs — not needed in deploy archive
+/.yarn/
+/.yarnrc.yml
+/README.md
+
+# MapTiler key preview — local static only (see write-view-assets.ts)
+/data/publish/_view/config.json
