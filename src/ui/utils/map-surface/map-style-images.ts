@@ -23,6 +23,8 @@ export type MapStyleImageHost = {
 
 const reservedStyleImageIds = new Set<string>();
 
+export const PEDESTRIAN_POLYGON_STYLE_IMAGE_ID = 'pedestrian_polygon';
+
 /** Skip GeoKit 1×1 `styleimagemissing` placeholders for ids loaded via {@link loadMapStyleImageAndAdd}. */
 export function reserveMapStyleImageIds(...ids: string[]): void {
   for (const id of ids) {
