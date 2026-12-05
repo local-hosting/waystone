@@ -29,7 +29,7 @@
     "proxy-addr": "^2.0.8",
     "undici": "^8.12.2",
     "source-map-js": "^1.2.2",
-    "maplibre-gl": "~6.20.0"
+    "maplibre-gl": "6.11.2"
   },
   "scripts": {
     "verify:toolchain": "node scripts/verify-toolchain.mjs",
@@ -968,7 +968,7 @@
     "h3-js": "^4.3.0",
     "latlon-geohash": "^2.0.0",
     "lru-cache": "^11.2.4",
-    "maplibre-gl": "~6.20.0",
+    "maplibre-gl": "6.11.2",
     "pmtiles": "^4.5.0",
     "topojson-client": "^3.1.0",
     "topojson-server": "^3.0.1",
