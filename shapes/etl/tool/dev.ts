@@ -7,7 +7,7 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { resolveShapesCdnRootWithLegacyFallback } from '../../app/cdn-root.mjs';
+import { resolveShapesCdnRoot } from '../../app/cdn-root.mjs';
 import {
   buildShapeViewerBundle,
   resolveShapeViewerBundlePath,
@@ -16,7 +16,7 @@ import {
 import { writeShapeViewStyles, writeShapesCdnViewAssets } from '../core/view/write-view-assets.ts';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const destRoot = resolveShapesCdnRootWithLegacyFallback();
+const destRoot = resolveShapesCdnRoot();
 const shapeBundlePath = resolveShapeViewerBundlePath(destRoot);
 const watchServeScript = path.join(repoRoot, 'etl/tool/watch-serve-local.mjs');
 

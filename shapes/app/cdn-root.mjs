@@ -21,22 +21,3 @@ export function resolveShapesCdnRoot() {
   if (env) return path.resolve(env);
   return path.join(repoRoot, 'data', 'publish');
 }
-
-function hasGlobeIndex(root) {
-  return fs.existsSync(path.join(root, 'index.json'));
-}
-
-/** Prefer publish tree when `index.json` exists; else repo `dist/`. */
-export function resolveShapesCdnRootWithLegacyFallback() {
-  const publishRoot = resolveShapesCdnRoot();
-  if (hasGlobeIndex(publishRoot)) {
-    return publishRoot;
-  }
-
-  const repoDist = path.join(repoRoot, 'dist');
-  if (repoDist !== publishRoot && hasGlobeIndex(repoDist)) {
-    return repoDist;
-  }
-
-  return publishRoot;
-}

@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { resolveShapesCdnRootWithLegacyFallback } from '../../app/cdn-root.mjs';
+import { resolveShapesCdnRoot } from '../../app/cdn-root.mjs';
 import { isShapesCdnLegacyCompatEnabled } from '../../app/edge/legacy-compat.ts';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -20,7 +20,7 @@ function warn(message) {
   console.warn(`verify:dist warning: ${message}`);
 }
 
-const publishRoot = resolveShapesCdnRootWithLegacyFallback();
+const publishRoot = resolveShapesCdnRoot();
 const distLink = path.join(repoRoot, 'dist');
 
 function readJson(rel) {

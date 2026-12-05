@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { resolveShapesCdnRootWithLegacyFallback } from '../../app/cdn-root.mjs';
+import { resolveShapesCdnRoot } from '../../app/cdn-root.mjs';
 
 const port = Number(process.env.PORT);
 if (!Number.isFinite(port) || port <= 0) {
@@ -13,7 +13,7 @@ if (!Number.isFinite(port) || port <= 0) {
   process.exit(1);
 }
 
-const distRoot = resolveShapesCdnRootWithLegacyFallback();
+const distRoot = resolveShapesCdnRoot();
 
 function resolveDistFile(urlPath) {
   const decoded = decodeURIComponent(urlPath.split('?')[0] || '/');
