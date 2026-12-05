@@ -248,6 +248,12 @@ async function handleRequest(
       sendFile(res, filePath);
       return;
     }
+    sendText(res, 200, JSON.stringify({}), {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'private, no-store',
+      'Access-Control-Allow-Origin': '*',
+    });
+    return;
   }
 
   if (url.pathname.startsWith(MAPTILER_API_PREFIX)) {

@@ -1452,9 +1452,11 @@ async function main(): Promise<void> {
   const config = await loadConfig();
   await loadZipStateLookup();
   if (!config.maptilerKey?.trim()) {
-    throw new Error(
-      'MapTiler API key missing — set MAPTILER_KEY on the Vercel globe project, add it to waystone/.env, or run yarn dev / yarn stage locally'
-    );
+    const message =
+      'Map preview unavailable: set MAPTILER_KEY in the Waystone environment';
+    viewWarn('map:key-missing', { message });
+    setStatus(message, true);
+    return;
   }
   configure({
     maptiler: mapTilerProviderConfig(config.maptilerKey, { enabled: true }),
