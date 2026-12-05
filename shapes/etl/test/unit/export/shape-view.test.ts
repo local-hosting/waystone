@@ -9,9 +9,17 @@ import {
   resolveShapesCdnShapeSrc,
   emptyShapesCdnEdgeRoutes,
 } from '../../../../app/edge/index.js';
+import { manifestAdvertisesZipStateLookup } from '../../../core/view/shape-json-panel.js';
 
 describe('globe dist shape view', () => {
   const routes = emptyShapesCdnEdgeRoutes();
+
+  it('requests the ZIP-state lookup only when the manifest advertises ZIP', () => {
+    expect(manifestAdvertisesZipStateLookup({ children: [{ id: 'county' }, { id: 'zip' }] })).toBe(true);
+    expect(manifestAdvertisesZipStateLookup({ children: [{ id: 'county' }, { id: 'state' }] })).toBe(false);
+    expect(manifestAdvertisesZipStateLookup({ children: [] })).toBe(false);
+    expect(manifestAdvertisesZipStateLookup(null)).toBe(false);
+  });
 
   it('detects single-county shape paths by FIPS', () => {
     expect(isShapesCdnCountyShapePath('/us/county/48453')).toBe(true);

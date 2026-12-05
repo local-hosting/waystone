@@ -40,6 +40,7 @@ import {
   rawJsonHref,
   summarizeGeoJsonPayload,
   type JsonPanelsLayout,
+  manifestAdvertisesZipStateLookup,
 } from './shape-json-panel.js';
 import {
   shapeDocumentJsonPanelContent,
@@ -1436,7 +1437,7 @@ async function loadZipStateLookup(): Promise<void> {
     const manifest = (await manifestResponse.json()) as {
       children?: readonly { id?: string }[];
     };
-    if (!manifest.children?.some((child) => child.id === 'zip')) return;
+    if (!manifestAdvertisesZipStateLookup(manifest)) return;
     const response = await fetch('/country/us/indexes/zip-state.json');
     if (!response.ok) return;
     const map = (await response.json()) as Record<string, string>;

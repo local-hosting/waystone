@@ -9,6 +9,16 @@ export function normalizeShapePath(pathname: string): string {
   return trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
 }
 
+export type ShapeManifestCapability = {
+  children?: readonly { id?: string }[];
+};
+
+export function manifestAdvertisesZipStateLookup(
+  manifest: ShapeManifestCapability | null | undefined,
+): boolean {
+  return manifest?.children?.some((child) => child.id === 'zip') === true;
+}
+
 /** Canonical `.json` URL for a shape (extensionless paths serve HTML in browsers). */
 export function rawJsonHref(src: string): string {
   const path = normalizeShapePath(src);
