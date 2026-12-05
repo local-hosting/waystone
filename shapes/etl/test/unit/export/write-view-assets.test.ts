@@ -44,20 +44,18 @@ describe('writeShapesCdnViewAssets', () => {
     expect(fs.existsSync(path.join(destRoot, '_view/shape.js'))).toBe(true);
   });
 
-  it('splits MapTiler/MapLibre into a vendor chunk', async () => {
+  it('uses the Waystone overlay without a standalone vendor chunk', async () => {
     const destRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'shapes-view-bundle-'));
     await writeShapesCdnViewAssets(destRoot);
 
     const shapeBytes = fs.statSync(path.join(destRoot, '_view/shape.js')).size;
-    const vendorPath = path.join(destRoot, '_view/vendor/maptiler-sdk.mjs');
-    const vendorBytes = fs.statSync(vendorPath).size;
 
-    expect(shapeBytes).toBeLessThan(2 * 1024 * 1024);
-    expect(vendorBytes).toBeGreaterThan(1 * 1024 * 1024);
-    expect(vendorBytes).toBeLessThan(3 * 1024 * 1024);
+    expect(shapeBytes).toBeGreaterThan(1 * 1024 * 1024);
+    expect(shapeBytes).toBeLessThan(12 * 1024 * 1024);
+    expect(fs.existsSync(path.join(destRoot, '_view/vendor'))).toBe(false);
 
     const shapeHtml = fs.readFileSync(path.join(destRoot, '_view/shape.html'), 'utf8');
-    expect(shapeHtml).toContain('type="importmap"');
-    expect(shapeHtml).toContain('/_view/vendor/maptiler-sdk.css');
+    expect(shapeHtml).not.toContain('type="importmap"');
+    expect(shapeHtml).not.toContain('/vendor/maptiler');
   });
 });
