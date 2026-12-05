@@ -1,10 +1,10 @@
 # TypeScript ↔ Swift parity
 
-Canonical Swift notes: [`geokit-swift/docs/parity.md`](../../geokit-swift/docs/parity.md).
+Canonical Swift notes: [`waystone-swift/docs/parity.md`](../../waystone-swift/docs/parity.md).
 
 ## Module map
 
-Layer overview (detail: cheat sheet below and [`geokit-swift/docs/module-map.md`](../../geokit-swift/docs/module-map.md)):
+Layer overview (detail: cheat sheet below and [`waystone-swift/docs/module-map.md`](../../waystone-swift/docs/module-map.md)):
 
 | Layer | TypeScript | Swift |
 |-------|------------|-------|
@@ -18,7 +18,7 @@ Layer overview (detail: cheat sheet below and [`geokit-swift/docs/module-map.md`
 
 ## Fixture contract
 
-- **File:** `geokit-swift/Tests/GeoKitCoreTests/Fixtures/parity-fixtures.json`
+- **File:** `waystone-swift/Tests/GeoKitCoreTests/Fixtures/parity-fixtures.json`
 - **Full verify:** `bash geokit/src/core/scripts/verify-parity.sh` from repo root, or `yarn verify:parity` from `geokit/`
 - **Export only:** `yarn link-self` in `geokit/`, then `yarn build:h3 && yarn build:core:bundle`, then `node geokit/src/core/scripts/export-parity-fixtures.mjs` → fixture path above
 - **Drift check:** `yarn link-self` (if needed), then `node geokit/src/core/scripts/check-parity-fixtures.mjs` from `geokit/src/core/` (after core dist exists)
@@ -123,7 +123,7 @@ let circle = try Buffer.bufferPoint(point, radiusMeters: 500)
 | placeholder / snapshot / live phases | `MapContentPhase`, `MapContentPhaseResolver`, `GeoKitMapContentWithLifecycle` |
 | `GeoKitMapLifecycleConstants` / freeze timing | `GeoKitMapLifecycleConstants`, `GeoKitMapLifecycle` |
 
-Detail: [`geokit-swift/docs/parity.md`](../../geokit-swift/docs/parity.md) (providers, platforms, v5 helpers).
+Detail: [`waystone-swift/docs/parity.md`](../../waystone-swift/docs/parity.md) (providers, platforms, v5 helpers).
 
 ### Node-only (do not expect on Swift)
 

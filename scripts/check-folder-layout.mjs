@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * Assert Utils vs UI folder layout (geokit + optional geokit-swift sibling).
+ * Assert Utils vs UI folder layout (geokit + optional waystone-swift sibling).
  */
 import { existsSync, readdirSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const geokitRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const swiftRoot = resolve(geokitRoot, '../geokit-swift');
+const swiftRoot = resolve(geokitRoot, '../waystone-swift');
 
 /** @param {string} dir @param {(name: string) => boolean} filter */
 function childDirs(dir, filter = () => true) {
@@ -75,21 +75,21 @@ if (existsSync(swiftRoot)) {
   ];
   for (const rel of swiftRequired) {
     if (!existsSync(join(swiftRoot, rel))) {
-      failures.push(`geokit-swift: missing ${rel}`);
+      failures.push(`waystone-swift: missing ${rel}`);
     }
   }
 
   const swiftUtils = childDirs(join(swiftRoot, 'Sources/GeoKitCore/Utils'));
   for (const name of parityUtils) {
     if (!swiftUtils.includes(name)) {
-      failures.push(`geokit-swift: GeoKitCore/Utils/${name} missing (parity Utils domain)`);
+      failures.push(`waystone-swift: GeoKitCore/Utils/${name} missing (parity Utils domain)`);
     }
   }
   if (swiftUtils.includes('h3') && !existsSync(join(geokitRoot, 'src/h3/src'))) {
     failures.push('geokit: src/h3/src missing but Swift has Utils/h3');
   }
 } else {
-  console.warn('[check-folder-layout] geokit-swift sibling not found — skipping Swift checks');
+  console.warn('[check-folder-layout] waystone-swift sibling not found — skipping Swift checks');
 }
 
 if (failures.length > 0) {

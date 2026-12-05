@@ -2,7 +2,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 GEOKIT_ROOT="$(cd "$ROOT/../.." && pwd)"
-SWIFT_ROOT="$(cd "$GEOKIT_ROOT/../geokit-swift" && pwd)"
+SWIFT_ROOT="$(cd "$GEOKIT_ROOT/../waystone-swift" && pwd)"
 
 cd "$GEOKIT_ROOT"
 node scripts/link-self-for-dev.mjs
