@@ -42,7 +42,10 @@ let currentTheme: Theme = darkTheme;
 // ============================================================================
 
 export function getTheme(name: ThemeName): Theme {
-  return themes.get(name) ?? darkTheme;
+  if (name === 'dark') {
+    return darkTheme ?? { name: 'dark', mapStyle: 'dataviz-dark' };
+  }
+  return lightTheme ?? { name: 'light', mapStyle: 'dataviz' };
 }
 
 export function getCurrentTheme(): Theme {

@@ -2,7 +2,7 @@
  * Browser map preview for a single county shape (/us/county/{fips}).
  */
 
-import { configure, MapElement, parseUrlHashState } from '@local-hosting/waystone/ui/elements-lite';
+import { configure, getTheme, MapElement, parseUrlHashState } from '@local-hosting/waystone/ui/elements-lite';
 import { mapTilerProviderConfig } from '@local-hosting/waystone/ui/dev-proxy/maptiler';
 import {
   isStateAdminCatalogPath,
@@ -1458,6 +1458,7 @@ async function main(): Promise<void> {
     setStatus(message, true);
     return;
   }
+  getTheme('light');
   configure({
     maptiler: mapTilerProviderConfig(config.maptilerKey, { enabled: true }),
   });

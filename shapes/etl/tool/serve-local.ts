@@ -32,6 +32,8 @@ if (!Number.isFinite(port) || port <= 0) {
 const VIEW_CONFIG_PATH = '/_view/config.json';
 const MAPTILER_API_PREFIX = '/__maptiler-api/';
 const MAPTILER_CDN_PREFIX = '/__maptiler-cdn/';
+const GEO_MAPTILER_API_PREFIX = '/__geo/maptiler-api/';
+const GEO_MAPTILER_CDN_PREFIX = '/__geo/maptiler-cdn/';
 
 const GLOBE_DEV_CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
@@ -71,6 +73,7 @@ async function proxyMaptiler(
   }
   const upstream = await fetch(targetUrl, { method: request.method, headers });
   const body = Buffer.from(await upstream.arrayBuffer());
+  console.log(`${logPrefix} maptiler proxy`, upstream.status, upstreamPath);
   return {
     status: upstream.status,
     headers: {
@@ -233,6 +236,36 @@ async function handleRequest(
     return;
   }
 
+  if (url.pathname === '/' || url.pathname === '/index.json') {
+    const filePath = resolveDistFile(url.pathname);
+    if (filePath) {
+      sendFile(res, filePath);
+      return;
+    }
+    if (url.pathname === '/index.json') {
+      sendText(res, 200, JSON.stringify({ countries: [] }), {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store',
+        'Access-Control-Allow-Origin': '*',
+      });
+      return;
+    }
+  }
+
+  if (url.pathname === '/country/us/indexes/zip-state.json') {
+    const filePath = resolveDistFile(url.pathname);
+    if (filePath) {
+      sendFile(res, filePath);
+      return;
+    }
+    sendText(res, 200, JSON.stringify({}), {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Access-Control-Allow-Origin': '*',
+      'Cache-Control': 'no-store',
+    });
+    return;
+  }
+
   if (url.pathname === VIEW_CONFIG_PATH) {
     const maptilerKey = resolveMaptilerKey();
     if (maptilerKey) {
@@ -256,14 +289,20 @@ async function handleRequest(
     return;
   }
 
-  if (url.pathname.startsWith(MAPTILER_API_PREFIX)) {
-    const proxied = await proxyMaptiler(req, 'https://api.maptiler.com', MAPTILER_API_PREFIX);
+  if (url.pathname.startsWith(MAPTILER_API_PREFIX) || url.pathname.startsWith(GEO_MAPTILER_API_PREFIX)) {
+    const prefix = url.pathname.startsWith(GEO_MAPTILER_API_PREFIX)
+      ? GEO_MAPTILER_API_PREFIX
+      : MAPTILER_API_PREFIX;
+    const proxied = await proxyMaptiler(req, 'https://api.maptiler.com', prefix);
     sendBuffer(res, proxied.status, proxied.body, proxied.headers);
     return;
   }
 
-  if (url.pathname.startsWith(MAPTILER_CDN_PREFIX)) {
-    const proxied = await proxyMaptiler(req, 'https://cdn.maptiler.com', MAPTILER_CDN_PREFIX);
+  if (url.pathname.startsWith(MAPTILER_CDN_PREFIX) || url.pathname.startsWith(GEO_MAPTILER_CDN_PREFIX)) {
+    const prefix = url.pathname.startsWith(GEO_MAPTILER_CDN_PREFIX)
+      ? GEO_MAPTILER_CDN_PREFIX
+      : MAPTILER_CDN_PREFIX;
+    const proxied = await proxyMaptiler(req, 'https://cdn.maptiler.com', prefix);
     sendBuffer(res, proxied.status, proxied.body, proxied.headers);
     return;
   }
