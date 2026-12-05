@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { resolveMaptilerKey } from '../core/view/write-view-assets.ts';
+import { writeShapesCdnViewAssets } from '../core/view/write-view-assets.ts';
 import { resolveShapesCdnRootWithLegacyFallback } from '../../app/cdn-root.mjs';
 import {
   WAYSTONE_SHAPES_VIEW_BROWSE_PATH,
@@ -22,6 +23,25 @@ import {
 const logPrefix = process.env.GLOBE_DEV_MODE === 'live' ? '[shapes dev:serve]' : '[shapes stage]';
 
 const distRoot = resolveShapesCdnRootWithLegacyFallback();
+
+const indexPath = path.join(distRoot, 'index.json');
+const shapeHtmlPath = path.join(distRoot, '_view', 'shape.html');
+const shapeBundlePath = path.join(distRoot, '_view', 'shape.js');
+const publishDataAvailable = fs.existsSync(indexPath);
+const viewShellAvailable = fs.existsSync(shapeHtmlPath);
+
+async function ensureLocalViewShell(): Promise<void> {
+  if (viewShellAvailable && fs.existsSync(shapeBundlePath)) return;
+  if (process.env.WAYSTONE_SHAPES_AUTO_BUILD !== '1') return;
+  await writeShapesCdnViewAssets(distRoot, {});
+  console.log(`${logPrefix} built local view shell`);
+}
+
+if (!publishDataAvailable) {
+  console.warn(
+    `${logPrefix} publish data missing (${indexPath}); shape/catalog JSON will be unavailable`,
+  );
+}
 
 const port = Number(process.env.CDN_DEV_PORT?.trim() || process.env.PORT?.trim() || '3333');
 if (!Number.isFinite(port) || port <= 0) {
@@ -365,7 +385,8 @@ async function handleRequest(
   sendFile(res, filePath);
 }
 
-http
+ensureLocalViewShell()
+  .then(() => http
   .createServer((req, res) => {
     handleRequest(req, res).catch((error: unknown) => {
       console.error(`${logPrefix} request failed`, error);
@@ -376,5 +397,9 @@ http
   })
   .listen(port, () => {
     console.log(`${logPrefix} serving ${distRoot} on http://localhost:${port}`);
+  }))
+  .catch((error: unknown) => {
+    console.error(`${logPrefix} startup failed`, error);
+    process.exit(1);
     console.log(`${logPrefix} edge routing enabled (no vercel dev)`);
   });
