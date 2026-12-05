@@ -1431,6 +1431,12 @@ function setupClientNavigation(map: MapElement, initialSrc: string): void {
 
 async function loadZipStateLookup(): Promise<void> {
   try {
+    const manifestResponse = await fetch('/index.json');
+    if (!manifestResponse.ok) return;
+    const manifest = (await manifestResponse.json()) as {
+      children?: readonly { id?: string }[];
+    };
+    if (!manifest.children?.some((child) => child.id === 'zip')) return;
     const response = await fetch('/country/us/indexes/zip-state.json');
     if (!response.ok) return;
     const map = (await response.json()) as Record<string, string>;
