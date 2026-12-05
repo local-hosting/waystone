@@ -12,12 +12,6 @@ import { ensureDir } from '../../src/fs/io.js';
 const moduleDir = path.dirname(fileURLToPath(import.meta.url));
 const shapesRoot = path.resolve(GEO_PIPELINE_ROOT, '..');
 
-const VIEW_MAP_EXTERNALS = [
-  '@maptiler/sdk',
-  'maplibre-gl',
-  'mapbox-gl',
-  '@protomaps/basemaps',
-] as const;
 
 function shapeViewerEntry(): string {
   return path.join(moduleDir, 'shape-viewer.entry.ts');
@@ -50,7 +44,6 @@ function shapeViewerEsbuildOptions(outFile: string): esbuild.BuildOptions {
     logLevel: 'info',
     sourcemap: true,
     treeShaking: true,
-    external: [...VIEW_MAP_EXTERNALS],
     alias: {
       '@globe/polygon/register': polygonEntry,
     },

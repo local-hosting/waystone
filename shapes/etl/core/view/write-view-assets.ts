@@ -2,7 +2,6 @@
  * Write waystone map preview assets into deliver/dist/_view/.
  */
 
-import * as esbuild from 'esbuild';
 import * as fs from 'fs';
 import * as path from 'path';
 import { fileURLToPath } from 'url';
@@ -18,10 +17,6 @@ import { buildShapeViewerBundle } from './shape-viewer-bundle.js';
 
 const moduleDir = path.dirname(fileURLToPath(import.meta.url));
 
-const VIEW_MAP_EXTERNALS = ['@maptiler/sdk', 'maplibre-gl', 'mapbox-gl'] as const;
-const VIEW_VENDOR_DIR = 'vendor';
-const VIEW_MAPTILER_VENDOR_FILE = 'maptiler-sdk.mjs';
-const VIEW_MAPTILER_VENDOR_CSS = 'maptiler-sdk.css';
 
 const FAVICON_LINK =
   '  <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">\n';
@@ -655,9 +650,7 @@ const SHAPE_HTML = `<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="origin">
 ${FAVICON_LINK}  <title>Shapes</title>
-  __VIEW_IMPORT_MAP__
   <link rel="stylesheet" href="/_view/theme.css">
-  <link rel="stylesheet" href="/_view/__MAP_VENDOR_CSS__">
   <link rel="stylesheet" href="/_view/shape-shell.css">
 </head>
 <body>
@@ -1053,62 +1046,6 @@ function resolveShapesPackageRoot(): string {
   return path.join(GEO_PIPELINE_ROOT, '..');
 }
 
-function resolveInstalledPackage(packageName: string): string | null {
-  const candidates = [
-    path.join(resolveShapesPackageRoot(), 'node_modules', packageName),
-    path.join(resolveShapesPackageRoot(), '..', 'node_modules', packageName),
-  ];
-  return candidates.find((candidate) => fs.existsSync(path.join(candidate, 'package.json'))) ?? null;
-}
-
-function readInstalledPackageVersion(packageName: string): string {
-  const packageRoot = resolveInstalledPackage(packageName);
-  if (!packageRoot) return '0';
-  const pkg = JSON.parse(fs.readFileSync(path.join(packageRoot, 'package.json'), 'utf8')) as { version?: string };
-  return pkg.version ?? '0';
-}
-
-function viewVendorUrl(fileName: string, version: string): string {
-  const query = encodeURIComponent(version);
-  return `/_view/${VIEW_VENDOR_DIR}/${fileName}?v=${query}`;
-}
-
-function buildViewImportMapScript(): string {
-  const maptilerVersion = readInstalledPackageVersion('@maptiler/sdk');
-  const maptilerUrl = viewVendorUrl(VIEW_MAPTILER_VENDOR_FILE, maptilerVersion);
-  const payload = {
-    imports: {
-      '@maptiler/sdk': maptilerUrl,
-      'maplibre-gl': maptilerUrl,
-    },
-  };
-  return `<script type="importmap">${JSON.stringify(payload)}</script>`;
-}
-
-function buildMaptilerVendorBundle(vendorDir: string): void {
-  ensureDir(vendorDir);
-  const vendorEntry = path.join(moduleDir, 'maptiler-vendor.entry.ts');
-  esbuild.buildSync({
-    entryPoints: [vendorEntry],
-    outfile: path.join(vendorDir, VIEW_MAPTILER_VENDOR_FILE),
-    bundle: true,
-    format: 'esm',
-    platform: 'browser',
-    target: ['es2022'],
-    treeShaking: true,
-    logLevel: 'silent',
-  });
-
-  const maptilerRoot = resolveInstalledPackage('@maptiler/sdk');
-  const cssSource = maptilerRoot
-    ? path.join(maptilerRoot, 'dist/maptiler-sdk.css')
-    : '';
-  if (!fs.existsSync(cssSource)) {
-    throw new Error(`globe dist view: missing ${cssSource}`);
-  }
-  fs.copyFileSync(cssSource, path.join(vendorDir, VIEW_MAPTILER_VENDOR_CSS));
-}
-
 function withShapeScriptCacheBust(html: string, builtAt?: string): string {
   const version = encodeURIComponent(builtAt ?? new Date().toISOString());
   return html.replace('/_view/shape.js', `/_view/shape.js?v=${version}`);
@@ -1119,15 +1056,8 @@ export async function writeShapesCdnViewAssets(
   options: { rootManifest?: unknown } = {}
 ): Promise<void> {
   const viewDir = path.join(destRoot, '_view');
-  const vendorDir = path.join(viewDir, VIEW_VENDOR_DIR);
   ensureDir(viewDir);
-
-  buildMaptilerVendorBundle(vendorDir);
-  const maptilerSdkVersion = readInstalledPackageVersion('@maptiler/sdk');
-  const viewHtmlTemplate = SHAPE_HTML.replace('__VIEW_IMPORT_MAP__', buildViewImportMapScript()).replace(
-    '__MAP_VENDOR_CSS__',
-    `${VIEW_VENDOR_DIR}/${VIEW_MAPTILER_VENDOR_CSS}?v=${encodeURIComponent(maptilerSdkVersion)}`
-  );
+  const viewHtmlTemplate = SHAPE_HTML;
 
   const viewCacheVersion = new Date().toISOString();
   const viewHtml = withShapeScriptCacheBust(embedViewConfigInHtml(viewHtmlTemplate), viewCacheVersion);
