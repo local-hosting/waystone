@@ -1,6 +1,6 @@
 /**
  * Globe CDN DMA — cell bundles + per-market shapes; index math kept for catalog helpers.
- * Auth (Bearer JWT) is supplied by the host app via getRequestInit — no Trustbase here.
+ * Auth (Bearer JWT) is supplied by the host app via getRequestInit.
  */
 
 import type {

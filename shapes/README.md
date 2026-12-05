@@ -36,7 +36,7 @@ Crosswalk indexes export to `/us/indexes/zip-h3-index.json` and `/us/indexes/cro
 ## Data boundaries
 
 - **US crosswalk** (`us-crosswalk`) + **H3 index** (`h3-index`) ship on CDN (`yarn dist` → `data/publish/us/indexes/…`).
-- Crosswalks are never Trustbase lockers.
+- Crosswalk indexes are CDN assets, not application-specific locker records.
 
 
 ## Deploy (Vercel)

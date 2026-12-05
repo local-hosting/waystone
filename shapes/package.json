@@ -19,8 +19,8 @@
   "packageManager": "yarn@4.14.1",
   "type": "module",
   "bin": {
-    "waystone-shapes": "./etl/bin/globe.js",
-    "shapes": "./etl/bin/globe.js"
+    "shapes": "./etl/bin/globe.js",
+    "waystone-shapes": "./etl/bin/globe.js"
   },
   "exports": {
     "./client": {
@@ -157,25 +157,15 @@
   },
   "scripts": {
     "dev": "tsx etl/tool/dev.ts",
-    "stage": "tsx etl/tool/serve-local.ts",
+    "serve:stage": "tsx etl/tool/serve-local.ts",
     "build:view": "tsx etl/tool/build-view.ts",
     "shapes": "NODE_OPTIONS='--preserve-symlinks' node --import tsx etl/src/cli.ts",
     "build": "yarn dist",
     "dist": "NODE_OPTIONS='--preserve-symlinks' node --import tsx etl/src/cli.ts dist",
-    "publish": "yarn deploy:globe",
-    "deploy:globe": "node --import tsx etl/src/cli.ts deploy",
-    "deploy": "yarn sync:dist && yarn verify:dist --strict && node --import tsx etl/tool/vercel/prebuilt-deploy.mjs --prod",
-    "deploy:preview": "yarn sync:dist && yarn verify:dist --strict && node --import tsx etl/tool/vercel/prebuilt-deploy.mjs",
-    "sync:dist": "node --import tsx etl/tool/sync-dist.mjs",
-    "verify:dist": "node --import tsx etl/tool/verify-dist-for-deploy.mjs",
-    "pack:dist": "node --import tsx etl/tool/pack-dist.mjs",
     "typecheck": "tsc -p etl/tsconfig.json --noEmit",
-    "publish:registry": "bash scripts/publish-github-package.sh",
     "typecheck:src": "tsc -p app/tsconfig.json --noEmit",
     "test": "vitest run --config etl/vitest.config.ts",
     "test:unit": "vitest run --config etl/vitest.config.ts --project unit:shared --project unit:01-ingest --project unit:02-extract --project unit:03-normalize --project unit:04-crosswalk --project unit:05-shard --project unit:06-derive --project unit:07-validate --project unit:09-announce --project unit:10-pack",
-    "prepare": "yarn hooks:install || true",
-    "hooks:install": "git config core.hooksPath etl/tool/githooks",
     "check:layout": "node etl/tool/check-layout.mjs",
     "graph": "node --import tsx etl/tool/shapes-graph.mjs",
     "cleanup:us-crosswalk": "node --import tsx etl/tool/cleanup-us-crosswalk-stale.ts"
@@ -185,7 +175,6 @@
     "@local-hosting/waystone": "^0.5.0",
     "@turf/union": "^7.3.5",
     "@types/geojson": "^7946.0.16",
-    "@vercel/functions": "^2.2.12",
     "commander": "^13.1.0",
     "dotenv": "^17.2.3",
     "fflate": "^0.8.2",
@@ -202,7 +191,6 @@
     "esbuild": "^0.27.0",
     "tsx": "^4.19.4",
     "typescript": "^5.8.3",
-    "vercel": "^59.1.3",
     "vite": "^8.4.0",
     "vitest": "^4.0.18"
   },

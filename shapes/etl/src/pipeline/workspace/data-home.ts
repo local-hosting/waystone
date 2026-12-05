@@ -1,7 +1,7 @@
 import * as path from 'path';
 import { fileURLToPath } from 'node:url';
 
-export const FIELDWISE_DATA_HOME_ENV = 'FIELDWISE_DATA_HOME';
+export const WAYSTONE_DATA_HOME_ENV = 'WAYSTONE_DATA_HOME';
 
 /** Repo root (`waystone-shapes/`). */
 export function resolveShapesRepoRoot(): string {
@@ -10,17 +10,17 @@ export function resolveShapesRepoRoot(): string {
 
 /**
  * Workspace data root for ingest + compile artifacts.
- * Default: `<repo>/data`. Override with {@link FIELDWISE_DATA_HOME_ENV}.
+ * Default: `<repo>/data`. Override with {@link WAYSTONE_DATA_HOME_ENV}.
  */
 export function resolveWaystoneDataHome(): string {
-  const env = process.env.FIELDWISE_DATA_HOME?.trim();
+  const env = process.env.WAYSTONE_DATA_HOME?.trim();
   if (env) return path.resolve(env);
   return path.join(resolveShapesRepoRoot(), 'data');
 }
 
 /** Shared raw ingest — `data/ingest/census`, `data/ingest/nielsen`, … */
 export function ingestPath(...segments: string[]): string {
-  const legacy = process.env.GEO_PIPELINE_INGEST_ROOT?.trim() ?? process.env.DOPPLER_INGEST_ROOT?.trim();
+  const legacy = process.env.GEO_PIPELINE_INGEST_ROOT?.trim() ?? process.env.WAYSTONE_INGEST_ROOT?.trim();
   if (legacy) {
     const root = path.resolve(legacy);
     return segments.length === 0 ? root : path.join(root, ...segments);
@@ -72,7 +72,7 @@ export function feedsCompilePath(...segments: string[]): string {
     return segments.length === 0 ? root : path.join(root, ...segments);
   }
   const legacy =
-    process.env.FIELDWISE_FEEDS_BUILD_ROOT?.trim() ??
+    process.env.WAYSTONE_FEEDS_BUILD_ROOT?.trim() ??
     process.env.FEEDS_BUILD_ROOT?.trim() ??
     process.env.GEO_PIPELINE_BUILD_ROOT?.trim();
   if (legacy) {
@@ -84,7 +84,7 @@ export function feedsCompilePath(...segments: string[]): string {
 
 /** waystone-feeds pack manifest under `data/feeds/pack`. */
 export function feedsPackPath(...segments: string[]): string {
-  const override = process.env.FIELDWISE_FEEDS_BUILD_ROOT?.trim() ?? process.env.FEEDS_BUILD_ROOT?.trim();
+  const override = process.env.WAYSTONE_FEEDS_BUILD_ROOT?.trim() ?? process.env.FEEDS_BUILD_ROOT?.trim();
   if (override) {
     const root = path.resolve(override);
     return segments.length === 0 ? root : path.join(root, ...segments);

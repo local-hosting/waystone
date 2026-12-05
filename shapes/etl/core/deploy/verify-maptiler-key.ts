@@ -33,7 +33,7 @@ export type MaptilerAllowlistHost = {
 /** Production + preview hosts that should appear on the MapTiler key allowlist. */
 export const WAYSTONE_SHAPES_MAPTILER_ALLOWLIST: readonly MaptilerAllowlistHost[] = [
   { referer: 'https://shapes.example/', dashboardOrigin: 'shapes.example' },
-  { referer: 'https://corio-cdn.vercel.app/', dashboardOrigin: '*.vercel.app' },
+  { referer: 'https://shapes-cdn.vercel.app/', dashboardOrigin: '*.vercel.app' },
 ] as const;
 
 /** Dashboard copy for CLI errors (MapTiler rejects https:// in origin rules). */

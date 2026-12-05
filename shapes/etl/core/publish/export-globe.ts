@@ -24,7 +24,6 @@ import {
 import { c } from '../../src/pipeline/terminal-color.js';
 import { CDN_BUILD, H3_INDEX_BUILD, US_CROSSWALK_BUILD } from '../../src/repo-paths.js';
 import { ensureDir, maxSourceMtimeMs, writeJson, writeJsonIfStale } from '../../src/fs/io.js';
-import { deployShapesCdn } from '../deploy/deploy.js';
 import { resolveDistBuildScope } from './dist-build-scope.js';
 import { removeLegacyGlobeCdnNamespaces } from '../deploy/remove-legacy-globe-cdn-namespaces.js';
 import { resolveShapesCdnCountiesSrc } from '../../layers/county/counties-source.js';
@@ -1143,7 +1142,5 @@ export async function runShapesCdn(options: RunShapesCdnOptions = {}): Promise<v
     return;
   }
 
-  console.log(`  ${c.dim('publish')}  vercel ${options.preview ? '' : '--prod '}→ globe`);
-  deployShapesCdn({ production: !options.preview });
-  printSuccess('globe deploy done');
+  printSuccess('globe publish assets ready');
 }

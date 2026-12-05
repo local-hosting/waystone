@@ -1053,10 +1053,18 @@ function resolveShapesPackageRoot(): string {
   return path.join(GEO_PIPELINE_ROOT, '..');
 }
 
+function resolveInstalledPackage(packageName: string): string | null {
+  const candidates = [
+    path.join(resolveShapesPackageRoot(), 'node_modules', packageName),
+    path.join(resolveShapesPackageRoot(), '..', 'node_modules', packageName),
+  ];
+  return candidates.find((candidate) => fs.existsSync(path.join(candidate, 'package.json'))) ?? null;
+}
+
 function readInstalledPackageVersion(packageName: string): string {
-  const pkgPath = path.join(resolveShapesPackageRoot(), 'node_modules', packageName, 'package.json');
-  if (!fs.existsSync(pkgPath)) return '0';
-  const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8')) as { version?: string };
+  const packageRoot = resolveInstalledPackage(packageName);
+  if (!packageRoot) return '0';
+  const pkg = JSON.parse(fs.readFileSync(path.join(packageRoot, 'package.json'), 'utf8')) as { version?: string };
   return pkg.version ?? '0';
 }
 
@@ -1091,10 +1099,10 @@ function buildMaptilerVendorBundle(vendorDir: string): void {
     logLevel: 'silent',
   });
 
-  const cssSource = path.join(
-    resolveShapesPackageRoot(),
-    'node_modules/@maptiler/sdk/dist/maptiler-sdk.css'
-  );
+  const maptilerRoot = resolveInstalledPackage('@maptiler/sdk');
+  const cssSource = maptilerRoot
+    ? path.join(maptilerRoot, 'dist/maptiler-sdk.css')
+    : '';
   if (!fs.existsSync(cssSource)) {
     throw new Error(`globe dist view: missing ${cssSource}`);
   }

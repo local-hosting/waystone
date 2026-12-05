@@ -15,9 +15,9 @@ describe('Nielsen DMA build', () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'waystone-nielsen-'));
     const dataHome = path.join(tmp, 'data');
     const nielsenDir = path.join(dataHome, 'ingest', 'nielsen');
-    const priorHome = process.env.FIELDWISE_DATA_HOME;
+    const priorHome = process.env.WAYSTONE_DATA_HOME;
     const priorNielsen = process.env.NIELSEN_DATA_DIR;
-    process.env.FIELDWISE_DATA_HOME = dataHome;
+    process.env.WAYSTONE_DATA_HOME = dataHome;
     process.env.NIELSEN_DATA_DIR = nielsenDir;
     try {
       fs.mkdirSync(nielsenDir, { recursive: true });
@@ -25,8 +25,8 @@ describe('Nielsen DMA build', () => {
       const adapter = new NielsenIngestAdapter();
       await expect(adapter.build({})).resolves.toBeUndefined();
     } finally {
-      if (priorHome === undefined) delete process.env.FIELDWISE_DATA_HOME;
-      else process.env.FIELDWISE_DATA_HOME = priorHome;
+      if (priorHome === undefined) delete process.env.WAYSTONE_DATA_HOME;
+      else process.env.WAYSTONE_DATA_HOME = priorHome;
       if (priorNielsen === undefined) delete process.env.NIELSEN_DATA_DIR;
       else process.env.NIELSEN_DATA_DIR = priorNielsen;
       fs.rmSync(tmp, { recursive: true, force: true });

@@ -30,8 +30,8 @@ yarn test:unit             # unit tests
 
 This repo owns **shapes + US geo index** on the CDN (`yarn dist` → `data/publish/us/indexes/…`).
 
-- Trustbase locker publish → [`pipelines/waystone-feeds`](../../pipelines/waystone-feeds)
+- External feed locker publish → [`pipelines/waystone-feeds`](../../pipelines/waystone-feeds)
 - ACS / migration / weather attribute layers → waystone-feeds
-- Crosswalk indexes are CDN assets, not Trustbase lockers
+- Crosswalk indexes are CDN assets, not application-specific locker records
 
 See root [`README.md`](../README.md) for deploy, Waystone auth, and package exports.

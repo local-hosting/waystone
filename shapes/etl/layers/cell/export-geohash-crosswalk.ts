@@ -4,7 +4,6 @@
  */
 
 import * as fs from 'fs';
-import { fileURLToPath } from 'node:url';
 import * as path from 'path';
 import { globeGeohashShardUrl } from '../../../app/paths-node.js';
 import { isDestOlderThan, maxSourceMtimeMs, readJson, writeJsonIfStale } from '../../src/fs/io.js';
@@ -16,7 +15,7 @@ import {
   PLATFORM_GEOHASH_CROSSWALK_TIERS,
   PLATFORM_GEOHASH_PRECISION,
 } from '../../src/geohash-resolution.js';
-import { H3_INDEX_BUILD } from '../../src/repo-paths.js';
+import { GEO_PIPELINE_ROOT, H3_INDEX_BUILD } from '../../src/repo-paths.js';
 import { createProgressBar, progressEnabled } from '../../src/cli/progress.js';
 import { pruneStaleGeohashCrosswalkTiersFromCatalog } from '../../core/crosswalk/prune-crosswalk-dist.js';
 
@@ -51,8 +50,8 @@ export type ExportGeohashCrosswalkResult = {
 };
 
 const GEOHASH_EXPORT_SOURCE_PATHS = [
-  fileURLToPath(new URL('../crosswalk/geohash-native.ts', import.meta.url)),
-  fileURLToPath(new URL('./export-geohash-crosswalk.ts', import.meta.url)),
+  path.resolve(GEO_PIPELINE_ROOT, 'src/crosswalk/geohash-native.ts'),
+  path.resolve(GEO_PIPELINE_ROOT, 'layers/cell/export-geohash-crosswalk.ts'),
 ];
 
 function readPreservedGeohashExport(destRoot: string): ExportGeohashCrosswalkResult {

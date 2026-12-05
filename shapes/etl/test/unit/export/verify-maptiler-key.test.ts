@@ -59,7 +59,7 @@ describe('verifyMaptilerKey', () => {
     expect(result.verified).toBe(false);
     expect(result.status).toBe(403);
     expect(result.referer).toBe('https://shapes.example/');
-    expect(result.error).toMatch(/mapto\.link/);
+    expect(result.error).toMatch(/shapes\.example/);
   });
 
   it('accepts referrer-restricted keys when Referer matches allowlist', async () => {
@@ -96,7 +96,7 @@ describe('verifyMaptilerKey', () => {
     });
   });
 
-  it('checks the resolved corio key against MapTiler when network is available', async () => {
+  it('checks the resolved Waystone key against MapTiler when network is available', async () => {
     const key = resolveMaptilerKey();
     if (!key) return;
 

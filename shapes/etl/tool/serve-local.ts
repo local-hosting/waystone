@@ -226,6 +226,13 @@ async function handleRequest(
     return;
   }
 
+  if (url.pathname === '/health') {
+    sendText(res, 200, JSON.stringify({ ok: true }), {
+      'Content-Type': 'application/json; charset=utf-8',
+    });
+    return;
+  }
+
   if (url.pathname === VIEW_CONFIG_PATH) {
     const maptilerKey = resolveMaptilerKey();
     if (maptilerKey) {

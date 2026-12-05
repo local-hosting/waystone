@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 root="$(cd "$(dirname "$0")/../.." && pwd)"
-data_home="${FIELDWISE_DATA_HOME:-$root/data}"
+data_home="${WAYSTONE_DATA_HOME:-$root/data}"
 
 case "${1:-}" in
   platform-geo)

@@ -4,6 +4,9 @@
   "description": "Geospatial SDK for map hosts and place search",
   "license": "MPL-2.0",
   "type": "module",
+  "workspaces": [
+    "shapes"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/local-hosting/waystone.git"
