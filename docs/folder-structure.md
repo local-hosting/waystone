@@ -1,6 +1,6 @@
 # Repository folder structure (Utils vs UI)
 
-Canonical cross-platform layout. Swift mirror: [`geokit-swift/docs/folder-structure.md`](../../geokit-swift/docs/folder-structure.md).
+Canonical cross-platform layout. Swift mirror: [`waystone-swift/docs/folder-structure.md`](../../waystone-swift/docs/folder-structure.md).
 
 ## Top level (`geokit/src/`)
 
@@ -75,6 +75,6 @@ Dist: `src/core/dist/`, `src/ui/dist/`, … Post-build: `yarn build:postprocess-
 ## Verification
 
 - `yarn check:folder-layout`
-- `yarn check:parity-fixtures` / `yarn verify:parity` (sibling `geokit-swift`)
+- `yarn check:parity-fixtures` / `yarn verify:parity` (sibling `waystone-swift`)
 
 See [architecture.md](architecture.md), [parity.md](parity.md).

@@ -24,11 +24,11 @@ jobs:
         with:
           node-version: ${{ env.TOOLCHAIN_NODE }}
       - run: corepack enable && corepack prepare yarn@${{ env.TOOLCHAIN_YARN }} --activate
-      - name: Clone geokit-swift (parity fixture sibling)
+      - name: Clone waystone-swift (parity fixture sibling)
         run: |
           set -euo pipefail
           parent="$(dirname "${GITHUB_WORKSPACE}")"
-          git clone --depth 1 https://github.com/local-hosting/waystone-swift.git "${parent}/geokit-swift"
+          git clone --depth 1 https://github.com/local-hosting/waystone-swift.git "${parent}/waystone-swift"
 
       - run: yarn install --immutable
         env:
