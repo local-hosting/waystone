@@ -13,7 +13,7 @@ import {
   resolveShapeViewerBundlePath,
   watchShapeViewerBundle,
 } from '../core/view/shape-viewer-bundle.ts';
-import { writeShapeViewStyles, writeShapesCdnViewAssets } from '../core/view/write-view-assets.ts';
+import { requireLocalViewMaptilerKey, resolveMaptilerKey, writeShapeViewStyles, writeShapesCdnViewAssets } from '../core/view/write-view-assets.ts';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const destRoot = resolveShapesCdnRoot();
@@ -57,6 +57,7 @@ function spawnServe(): ChildProcess {
 }
 
 async function main(): Promise<void> {
+  requireLocalViewMaptilerKey(path.join(destRoot, '_view'), resolveMaptilerKey());
   await ensurePublishViewShell();
 
   console.log(`[shapes dev] building viewer → ${shapeBundlePath}`);

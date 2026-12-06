@@ -997,7 +997,7 @@ export function writeLocalViewConfig(viewDir: string): void {
 }
 
 export function resolveMaptilerKey(): string {
-  const fromEnv = process.env.MAPTILER_KEY ?? process.env.VITE_MAPTILER_KEY;
+  const fromEnv = process.env.MAPTILER_KEY?.trim() || process.env.VITE_MAPTILER_KEY?.trim();
   if (fromEnv) return fromEnv;
 
   const candidates = [
@@ -1012,6 +1012,23 @@ export function resolveMaptilerKey(): string {
   }
 
   return '';
+}
+
+export function requireLocalViewMaptilerKey(viewDir: string, key: string): void {
+  if (key.trim()) return;
+
+  const configPath = path.join(viewDir, 'config.json');
+  if (fs.existsSync(configPath)) {
+    const config: unknown = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+    if (
+      typeof config === 'object' &&
+      config !== null &&
+      'maptilerKey' in config &&
+      typeof config.maptilerKey === 'string' &&
+      config.maptilerKey.trim()
+    ) return;
+  }
+  throw new Error('MapTiler key required for the local map viewer. Set MAPTILER_KEY in the environment or Waystone root .env.');
 }
 
 

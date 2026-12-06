@@ -1,5 +1,5 @@
 {
-  "name": "@local-hosting/waystone-shapes",
+  "name": "@local-hosting/waystone-cdn",
   "version": "0.1.1",
   "description": "Waystone — reusable shape CDN, edge routing, and shape ETL pipeline",
   "license": "MPL-2.0",
@@ -19,7 +19,9 @@
   "packageManager": "yarn@4.14.1",
   "type": "module",
   "bin": {
+    "cdn": "./etl/bin/globe.js",
     "shapes": "./etl/bin/globe.js",
+    "waystone-cdn": "./etl/bin/globe.js",
     "waystone-shapes": "./etl/bin/globe.js"
   },
   "exports": {
@@ -159,6 +161,7 @@
     "dev": "tsx etl/tool/dev.ts",
     "serve:stage": "WAYSTONE_SHAPES_AUTO_BUILD=1 tsx etl/tool/serve-local.ts",
     "build:view": "tsx etl/tool/build-view.ts",
+    "cdn": "NODE_OPTIONS='--preserve-symlinks' node --import tsx etl/src/cli.ts",
     "shapes": "NODE_OPTIONS='--preserve-symlinks' node --import tsx etl/src/cli.ts",
     "build": "yarn dist",
     "dist": "NODE_OPTIONS='--preserve-symlinks' node --import tsx etl/src/cli.ts dist",

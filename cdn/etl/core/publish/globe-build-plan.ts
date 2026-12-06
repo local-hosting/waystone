@@ -237,7 +237,7 @@ export function buildGlobeBuildPlan(input: GlobeBuildPlanInput = {}): GlobeBuild
 
   return {
     mode,
-    destLabel: partialStep ? 'merge into existing build' : 'clean export → waystone-shapes/dist',
+    destLabel: partialStep ? 'merge into existing build' : 'clean export → cdn/data/publish',
     includeMarkets,
     steps,
     activeStepIds,

@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 
 export const WAYSTONE_DATA_HOME_ENV = 'WAYSTONE_DATA_HOME';
 
-/** Repo root (`waystone-shapes/`). */
+/** CDN workspace root (`waystone/cdn/`). */
 export function resolveShapesRepoRoot(): string {
   return path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 }

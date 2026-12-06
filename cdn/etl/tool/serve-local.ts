@@ -6,8 +6,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { resolveMaptilerKey } from '../core/view/write-view-assets.ts';
-import { writeShapesCdnViewAssets } from '../core/view/write-view-assets.ts';
+import { requireLocalViewMaptilerKey, resolveMaptilerKey, writeShapesCdnViewAssets } from '../core/view/write-view-assets.ts';
 import { resolveShapesCdnRoot } from '../../app/cdn-root.mjs';
 import {
   WAYSTONE_SHAPES_VIEW_BROWSE_PATH,
@@ -405,6 +404,7 @@ async function handleRequest(
 }
 
 Promise.resolve()
+  .then(() => requireLocalViewMaptilerKey(path.join(distRoot, '_view'), resolveMaptilerKey()))
   .then(() => ensureLocalPublishCache())
   .then(() => ensureLocalViewShell())
   .then(() => http
