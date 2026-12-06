@@ -4,7 +4,7 @@
 
 import type { Feature, FeatureCollection, Point } from 'geojson';
 
-import { convert, GKPoint, GeoKind, isUsCrosswalkLoaded } from '@local-hosting/waystone/crosswalk';
+import { convert, WSPoint, GeoKind, isUsCrosswalkLoaded } from '@local-hosting/waystone/crosswalk';
 
 import {
   POINT_DMA_PROPERTY,
@@ -101,7 +101,7 @@ export class CachedPointFeatureBuilder {
         const [lng, lat] = geometry.coordinates;
         const dmaOpts = enrichWithDma === true ? undefined : enrichWithDma;
         if (isUsCrosswalkLoaded()) {
-          const dma = convert(GKPoint(lat, lng), GeoKind.DMA);
+          const dma = convert(WSPoint(lat, lng), GeoKind.DMA);
           if (dma) {
             const dmaKey = dmaOpts?.dmaKey ?? POINT_DMA_PROPERTY;
             const regionKey = dmaOpts?.regionKey ?? POINT_DMA_REGION_PROPERTY;

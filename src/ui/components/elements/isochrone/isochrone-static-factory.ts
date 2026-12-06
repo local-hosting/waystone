@@ -5,8 +5,8 @@
  * Supports both smooth polygon rendering and H3 hexagon rendering
  *
  * Usage:
- * <gk-isochrone lat="40.7128" lng="-74.0060" time="15" mode="driving"></gk-isochrone>
- * <gk-isochrone lat="40.7128" lng="-74.0060" time="15" mode="driving" render="h3" h3-resolution="7"></gk-isochrone>
+ * <ws-isochrone lat="40.7128" lng="-74.0060" time="15" mode="driving"></ws-isochrone>
+ * <ws-isochrone lat="40.7128" lng="-74.0060" time="15" mode="driving" render="h3" h3-resolution="7"></ws-isochrone>
  */
 
 import { debug } from '../../../utils/logger';
@@ -40,7 +40,7 @@ export class IsochroneElement extends IsochroneUpgrade {
 
   get color(): string {
     return (
-      this.getAttribute('color') || getCSSVariable(this.mapElement, '--gk-isochrone-color', '')
+      this.getAttribute('color') || getCSSVariable(this.mapElement, '--ws-isochrone-color', '')
     );
   }
 
@@ -50,13 +50,13 @@ export class IsochroneElement extends IsochroneUpgrade {
       const parsed = parseFloat(attr);
       if (!Number.isNaN(parsed)) return parsed;
     }
-    return getCSSVariableNumber(this.mapElement, '--gk-isochrone-opacity', 0.3);
+    return getCSSVariableNumber(this.mapElement, '--ws-isochrone-opacity', 0.3);
   }
 
   get strokeColor(): string {
     return (
       this.getAttribute('stroke-color') ||
-      getCSSVariable(this.mapElement, '--gk-isochrone-stroke-color', '')
+      getCSSVariable(this.mapElement, '--ws-isochrone-stroke-color', '')
     );
   }
 
@@ -150,7 +150,7 @@ export class IsochroneElement extends IsochroneUpgrade {
 }
 
 // Register the custom element
-if (!customElements.get('gk-isochrone')) {
-  customElements.define('gk-isochrone', IsochroneElement);
+if (!customElements.get('ws-isochrone')) {
+  customElements.define('ws-isochrone', IsochroneElement);
 }
 

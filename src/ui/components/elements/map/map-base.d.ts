@@ -4,7 +4,7 @@
  * Main map container component
  *
  * Usage:
- * <gk-map lat="40.7128" lng="-74.006" zoom="10" style="streets"></gk-map>
+ * <ws-map lat="40.7128" lng="-74.006" zoom="10" style="streets"></ws-map>
  */
 import { BaseElement } from '../../base-element';
 import { type Theme } from '../../../utils/theme';
@@ -55,7 +55,7 @@ export declare class MapBase extends BaseElement {
     protected _hillshadeUpdateHandler: (() => void) | null;
     /** Bearing clamp: moveend handler to keep map mostly upright; removed in removeAllMapListeners */
     protected _bearingClampHandler: (() => void) | null;
-    /** One-shot timeout: when placeholder shows Loading/Restoring, fire gk-map-stuck if still not ready after this ms */
+    /** One-shot timeout: when placeholder shows Loading/Restoring, fire ws-map-stuck if still not ready after this ms */
     protected _stuckCheckTimer: ReturnType<typeof setTimeout> | null;
     protected static readonly STUCK_PLACEHOLDER_MS = 10000;
     /** True when this element's map instance is counted toward the page WebGL budget. */

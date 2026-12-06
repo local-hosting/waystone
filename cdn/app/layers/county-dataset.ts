@@ -33,10 +33,10 @@ import {
 } from '@local-hosting/waystone/ui/layer-dataset-shared';
 
 export const COUNTY_DATASET_IDS = {
-  polygonSourceId: 'gk-dataset-county',
-  lineSourceId: 'gk-dataset-county-line-src',
-  fillLayerId: 'gk-dataset-county-fill',
-  lineLayerId: 'gk-dataset-county-line',
+  polygonSourceId: 'ws-dataset-county',
+  lineSourceId: 'ws-dataset-county-line-src',
+  fillLayerId: 'ws-dataset-county-fill',
+  lineLayerId: 'ws-dataset-county-line',
 } as const;
 
 const countyOutlineOps = {

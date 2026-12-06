@@ -7,10 +7,10 @@ export interface MapTerrainContext {
     map: MapInstance | null;
     /** Fired after each terrain enable/disable application (setTerrain). */
     afterTerrainUpdate?: () => void;
-    /** Fired after `gk-3d-buildings` is added or removed. */
+    /** Fired after `ws-3d-buildings` is added or removed. */
     afterBuildingsUpdate?: () => void;
 }
-export declare const MAP_3D_BUILDINGS_LAYER_ID = "gk-3d-buildings";
+export declare const MAP_3D_BUILDINGS_LAYER_ID = "ws-3d-buildings";
 type StyleLayerRef = {
     id: string;
     type?: string;
@@ -23,7 +23,7 @@ type StyleSourceRef = {
 export declare function findBuildingsInsertBeforeLayer(layers: StyleLayerRef[], sources: Record<string, StyleSourceRef>): string | undefined;
 /**
  * After 3D terrain or buildings mount, keep GeoJSON venue layers on top and
- * disable depth occlusion (terrain alone does not add `gk-3d-buildings`).
+ * disable depth occlusion (terrain alone does not add `ws-3d-buildings`).
  */
 export declare function ensureGeoJsonOverlaysAbove3dBuildings(map: MapInstance | null | undefined): void;
 type RasterDemSourceSpec = {

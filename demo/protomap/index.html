@@ -9,11 +9,11 @@
 </head>
 <body data-demo-active="protomap">
   <aside id="demo-nav" aria-label="Demo pages"></aside>
-  <div id="map-container" class="protomap-map-container gk-map-chrome">
+  <div id="map-container" class="protomap-map-container ws-map-chrome">
     <button id="theme-toggle" class="theme-toggle" title="Toggle theme" type="button">
       <span class="theme-icon">INV</span>
     </button>
-    <gk-map
+    <ws-map
       id="protomap-map"
       provider="protomaps"
       pmtiles-url="https://pmtiles.io/protomaps(vector)ODbL_firenze.pmtiles"
@@ -27,9 +27,9 @@
       buildings-enabled="false"
       max-pitch="0"
       pitch="0">
-      <gk-navigation-control position="bottom-right"></gk-navigation-control>
-      <gk-marker id="protomap-marker" draggable="true" title="Location" color="#000000"></gk-marker>
-    </gk-map>
+      <ws-navigation-control position="bottom-right"></ws-navigation-control>
+      <ws-marker id="protomap-marker" draggable="true" title="Location" color="#000000"></ws-marker>
+    </ws-map>
 
     <div id="protomap-app" class="protomap-app" aria-label="Protomap controls">
       <div id="protomap-status" class="protomap-status" aria-live="polite"></div>

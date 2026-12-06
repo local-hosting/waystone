@@ -124,7 +124,7 @@ export class MapCollectionPool extends MapCollectionBase {
     }
   }
 
-  /** Fill missing provider/credentials on pool-managed gk-map before unfreeze. */
+  /** Fill missing provider/credentials on pool-managed ws-map before unfreeze. */
   protected ensureSlotAttributes(slotInfo: SlotInfo): void {
     const el = slotInfo.mapElement;
     if (typeof el.ensureAttributes !== 'function') return;
@@ -356,7 +356,7 @@ export class MapCollectionPool extends MapCollectionBase {
           // Check for added maps
           for (const node of mutation.addedNodes) {
             if (node instanceof Element) {
-              if (node.tagName.toLowerCase() === 'gk-map' || node.querySelector('gk-map')) {
+              if (node.tagName.toLowerCase() === 'ws-map' || node.querySelector('ws-map')) {
                 hasNewMaps = true;
               }
             }
@@ -364,7 +364,7 @@ export class MapCollectionPool extends MapCollectionBase {
           // Check for removed maps
           for (const node of mutation.removedNodes) {
             if (node instanceof Element) {
-              if (node.tagName.toLowerCase() === 'gk-map' || node.querySelector('gk-map')) {
+              if (node.tagName.toLowerCase() === 'ws-map' || node.querySelector('ws-map')) {
                 hasRemovedMaps = true;
               }
             }
@@ -373,12 +373,12 @@ export class MapCollectionPool extends MapCollectionBase {
       }
 
       if (hasNewMaps) {
-        // Coalesce Vue's per-card gk-map appends: run after next frame so all are in DOM
+        // Coalesce Vue's per-card ws-map appends: run after next frame so all are in DOM
         if (mapCollectionEl(this).handleNewMapsRafId !== null) cancelAnimationFrame(mapCollectionEl(this).handleNewMapsRafId);
         mapCollectionEl(this).handleNewMapsRafId = requestAnimationFrame(() => {
           mapCollectionEl(this).handleNewMapsRafId = null;
-          const count = mapCollectionEl(this).querySelectorAll('gk-map').length;
-          debug.log('rAF handleNewMaps', { gkMapCountInDom: count });
+          const count = mapCollectionEl(this).querySelectorAll('ws-map').length;
+          debug.log('rAF handleNewMaps', { wsMapCountInDom: count });
           mapCollectionEl(this).handleNewMaps();
         });
       }

@@ -6,8 +6,8 @@
  * Visual states: hover (on mouseover), selected (ring + shadow; attribute `selected` or focus()/blur()).
  *
  * Usage:
- * <gk-point lat="40.7128" lng="-74.0060" color="#ff0000" size="8"></gk-point>
- * <gk-point lat="40.7128" lng="-74.0060" color="#ff0000" size="8" glow></gk-point>
+ * <ws-point lat="40.7128" lng="-74.0060" color="#ff0000" size="8"></ws-point>
+ * <ws-point lat="40.7128" lng="-74.0060" color="#ff0000" size="8" glow></ws-point>
  */
 
 import { MapChildElement } from '../../map-child-element';
@@ -61,9 +61,9 @@ export class PointLayersRuntime extends PointStyleGetters {
   protected addPoint(): void {
     if (!pointEl(this).map) return;
 
-    // When inside gk-point-layer, don't create own source/layers; parent gathers from children
+    // When inside ws-point-layer, don't create own source/layers; parent gathers from children
     if (pointEl(this).isInsidePointLayer) {
-      pointEl(this).dispatchEvent(new CustomEvent('gk-point-data-changed', { bubbles: true }));
+      pointEl(this).dispatchEvent(new CustomEvent('ws-point-data-changed', { bubbles: true }));
       return;
     }
 
@@ -79,7 +79,7 @@ export class PointLayersRuntime extends PointStyleGetters {
     debug.log('addPoint', { lat, lng, sourceId: pointEl(this).sourceId, layerId: pointEl(this).layerId });
 
     if (!isValidCoordinate([lat, lng])) {
-      console.warn('[gk-point] Invalid lat/lng coordinates', { lat, lng });
+      console.warn('[ws-point] Invalid lat/lng coordinates', { lat, lng });
       return;
     }
 
@@ -138,7 +138,7 @@ export class PointLayersRuntime extends PointStyleGetters {
         sourceId: pointEl(this).sourceId,
         layerId: pointEl(this).layerId,
       });
-      console.warn('[gk-point] Cannot create layers: map or IDs missing', {
+      console.warn('[ws-point] Cannot create layers: map or IDs missing', {
         hasMap: !!pointEl(this).map,
         sourceId: pointEl(this).sourceId,
         layerId: pointEl(this).layerId,
@@ -214,7 +214,7 @@ export class PointLayersRuntime extends PointStyleGetters {
     pointEl(this).hoverEventLayerId = pointEl(this).glow && pointEl(this).glowLayerId ? pointEl(this).glowLayerId : pointEl(this).layerId;
     const hoverLayerId = pointEl(this).hoverEventLayerId;
 
-    // Hover: drive hover glow layer via setData + dispatch gk-point-hover / gk-point-hover-end
+    // Hover: drive hover glow layer via setData + dispatch ws-point-hover / ws-point-hover-end
     const onMouseEnter = (e: MapEvent): void => {
       if (pointEl(this).selectedLayers) return;
       const canvas = pointEl(this).map?.getCanvas?.();
@@ -231,7 +231,7 @@ export class PointLayersRuntime extends PointStyleGetters {
         const pointId = pointEl(this)._propPointId ?? pointEl(this).safeGetAttribute('point-id');
         const pointName = pointEl(this)._propPointName ?? pointEl(this).safeGetAttribute('point-name');
         pointEl(this).dispatchEvent(
-          new CustomEvent('gk-point-hover', {
+          new CustomEvent('ws-point-hover', {
             detail: {
               pointId,
               pointName,
@@ -251,7 +251,7 @@ export class PointLayersRuntime extends PointStyleGetters {
       pointEl(this).setHoverAt(null);
 
       pointEl(this).dispatchEvent(
-        new CustomEvent('gk-point-hover-end', {
+        new CustomEvent('ws-point-hover-end', {
           detail: { map: pointEl(this).map, pointElement: this },
           bubbles: true,
           cancelable: true,
@@ -326,7 +326,7 @@ export class PointLayersRuntime extends PointStyleGetters {
         }
 
         pointEl(this).dispatchEvent(
-          new CustomEvent('gk-point-blur', {
+          new CustomEvent('ws-point-blur', {
             detail: { map: pointEl(this).map },
             bubbles: true,
             cancelable: true,
@@ -340,16 +340,16 @@ export class PointLayersRuntime extends PointStyleGetters {
 
     // Remove map listeners when map is about to be destroyed (freeze) so no handler runs on destroyed map
     pointEl(this)._mapUnloadHandler = () => pointEl(this).removeMapListeners();
-    pointEl(this).addEventListener('gk-map-unload', pointEl(this)._mapUnloadHandler);
+    pointEl(this).addEventListener('ws-map-unload', pointEl(this)._mapUnloadHandler);
   }
 
   /**
-   * Remove only map event listeners (used on gk-map-unload before map.remove()).
+   * Remove only map event listeners (used on ws-map-unload before map.remove()).
    * Does not remove layers; map.remove() destroys the map.
    */
   protected removeMapListeners(): void {
     if (pointEl(this)._mapUnloadHandler) {
-      pointEl(this).removeEventListener('gk-map-unload', pointEl(this)._mapUnloadHandler);
+      pointEl(this).removeEventListener('ws-map-unload', pointEl(this)._mapUnloadHandler);
       pointEl(this)._mapUnloadHandler = null;
     }
     if (!pointEl(this).map?.off) return;

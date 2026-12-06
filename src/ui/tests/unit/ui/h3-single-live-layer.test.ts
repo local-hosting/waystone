@@ -7,7 +7,7 @@ const h3Source = readFileSync(
   'utf8',
 );
 
-describe('gk-h3 live index updates', () => {
+describe('ws-h3 live index updates', () => {
   it('bumps render generation when scheduling so stale async renders cannot add layers', () => {
     expect(h3Source).toMatch(/renderH3Generation/);
     expect(h3Source).toMatch(/generationAtStart !== this\.renderH3Generation/);

@@ -17,9 +17,9 @@ describe('Map control rendering (browser)', () => {
 
   it('should have control custom elements in DOM', () => {
     const { mapElement } = fixture;
-    expect(mapElement.querySelector('gk-control-navigation')).not.toBeNull();
-    expect(mapElement.querySelector('gk-control-scale')).not.toBeNull();
-    expect(mapElement.querySelector('gk-control-fullscreen')).not.toBeNull();
+    expect(mapElement.querySelector('ws-control-navigation')).not.toBeNull();
+    expect(mapElement.querySelector('ws-control-scale')).not.toBeNull();
+    expect(mapElement.querySelector('ws-control-fullscreen')).not.toBeNull();
   });
 
   it('should have SDK controls rendered in shadow DOM', () => {

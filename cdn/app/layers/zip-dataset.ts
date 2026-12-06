@@ -5,10 +5,10 @@ import type { LayerDatasetContext, LayerDatasetHandle } from '@local-hosting/way
 import { buildOutlineLayerConfig, mountLoadedOutlineDataset } from '@local-hosting/waystone/ui/layer-dataset-shared';
 
 export const ZIP_DATASET_IDS = {
-  polygonSourceId: 'gk-dataset-zip',
-  lineSourceId: 'gk-dataset-zip-line-src',
-  fillLayerId: 'gk-dataset-zip-fill',
-  lineLayerId: 'gk-dataset-zip-line',
+  polygonSourceId: 'ws-dataset-zip',
+  lineSourceId: 'ws-dataset-zip-line-src',
+  fillLayerId: 'ws-dataset-zip-fill',
+  lineLayerId: 'ws-dataset-zip-line',
 } as const;
 
 const zipOutlineOps = createOutlineOps('zip');
@@ -16,7 +16,7 @@ const zipOutlineOps = createOutlineOps('zip');
 export async function mountZipDataset(ctx: LayerDatasetContext): Promise<LayerDatasetHandle | null> {
   const zipSlugs = ctx.options.slugs;
   if (!zipSlugs?.length) {
-    console.warn('[gk-layer] zip dataset requires slugs (comma-separated ZIP codes)');
+    console.warn('[ws-layer] zip dataset requires slugs (comma-separated ZIP codes)');
     return null;
   }
   const baseUrl = resolveShapesCdnBaseUrl(datasetFetchBaseUrl(ctx.options));

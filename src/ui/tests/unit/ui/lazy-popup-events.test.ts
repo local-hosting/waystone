@@ -21,7 +21,7 @@ describe('lazy-popup events', () => {
     const unbind = onPopupClosedEvent(onClosed);
     const popup = { id: 'p1' };
     document.dispatchEvent(
-      new CustomEvent('gk-popup-closed', { detail: { popup, map: {} } })
+      new CustomEvent('ws-popup-closed', { detail: { popup, map: {} } })
     );
     expect(onClosed).toHaveBeenCalledWith({ popup, map: {} });
     unbind();

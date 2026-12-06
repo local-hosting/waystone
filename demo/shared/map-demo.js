@@ -6,7 +6,7 @@ import { bboxToPolygonGeometry } from '../../src/core/utils/bounds/bbox-to-polyg
 export function createMap(container, options = {}) {
   const { maptilerKey = import.meta.env.MAPTILER_KEY, center = [-98.5, 39.8], zoom = 3.5 } = options;
   if (!maptilerKey) {
-    console.warn('[gk-demo] MAPTILER_KEY missing — set MAPTILER_KEY in waystone .env');
+    console.warn('[ws-demo] MAPTILER_KEY missing — set MAPTILER_KEY in waystone .env');
   }
   const style = maptilerKey
     ? `https://api.maptiler.com/maps/basic-v2-light/style.json?key=${maptilerKey}`

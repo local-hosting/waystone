@@ -1,5 +1,5 @@
 /**
- * Declarative map layer stacks — what to show on gk-map via gk-layer elements.
+ * Declarative map layer stacks — what to show on ws-map via ws-layer elements.
  * Dataset ids are opaque strings registered by the host app (e.g. territory, region).
  */
 
@@ -24,7 +24,7 @@ export interface MapLayerSpec {
   highlightSlug?: string;
   fillOpacity?: number;
   colorMode?: 'outline' | 'region' | 'dma';
-  /** Passthrough region attr for slug-mode choropleth fills (gk-layer attribute). */
+  /** Passthrough region attr for slug-mode choropleth fills (ws-layer attribute). */
   region?: string;
 }
 
@@ -130,8 +130,8 @@ export function heroMapLayers(options: {
   ];
 }
 
-/** Map a layer spec to gk-layer HTML attributes (framework-agnostic). */
-export function mapLayerSpecToGkLayerAttrs(spec: MapLayerSpec): Record<string, string | boolean | undefined> {
+/** Map a layer spec to ws-layer HTML attributes (framework-agnostic). */
+export function mapLayerSpecToWsLayerAttrs(spec: MapLayerSpec): Record<string, string | boolean | undefined> {
   return {
     'layer-dataset': spec.dataset,
     mode: spec.mode,

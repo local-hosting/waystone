@@ -58,7 +58,7 @@ describe('map-terrain-buildings', () => {
     expect(handler).not.toBeNull();
     expect(map.addSource).toHaveBeenCalled();
     expect(map.setTerrain).toHaveBeenCalledWith(
-      expect.objectContaining({ source: 'gk-terrain-dem' })
+      expect.objectContaining({ source: 'ws-terrain-dem' })
     );
   });
 
@@ -130,11 +130,11 @@ describe('map-terrain-buildings', () => {
     handler!();
 
     expect(map.addSource).toHaveBeenCalledWith(
-      'gk-terrain-dem',
+      'ws-terrain-dem',
       expect.objectContaining({ type: 'raster-dem' })
     );
     expect(map.setTerrain).toHaveBeenCalledWith(
-      expect.objectContaining({ source: 'gk-terrain-dem' })
+      expect.objectContaining({ source: 'ws-terrain-dem' })
     );
   });
 
@@ -204,7 +204,7 @@ describe('map-terrain-buildings', () => {
     expect(isBasemapTerrainChromeLayer({ id: 'hillshade', 'source-layer': 'hillshade' })).toBe(
       true
     );
-    expect(isBasemapTerrainChromeLayer({ id: 'gk-hillshade-layer' })).toBe(false);
+    expect(isBasemapTerrainChromeLayer({ id: 'ws-hillshade-layer' })).toBe(false);
     expect(isBasemapTerrainChromeLayer({ id: 'road-primary', 'source-layer': 'road' })).toBe(false);
   });
 
@@ -303,7 +303,7 @@ describe('map-terrain-buildings', () => {
     const moveLayer = vi.fn();
     const addLayer = vi.fn(() => {
       layers.push({
-        id: 'gk-3d-buildings',
+        id: 'ws-3d-buildings',
         type: 'fill-extrusion',
         source: 'composite',
       });
@@ -345,7 +345,7 @@ describe('map-terrain-buildings', () => {
     const setPaintProperty = vi.fn();
     const map = {
       getLayer: vi.fn((id: string) =>
-        id === 'gk-3d-buildings' || id === 'mesh' ? { id, type: id === 'mesh' ? 'line' : undefined } : null,
+        id === 'ws-3d-buildings' || id === 'mesh' ? { id, type: id === 'mesh' ? 'line' : undefined } : null,
       ),
       getTerrain: vi.fn(() => null),
       getStyle: vi.fn(() => ({
@@ -366,7 +366,7 @@ describe('map-terrain-buildings', () => {
     const setSlot = vi.fn();
     const map = {
       getLayer: vi.fn((id: string) => {
-        if (id === 'gk-3d-buildings') return { id };
+        if (id === 'ws-3d-buildings') return { id };
         return id === 'places-point' ? { id, type: 'circle' } : null;
       }),
       getTerrain: vi.fn(() => null),

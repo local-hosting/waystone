@@ -4,7 +4,7 @@
  * Provides zoom and compass controls for map navigation
  *
  * Usage:
- * <gk-control-navigation position="top-right" show-compass="true" show-zoom="true"></gk-control-navigation>
+ * <ws-control-navigation position="top-right" show-compass="true" show-zoom="true"></ws-control-navigation>
  */
 
 import { BaseControl } from '../base-control';
@@ -48,6 +48,6 @@ export class NavigationControlElement extends BaseControl {
 }
 
 // Register custom element
-if (!customElements.get('gk-control-navigation')) {
-  customElements.define('gk-control-navigation', NavigationControlElement);
+if (!customElements.get('ws-control-navigation')) {
+  customElements.define('ws-control-navigation', NavigationControlElement);
 }

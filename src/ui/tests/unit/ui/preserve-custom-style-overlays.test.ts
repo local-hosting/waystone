@@ -48,7 +48,7 @@ describe('preserveCustomStyleOverlays', () => {
     ])
   })
 
-  it('drops ephemeral gk-h3 scope preview sources across basemap swaps', () => {
+  it('drops ephemeral ws-h3 scope preview sources across basemap swaps', () => {
     const previous = {
       version: 8,
       sources: {

@@ -307,7 +307,7 @@ export interface SetSharedPointSelectionOptions {
   selectionGroundBadge?: boolean;
   /** Fallback ring color for grounded selection badge layers. */
   selectionGroundBadgeFallbackColor?: string;
-  /** When set with dispatchEvent, fires gk-shared-point-selected on this element. */
+  /** When set with dispatchEvent, fires ws-shared-point-selected on this element. */
   mapElement?: HTMLElement | null;
   dispatchEvent?: boolean;
 }
@@ -419,7 +419,7 @@ export function clearSharedPointSelection(
 
 /**
  * Move the shared-point selection ring and track the selected feature id.
- * Prefer gk-map.setSelectedPoint() from app code; this is used internally on click.
+ * Prefer ws-map.setSelectedPoint() from app code; this is used internally on click.
  */
 export function setSharedPointSelection(
   map: MapInstance,
@@ -583,7 +583,7 @@ export function setSharedPointSelection(
   const changed = featureId !== previousFeatureId;
   if (options?.dispatchEvent && options.mapElement && changed) {
     options.mapElement.dispatchEvent(
-      new CustomEvent('gk-shared-point-selected', {
+      new CustomEvent('ws-shared-point-selected', {
         detail: {
           sourceId,
           featureId,

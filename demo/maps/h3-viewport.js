@@ -32,10 +32,10 @@ let pendingHoverLngLat = null;
 /** @param {string} message @param {unknown} [detail] */
 function log(message, detail) {
   if (detail === undefined) {
-    console.log(`[gk-h3] ${message}`);
+    console.log(`[ws-h3] ${message}`);
     return;
   }
-  console.log(`[gk-h3] ${message}`, detail);
+  console.log(`[ws-h3] ${message}`, detail);
 }
 
 function readResolution() {
@@ -271,10 +271,10 @@ function bindGridOnce(map) {
   bindMapEvents(map);
 }
 
-mapElement?.addEventListener('gk-map-ready', () => {
+mapElement?.addEventListener('ws-map-ready', () => {
   const map = mapElement.getMap?.();
   if (!map) {
-    log('gk-map-ready but no map instance');
+    log('ws-map-ready but no map instance');
     return;
   }
   log('map-ready');

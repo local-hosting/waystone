@@ -117,7 +117,7 @@ export const MAPBOX_VENUE_OVERLAY_SLOT = 'top';
 export const SHARED_POINT_FLOATING_BADGE_CIRCLE_OCCLUSION_OPACITY = 0;
 
 /** Matches `MAP_3D_BUILDINGS_LAYER_ID` in map-terrain-buildings (avoid circular import). */
-const SHARED_POINT_3D_BUILDINGS_LAYER_ID = 'gk-3d-buildings';
+const SHARED_POINT_3D_BUILDINGS_LAYER_ID = 'ws-3d-buildings';
 
 export function isSharedPointTerrainDraped(map: MapInstance): boolean {
   const m = map as { getTerrain?: () => unknown };
@@ -490,7 +490,7 @@ export function applySharedPointFloatedVenueLayersAboveBasemap(
   }
 }
 
-/** Venue markers above Corio / Mapbox Standard 3D buildings and `gk-3d-buildings`. */
+/** Venue markers above Corio / Mapbox Standard 3D buildings and `ws-3d-buildings`. */
 export function applySharedPointLayersAbove3dExtrusions(
   map: MapInstance,
   ids: Pick<SharedPointLayerIds, 'glowLayerId' | 'pointLayerId'>,

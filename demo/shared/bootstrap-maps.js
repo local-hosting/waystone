@@ -63,7 +63,7 @@ export function scheduleMapboxApiInit(mapboxToken) {
       registerService('mapbox', new MapboxService());
       await initService('mapbox', { accessToken: mapboxToken });
     } catch (error) {
-      console.warn('[gk-demo] Failed to register Mapbox API provider:', error);
+      console.warn('[ws-demo] Failed to register Mapbox API provider:', error);
     }
   };
   if (typeof requestIdleCallback !== 'undefined') {

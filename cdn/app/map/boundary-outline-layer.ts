@@ -1,7 +1,7 @@
 /**
  * Boundary outlines — polygon fill (hit target) + line layer (visual).
  *
- * All gk-layer geo presets (state, county, city, zip) share this stack.
+ * All ws-layer geo presets (state, county, city, zip) share this stack.
  * Apps supply choropleth fill via mount options (fill color + optional line).
  */
 

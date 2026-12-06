@@ -1,9 +1,9 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import {
   scheduleMapReadyWatchdog,
-  tryForceGkMapReady,
+  tryForceWsMapReady,
 } from '../../../../adapters/shared/map-ready-watchdog';
-import type { GkMapElement } from '../../../../adapters/shared/types';
+import type { WsMapElement } from '../../../../adapters/shared/types';
 
 describe('map-ready-watchdog', () => {
   beforeEach(() => {
@@ -14,15 +14,15 @@ describe('map-ready-watchdog', () => {
     vi.useRealTimers();
   });
 
-  it('tryForceGkMapReady calls onReady when map is renderable', () => {
-    const el = document.createElement('gk-map') as GkMapElement;
+  it('tryForceWsMapReady calls onReady when map is renderable', () => {
+    const el = document.createElement('ws-map') as WsMapElement;
     const canvas = document.createElement('canvas');
     el.appendChild(canvas);
     document.body.appendChild(el);
     el.getMap = () => ({ isStyleLoaded: () => true });
 
     const onReady = vi.fn();
-    const forced = tryForceGkMapReady(el, onReady);
+    const forced = tryForceWsMapReady(el, onReady);
 
     expect(forced).toBe(true);
     expect(onReady).toHaveBeenCalledWith({
@@ -33,7 +33,7 @@ describe('map-ready-watchdog', () => {
   });
 
   it('scheduleMapReadyWatchdog resolves when canvas is ready', () => {
-    const el = document.createElement('gk-map') as GkMapElement;
+    const el = document.createElement('ws-map') as WsMapElement;
     document.body.appendChild(el);
     el.getMap = () => ({ isStyleLoaded: () => false });
 

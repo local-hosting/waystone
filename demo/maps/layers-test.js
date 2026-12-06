@@ -34,7 +34,7 @@ function log(message, type = 'info') {
     console.error(prefix);
     return;
   }
-  console.log(`[gk-demo] ${prefix}`);
+  console.log(`[ws-demo] ${prefix}`);
 }
 
 function showStatusError(message) {
@@ -62,10 +62,10 @@ function getCSSVarNum(name, fallback) {
   return isNaN(n) ? fallback : n;
 }
 
-// Wait for map to be ready (gk-map fires 'gk-map-ready' when style is loaded)
+// Wait for map to be ready (ws-map fires 'ws-map-ready' when style is loaded)
 const mapElement = document.getElementById('test-map');
 
-mapElement.addEventListener('gk-map-ready', async () => {
+mapElement.addEventListener('ws-map-ready', async () => {
   hideStatus();
   log('Map ready!', 'success');
   
@@ -218,4 +218,4 @@ mapElement.addEventListener('gk-map-ready', async () => {
   }
 });
 
-log('Waiting for gk-map-ready event...');
+log('Waiting for ws-map-ready event...');

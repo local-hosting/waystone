@@ -3,8 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { coordinatesToH3 } from '../../../src/geometry/core';
 import {
   applyH3GeoScopeMaxBoundsToMap,
-  GK_MAP_DEFAULT_MAX_ZOOM,
-  GK_MAP_DEFAULT_MIN_ZOOM,
+  WS_MAP_DEFAULT_MAX_ZOOM,
+  WS_MAP_DEFAULT_MIN_ZOOM,
   minZoomForMapMaxBounds,
   applyH3PanLockMaxBoundsToMap,
 } from '../../../src/bounds/apply-h3-map-bounds';
@@ -12,15 +12,15 @@ import { maxBoundsFromH3Cell, maxBoundsFromPanLockH3Cell, type MapMaxBounds } fr
 
 const BOUNDS: MapMaxBounds = [-86, 34, -84, 36];
 
-describe('GK_MAP_DEFAULT_MIN_ZOOM', () => {
-  it('matches the default gk-map min-zoom attribute', () => {
-    expect(GK_MAP_DEFAULT_MIN_ZOOM).toBe(4);
+describe('WS_MAP_DEFAULT_MIN_ZOOM', () => {
+  it('matches the default ws-map min-zoom attribute', () => {
+    expect(WS_MAP_DEFAULT_MIN_ZOOM).toBe(4);
   });
 });
 
-describe('GK_MAP_DEFAULT_MAX_ZOOM', () => {
-  it('matches the default gk-map max-zoom attribute', () => {
-    expect(GK_MAP_DEFAULT_MAX_ZOOM).toBe(16);
+describe('WS_MAP_DEFAULT_MAX_ZOOM', () => {
+  it('matches the default ws-map max-zoom attribute', () => {
+    expect(WS_MAP_DEFAULT_MAX_ZOOM).toBe(16);
   });
 });
 
@@ -31,9 +31,9 @@ describe('minZoomForMapMaxBounds', () => {
     expect(cameraForBounds).toHaveBeenCalledWith(BOUNDS, { padding: 0 });
   });
 
-  it('clamps navigation floor to GK_MAP_DEFAULT_MIN_ZOOM', () => {
+  it('clamps navigation floor to WS_MAP_DEFAULT_MIN_ZOOM', () => {
     const cameraForBounds = vi.fn(() => ({ zoom: 1.5, center: [-85, 35] }));
-    expect(minZoomForMapMaxBounds({ cameraForBounds }, BOUNDS)).toBe(GK_MAP_DEFAULT_MIN_ZOOM);
+    expect(minZoomForMapMaxBounds({ cameraForBounds }, BOUNDS)).toBe(WS_MAP_DEFAULT_MIN_ZOOM);
   });
 
   it('returns null when the map cannot fit bounds', () => {
@@ -60,7 +60,7 @@ describe('applyH3GeoScopeMaxBoundsToMap', () => {
     const setMinZoom = vi.fn();
     applyH3GeoScopeMaxBoundsToMap({ setMaxBounds, setMinZoom }, null);
     expect(setMaxBounds).toHaveBeenCalledWith(null);
-    expect(setMinZoom).toHaveBeenCalledWith(GK_MAP_DEFAULT_MIN_ZOOM);
+    expect(setMinZoom).toHaveBeenCalledWith(WS_MAP_DEFAULT_MIN_ZOOM);
   });
 
   it('no-ops when the map cannot set maxBounds', () => {

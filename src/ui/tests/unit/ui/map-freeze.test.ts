@@ -41,26 +41,26 @@ describe('map-freeze WebGL budget', () => {
     expect(canCreateAnotherMap()).toBe(false);
 
     const root = document.createElement('div');
-    root.innerHTML = '<gk-map></gk-map>';
+    root.innerHTML = '<ws-map></ws-map>';
     expect(reconcileLiveMapCountFromDom(root)).toBe(0);
     expect(getLiveMapCount()).toBe(0);
     expect(canCreateAnotherMap()).toBe(true);
   });
 
-  it('counts connected gk-map hosts that still hold a map instance', () => {
+  it('counts connected ws-map hosts that still hold a map instance', () => {
     registerLiveMap();
     registerLiveMap();
     expect(getLiveMapCount()).toBe(2);
 
     const root = document.createElement('div');
-    const live = document.createElement('gk-map') as HTMLElement & {
+    const live = document.createElement('ws-map') as HTMLElement & {
       map?: unknown;
       _registeredForWebGLBudget?: boolean;
     };
     live.map = {};
     live._registeredForWebGLBudget = true;
     root.appendChild(live);
-    root.appendChild(document.createElement('gk-map'));
+    root.appendChild(document.createElement('ws-map'));
 
     expect(reconcileLiveMapCountFromDom(root)).toBe(1);
     expect(getLiveMapCount()).toBe(1);

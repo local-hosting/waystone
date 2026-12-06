@@ -6,6 +6,6 @@ export type SavedScopeToggleControlOptions = Pick<MapAttributeToggleControlOptio
 export type SavedScopeToggleControl = MapAttributeToggleControl;
 /**
  * IControl toggling `saved-scope-enabled` on the parent map. Hosts style the icon via
- * `button.gk-ctrl-saved-scope` / `button.gk-ctrl-saved-scope-enabled`.
+ * `button.ws-ctrl-saved-scope` / `button.ws-ctrl-saved-scope-enabled`.
  */
 export declare function createSavedScopeToggleControl(options: SavedScopeToggleControlOptions): SavedScopeToggleControl;

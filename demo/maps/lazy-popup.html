@@ -7,26 +7,26 @@
   <link rel="stylesheet" href="../shared/maps-shell.css">
   <link rel="stylesheet" href="../shared/sdk-demo.css">
 </head>
-<body class="gk-demo" data-demo-active="lazy-popup">
+<body class="ws-demo" data-demo-active="lazy-popup">
   <aside id="demo-nav" aria-label="Demo pages"></aside>
-  <div class="gk-shell">
-    <div class="gk-panel">
+  <div class="ws-shell">
+    <div class="ws-panel">
       <h1>Lazy popup</h1>
       <p class="subtitle">Deferred popup module load</p>
       <p class="demo-note">
-        Map boots without <code>gk-popup</code>. Click the map after
+        Map boots without <code>ws-popup</code>. Click the map after
         <code>preloadPopupModule</code> to open a popup via <code>getPopupModule</code>.
       </p>
       <p id="module-status" class="demo-note">Popup module: pending</p>
-      <div class="gk-actions">
+      <div class="ws-actions">
         <button type="button" id="preload">Preload module</button>
         <button type="button" class="secondary" id="clear">Clear popup</button>
       </div>
-      <pre id="log" class="gk-log">Click the map to open a lazy popup.</pre>
+      <pre id="log" class="ws-log">Click the map to open a lazy popup.</pre>
     </div>
-    <div class="gk-map-wrap">
+    <div class="ws-map-wrap">
       <div id="map-container">
-        <gk-map
+        <ws-map
           id="lazy-popup-map"
           provider="protomaps"
           lat="40.758"
@@ -36,7 +36,7 @@
           terrain-enabled="false"
           hillshade-enabled="false"
           buildings-enabled="false">
-        </gk-map>
+        </ws-map>
       </div>
     </div>
   </div>

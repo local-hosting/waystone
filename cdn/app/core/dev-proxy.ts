@@ -1,6 +1,6 @@
 /**
  * Globe CDN URL rewrite for apps that opt into a same-origin dev proxy.
- * Waystone demos and gk-layer fetch shapes.example directly.
+ * Waystone demos and ws-layer fetch shapes.example directly.
  */
 
 import { WAYSTONE_SHAPES_DEV_PREFIX } from './waystone-shapes-env.js';

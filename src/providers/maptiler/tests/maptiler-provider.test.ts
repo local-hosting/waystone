@@ -40,7 +40,7 @@ describe('MapTilerService', () => {
       const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
       await provider.initialize({});
       expect(consoleSpy).toHaveBeenCalledWith(
-        '[gk-api-maptiler]  No API key provided. API calls will not work.'
+        '[ws-api-maptiler]  No API key provided. API calls will not work.'
       );
       consoleSpy.mockRestore();
     });

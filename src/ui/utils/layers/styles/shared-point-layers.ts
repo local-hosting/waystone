@@ -244,7 +244,7 @@ function addSharedPointGlowLayer(config: SharedPointGlowLayerConfig): boolean {
     }
     return !!map.getLayer?.(glowLayerId);
   } catch (error) {
-    console.error(`[gk-layer-styles] Failed to add glow layer ${glowLayerId}:`, error);
+    console.error(`[ws-layer-styles] Failed to add glow layer ${glowLayerId}:`, error);
     return false;
   }
 }
@@ -313,7 +313,7 @@ function finishSharedPointHelperLayerSet(
         map.setPaintProperty(pointLayerId, 'circle-radius', effectivePointRadius as any);
       } catch (radiusErr) {
         console.warn(
-          `[gk-layer-styles] setPaintProperty circle-radius failed for ${pointLayerId}:`,
+          `[ws-layer-styles] setPaintProperty circle-radius failed for ${pointLayerId}:`,
           radiusErr
         );
       }
@@ -323,7 +323,7 @@ function finishSharedPointHelperLayerSet(
         map.setPaintProperty(pointLayerId, 'circle-translate', pointTranslate);
       } catch (translateErr) {
         console.warn(
-          `[gk-layer-styles] setPaintProperty circle-translate failed for ${pointLayerId}:`,
+          `[ws-layer-styles] setPaintProperty circle-translate failed for ${pointLayerId}:`,
           translateErr
         );
       }
@@ -527,7 +527,7 @@ export function createSharedPointLayers(config: SharedPointLayersConfig): void {
 
   const container = (map as any).getContainer?.();
   const themeElement =
-    container && typeof container.closest === 'function' ? container.closest('gk-map') : null;
+    container && typeof container.closest === 'function' ? container.closest('ws-map') : null;
   const resolvedGlowColor = resolveSharedGlowColor(glowColor, circleColor, themeElement);
   const baseGlowRadius = glowRadius ?? getGlowRadiusInterpolation({ scale: 1 });
   const hoverPaint = resolveSharedPointFeatureStateHoverPaint(
@@ -562,7 +562,7 @@ export function createSharedPointLayers(config: SharedPointLayersConfig): void {
         });
       }
 
-      // Helper only accepts a single color; unwrap ['literal', hex] so we don't flash --gk-point-color blue
+      // Helper only accepts a single color; unwrap ['literal', hex] so we don't flash --ws-point-color blue
       const singleColor = resolveMapTilerHelperPointColor(circleColor, themeElement);
       maptilerHelpers.addPoint(map as any, {
         data: geojson,
@@ -602,7 +602,7 @@ export function createSharedPointLayers(config: SharedPointLayersConfig): void {
           map.setPaintProperty(pointLayerId, 'circle-color', circleColor as any);
         } catch (paintErr) {
           console.warn(
-            `[gk-layer-styles] setPaintProperty circle-color failed for ${pointLayerId}:`,
+            `[ws-layer-styles] setPaintProperty circle-color failed for ${pointLayerId}:`,
             paintErr
           );
         }
@@ -613,7 +613,7 @@ export function createSharedPointLayers(config: SharedPointLayersConfig): void {
           map.setPaintProperty(pointLayerId, 'circle-radius', pointRadius as any);
         } catch (radiusErr) {
           console.warn(
-            `[gk-layer-styles] setPaintProperty circle-radius failed for ${pointLayerId}:`,
+            `[ws-layer-styles] setPaintProperty circle-radius failed for ${pointLayerId}:`,
             radiusErr
           );
         }
@@ -633,13 +633,13 @@ export function createSharedPointLayers(config: SharedPointLayersConfig): void {
           map.setPaintProperty(pointLayerId, 'circle-stroke-color', strokeColorVal as any);
         } catch (strokeErr) {
           console.warn(
-            `[gk-layer-styles] setPaintProperty circle-stroke failed for ${pointLayerId}:`,
+            `[ws-layer-styles] setPaintProperty circle-stroke failed for ${pointLayerId}:`,
             strokeErr
           );
         }
       }
     } catch (error) {
-      console.error(`[gk-layer-styles] MapTiler helpers.addPoint failed for ${pointLayerId}:`, error);
+      console.error(`[ws-layer-styles] MapTiler helpers.addPoint failed for ${pointLayerId}:`, error);
     }
   }
 
@@ -654,7 +654,7 @@ export function createSharedPointLayers(config: SharedPointLayersConfig): void {
         ...(promoteId ? { promoteId } : {}),
       });
     } catch (sourceErr) {
-      console.error(`[gk-layer-styles] Failed to add source ${sourceId}:`, sourceErr);
+      console.error(`[ws-layer-styles] Failed to add source ${sourceId}:`, sourceErr);
     }
   }
 
@@ -726,7 +726,7 @@ export function createSharedPointLayers(config: SharedPointLayersConfig): void {
     try {
       map.addLayer(pointLayerSpec as any);
     } catch (error) {
-      console.error(`[gk-layer-styles] Failed to add point layer ${pointLayerId}:`, error, { sourceId });
+      console.error(`[ws-layer-styles] Failed to add point layer ${pointLayerId}:`, error, { sourceId });
       // Fallback: static white dots so points remain visible (data-driven color may have failed)
       try {
         const fallbackSpec = {
@@ -745,7 +745,7 @@ export function createSharedPointLayers(config: SharedPointLayersConfig): void {
         if (filter != null) fallbackSpec.filter = filter;
         map.addLayer(fallbackSpec as any);
       } catch (fallbackError) {
-        console.error(`[gk-layer-styles] Fallback point layer also failed ${pointLayerId}:`, fallbackError);
+        console.error(`[ws-layer-styles] Fallback point layer also failed ${pointLayerId}:`, fallbackError);
       }
     }
 
@@ -927,7 +927,7 @@ export function setupSharedPointGlassLayer(
       map.addLayer(layerSpec as any);
     }
   } catch (err) {
-    console.error(`[gk-layer-styles] Failed to add glass ${glassLayerId}:`, err);
+    console.error(`[ws-layer-styles] Failed to add glass ${glassLayerId}:`, err);
   }
 }
 
@@ -1013,7 +1013,7 @@ export function setupSharedPointOuterStrokeLayer(
       map.addLayer(layerSpec as any);
     }
   } catch (err) {
-    console.error(`[gk-layer-styles] Failed to add outer stroke ${outerStrokeLayerId}:`, err);
+    console.error(`[ws-layer-styles] Failed to add outer stroke ${outerStrokeLayerId}:`, err);
   }
 }
 
@@ -1065,7 +1065,7 @@ export function setupFloatingBadgeHoverBadgeLayers(
         data: EMPTY_GEOJSON,
       });
     } catch (err) {
-      console.error(`[gk-layer-styles] Failed to add hover source ${hoverSourceId}:`, err);
+      console.error(`[ws-layer-styles] Failed to add hover source ${hoverSourceId}:`, err);
       return;
     }
   }
@@ -1112,7 +1112,7 @@ export function setupFloatingBadgeHoverBadgeLayers(
         pointLayerId
       );
     } catch (err) {
-      console.error(`[gk-layer-styles] Failed to add hidden hover glow ${legacyId}:`, err);
+      console.error(`[ws-layer-styles] Failed to add hidden hover glow ${legacyId}:`, err);
     }
   }
 
@@ -1167,7 +1167,7 @@ export function setupFloatingBadgeHoverBadgeLayers(
         pointLayerId
       );
     } catch (err) {
-      console.error(`[gk-layer-styles] Failed to add hidden hover badge ${layerId}:`, err);
+      console.error(`[ws-layer-styles] Failed to add hidden hover badge ${layerId}:`, err);
     }
   }
 }
@@ -1282,7 +1282,7 @@ export function setupSelectionGroundBadgeLayers(
         insertBelowId
       );
     } catch (err) {
-      console.error(`[gk-layer-styles] Failed to add selection badge outer ${badgeOuterLayerId}:`, err);
+      console.error(`[ws-layer-styles] Failed to add selection badge outer ${badgeOuterLayerId}:`, err);
     }
   }
 
@@ -1311,7 +1311,7 @@ export function setupSelectionGroundBadgeLayers(
         insertBelowId
       );
     } catch (err) {
-      console.error(`[gk-layer-styles] Failed to add selection badge ${badgeLayerId}:`, err);
+      console.error(`[ws-layer-styles] Failed to add selection badge ${badgeLayerId}:`, err);
     }
   }
 
@@ -1418,7 +1418,7 @@ function setupSelectionShadowLayer(
         map.addLayer(layerSpec);
       }
     } catch (err) {
-      console.error(`[gk-layer-styles] Failed to add selection shadow ${shadowLayerId}:`, err);
+      console.error(`[ws-layer-styles] Failed to add selection shadow ${shadowLayerId}:`, err);
     }
   } else {
     // Heal sessions that still have the cast between outer ring and fill.
@@ -1456,7 +1456,7 @@ function setupSelectionRingLayer(
         data: EMPTY_GEOJSON,
       });
     } catch (err) {
-      console.error(`[gk-layer-styles] Failed to add selection source ${selectionSourceId}:`, err);
+      console.error(`[ws-layer-styles] Failed to add selection source ${selectionSourceId}:`, err);
       return;
     }
   }
@@ -1492,7 +1492,7 @@ function setupSelectionRingLayer(
         paint: ringPaint,
       } as any);
     } catch (err) {
-      console.error(`[gk-layer-styles] Failed to add selection ring ${ringLayerId}:`, err);
+      console.error(`[ws-layer-styles] Failed to add selection ring ${ringLayerId}:`, err);
     }
   }
 }
@@ -1642,16 +1642,16 @@ function setupHoverLayers(
   previous?.teardown();
 
   let lastHoveredFeatureId: string | number | null = null;
-  /** Coordinates of the last dispatched gk-point-hover (dedup glow+point layer hits). */
+  /** Coordinates of the last dispatched ws-point-hover (dedup glow+point layer hits). */
   let lastDispatchedKey: string | null = null;
 
-  /** Find the parent gk-map element from the map instance (for event dispatch). */
+  /** Find the parent ws-map element from the map instance (for event dispatch). */
   function findMapElement(): HTMLElement | null {
     const container = (map as any).getContainer?.();
     if (!container) return null;
     let el: HTMLElement | null = container as HTMLElement;
     while (el) {
-      if (el.tagName?.toLowerCase() === 'gk-map') return el;
+      if (el.tagName?.toLowerCase() === 'ws-map') return el;
       el = el.parentElement;
     }
     return null;
@@ -1681,14 +1681,14 @@ function setupHoverLayers(
     }
   }
 
-  /** Dispatch gk-point-hover-end from the gk-map element and clear tracking state. */
+  /** Dispatch ws-point-hover-end from the ws-map element and clear tracking state. */
   function dispatchHoverEnd(): void {
     if (lastDispatchedKey !== null) {
       lastDispatchedKey = null;
       const mapEl = findMapElement();
       if (mapEl) {
         mapEl.dispatchEvent(
-          new CustomEvent('gk-point-hover-end', {
+          new CustomEvent('ws-point-hover-end', {
             detail: { sourceId, map, element: mapEl },
             bubbles: true,
             cancelable: true,
@@ -1886,7 +1886,7 @@ function setupHoverLayers(
       const mapEl = findMapElement();
       if (mapEl) {
         mapEl.dispatchEvent(
-          new CustomEvent('gk-point-hover', {
+          new CustomEvent('ws-point-hover', {
             detail: {
               lngLat: lngLat ?? undefined,
               features: [...features],
@@ -1907,7 +1907,7 @@ function setupHoverLayers(
     scheduleEndHover();
   }
 
-  // Click handler: move selection ring, then dispatch gk-point-click from the gk-map element.
+  // Click handler: move selection ring, then dispatch ws-point-click from the ws-map element.
   // Single hit layer means no glow+point double-fire, but keep cooldown for safety.
   let lastClickTime = 0;
   function onClick(e: {
@@ -1975,7 +1975,7 @@ function setupHoverLayers(
 
     if (mapEl) {
       mapEl.dispatchEvent(
-        new CustomEvent('gk-point-click', {
+        new CustomEvent('ws-point-click', {
           detail: {
             lngLat: lngLat ?? undefined,
             features: [...features],
@@ -2017,7 +2017,7 @@ function setupHoverLayers(
 }
 
 /**
- * Create GK point shared layers and return hover handlers that use a dedicated hover source+layer
+ * Create WS point shared layers and return hover handlers that use a dedicated hover source+layer
  * (setData) instead of feature-state, avoiding MapTiler SDK "unknown feature value" errors on
  * vector tile sources. Attach the returned onMouseEnter/onMouseLeave to your glow and point
  * layer IDs (e.g. map.on('mouseenter', layerId, hover.onMouseEnter)).

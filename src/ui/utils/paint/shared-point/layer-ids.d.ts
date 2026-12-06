@@ -56,7 +56,7 @@ export declare function healOverlayLayerAbove3dTerrain(map: MapWithStyleSlots, l
 export declare function ensureSharedPointFloatingBadgeCircleDepth(map: MapInstance, pointLayerId: string): void;
 /** Floated place circles + resource symbols — `top` slot on Mapbox Standard; emissive when terrain drapes. */
 export declare function applySharedPointFloatedVenueLayersAboveBasemap(map: MapInstance, ids: Pick<SharedPointLayerIds, 'pointLayerId'>, options?: SharedPointFloatedVenueHealOptions): void;
-/** Venue markers above Corio / Mapbox Standard 3D buildings and `gk-3d-buildings`. */
+/** Venue markers above Corio / Mapbox Standard 3D buildings and `ws-3d-buildings`. */
 export declare function applySharedPointLayersAbove3dExtrusions(map: MapInstance, ids: Pick<SharedPointLayerIds, 'glowLayerId' | 'pointLayerId'>): void;
 /**
  * Undo 3D-only heal when terrain and buildings are off.

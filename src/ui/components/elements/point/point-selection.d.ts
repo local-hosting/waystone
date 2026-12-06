@@ -2,7 +2,7 @@
  * Point selection visual: ring + shadow layers (Single Responsibility)
  */
 export interface ApplySelectedVisualOptions {
-    /** Match focus halo to the point fill (defaults to --gk-focus-shadow-color). */
+    /** Match focus halo to the point fill (defaults to --ws-focus-shadow-color). */
     pointColor?: string;
     /** Point outline width (px); ring sits outside this edge. */
     strokeWidth?: number;

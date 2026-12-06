@@ -37,8 +37,8 @@ describe('waystoneDebug', () => {
     expect(a).toBe(b);
   });
 
-  it('strips gk- prefix from scope when binding module', () => {
-    const debug = waystoneDebug('gk-h3', FLAG);
+  it('strips ws- prefix from scope when binding module', () => {
+    const debug = waystoneDebug('ws-h3', FLAG);
     debug.log('cells', 2);
     expect(pbSpy.debug).toHaveBeenCalledWith('cells', { detail: 2 });
   });

@@ -8,44 +8,44 @@
   <link rel="stylesheet" href="../shared/nav.css">
   <link rel="stylesheet" href="../shared/sdk-demo.css">
 </head>
-<body class="gk-demo gk-only" data-demo-active="static-map">
+<body class="ws-demo ws-only" data-demo-active="static-map">
   <aside id="demo-nav" aria-label="Demo pages"></aside>
-  <div class="gk-shell">
-    <div class="gk-panel">
+  <div class="ws-shell">
+    <div class="ws-panel">
       <h1>Static map</h1>
       <p class="subtitle">MapTiler snapshot URL + preview</p>
       <p class="demo-note">
         Uses <code>buildStaticCenterUrl</code> with the MapTiler static adapter. Requires
         <code>MAPTILER_KEY</code> in the demo env.
       </p>
-      <div class="gk-field">
+      <div class="ws-field">
         <label for="lat">Latitude</label>
         <input id="lat" type="number" step="0.0001" value="40.7128" />
       </div>
-      <div class="gk-field">
+      <div class="ws-field">
         <label for="lng">Longitude</label>
         <input id="lng" type="number" step="0.0001" value="-74.006" />
       </div>
-      <div class="gk-field">
+      <div class="ws-field">
         <label for="zoom">Zoom</label>
         <input id="zoom" type="number" step="0.1" min="0" max="18" value="11" />
       </div>
-      <div class="gk-field">
+      <div class="ws-field">
         <label for="width">Width (px)</label>
         <input id="width" type="number" min="100" max="1280" value="640" />
       </div>
-      <div class="gk-field">
+      <div class="ws-field">
         <label for="height">Height (px)</label>
         <input id="height" type="number" min="100" max="1280" value="400" />
       </div>
-      <div class="gk-actions">
+      <div class="ws-actions">
         <button type="button" id="render">Render snapshot</button>
       </div>
-      <pre id="log" class="gk-log">Click render to build a static map URL.</pre>
+      <pre id="log" class="ws-log">Click render to build a static map URL.</pre>
       <img id="preview" class="static-preview" alt="Static map preview" hidden />
       <div id="url" class="static-url"></div>
     </div>
-    <div class="gk-map-wrap" aria-hidden="true"></div>
+    <div class="ws-map-wrap" aria-hidden="true"></div>
   </div>
   <script type="module" src="./static-map.js"></script>
 </body>

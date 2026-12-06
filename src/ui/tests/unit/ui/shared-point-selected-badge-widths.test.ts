@@ -19,7 +19,7 @@ afterEach(() => {
 
 describe('selected badge widths', () => {
   it('defaults selected outer independently of resting outer', () => {
-    setVars({ '--gk-badge-ring-width': '9', '--gk-badge-outer-stroke-width': '2.5' });
+    setVars({ '--ws-badge-ring-width': '9', '--ws-badge-outer-stroke-width': '2.5' });
     const tokens = resolveSharedPointFloatingBadgeTokens();
     expect(tokens.outerStrokeWidth).toBe(2.5);
     expect(tokens.selectedRingWidth).toBe(9);
@@ -28,10 +28,10 @@ describe('selected badge widths', () => {
 
   it('can be tuned apart from the resting badge', () => {
     setVars({
-      '--gk-badge-ring-width': '10',
-      '--gk-badge-outer-stroke-width': '3',
-      '--gk-badge-selected-ring-width': '7',
-      '--gk-badge-selected-outer-stroke-width': '7',
+      '--ws-badge-ring-width': '10',
+      '--ws-badge-outer-stroke-width': '3',
+      '--ws-badge-selected-ring-width': '7',
+      '--ws-badge-selected-outer-stroke-width': '7',
     });
     const tokens = resolveSharedPointFloatingBadgeTokens();
     expect(tokens.coloredRingWidth).toBe(10);

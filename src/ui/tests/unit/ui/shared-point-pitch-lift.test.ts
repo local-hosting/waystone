@@ -37,8 +37,8 @@ async function flushAnimationFrame(): Promise<void> {
 
 describe('attachSharedPointFloatingBadgePitchLift', () => {
   it('rewrites resting circle-translate when pitch changes', async () => {
-    document.documentElement.style.setProperty('--gk-badge-float-y', '-10');
-    document.documentElement.style.setProperty('--gk-badge-selected-y', '-6');
+    document.documentElement.style.setProperty('--ws-badge-float-y', '-10');
+    document.documentElement.style.setProperty('--ws-badge-selected-y', '-6');
 
     const listeners = new Map<string, Set<() => void>>();
     const layers = new Set(['venues-point', 'venues-point-outer-stroke']);
@@ -81,13 +81,13 @@ describe('attachSharedPointFloatingBadgePitchLift', () => {
 
     stop();
     expect(listeners.get('pitch')?.size ?? 0).toBe(0);
-    document.documentElement.style.removeProperty('--gk-badge-float-y');
-    document.documentElement.style.removeProperty('--gk-badge-selected-y');
+    document.documentElement.style.removeProperty('--ws-badge-float-y');
+    document.documentElement.style.removeProperty('--ws-badge-selected-y');
   });
 
   it('cancels a pending pitch paint apply on cleanup', async () => {
-    document.documentElement.style.setProperty('--gk-badge-float-y', '-10');
-    document.documentElement.style.setProperty('--gk-badge-selected-y', '-6');
+    document.documentElement.style.setProperty('--ws-badge-float-y', '-10');
+    document.documentElement.style.setProperty('--ws-badge-selected-y', '-6');
 
     const listeners = new Map<string, Set<() => void>>();
     const layers = new Set(['venues-point']);
@@ -116,13 +116,13 @@ describe('attachSharedPointFloatingBadgePitchLift', () => {
     await flushAnimationFrame();
 
     expect(map.setPaintProperty).not.toHaveBeenCalled();
-    document.documentElement.style.removeProperty('--gk-badge-float-y');
-    document.documentElement.style.removeProperty('--gk-badge-selected-y');
+    document.documentElement.style.removeProperty('--ws-badge-float-y');
+    document.documentElement.style.removeProperty('--ws-badge-selected-y');
   });
 
   it('skips paint when getLayer throws mid style/terrain rebuild', async () => {
-    document.documentElement.style.setProperty('--gk-badge-float-y', '-10');
-    document.documentElement.style.setProperty('--gk-badge-selected-y', '-6');
+    document.documentElement.style.setProperty('--ws-badge-float-y', '-10');
+    document.documentElement.style.setProperty('--ws-badge-selected-y', '-6');
 
     const listeners = new Map<string, Set<() => void>>();
     const map = {
@@ -148,7 +148,7 @@ describe('attachSharedPointFloatingBadgePitchLift', () => {
     expect(map.setPaintProperty).not.toHaveBeenCalled();
 
     stop();
-    document.documentElement.style.removeProperty('--gk-badge-float-y');
-    document.documentElement.style.removeProperty('--gk-badge-selected-y');
+    document.documentElement.style.removeProperty('--ws-badge-float-y');
+    document.documentElement.style.removeProperty('--ws-badge-selected-y');
   });
 });

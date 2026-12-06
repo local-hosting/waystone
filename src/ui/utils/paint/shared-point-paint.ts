@@ -42,7 +42,7 @@ export const SHARED_POINT_ZOOMED_OUT_MAX_ZOOM = 9;
 /** Keep selected dot the same size as resting when zoomed out — no click grow/jump. */
 export const SHARED_POINT_ZOOMED_OUT_SELECTED_RADIUS_SCALE = 1;
 
-/** Zoomed-out dot core color (key lightened by `--gk-badge-dot-lighten`). */
+/** Zoomed-out dot core color (key lightened by `--ws-badge-dot-lighten`). */
 export const SHARED_POINT_DOT_COLOR_PROPERTY = '_colorDot';
 
 /** Zoomed-out core: annotated bright dot color, else the key ring color. */
@@ -53,7 +53,7 @@ export function sharedPointDotColorExpression(keyColor: unknown): unknown[] {
 /** Default glow opacity for shared point layers. */
 export const SHARED_POINT_UNIFORM_GLOW_OPACITY = 0.24;
 
-/** Prod-visible hero glow opacity (matches --gk-point-glow-opacity). */
+/** Prod-visible hero glow opacity (matches --ws-point-glow-opacity). */
 export const SHARED_POINT_DEFAULT_GLOW_OPACITY = 0.4;
 
 /** Prod-visible hero glow blur. */
@@ -334,7 +334,7 @@ export const SHARED_POINT_FLOATING_BADGE_COLORED_RING_WIDTH = 9;
 /** Outer band peeks from under core+ring — resting uses darker key; selected gets white. */
 export const SHARED_POINT_FLOATING_BADGE_OUTER_STROKE_WIDTH = 2.5;
 export const SHARED_POINT_FLOATING_BADGE_SELECTED_OUTER_STROKE_WIDTH = 3;
-/** Unselected light outer (and CSS `--gk-badge-outer-stroke` default). */
+/** Unselected light outer (and CSS `--ws-badge-outer-stroke` default). */
 export const SHARED_POINT_FLOATING_BADGE_OUTER_STROKE_COLOR = '#ffffff';
 /** Mix key toward black for the selected outer rim (0–1). */
 export const SHARED_POINT_FLOATING_BADGE_OUTER_DARKEN = 0.28;
@@ -358,7 +358,7 @@ export const SHARED_POINT_FLOATING_BADGE_SHADOW_TRANSLATE: [number, number] = [3
 /** Resting viewport lift — unselected badges stay grounded (deep zoom max). */
 export const SHARED_POINT_FLOATING_BADGE_FLOAT_TRANSLATE: [number, number] = [0, 0];
 /** Active/selected badge — lifts above the map; shadow stays put (deep zoom max). */
-/** Defaults match float height — apps that want settle override `--gk-badge-selected-y`. */
+/** Defaults match float height — apps that want settle override `--ws-badge-selected-y`. */
 export const SHARED_POINT_FLOATING_BADGE_SELECTED_TRANSLATE: [number, number] = [0, 0];
 export const SHARED_POINT_FLOATING_BADGE_SELECT_ANIMATION_MS = 180;
 /** Hover ring color lerp duration (linear — instant start/stop, fluid mid). */
@@ -1156,9 +1156,9 @@ export type AnnotateFloatingBadgeHoverOptions = {
   selectedAmount?: number;
   outerProperty?: string;
   outerAmount?: number;
-  /** Defaults to `--gk-badge-resting-brighten`. */
+  /** Defaults to `--ws-badge-resting-brighten`. */
   restingBrighten?: number;
-  /** Defaults to `--gk-badge-resting-saturate`. */
+  /** Defaults to `--ws-badge-resting-saturate`. */
   restingSaturate?: number;
   /**
    * When true, every feature uses `fallbackColor` as the key (locker identity).
@@ -1367,7 +1367,7 @@ export function annotatePointFeaturesFloatingBadgeHover(
   };
 }
 
-/** Design-token values for floating-badge look (from `--gk-badge-*`). */
+/** Design-token values for floating-badge look (from `--ws-badge-*`). */
 export type SharedPointFloatingBadgeTokens = {
   fill: string;
   outerStrokeColor: string;
@@ -1424,175 +1424,175 @@ function defaultThemeElement(): Element | null {
   return typeof document !== 'undefined' ? document.documentElement : null;
 }
 
-/** Badge radius by zoom, scaled by `--gk-badge-size-scale`. */
+/** Badge radius by zoom, scaled by `--ws-badge-size-scale`. */
 export function sharedPointFloatingBadgeRadiusExpression(
-  scale = getCSSVariableNumber(defaultThemeElement(), '--gk-badge-size-scale', 1)
+  scale = getCSSVariableNumber(defaultThemeElement(), '--ws-badge-size-scale', 1)
 ): unknown[] {
   return scaleInterpolateRadiusStops(SHARED_POINT_FLOATING_BADGE_RADIUS_EXPRESSION, scale);
 }
 
-/** Read `--gk-badge-*` design tokens (fallback to shared-point constants). */
+/** Read `--ws-badge-*` design tokens (fallback to shared-point constants). */
 export function resolveSharedPointFloatingBadgeTokens(
   element: Element | null = defaultThemeElement()
 ): SharedPointFloatingBadgeTokens {
   const coloredRingWidth = getCSSVariableNumber(
     element,
-    '--gk-badge-ring-width',
+    '--ws-badge-ring-width',
     SHARED_POINT_FLOATING_BADGE_COLORED_RING_WIDTH
   );
   const outerStrokeWidth = getCSSVariableNumber(
     element,
-    '--gk-badge-outer-stroke-width',
+    '--ws-badge-outer-stroke-width',
     SHARED_POINT_FLOATING_BADGE_OUTER_STROKE_WIDTH
   );
   const shadowBlur = getCSSVariableNumber(
     element,
-    '--gk-badge-shadow-blur',
+    '--ws-badge-shadow-blur',
     SHARED_POINT_FLOATING_BADGE_SHADOW_BLUR
   );
   const shadowX = getCSSVariableNumber(
     element,
-    '--gk-badge-shadow-x',
+    '--ws-badge-shadow-x',
     SHARED_POINT_FLOATING_BADGE_SHADOW_TRANSLATE[0]
   );
   const shadowY = getCSSVariableNumber(
     element,
-    '--gk-badge-shadow-y',
+    '--ws-badge-shadow-y',
     SHARED_POINT_FLOATING_BADGE_SHADOW_TRANSLATE[1]
   );
   return {
-    sizeScale: getCSSVariableNumber(element, '--gk-badge-size-scale', 1),
+    sizeScale: getCSSVariableNumber(element, '--ws-badge-size-scale', 1),
     restingBrighten: getCSSVariableNumber(
       element,
-      '--gk-badge-resting-brighten',
+      '--ws-badge-resting-brighten',
       SHARED_POINT_FLOATING_BADGE_RESTING_BRIGHTEN
     ),
     restingSaturate: getCSSVariableNumber(
       element,
-      '--gk-badge-resting-saturate',
+      '--ws-badge-resting-saturate',
       SHARED_POINT_FLOATING_BADGE_RESTING_SATURATE
     ),
-    dotLighten: getCSSVariableNumber(element, '--gk-badge-dot-lighten', 0),
+    dotLighten: getCSSVariableNumber(element, '--ws-badge-dot-lighten', 0),
     shadowTranslate: [shadowX, shadowY],
     glyphColor: getCSSVariable(
       element,
-      '--gk-badge-glyph-color',
+      '--ws-badge-glyph-color',
       SHARED_POINT_FLOATING_BADGE_FILL
     ),
     fallbackColor: getCSSVariable(
       element,
-      '--gk-badge-fallback-color',
+      '--ws-badge-fallback-color',
       SHARED_POINT_FLOATING_BADGE_FALLBACK_COLOR
     ),
-    fill: getCSSVariable(element, '--gk-badge-fill', SHARED_POINT_FLOATING_BADGE_FILL),
+    fill: getCSSVariable(element, '--ws-badge-fill', SHARED_POINT_FLOATING_BADGE_FILL),
     outerStrokeColor: getCSSVariable(
       element,
-      '--gk-badge-outer-stroke',
+      '--ws-badge-outer-stroke',
       SHARED_POINT_FLOATING_BADGE_OUTER_STROKE_COLOR
     ),
     shadowColor: getCSSVariable(
       element,
-      '--gk-badge-shadow',
+      '--ws-badge-shadow',
       SHARED_POINT_FLOATING_BADGE_SHADOW_COLOR
     ),
     shadowOpacity: getCSSVariableNumber(
       element,
-      '--gk-badge-shadow-opacity',
+      '--ws-badge-shadow-opacity',
       SHARED_POINT_FLOATING_BADGE_SHADOW_OPACITY
     ),
     shadowBlur,
     shadowRadiusPad: getCSSVariableNumber(
       element,
-      '--gk-badge-shadow-pad',
+      '--ws-badge-shadow-pad',
       SHARED_POINT_FLOATING_BADGE_SHADOW_RADIUS_PAD
     ),
     coloredRingWidth,
     outerStrokeWidth,
     selectedRingWidth: getCSSVariableNumber(
       element,
-      '--gk-badge-selected-ring-width',
+      '--ws-badge-selected-ring-width',
       coloredRingWidth
     ),
     selectedOuterStrokeWidth: getCSSVariableNumber(
       element,
-      '--gk-badge-selected-outer-stroke-width',
+      '--ws-badge-selected-outer-stroke-width',
       SHARED_POINT_FLOATING_BADGE_SELECTED_OUTER_STROKE_WIDTH
     ),
     glassOpacity: getCSSVariableNumber(
       element,
-      '--gk-badge-glass-opacity',
+      '--ws-badge-glass-opacity',
       SHARED_POINT_FLOATING_BADGE_GLASS_OPACITY
     ),
     glassBlur: getCSSVariableNumber(
       element,
-      '--gk-badge-glass-blur',
+      '--ws-badge-glass-blur',
       SHARED_POINT_FLOATING_BADGE_GLASS_BLUR
     ),
     glassPad: getCSSVariableNumber(
       element,
-      '--gk-badge-glass-pad',
+      '--ws-badge-glass-pad',
       SHARED_POINT_FLOATING_BADGE_GLASS_PAD
     ),
     strokeOpacity: getCSSVariableNumber(
       element,
-      '--gk-badge-stroke-opacity',
+      '--ws-badge-stroke-opacity',
       SHARED_POINT_FLOATING_BADGE_STROKE_OPACITY
     ),
     outerStrokeOpacity: getCSSVariableNumber(
       element,
-      '--gk-badge-outer-stroke-opacity',
+      '--ws-badge-outer-stroke-opacity',
       SHARED_POINT_FLOATING_BADGE_OUTER_STROKE_OPACITY
     ),
     hoverLighten: getCSSVariableNumber(
       element,
-      '--gk-badge-hover-lighten',
+      '--ws-badge-hover-lighten',
       SHARED_POINT_FLOATING_BADGE_HOVER_LIGHTEN
     ),
     selectedDarken: getCSSVariableNumber(
       element,
-      '--gk-badge-selected-darken',
+      '--ws-badge-selected-darken',
       SHARED_POINT_FLOATING_BADGE_SELECTED_DARKEN
     ),
     outerDarken: getCSSVariableNumber(
       element,
-      '--gk-badge-outer-darken',
+      '--ws-badge-outer-darken',
       SHARED_POINT_FLOATING_BADGE_OUTER_DARKEN
     ),
     hoverOuterStrokeWidth: getCSSVariableNumber(
       element,
-      '--gk-badge-hover-outer-stroke-width',
+      '--ws-badge-hover-outer-stroke-width',
       SHARED_POINT_FLOATING_BADGE_HOVER_OUTER_STROKE_WIDTH
     ),
     hoverShadowScale: getCSSVariableNumber(
       element,
-      '--gk-badge-hover-shadow-scale',
+      '--ws-badge-hover-shadow-scale',
       SHARED_POINT_FLOATING_BADGE_HOVER_SHADOW_SCALE
     ),
-    shadowScale: getCSSVariableNumber(element, '--gk-badge-shadow-scale', 1),
+    shadowScale: getCSSVariableNumber(element, '--ws-badge-shadow-scale', 1),
     selectedShadowScale: getCSSVariableNumber(
       element,
-      '--gk-badge-selected-shadow-scale',
+      '--ws-badge-selected-shadow-scale',
       SHARED_POINT_FLOATING_BADGE_SELECTED_SHADOW_SCALE
     ),
     selectedShadowOpacity: getCSSVariableNumber(
       element,
-      '--gk-badge-selected-shadow-opacity',
+      '--ws-badge-selected-shadow-opacity',
       SHARED_POINT_FLOATING_BADGE_SELECTED_SHADOW_OPACITY
     ),
     selectedShadowBlur: getCSSVariableNumber(
       element,
-      '--gk-badge-selected-shadow-blur',
+      '--ws-badge-selected-shadow-blur',
       shadowBlur
     ),
     selectedShadowTranslate: [
-      getCSSVariableNumber(element, '--gk-badge-selected-shadow-x', shadowX),
-      getCSSVariableNumber(element, '--gk-badge-selected-shadow-y', shadowY),
+      getCSSVariableNumber(element, '--ws-badge-selected-shadow-x', shadowX),
+      getCSSVariableNumber(element, '--ws-badge-selected-shadow-y', shadowY),
     ],
     floatTranslate: [
       0,
       getCSSVariableNumber(
         element,
-        '--gk-badge-float-y',
+        '--ws-badge-float-y',
         SHARED_POINT_FLOATING_BADGE_FLOAT_TRANSLATE[1]
       ),
     ],
@@ -1600,7 +1600,7 @@ export function resolveSharedPointFloatingBadgeTokens(
       0,
       getCSSVariableNumber(
         element,
-        '--gk-badge-hover-float-y',
+        '--ws-badge-hover-float-y',
         SHARED_POINT_FLOATING_BADGE_HOVER_TRANSLATE[1]
       ),
     ],
@@ -1608,18 +1608,18 @@ export function resolveSharedPointFloatingBadgeTokens(
       0,
       getCSSVariableNumber(
         element,
-        '--gk-badge-selected-y',
+        '--ws-badge-selected-y',
         SHARED_POINT_FLOATING_BADGE_SELECTED_TRANSLATE[1]
       ),
     ],
     selectAnimationMs: getCSSVariableNumber(
       element,
-      '--gk-badge-select-ms',
+      '--ws-badge-select-ms',
       SHARED_POINT_FLOATING_BADGE_SELECT_ANIMATION_MS
     ),
     hoverAnimationMs: getCSSVariableNumber(
       element,
-      '--gk-badge-hover-ms',
+      '--ws-badge-hover-ms',
       SHARED_POINT_FLOATING_BADGE_HOVER_ANIMATION_MS
     ),
   };
@@ -1629,7 +1629,7 @@ export type SharedPointFloatingBadgePaintOptions = {
   /** Fallback ring color when feature `_color` (or `colorProperty`) is missing. */
   fallbackColor: string;
   colorProperty?: string;
-  /** Element that carries `--gk-badge-*` tokens (defaults to `document.documentElement`). */
+  /** Element that carries `--ws-badge-*` tokens (defaults to `document.documentElement`). */
   themeElement?: Element | null;
   /**
    * When true, GeoJSON annotate re-keys every feature from `fallbackColor`
@@ -1645,7 +1645,7 @@ export type SharedPointFloatingBadgePaintOptions = {
 
 /**
  * Reusable floating-badge paint (ground shadow respects map pitch/perspective).
- * Look knobs come from `--gk-badge-*` design tokens; selection uses JS lift animation.
+ * Look knobs come from `--ws-badge-*` design tokens; selection uses JS lift animation.
  * Pass into `createSharedPointLayersFromPaint` / orchestrator `getPaintConfig`.
  */
 export function sharedPointFloatingBadgePaintExpressions(
@@ -1910,7 +1910,7 @@ export interface ApplySharedPointPaintOptions {
   selectedRingColor?: string;
   /** Selected badge fill (darkened key-color core). */
   selectionFillExpression?: string | unknown[];
-  /** Mix toward black for annotated `_colorSelected` (see `--gk-badge-selected-darken`). */
+  /** Mix toward black for annotated `_colorSelected` (see `--ws-badge-selected-darken`). */
   selectedDarken?: number;
   /** Selected badge ring stroke (white chrome). */
   selectionStrokeColorExpression?: string | unknown[];

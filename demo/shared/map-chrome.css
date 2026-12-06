@@ -2,26 +2,26 @@
  * Dev demos — hide MapLibre footer attribution chrome.
  * Product apps should show credits; demos keep the map canvas clean.
  */
-.gk-map-chrome .maplibregl-ctrl-attrib,
-.gk-map-chrome .maplibregl-ctrl-attrib-button,
-.gk-map-chrome .maplibregl-ctrl-attrib-inner,
-.gk-map-chrome .maplibregl-ctrl-logo,
-.gk-map-chrome .maplibregl-compact,
-.gk-map-chrome .maplibregl-compact-show,
-.gk-map-chrome .maplibregl-ctrl-bottom-left:has(.maplibregl-ctrl-attrib),
-.gk-map-chrome .maplibregl-ctrl-bottom-right:has(.maplibregl-ctrl-attrib),
-.gk-map-chrome a[href*='maptiler'],
-.gk-map-chrome a[href*='maplibre'],
-.gk-map-chrome a[href*='openstreetmap'] {
+.ws-map-chrome .maplibregl-ctrl-attrib,
+.ws-map-chrome .maplibregl-ctrl-attrib-button,
+.ws-map-chrome .maplibregl-ctrl-attrib-inner,
+.ws-map-chrome .maplibregl-ctrl-logo,
+.ws-map-chrome .maplibregl-compact,
+.ws-map-chrome .maplibregl-compact-show,
+.ws-map-chrome .maplibregl-ctrl-bottom-left:has(.maplibregl-ctrl-attrib),
+.ws-map-chrome .maplibregl-ctrl-bottom-right:has(.maplibregl-ctrl-attrib),
+.ws-map-chrome a[href*='maptiler'],
+.ws-map-chrome a[href*='maplibre'],
+.ws-map-chrome a[href*='openstreetmap'] {
   display: none !important;
   visibility: hidden !important;
   pointer-events: none !important;
 }
 
-gk-map.gk-hide-attribution .maplibregl-ctrl-attrib-button,
-gk-map.gk-hide-attribution .maplibregl-compact,
-gk-map.gk-hide-attribution .maplibregl-ctrl-bottom-right:empty,
-gk-map.gk-hide-attribution .maplibregl-ctrl-bottom-left:has(.maplibregl-ctrl-attrib) {
+ws-map.ws-hide-attribution .maplibregl-ctrl-attrib-button,
+ws-map.ws-hide-attribution .maplibregl-compact,
+ws-map.ws-hide-attribution .maplibregl-ctrl-bottom-right:empty,
+ws-map.ws-hide-attribution .maplibregl-ctrl-bottom-left:has(.maplibregl-ctrl-attrib) {
   display: none !important;
   visibility: hidden !important;
   pointer-events: none !important;

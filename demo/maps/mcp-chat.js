@@ -94,7 +94,7 @@ function resolveLiveMap() {
   return true;
 }
 
-mapElement.addEventListener('gk-map-ready', resolveLiveMap);
+mapElement.addEventListener('ws-map-ready', resolveLiveMap);
 if (!resolveLiveMap()) {
   const resolveTimer = window.setInterval(() => {
     if (resolveLiveMap()) window.clearInterval(resolveTimer);

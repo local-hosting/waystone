@@ -2,9 +2,9 @@
  * Tear down waystone / MapTiler terrain and hillshade on a flat map.
  */
 
-export const WAYSTONE_TERRAIN_SOURCE_IDS = ['gk-terrain-dem', 'maptiler-terrain'] as const;
-export const WAYSTONE_HILLSHADE_LAYER_ID = 'gk-hillshade-layer';
-export const WAYSTONE_HILLSHADE_SOURCE_ID = 'gk-hillshade';
+export const WAYSTONE_TERRAIN_SOURCE_IDS = ['ws-terrain-dem', 'maptiler-terrain'] as const;
+export const WAYSTONE_HILLSHADE_LAYER_ID = 'ws-hillshade-layer';
+export const WAYSTONE_HILLSHADE_SOURCE_ID = 'ws-hillshade';
 
 type TerrainMap = {
   setPitch?: (pitch: number) => void;
@@ -90,23 +90,23 @@ export function disableMapTerrain(map: unknown): void {
   }
 }
 
-type TerrainGkMap = HTMLElement & { getMap?: () => unknown };
+type TerrainWsMap = HTMLElement & { getMap?: () => unknown };
 
-/** gk-map attributes only — safe before the map instance finishes style load. */
-export function applyMapTerrainOffAttributes(gkMap: TerrainGkMap | null | undefined): void {
-  if (!gkMap) return;
-  gkMap.removeAttribute('terrain-min-zoom');
-  gkMap.removeAttribute('terrain-exaggeration');
-  gkMap.setAttribute('terrain-enabled', 'false');
-  gkMap.setAttribute('hillshade-enabled', 'false');
-  gkMap.setAttribute('max-pitch', '0');
-  gkMap.setAttribute('pitch', '0');
+/** ws-map attributes only — safe before the map instance finishes style load. */
+export function applyMapTerrainOffAttributes(wsMap: TerrainWsMap | null | undefined): void {
+  if (!wsMap) return;
+  wsMap.removeAttribute('terrain-min-zoom');
+  wsMap.removeAttribute('terrain-exaggeration');
+  wsMap.setAttribute('terrain-enabled', 'false');
+  wsMap.setAttribute('hillshade-enabled', 'false');
+  wsMap.setAttribute('max-pitch', '0');
+  wsMap.setAttribute('pitch', '0');
 }
 
-/** Ensure gk-map attributes and the live map instance keep terrain off. */
-export function disableMapTerrainOnElement(gkMap: TerrainGkMap | null | undefined): void {
-  applyMapTerrainOffAttributes(gkMap);
-  disableMapTerrain(gkMap?.getMap?.());
+/** Ensure ws-map attributes and the live map instance keep terrain off. */
+export function disableMapTerrainOnElement(wsMap: TerrainWsMap | null | undefined): void {
+  applyMapTerrainOffAttributes(wsMap);
+  disableMapTerrain(wsMap?.getMap?.());
 }
 
 /** Re-apply teardown when MapTiler enables terrain after load/pitch changes. */

@@ -9,8 +9,8 @@ import {
   type MapWithFeatureState,
 } from '../map-surface/feature-state-hover';
 
-export const POLYGON_HOVER_PROMOTE_ID = 'gkHoverId';
-export const POLYGON_HOVER_LABEL_KEY = 'gkHoverLabel';
+export const POLYGON_HOVER_PROMOTE_ID = 'wsHoverId';
+export const POLYGON_HOVER_LABEL_KEY = 'wsHoverLabel';
 
 const DEFAULT_ID_PROPERTIES = ['id', 'slug', 'fips', 'geoid', 'cellId', 'state', 'code', 'name'];
 const DEFAULT_LABEL_PROPERTIES = ['name', 'slug', 'fips', 'geoid', 'cellId', 'state', 'code', 'id'];
@@ -95,7 +95,7 @@ export function preparePolygonOutlineGeoJson(
 function getTooltipElement(): HTMLDivElement {
   if (!tooltipEl) {
     tooltipEl = document.createElement('div');
-    tooltipEl.className = 'gk-polygon-hover-tooltip';
+    tooltipEl.className = 'ws-polygon-hover-tooltip';
     tooltipEl.hidden = true;
     document.body.appendChild(tooltipEl);
   }

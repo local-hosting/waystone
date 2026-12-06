@@ -4,7 +4,7 @@
  * Provides user location tracking and display
  *
  * Usage:
- * <gk-control-geolocate position="top-left" track-user-location="false"></gk-control-geolocate>
+ * <ws-control-geolocate position="top-left" track-user-location="false"></ws-control-geolocate>
  */
 import { BaseControl } from '../base-control';
 export declare class GeolocateControlElement extends BaseControl {

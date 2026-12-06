@@ -1,27 +1,27 @@
-export { useGkMap, type UseGkMapOptions, type UseGkMapReturn } from './useGkMap';
-export { useGkMapEvents, type UseGkMapEventsOptions } from './useGkMapEvents';
-export { useGkMapMount, type UseGkMapMountOptions } from './useGkMapMount';
-export { useGkMapContainer } from './useGkMapContainer';
-export { useGkDocumentEvents } from './useGkDocumentEvents';
-export { useGkPopupEvents, type UseGkPopupEventsOptions } from './useGkPopupEvents';
+export { useWsMap, type UseWsMapOptions, type UseWsMapReturn } from './useWsMap';
+export { useWsMapEvents, type UseWsMapEventsOptions } from './useWsMapEvents';
+export { useWsMapMount, type UseWsMapMountOptions } from './useWsMapMount';
+export { useWsMapContainer } from './useWsMapContainer';
+export { useWsDocumentEvents } from './useWsDocumentEvents';
+export { useWsPopupEvents, type UseWsPopupEventsOptions } from './useWsPopupEvents';
 export type { PopupClosedDetail } from '../../lazy-popup';
-export { useGkScrollIdle } from './useGkScrollIdle';
-export { useGkMapReadyOnce, type UseGkMapReadyOnceOptions } from './useGkMapReadyOnce';
-export { useGkMapStyle } from './useGkMapStyle';
-export { useGkLayerEvents, type GkLayerEventHandlers } from './useGkLayerEvents';
+export { useWsScrollIdle } from './useWsScrollIdle';
+export { useWsMapReadyOnce, type UseWsMapReadyOnceOptions } from './useWsMapReadyOnce';
+export { useWsMapStyle } from './useWsMapStyle';
+export { useWsLayerEvents, type WsLayerEventHandlers } from './useWsLayerEvents';
 export type {
-  GkMapElement,
-  GkMapLifecycleDetail,
-  GkMapLifecycleHandlers,
+  WsMapElement,
+  WsMapLifecycleDetail,
+  WsMapLifecycleHandlers,
   MapMountMode,
   MapMountPolicyOptions,
 } from '../shared/index';
 
-export { useGkMapPointEvents } from './useGkMapPointEvents';
-export { useGkMapMoveend } from './useGkMapMoveend';
-export { useGkMapViewScope, type UseGkMapViewScopeOptions, type UseGkMapViewScopeReturn } from './useGkMapViewScope';
+export { useWsMapPointEvents } from './useWsMapPointEvents';
+export { useWsMapMoveend } from './useWsMapMoveend';
+export { useWsMapViewScope, type UseWsMapViewScopeOptions, type UseWsMapViewScopeReturn } from './useWsMapViewScope';
 export { readMapViewportSizePx } from '../../map-view-scope';
-export { useGkMapLocalCamera, type UseGkMapLocalCameraOptions } from './useGkMapLocalCamera';
+export { useWsMapLocalCamera, type UseWsMapLocalCameraOptions } from './useWsMapLocalCamera';
 export {
   applyCameraFrameToMap,
   bindMapMoveendLocalSync,
@@ -30,13 +30,13 @@ export {
   restoreLocalCameraToMap,
   type MapLocalSyncHandle,
 } from '../shared/index';
-export { useGkFlyToBounds } from './useGkFlyToBounds';
+export { useWsFlyToBounds } from './useWsFlyToBounds';
 export {
-  bindGkFlyToBounds,
-  dispatchGkFlyToBounds,
-  GK_FLY_TO_BOUNDS_EVENT,
-  type GkFlyToBoundsDetail,
+  bindWsFlyToBounds,
+  dispatchWsFlyToBounds,
+  WS_FLY_TO_BOUNDS_EVENT,
+  type WsFlyToBoundsDetail,
 } from '../shared/fly-to-bounds-events';
-export { bindGkMapPointEventsLifecycle } from '../shared/point-events-lifecycle';
-export { bindGkMapMoveendLifecycle } from '../shared/moveend-lifecycle';
+export { bindWsMapPointEventsLifecycle } from '../shared/point-events-lifecycle';
+export { bindWsMapMoveendLifecycle } from '../shared/moveend-lifecycle';
 

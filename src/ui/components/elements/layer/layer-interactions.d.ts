@@ -68,7 +68,7 @@ export interface LayerInteractionsContext {
 }
 export declare function mapRenderedFeatureToGeoJson(feature: RenderedMapFeature): GeoJSON.Feature;
 /**
- * Register click, mousemove, mouseleave on map and gk-map-unload on element.
+ * Register click, mousemove, mouseleave on map and ws-map-unload on element.
  * Returns a teardown function that unregisters listeners and clears hover state.
  */
 export declare function setupLayerInteractions(ctx: LayerInteractionsContext): () => void;

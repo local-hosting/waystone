@@ -6,7 +6,7 @@ import {
   mapUnavailableMessage,
 } from '../../../components/elements/map/style/map-unavailable-message'
 
-const TECH_NAMES = /MapTiler|Mapbox|WebGL|MAPTILER_KEY|MAPBOX|api-key|gk-map|console/i
+const TECH_NAMES = /MapTiler|Mapbox|WebGL|MAPTILER_KEY|MAPBOX|api-key|ws-map|console/i
 
 describe('mapUnavailableMessage', () => {
   it('explains a missing provider in plain language', () => {

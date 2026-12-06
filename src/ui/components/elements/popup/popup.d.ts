@@ -5,7 +5,7 @@
  * Works with both MapTiler (MapLibre GL JS) and Mapbox GL JS providers.
  *
  * Usage:
- * <gk-popup lat="40.7128" lng="-74.0060" content="Hello World"></gk-popup>
+ * <ws-popup lat="40.7128" lng="-74.0060" content="Hello World"></ws-popup>
  *
  * Or use static methods for programmatic popup creation:
  * PopupElement.createPopup({ anchor: 'bottom' })

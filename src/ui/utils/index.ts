@@ -26,10 +26,10 @@ export * from './route-progress-gradient';
 export * from './map-viewport';
 
 export {
-  bindGkVenueLayerStacking,
+  bindWsVenueLayerStacking,
   restackVenueLayersForMarket,
   restackVenueLayersAboveDmaFill,
-  type BindGkVenueLayerStackingOptions,
+  type BindWsVenueLayerStackingOptions,
 } from './venue-layer-stack-bind';
 
 export * from './map-semantic-events';

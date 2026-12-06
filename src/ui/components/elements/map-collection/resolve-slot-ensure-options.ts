@@ -26,7 +26,7 @@ function trimmed(value: string | undefined): string | undefined {
   return next ? next : undefined;
 }
 
-/** Provider + credentials for pool-managed gk-map children (fills only missing attrs). */
+/** Provider + credentials for pool-managed ws-map children (fills only missing attrs). */
 export function resolveSlotEnsureOptions(input: SlotEnsureInput): SlotEnsureOptions {
   const collectionToken = trimmed(input.collectionAccessToken ?? undefined);
   const mapboxToken = collectionToken ?? trimmed(input.mapboxConfig?.accessToken);

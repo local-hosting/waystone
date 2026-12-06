@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
-import { bindGkMapSemanticEvents } from '../../../utils/map-semantic-events';
+import { bindWsMapSemanticEvents } from '../../../utils/map-semantic-events';
 
-describe('bindGkMapSemanticEvents', () => {
-  it('dispatches gk-map-moveend and gk-map-click', () => {
-    const gkMap = document.createElement('gk-map');
+describe('bindWsMapSemanticEvents', () => {
+  it('dispatches ws-map-moveend and ws-map-click', () => {
+    const wsMap = document.createElement('ws-map');
     const handlers: Record<string, Array<(...args: unknown[]) => void>> = {};
     const map = {
       on: vi.fn((event: string, handler: (...args: unknown[]) => void) => {
@@ -17,10 +17,10 @@ describe('bindGkMapSemanticEvents', () => {
 
     const moveend = vi.fn();
     const click = vi.fn();
-    gkMap.addEventListener('gk-map-moveend', moveend);
-    gkMap.addEventListener('gk-map-click', click);
+    wsMap.addEventListener('ws-map-moveend', moveend);
+    wsMap.addEventListener('ws-map-click', click);
 
-    bindGkMapSemanticEvents(gkMap, map);
+    bindWsMapSemanticEvents(wsMap, map);
 
     handlers.moveend?.[0]?.();
     expect(moveend).toHaveBeenCalledTimes(1);

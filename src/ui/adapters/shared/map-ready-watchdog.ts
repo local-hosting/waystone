@@ -1,5 +1,5 @@
-import type { GkMapElement } from './types';
-import { getGkMapInstance, isGkMapRenderable } from './gk-map-render-state';
+import type { WsMapElement } from './types';
+import { getWsMapInstance, isWsMapRenderable } from './ws-map-render-state';
 
 export type MapReadyWatchdogOptions = {
   maxMs?: number;
@@ -7,10 +7,10 @@ export type MapReadyWatchdogOptions = {
   pollMs?: number;
   isCancelled?: () => boolean;
   isAlreadyHandled?: () => boolean;
-  onReady: (detail: { element: GkMapElement; map: unknown }) => void | Promise<void>;
-  onTimeout?: (detail: { element: GkMapElement; map: unknown | null }) => void;
+  onReady: (detail: { element: WsMapElement; map: unknown }) => void | Promise<void>;
+  onTimeout?: (detail: { element: WsMapElement; map: unknown | null }) => void;
   onForceReady?: (detail: {
-    element: GkMapElement;
+    element: WsMapElement;
     map: unknown;
     styleLoaded: boolean;
     hasCanvas: boolean;
@@ -18,9 +18,9 @@ export type MapReadyWatchdogOptions = {
   }) => void;
 };
 
-/** Poll until style/canvas ready when gk-map-ready never fires. */
+/** Poll until style/canvas ready when ws-map-ready never fires. */
 export function scheduleMapReadyWatchdog(
-  element: GkMapElement,
+  element: WsMapElement,
   options: MapReadyWatchdogOptions
 ): () => void {
   const maxMs = options.maxMs ?? 12000;
@@ -35,9 +35,9 @@ export function scheduleMapReadyWatchdog(
     if (options.isAlreadyHandled?.()) return;
     if (!element.isConnected) return;
 
-    const map = getGkMapInstance(element);
+    const map = getWsMapInstance(element);
     const elapsed = performance.now() - started;
-    const { styleLoaded, hasCanvas } = isGkMapRenderable(element, map);
+    const { styleLoaded, hasCanvas } = isWsMapRenderable(element, map);
     const canvasReady = Boolean(map && hasCanvas && elapsed >= canvasReadyMs);
 
     if ((styleLoaded || canvasReady) && map) {
@@ -65,13 +65,13 @@ export function scheduleMapReadyWatchdog(
   };
 }
 
-/** Force ready when gk-map-stuck fires but canvas/style are already loaded. */
-export function tryForceGkMapReady(
-  element: GkMapElement,
-  onReady: (detail: { element: GkMapElement; map: unknown }) => void | Promise<void>
+/** Force ready when ws-map-stuck fires but canvas/style are already loaded. */
+export function tryForceWsMapReady(
+  element: WsMapElement,
+  onReady: (detail: { element: WsMapElement; map: unknown }) => void | Promise<void>
 ): boolean {
-  const map = getGkMapInstance(element);
-  const { ready } = isGkMapRenderable(element, map);
+  const map = getWsMapInstance(element);
+  const { ready } = isWsMapRenderable(element, map);
   if (!map || !ready) return false;
   void onReady({ element, map });
   return true;

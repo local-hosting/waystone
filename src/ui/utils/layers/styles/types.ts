@@ -57,8 +57,8 @@ export interface GlowPointLayerConfig {
 }
 
 /**
- * GK point shared layer: one source + glow + point layers for many features.
- * Uses feature-state for hover/selected so the same layer behaves like many GK points.
+ * WS point shared layer: one source + glow + point layers for many features.
+ * Uses feature-state for hover/selected so the same layer behaves like many WS points.
  * Wire hover via createHoverStateHandlers (feature-state-hover) or createSharedPointLayersWithHover.
  */
 export interface SharedPointLayersConfig {
@@ -78,7 +78,7 @@ export interface SharedPointLayersConfig {
   circleStrokeColor: string | unknown[];
   /** Circle stroke width (number or data-driven expression) */
   circleStrokeWidth: number | unknown[];
-  /** Glow color (defaults to circleColor, then --gk-point-color) */
+  /** Glow color (defaults to circleColor, then --ws-point-color) */
   glowColor?: string | unknown[];
   /** Glow opacity (number or data-driven expression) */
   glowOpacity: number | unknown[];
@@ -174,22 +174,22 @@ export interface CircleLayerConfig {
 
 /** Resolve glow opacity from CSS (theme.css must be loaded) */
 export function resolveGlowOpacity(element: Element | null = document.documentElement): number {
-  return getCSSVariableNumber(element, '--gk-point-glow-opacity', 0);
+  return getCSSVariableNumber(element, '--ws-point-glow-opacity', 0);
 }
 
 /** Resolve glow blur from CSS (theme.css must be loaded) */
 export function resolveGlowBlur(element: Element | null = document.documentElement): number {
-  return getCSSVariableNumber(element, '--gk-glow-blur', 0);
+  return getCSSVariableNumber(element, '--ws-glow-blur', 0);
 }
 
 /** Resolve default layer/point color from CSS (theme.css must be loaded) */
 export function resolveDefaultLayerColor(element: Element | null = document.documentElement): string {
-  return getCSSVariable(element, '--gk-point-color', '');
+  return getCSSVariable(element, '--ws-point-color', '');
 }
 
 /**
  * MapTiler helpers.addPoint only accepts a single string color.
- * Prefer a plain string or `['literal', '#hex']`; otherwise theme `--gk-point-color`.
+ * Prefer a plain string or `['literal', '#hex']`; otherwise theme `--ws-point-color`.
  */
 export function resolveMapTilerHelperPointColor(
   circleColor: string | unknown[] | undefined,
@@ -218,12 +218,12 @@ export function resolveSharedGlowColor(
 
 /** Resolve default stroke color from CSS (theme.css must be loaded) */
 export function resolveDefaultStrokeColor(element: Element | null = document.documentElement): string {
-  return getCSSVariable(element, '--gk-point-stroke-color', '');
+  return getCSSVariable(element, '--ws-point-stroke-color', '');
 }
 
 /** Resolve point circle opacity from CSS (theme.css must be loaded) */
 export function resolvePointOpacity(element: Element | null = document.documentElement): number {
-  return getCSSVariableNumber(element, '--gk-point-opacity', 0);
+  return getCSSVariableNumber(element, '--ws-point-opacity', 0);
 }
 
 // ============================================================================

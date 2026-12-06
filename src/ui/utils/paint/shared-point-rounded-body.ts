@@ -9,7 +9,7 @@ import { registerBadgeIconImage } from './shared-point-badge-icon';
 import { roundedRectSdfRaster, roundedRectShadowRaster } from './rounded-rect-raster';
 import {
   hideRoundedShadowLayer,
-  GK_ROUNDED_RECT_SHADOW_IMAGE_ID,
+  WS_ROUNDED_RECT_SHADOW_IMAGE_ID,
   sharedPointRoundedShadowLayerId,
   sharedPointSelectionRoundedShadowLayerId,
 } from './shared-point-rounded-shadow';
@@ -49,7 +49,7 @@ import {
 } from '../markers/marker-shape';
 
 /** SDF sprite id — tinted via `icon-color` on the rounded body symbol layer. */
-export const GK_ROUNDED_RECT_MARKER_IMAGE_ID = 'gk-marker-rounded-rect';
+export const WS_ROUNDED_RECT_MARKER_IMAGE_ID = 'ws-marker-rounded-rect';
 export function sharedPointRoundedBodyLayerId(pointLayerId: string): string {
   return `${pointLayerId}-rounded-body`;
 }
@@ -97,12 +97,12 @@ function registerRoundedRectImage(
 
 export function registerRoundedRectMarkerImage(map: MapInstance): boolean {
   if (!sharedPointMapHasDrawableCanvas(map)) return false;
-  reserveMapStyleImageIds(GK_ROUNDED_RECT_MARKER_IMAGE_ID, GK_ROUNDED_RECT_SHADOW_IMAGE_ID);
+  reserveMapStyleImageIds(WS_ROUNDED_RECT_MARKER_IMAGE_ID, WS_ROUNDED_RECT_SHADOW_IMAGE_ID);
   const size = DEFAULT_STYLE_IMAGE_RASTER_SIZE;
-  registerRoundedRectImage(map, GK_ROUNDED_RECT_MARKER_IMAGE_ID, roundedRectSdfRaster(size), true);
+  registerRoundedRectImage(map, WS_ROUNDED_RECT_MARKER_IMAGE_ID, roundedRectSdfRaster(size), true);
   registerRoundedRectImage(
     map,
-    GK_ROUNDED_RECT_SHADOW_IMAGE_ID,
+    WS_ROUNDED_RECT_SHADOW_IMAGE_ID,
     roundedRectShadowRaster(size, resolveSharedPointFloatingBadgeTokens().shadowBlur),
     false
   );
@@ -419,7 +419,7 @@ function buildRoundedSymbolLayerSpec(options: {
     source: options.source,
     filter: sharedPointRoundedRectBodyFilter(),
     layout: {
-      'icon-image': options.iconImage ?? GK_ROUNDED_RECT_MARKER_IMAGE_ID,
+      'icon-image': options.iconImage ?? WS_ROUNDED_RECT_MARKER_IMAGE_ID,
       'icon-allow-overlap': true,
       'icon-ignore-placement': true,
       'icon-anchor': 'center',

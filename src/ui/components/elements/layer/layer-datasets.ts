@@ -1,5 +1,5 @@
 /**
- * gk-layer dataset registry — host app registers mounts via registerLayerDatasetMount() at boot.
+ * ws-layer dataset registry — host app registers mounts via registerLayerDatasetMount() at boot.
  */
 
 import { resolveLayerDatasetMount } from '@local-hosting/waystone/ui/geojson-loader';
@@ -60,7 +60,7 @@ export async function mountLayerDataset(
   const mount = resolveLayerDatasetMount(resolved);
   if (!mount) {
     console.warn(
-      `[gk-layer] no dataset mount registered for "${resolved}" — call registerLayerDatasetMount() from your app bootstrap`
+      `[ws-layer] no dataset mount registered for "${resolved}" — call registerLayerDatasetMount() from your app bootstrap`
     );
     return null;
   }

@@ -15,7 +15,7 @@ export {
 export {
   applyH3GeoScopeMaxBoundsToMap,
   applyH3PanLockMaxBoundsToMap,
-  GK_MAP_DEFAULT_MIN_ZOOM,
+  WS_MAP_DEFAULT_MIN_ZOOM,
   minZoomForMapMaxBounds,
   type ApplyH3GeoScopeMaxBoundsOptions,
   type MapMaxBoundsZoomCapable,

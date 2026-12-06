@@ -4,7 +4,7 @@
  * Main map container component
  *
  * Usage:
- * <gk-map lat="40.7128" lng="-74.006" zoom="10" style="streets"></gk-map>
+ * <ws-map lat="40.7128" lng="-74.006" zoom="10" style="streets"></ws-map>
  */
 
 import { resolveSharedPointLayerIdForSource } from '../../../utils/shared-point-heal';
@@ -45,12 +45,12 @@ import {
   buildHashFromState,
   applyStateToMap,
 } from './surface/map-url-sync';
-import { bindGkMapSemanticEvents } from '../../../utils/map-semantic-events';
+import { bindWsMapSemanticEvents } from '../../../utils/map-semantic-events';
 import {
-  offGkMapEvent,
-  onGkMapEvent,
-  type GkMapEventHandler,
-  type GkMapListenEvent,
+  offWsMapEvent,
+  onWsMapEvent,
+  type WsMapEventHandler,
+  type WsMapListenEvent,
 } from '../../../utils/map-element-on';
 import {
   createTerrainZoomHandler,
@@ -110,7 +110,7 @@ export class MapBoundsFlyto extends MapFreezeRuntime {
     } = {}
   ): Promise<void> {
     if (!this.map) {
-      throw new Error('[gk-map] No map instance');
+      throw new Error('[ws-map] No map instance');
     }
 
     const map = this.map as any;
@@ -121,7 +121,7 @@ export class MapBoundsFlyto extends MapFreezeRuntime {
       minLng >= maxLng ||
       minLat >= maxLat
     ) {
-      console.warn('[gk-map] setBounds skipped: invalid bbox', bbox);
+      console.warn('[ws-map] setBounds skipped: invalid bbox', bbox);
       return;
     }
 
@@ -251,7 +251,7 @@ export class MapBoundsFlyto extends MapFreezeRuntime {
 
       await waitForViewportSettle();
     } catch (error) {
-      console.warn('[gk-map] Error in setBounds:', error);
+      console.warn('[ws-map] Error in setBounds:', error);
       // Fallback to center
       const centerLng = (minLng + maxLng) / 2;
       const centerLat = (minLat + maxLat) / 2;

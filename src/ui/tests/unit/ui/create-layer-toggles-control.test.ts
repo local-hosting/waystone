@@ -12,7 +12,7 @@ describe('createLayerTogglesControl', () => {
     expect(root.querySelectorAll('button')).toHaveLength(2);
     const buttons = [...root.querySelectorAll('button')] as HTMLButtonElement[];
     expect(buttons[0]?.classList.contains('maplibregl-ctrl-terrain')).toBe(true);
-    expect(buttons[1]?.classList.contains('gk-ctrl-saved-scope')).toBe(true);
+    expect(buttons[1]?.classList.contains('ws-ctrl-saved-scope')).toBe(true);
   });
 
   it('dispatches toggle ids independently', () => {

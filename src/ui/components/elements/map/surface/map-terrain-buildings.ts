@@ -15,12 +15,12 @@ export interface MapTerrainContext {
   map: MapInstance | null;
   /** Fired after each terrain enable/disable application (setTerrain). */
   afterTerrainUpdate?: () => void;
-  /** Fired after `gk-3d-buildings` is added or removed. */
+  /** Fired after `ws-3d-buildings` is added or removed. */
   afterBuildingsUpdate?: () => void;
 }
 
-const TERRAIN_SOURCE_ID = 'gk-terrain-dem';
-const BUILDINGS_LAYER_ID = 'gk-3d-buildings';
+const TERRAIN_SOURCE_ID = 'ws-terrain-dem';
+const BUILDINGS_LAYER_ID = 'ws-3d-buildings';
 
 export const MAP_3D_BUILDINGS_LAYER_ID = BUILDINGS_LAYER_ID;
 
@@ -47,7 +47,7 @@ export function findBuildingsInsertBeforeLayer(
 
 /**
  * After 3D terrain or buildings mount, keep GeoJSON venue layers on top and
- * disable depth occlusion (terrain alone does not add `gk-3d-buildings`).
+ * disable depth occlusion (terrain alone does not add `ws-3d-buildings`).
  */
 export function ensureGeoJsonOverlaysAbove3dBuildings(map: MapInstance | null | undefined): void {
   const m = map as {
@@ -82,8 +82,8 @@ export function ensureGeoJsonOverlaysAbove3dBuildings(map: MapInstance | null | 
     }
   }
 }
-const HILLSHADE_SOURCE_ID = 'gk-hillshade';
-const HILLSHADE_LAYER_ID = 'gk-hillshade-layer';
+const HILLSHADE_SOURCE_ID = 'ws-hillshade';
+const HILLSHADE_LAYER_ID = 'ws-hillshade-layer';
 /** Many vector-tile buildings omit `height`; `interpolate` rejects null input. */
 const BUILDING_HEIGHT_EXPRESSION = [
   'to-number',
@@ -115,7 +115,7 @@ export const MAPTILER_HAND_DRAWN_HILLSHADE_MAX_ZOOM = 9;
 /** MapTiler terrain-rgb-v2 tiles.json maxzoom. */
 export const MAPTILER_TERRAIN_RGB_MAX_ZOOM = 14;
 
-/** Basemap vector layers painted for relief (Corio/Mapbox outdoors) — not `gk-hillshade-layer`. */
+/** Basemap vector layers painted for relief (Corio/Mapbox outdoors) — not `ws-hillshade-layer`. */
 const BASEMAP_TERRAIN_CHROME_SOURCE_LAYERS = new Set(['contour', 'hillshade']);
 
 /** True for style contour / hillshade layers the terrain toggle should show/hide. */
@@ -124,7 +124,7 @@ export function isBasemapTerrainChromeLayer(layer: {
   'source-layer'?: string;
 }): boolean {
   const id = layer.id ?? '';
-  if (id.startsWith('gk-')) return false;
+  if (id.startsWith('ws-')) return false;
   const sourceLayer = layer['source-layer'];
   if (sourceLayer && BASEMAP_TERRAIN_CHROME_SOURCE_LAYERS.has(sourceLayer)) return true;
   return id === 'hillshade' || /^contour([-_]|$)/i.test(id);

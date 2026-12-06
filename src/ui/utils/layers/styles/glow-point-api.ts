@@ -52,7 +52,7 @@ export function createSharedPointLayersWithHover(
         data: EMPTY_GEOJSON,
       });
     } catch (err) {
-      console.error(`[gk-layer-styles] Failed to add hover source ${hoverSourceId}:`, err);
+      console.error(`[ws-layer-styles] Failed to add hover source ${hoverSourceId}:`, err);
     }
   }
 
@@ -87,7 +87,7 @@ export function createSharedPointLayersWithHover(
         pointLayerId
       );
     } catch (err) {
-      console.error(`[gk-layer-styles] Failed to add hover layer ${hoverLayerId}:`, err);
+      console.error(`[ws-layer-styles] Failed to add hover layer ${hoverLayerId}:`, err);
     }
   }
 
@@ -112,7 +112,7 @@ export function createSharedPointLayersWithHover(
         },
       } as any);
     } catch (err) {
-      console.error(`[gk-layer-styles] Failed to add hover point layer ${hoverPointLayerId}:`, err);
+      console.error(`[ws-layer-styles] Failed to add hover point layer ${hoverPointLayerId}:`, err);
     }
   }
 
@@ -189,7 +189,7 @@ export function removeGlowPointLayers(map: MapInstance, layerPrefix: string): vo
       map.removeLayer(glowLayerId);
     }
   } catch (error) {
-    console.error(`[gk-layer-styles] Failed to remove layers for ${layerPrefix}:`, error);
+    console.error(`[ws-layer-styles] Failed to remove layers for ${layerPrefix}:`, error);
   }
 }
 
@@ -217,7 +217,7 @@ export function setGlowPointLayersVisibility(
       map.setLayoutProperty(pointLayerId, 'visibility', visibility);
     }
   } catch (error) {
-    console.error(`[gk-layer-styles] Failed to set visibility for ${layerPrefix}:`, error);
+    console.error(`[ws-layer-styles] Failed to set visibility for ${layerPrefix}:`, error);
   }
 }
 
@@ -251,6 +251,6 @@ export function setGlowPointLayersFilter(
       mapWithFilter.setFilter(pointLayerId, filterExpr);
     }
   } catch (error) {
-    console.error(`[gk-layer-styles] Failed to set filter for ${layerPrefix}:`, error);
+    console.error(`[ws-layer-styles] Failed to set filter for ${layerPrefix}:`, error);
   }
 }

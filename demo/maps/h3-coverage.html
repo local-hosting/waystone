@@ -7,29 +7,29 @@
   <link rel="stylesheet" href="../shared/maps-shell.css">
   <link rel="stylesheet" href="../shared/sdk-demo.css">
 </head>
-<body class="gk-demo" data-demo-active="h3-coverage">
+<body class="ws-demo" data-demo-active="h3-coverage">
   <aside id="demo-nav" aria-label="Demo pages"></aside>
-  <div class="gk-shell">
-    <div class="gk-panel">
+  <div class="ws-shell">
+    <div class="ws-panel">
       <h1>H3 coverage</h1>
       <p class="subtitle">Filter viewport cells against a fake coverage index</p>
       <p class="demo-note">
         Builds a parent-cell index from NYC, Chicago, and LA. At res 3 you should see up to three large hexes when the viewport includes those metros, then uses
         <code>viewportCoverageCells</code> so only indexed cells render.
       </p>
-      <div class="gk-field">
+      <div class="ws-field">
         <label for="resolution">Resolution</label>
         <input id="resolution" type="number" min="1" max="5" value="3" />
       </div>
-      <div class="gk-actions">
+      <div class="ws-actions">
         <button type="button" id="resync">Resync grid</button>
         <button type="button" class="secondary" id="rebuild-index">Rebuild index</button>
       </div>
-      <pre id="log" class="gk-log">Waiting for map…</pre>
+      <pre id="log" class="ws-log">Waiting for map…</pre>
     </div>
-    <div class="gk-map-wrap">
+    <div class="ws-map-wrap">
       <div id="map-container">
-        <gk-map
+        <ws-map
           id="h3-coverage-map"
           provider="protomaps"
           lat="39.5"
@@ -43,7 +43,7 @@
           buildings-enabled="false"
           max-pitch="0"
           pitch="0">
-        </gk-map>
+        </ws-map>
       </div>
     </div>
   </div>

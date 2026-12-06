@@ -8,38 +8,38 @@ const themeCss = readFileSync(
   'utf8',
 )
 
-describe('gk-ctrl-action-icon theme (MapLibre control style)', () => {
+describe('ws-ctrl-action-icon theme (MapLibre control style)', () => {
   it('paints save/snap with MapLibre background-image SVGs, not CSS masks', () => {
     expect(themeCss).toMatch(
-      /button\.gk-ctrl-action-icon--save[\s\S]*?background-image:\s*url\("data:image\/svg\+xml;charset=utf-8,/,
+      /button\.ws-ctrl-action-icon--save[\s\S]*?background-image:\s*url\("data:image\/svg\+xml;charset=utf-8,/,
     )
     expect(themeCss).toMatch(
-      /button\.gk-ctrl-action-icon--snap[\s\S]*?background-image:\s*url\("data:image\/svg\+xml;charset=utf-8,/,
+      /button\.ws-ctrl-action-icon--snap[\s\S]*?background-image:\s*url\("data:image\/svg\+xml;charset=utf-8,/,
     )
     expect(themeCss).toMatch(
-      /button\.gk-ctrl-action-icon--save[\s\S]*?fill='%23333'/,
+      /button\.ws-ctrl-action-icon--save[\s\S]*?fill='%23333'/,
     )
     expect(themeCss).toMatch(
-      /button\.gk-ctrl-action-icon--snap[\s\S]*?fill='%23333'/,
+      /button\.ws-ctrl-action-icon--snap[\s\S]*?fill='%23333'/,
     )
     // Heroicons solid viewfinder-circle (save map position) — corner bracket + center target
-    expect(themeCss).toMatch(/gk-ctrl-action-icon--save[\s\S]*?M6 3a3 3 0 0 0-3 3v2\.25/)
-    expect(themeCss).toMatch(/gk-ctrl-action-icon--save[\s\S]*?a3\.75 3\.75 0 1 0 0 7\.5/)
+    expect(themeCss).toMatch(/ws-ctrl-action-icon--save[\s\S]*?M6 3a3 3 0 0 0-3 3v2\.25/)
+    expect(themeCss).toMatch(/ws-ctrl-action-icon--save[\s\S]*?a3\.75 3\.75 0 1 0 0 7\.5/)
     // Heroicons solid arrow-left-circle (snap back) — filled circle with left arrow
     expect(themeCss).toMatch(
-      /gk-ctrl-action-icon--snap[\s\S]*?M12 2\.25c-5\.385 0-9\.75 4\.365-9\.75 9\.75/,
+      /ws-ctrl-action-icon--snap[\s\S]*?M12 2\.25c-5\.385 0-9\.75 4\.365-9\.75 9\.75/,
     )
-    expect(themeCss).toMatch(/gk-ctrl-action-icon--snap[\s\S]*?l-1\.72-1\.72h5\.69/)
-    expect(themeCss).not.toMatch(/gk-ctrl-action-icon--save[\s\S]{0,400}mask-image:/)
-    expect(themeCss).not.toMatch(/gk-ctrl-action-icon--snap[\s\S]{0,400}mask-image:/)
+    expect(themeCss).toMatch(/ws-ctrl-action-icon--snap[\s\S]*?l-1\.72-1\.72h5\.69/)
+    expect(themeCss).not.toMatch(/ws-ctrl-action-icon--save[\s\S]{0,400}mask-image:/)
+    expect(themeCss).not.toMatch(/ws-ctrl-action-icon--snap[\s\S]{0,400}mask-image:/)
     // No floppy / plain uturn leftovers
-    expect(themeCss).not.toMatch(/gk-ctrl-action-icon--save[\s\S]*?zm6 16a3 3 0 1 0 0-6/)
-    expect(themeCss).not.toMatch(/gk-ctrl-action-icon--snap[\s\S]*?M9\.53 2\.47a\.75\.75/)
+    expect(themeCss).not.toMatch(/ws-ctrl-action-icon--save[\s\S]*?zm6 16a3 3 0 1 0 0-6/)
+    expect(themeCss).not.toMatch(/ws-ctrl-action-icon--snap[\s\S]*?M9\.53 2\.47a\.75\.75/)
   })
 
-  it('lets action icons use --gk-control-icon-filter like terrain/zoom', () => {
+  it('lets action icons use --ws-control-icon-filter like terrain/zoom', () => {
     const block = themeCss.match(
-      /gk-map button\.gk-ctrl-action-icon \.maplibregl-ctrl-icon,[\s\S]*?\}/,
+      /ws-map button\.ws-ctrl-action-icon \.maplibregl-ctrl-icon,[\s\S]*?\}/,
     )?.[0]
     expect(block).toBeTruthy()
     expect(block).not.toMatch(/filter:\s*none/)
@@ -51,10 +51,10 @@ describe('gk-ctrl-action-icon theme (MapLibre control style)', () => {
   it('sizes save/snap glyphs like MapLibre terrain (intrinsic ~18px, not full 29px button)', () => {
     // MapLibre terrain uses width/height 22; solid Heroicons need more padding → 18.
     const saveUrl = themeCss.match(
-      /gk-ctrl-action-icon--save \.maplibregl-ctrl-icon,[\s\S]*?url\("([^"]+)"\)/,
+      /ws-ctrl-action-icon--save \.maplibregl-ctrl-icon,[\s\S]*?url\("([^"]+)"\)/,
     )?.[1]
     const snapUrl = themeCss.match(
-      /gk-ctrl-action-icon--snap \.maplibregl-ctrl-icon,[\s\S]*?url\("([^"]+)"\)/,
+      /ws-ctrl-action-icon--snap \.maplibregl-ctrl-icon,[\s\S]*?url\("([^"]+)"\)/,
     )?.[1]
     expect(saveUrl).toMatch(/width='18' height='18'/)
     expect(snapUrl).toMatch(/width='18' height='18'/)
@@ -63,10 +63,10 @@ describe('gk-ctrl-action-icon theme (MapLibre control style)', () => {
   })
 })
 
-describe('gk-map terrain + zoom control icons', () => {
+describe('ws-map terrain + zoom control icons', () => {
   it('uses MapTiler twin-peak mountain in #333 for off and enabled (no cyan)', () => {
     const terrainBlock = themeCss.match(
-      /gk-map button\.maplibregl-ctrl-terrain \.maplibregl-ctrl-icon,[\s\S]*?background-image:\s*url\("([^"]+)"\)/,
+      /ws-map button\.maplibregl-ctrl-terrain \.maplibregl-ctrl-icon,[\s\S]*?background-image:\s*url\("([^"]+)"\)/,
     )?.[0]
     expect(terrainBlock).toBeTruthy()
     expect(terrainBlock).toMatch(/maplibregl-ctrl-terrain-enabled/)
@@ -81,7 +81,7 @@ describe('gk-map terrain + zoom control icons', () => {
     // Without MapLibre layout CSS, `.maplibregl-ctrl-icon` is inline/auto — paint would be invisible.
     // MapTiler twin-peak needs near-button size (29px control) to match zoom weight.
     const sizeBlock = themeCss.match(
-      /gk-map button\.maplibregl-ctrl-terrain \.maplibregl-ctrl-icon,[\s\S]*?background-size:\s*28px 28px;/,
+      /ws-map button\.maplibregl-ctrl-terrain \.maplibregl-ctrl-icon,[\s\S]*?background-size:\s*28px 28px;/,
     )?.[0]
     expect(sizeBlock).toBeTruthy()
     expect(sizeBlock).toMatch(/display:\s*block/)
@@ -99,13 +99,13 @@ describe('gk-map terrain + zoom control icons', () => {
     ]) {
       expect(themeCss).toMatch(
         new RegExp(
-          `gk-map ${sel.replace('.', '\\.').replace(/\//g, '\\/')}[\\s\\S]*?background-image:\\s*url\\("data:image\\/svg\\+xml;charset=utf-8,`,
+          `ws-map ${sel.replace('.', '\\.').replace(/\//g, '\\/')}[\\s\\S]*?background-image:\\s*url\\("data:image\\/svg\\+xml;charset=utf-8,`,
         ),
       )
     }
 
     const zoomInBlock = themeCss.match(
-      /gk-map button\.(?:mapboxgl|maplibregl)-ctrl-zoom-in[\s\S]*?background-image:\s*url\("[^"]+"\);/,
+      /ws-map button\.(?:mapboxgl|maplibregl)-ctrl-zoom-in[\s\S]*?background-image:\s*url\("[^"]+"\);/,
     )?.[0]
     expect(zoomInBlock).toBeTruthy()
     expect(zoomInBlock).toMatch(/fill-rule(?:%3D|=)(?:%27|')evenodd/)

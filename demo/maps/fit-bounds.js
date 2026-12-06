@@ -104,7 +104,7 @@ function fitBounds() {
   }
 }
 
-mapElement?.addEventListener('gk-map-ready', () => {
+mapElement?.addEventListener('ws-map-ready', () => {
   showBoundsBox();
 });
 

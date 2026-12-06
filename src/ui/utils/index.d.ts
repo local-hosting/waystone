@@ -23,7 +23,7 @@ export * from './fill-antialias';
 export * from './choropleth-fill-paint';
 export * from './route-progress-gradient';
 export * from './map-viewport';
-export { bindGkVenueLayerStacking, restackVenueLayersForMarket, restackVenueLayersAboveDmaFill, type BindGkVenueLayerStackingOptions, } from './venue-layer-stack-bind';
+export { bindWsVenueLayerStacking, restackVenueLayersForMarket, restackVenueLayersAboveDmaFill, type BindWsVenueLayerStackingOptions, } from './venue-layer-stack-bind';
 export * from './map-semantic-events';
 export * from './venue-layer-stack-bind';
 export * from './popup-close-reason';

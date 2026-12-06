@@ -1,261 +1,261 @@
 /**
  * waystone theme – all styles in CSS.
  * Import this file in your app: import 'waystone/ui/theme.css'
- * Default: light. Dark: @media (prefers-color-scheme: dark) or gk-map[theme="dark"].
+ * Default: light. Dark: @media (prefers-color-scheme: dark) or ws-map[theme="dark"].
  */
 
 /* Light (default). `:where` keeps defaults at zero specificity: bootstrap may inject this file after app tokens. */
 :where(:root) {
-  --gk-control-background: rgba(255, 255, 255, 0.72);
-  --gk-control-border: rgba(0, 0, 0, 0.08);
-  --gk-control-text: rgba(0, 0, 0, 0.85);
-  --gk-control-icon-filter: none;
-  --gk-control-hover-background: rgba(0, 0, 0, 0.05);
-  --gk-control-active-background: rgba(0, 0, 0, 0.1);
-  --gk-control-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-  --gk-control-inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.5);
-  --gk-placeholder-background: #f5f5f5;
-  --gk-placeholder-text: #6b7280;
-  --gk-popup-background: #ffffff;
-  --gk-popup-text: #1f2328;
-  --gk-popup-text-muted: #656d76;
-  --gk-popup-close-button: #656d76;
-  --gk-popup-tag-background: rgba(175, 184, 193, 0.2);
-  --gk-popup-tag-label-background: rgba(175, 184, 193, 0.1);
-  --gk-popup-tag-text: #1f2328;
-  --gk-popup-link-color: #0969da;
-  --gk-popup-border: none;
-  --gk-popup-border-radius: 6px;
-  --gk-popup-shadow: none;
-  --gk-popup-divider: rgba(208, 215, 222, 0.5);
-  --gk-primary-color: #0891b2;
-  --gk-primary-stroke: #0e7490;
-  --gk-focus-ring-color: #1f2937;
-  --gk-focus-shadow-color: rgba(0, 0, 0, 0.2);
-  --gk-point-color: #2563eb;
-  --gk-point-stroke-color: #1f2937;
-  --gk-point-shadow-color: rgba(0, 0, 0, 0.3);
-  --gk-point-opacity: 1;
-  --gk-point-glow-opacity: 0.35;
-  --gk-point-glow-hover-opacity: 0.5;
-  --gk-point-glow-focus-opacity: 0.4;
-  --gk-glow-blur: 0.5;
+  --ws-control-background: rgba(255, 255, 255, 0.72);
+  --ws-control-border: rgba(0, 0, 0, 0.08);
+  --ws-control-text: rgba(0, 0, 0, 0.85);
+  --ws-control-icon-filter: none;
+  --ws-control-hover-background: rgba(0, 0, 0, 0.05);
+  --ws-control-active-background: rgba(0, 0, 0, 0.1);
+  --ws-control-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  --ws-control-inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  --ws-placeholder-background: #f5f5f5;
+  --ws-placeholder-text: #6b7280;
+  --ws-popup-background: #ffffff;
+  --ws-popup-text: #1f2328;
+  --ws-popup-text-muted: #656d76;
+  --ws-popup-close-button: #656d76;
+  --ws-popup-tag-background: rgba(175, 184, 193, 0.2);
+  --ws-popup-tag-label-background: rgba(175, 184, 193, 0.1);
+  --ws-popup-tag-text: #1f2328;
+  --ws-popup-link-color: #0969da;
+  --ws-popup-border: none;
+  --ws-popup-border-radius: 6px;
+  --ws-popup-shadow: none;
+  --ws-popup-divider: rgba(208, 215, 222, 0.5);
+  --ws-primary-color: #0891b2;
+  --ws-primary-stroke: #0e7490;
+  --ws-focus-ring-color: #1f2937;
+  --ws-focus-shadow-color: rgba(0, 0, 0, 0.2);
+  --ws-point-color: #2563eb;
+  --ws-point-stroke-color: #1f2937;
+  --ws-point-shadow-color: rgba(0, 0, 0, 0.3);
+  --ws-point-opacity: 1;
+  --ws-point-glow-opacity: 0.35;
+  --ws-point-glow-hover-opacity: 0.5;
+  --ws-point-glow-focus-opacity: 0.4;
+  --ws-glow-blur: 0.5;
   /* floating badge (shared points) — same in every theme; override per theme only where it differs.
      Read from :root by waystone paint, so set app overrides on :root / html too. */
-  --gk-badge-size-scale: 1;
-  --gk-badge-resting-brighten: 0.3;
-  --gk-badge-resting-saturate: 0.45;
-  --gk-badge-dot-lighten: 0;
-  --gk-badge-glyph-color: #ffffff;
-  --gk-badge-fallback-color: #888888;
-  --gk-badge-shadow-y: 10;
-  --gk-badge-shadow-scale: 1;
-  --gk-badge-fill: #ffffff;
-  --gk-badge-outer-stroke: #ffffff;
-  --gk-badge-shadow: #000000;
-  --gk-badge-shadow-opacity: 0.14;
-  --gk-badge-shadow-blur: 0.8;
-  --gk-badge-shadow-pad: 2;
-  --gk-badge-ring-width: 9;
-  --gk-badge-outer-stroke-width: 2.5;
-  --gk-badge-outer-darken: 0.28;
-  --gk-badge-selected-outer-stroke-width: 3;
-  --gk-badge-stroke-opacity: 1;
-  --gk-badge-outer-stroke-opacity: 0.95;
-  --gk-badge-glass-opacity: 0.38;
-  --gk-badge-glass-blur: 0.65;
-  --gk-badge-glass-pad: 3;
-  --gk-badge-float-y: 0;
-  --gk-badge-selected-y: 0;
-  --gk-badge-select-ms: 180;
-  --gk-badge-hover-ms: 120;
-  --gk-badge-hover-lighten: 0;
-  --gk-badge-selected-darken: 0;
-  --gk-badge-hover-outer-stroke-width: 4.5;
-  --gk-badge-hover-float-y: 0;
-  --gk-badge-hover-shadow-scale: 0.78;
-  --gk-badge-selected-shadow-scale: 1;
-  --gk-badge-selected-shadow-opacity: 0.2;
-  --gk-polygon-fill-color: #0891b2;
-  --gk-polygon-stroke-color: #ffffff;
-  --gk-polyline-color: #0891b2;
-  --gk-h3-color: #0891b2;
-  --gk-h3-stroke-color: #0e7490;
-  --gk-isochrone-color: #0891b2;
-  --gk-isochrone-stroke-color: #0e7490;
-  --gk-marker-color: #0891b2;
+  --ws-badge-size-scale: 1;
+  --ws-badge-resting-brighten: 0.3;
+  --ws-badge-resting-saturate: 0.45;
+  --ws-badge-dot-lighten: 0;
+  --ws-badge-glyph-color: #ffffff;
+  --ws-badge-fallback-color: #888888;
+  --ws-badge-shadow-y: 10;
+  --ws-badge-shadow-scale: 1;
+  --ws-badge-fill: #ffffff;
+  --ws-badge-outer-stroke: #ffffff;
+  --ws-badge-shadow: #000000;
+  --ws-badge-shadow-opacity: 0.14;
+  --ws-badge-shadow-blur: 0.8;
+  --ws-badge-shadow-pad: 2;
+  --ws-badge-ring-width: 9;
+  --ws-badge-outer-stroke-width: 2.5;
+  --ws-badge-outer-darken: 0.28;
+  --ws-badge-selected-outer-stroke-width: 3;
+  --ws-badge-stroke-opacity: 1;
+  --ws-badge-outer-stroke-opacity: 0.95;
+  --ws-badge-glass-opacity: 0.38;
+  --ws-badge-glass-blur: 0.65;
+  --ws-badge-glass-pad: 3;
+  --ws-badge-float-y: 0;
+  --ws-badge-selected-y: 0;
+  --ws-badge-select-ms: 180;
+  --ws-badge-hover-ms: 120;
+  --ws-badge-hover-lighten: 0;
+  --ws-badge-selected-darken: 0;
+  --ws-badge-hover-outer-stroke-width: 4.5;
+  --ws-badge-hover-float-y: 0;
+  --ws-badge-hover-shadow-scale: 0.78;
+  --ws-badge-selected-shadow-scale: 1;
+  --ws-badge-selected-shadow-opacity: 0.2;
+  --ws-polygon-fill-color: #0891b2;
+  --ws-polygon-stroke-color: #ffffff;
+  --ws-polyline-color: #0891b2;
+  --ws-h3-color: #0891b2;
+  --ws-h3-stroke-color: #0e7490;
+  --ws-isochrone-color: #0891b2;
+  --ws-isochrone-stroke-color: #0e7490;
+  --ws-marker-color: #0891b2;
 }
 
 @media (prefers-color-scheme: dark) {
   :where(:root) {
-    --gk-control-background: rgba(18, 18, 22, 0.52);
-    --gk-control-border: rgba(255, 255, 255, 0.08);
-    --gk-control-text: rgba(255, 255, 255, 0.9);
-    --gk-control-icon-filter: invert(1) brightness(1.1) contrast(0.9);
-    --gk-control-hover-background: rgba(255, 255, 255, 0.08);
-    --gk-control-active-background: rgba(255, 255, 255, 0.12);
-    --gk-control-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
-    --gk-control-inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-    --gk-placeholder-background: #141414;
-    --gk-placeholder-text: #8b949e;
-    --gk-popup-background: rgb(22, 27, 34);
-    --gk-popup-text: #c9d1d9;
-    --gk-popup-text-muted: #8b949e;
-    --gk-popup-close-button: #8b949e;
-    --gk-popup-tag-background: rgba(139, 148, 158, 0.15);
-    --gk-popup-tag-label-background: rgba(139, 148, 158, 0.08);
-    --gk-popup-tag-text: #c9d1d9;
-    --gk-popup-link-color: #58a6ff;
-    --gk-popup-border: none;
-    --gk-popup-border-radius: 6px;
-    --gk-popup-shadow: none;
-    --gk-popup-divider: rgba(139, 148, 158, 0.2);
-    --gk-primary-color: #3FB1CE;
-    --gk-primary-stroke: #1B8AA8;
-    --gk-focus-ring-color: #ffffff;
-    --gk-focus-shadow-color: rgba(0, 0, 0, 0.4);
-    --gk-point-color: #3b82f6;
-    --gk-point-stroke-color: #ffffff;
-    --gk-point-shadow-color: #000000;
-    --gk-point-opacity: 1;
-    --gk-point-glow-opacity: 0.4;
-    --gk-point-glow-hover-opacity: 0.75;
-    --gk-point-glow-focus-opacity: 0.5;
-    --gk-glow-blur: 0.5;
-    --gk-polygon-fill-color: #3FB1CE;
-    --gk-polygon-stroke-color: #000000;
-    --gk-polyline-color: #3FB1CE;
-    --gk-h3-color: #3FB1CE;
-    --gk-h3-stroke-color: #1B8AA8;
-    --gk-isochrone-color: #3FB1CE;
-    --gk-isochrone-stroke-color: #1B8AA8;
-    --gk-marker-color: #3FB1CE;
-    --gk-badge-dot-lighten: 0.45;
+    --ws-control-background: rgba(18, 18, 22, 0.52);
+    --ws-control-border: rgba(255, 255, 255, 0.08);
+    --ws-control-text: rgba(255, 255, 255, 0.9);
+    --ws-control-icon-filter: invert(1) brightness(1.1) contrast(0.9);
+    --ws-control-hover-background: rgba(255, 255, 255, 0.08);
+    --ws-control-active-background: rgba(255, 255, 255, 0.12);
+    --ws-control-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+    --ws-control-inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    --ws-placeholder-background: #141414;
+    --ws-placeholder-text: #8b949e;
+    --ws-popup-background: rgb(22, 27, 34);
+    --ws-popup-text: #c9d1d9;
+    --ws-popup-text-muted: #8b949e;
+    --ws-popup-close-button: #8b949e;
+    --ws-popup-tag-background: rgba(139, 148, 158, 0.15);
+    --ws-popup-tag-label-background: rgba(139, 148, 158, 0.08);
+    --ws-popup-tag-text: #c9d1d9;
+    --ws-popup-link-color: #58a6ff;
+    --ws-popup-border: none;
+    --ws-popup-border-radius: 6px;
+    --ws-popup-shadow: none;
+    --ws-popup-divider: rgba(139, 148, 158, 0.2);
+    --ws-primary-color: #3FB1CE;
+    --ws-primary-stroke: #1B8AA8;
+    --ws-focus-ring-color: #ffffff;
+    --ws-focus-shadow-color: rgba(0, 0, 0, 0.4);
+    --ws-point-color: #3b82f6;
+    --ws-point-stroke-color: #ffffff;
+    --ws-point-shadow-color: #000000;
+    --ws-point-opacity: 1;
+    --ws-point-glow-opacity: 0.4;
+    --ws-point-glow-hover-opacity: 0.75;
+    --ws-point-glow-focus-opacity: 0.5;
+    --ws-glow-blur: 0.5;
+    --ws-polygon-fill-color: #3FB1CE;
+    --ws-polygon-stroke-color: #000000;
+    --ws-polyline-color: #3FB1CE;
+    --ws-h3-color: #3FB1CE;
+    --ws-h3-stroke-color: #1B8AA8;
+    --ws-isochrone-color: #3FB1CE;
+    --ws-isochrone-stroke-color: #1B8AA8;
+    --ws-marker-color: #3FB1CE;
+    --ws-badge-dot-lighten: 0.45;
   }
 }
 
-/* Explicit theme overrides (theme="light" | theme="dark" on gk-map) */
-gk-map.gk-theme-light {
-  --gk-control-background: rgba(255, 255, 255, 0.72);
-  --gk-control-border: rgba(0, 0, 0, 0.08);
-  --gk-control-text: rgba(0, 0, 0, 0.85);
-  --gk-control-icon-filter: none;
-  --gk-control-hover-background: rgba(0, 0, 0, 0.05);
-  --gk-control-active-background: rgba(0, 0, 0, 0.1);
-  --gk-control-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-  --gk-control-inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.5);
-  --gk-placeholder-background: #f5f5f5;
-  --gk-placeholder-text: #6b7280;
-  --gk-popup-background: #ffffff;
-  --gk-popup-text: #1f2328;
-  --gk-popup-text-muted: #656d76;
-  --gk-popup-close-button: #656d76;
-  --gk-popup-tag-background: rgba(175, 184, 193, 0.2);
-  --gk-popup-tag-label-background: rgba(175, 184, 193, 0.1);
-  --gk-popup-tag-text: #1f2328;
-  --gk-popup-link-color: #0969da;
-  --gk-popup-border: none;
-  --gk-popup-border-radius: 6px;
-  --gk-popup-shadow: none;
-  --gk-popup-divider: rgba(208, 215, 222, 0.5);
-  --gk-primary-color: #0891b2;
-  --gk-primary-stroke: #0e7490;
-  --gk-focus-ring-color: #1f2937;
-  --gk-focus-shadow-color: rgba(0, 0, 0, 0.2);
-  --gk-point-color: #2563eb;
-  --gk-point-stroke-color: #1f2937;
-  --gk-point-shadow-color: rgba(0, 0, 0, 0.3);
-  --gk-point-opacity: 1;
-  --gk-point-glow-opacity: 0.35;
-  --gk-point-glow-hover-opacity: 0.5;
-  --gk-point-glow-focus-opacity: 0.4;
-  --gk-glow-blur: 0.5;
-  --gk-polygon-fill-color: #0891b2;
-  --gk-polygon-stroke-color: #ffffff;
-  --gk-polyline-color: #0891b2;
-  --gk-h3-color: #0891b2;
-  --gk-h3-stroke-color: #0e7490;
-  --gk-isochrone-color: #0891b2;
-  --gk-isochrone-stroke-color: #0e7490;
-  --gk-marker-color: #0891b2;
-  --gk-badge-dot-lighten: 0;
+/* Explicit theme overrides (theme="light" | theme="dark" on ws-map) */
+ws-map.ws-theme-light {
+  --ws-control-background: rgba(255, 255, 255, 0.72);
+  --ws-control-border: rgba(0, 0, 0, 0.08);
+  --ws-control-text: rgba(0, 0, 0, 0.85);
+  --ws-control-icon-filter: none;
+  --ws-control-hover-background: rgba(0, 0, 0, 0.05);
+  --ws-control-active-background: rgba(0, 0, 0, 0.1);
+  --ws-control-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  --ws-control-inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  --ws-placeholder-background: #f5f5f5;
+  --ws-placeholder-text: #6b7280;
+  --ws-popup-background: #ffffff;
+  --ws-popup-text: #1f2328;
+  --ws-popup-text-muted: #656d76;
+  --ws-popup-close-button: #656d76;
+  --ws-popup-tag-background: rgba(175, 184, 193, 0.2);
+  --ws-popup-tag-label-background: rgba(175, 184, 193, 0.1);
+  --ws-popup-tag-text: #1f2328;
+  --ws-popup-link-color: #0969da;
+  --ws-popup-border: none;
+  --ws-popup-border-radius: 6px;
+  --ws-popup-shadow: none;
+  --ws-popup-divider: rgba(208, 215, 222, 0.5);
+  --ws-primary-color: #0891b2;
+  --ws-primary-stroke: #0e7490;
+  --ws-focus-ring-color: #1f2937;
+  --ws-focus-shadow-color: rgba(0, 0, 0, 0.2);
+  --ws-point-color: #2563eb;
+  --ws-point-stroke-color: #1f2937;
+  --ws-point-shadow-color: rgba(0, 0, 0, 0.3);
+  --ws-point-opacity: 1;
+  --ws-point-glow-opacity: 0.35;
+  --ws-point-glow-hover-opacity: 0.5;
+  --ws-point-glow-focus-opacity: 0.4;
+  --ws-glow-blur: 0.5;
+  --ws-polygon-fill-color: #0891b2;
+  --ws-polygon-stroke-color: #ffffff;
+  --ws-polyline-color: #0891b2;
+  --ws-h3-color: #0891b2;
+  --ws-h3-stroke-color: #0e7490;
+  --ws-isochrone-color: #0891b2;
+  --ws-isochrone-stroke-color: #0e7490;
+  --ws-marker-color: #0891b2;
+  --ws-badge-dot-lighten: 0;
 }
 
-gk-map.gk-theme-dark {
-  --gk-control-background: rgba(18, 18, 22, 0.52);
-  --gk-control-border: rgba(255, 255, 255, 0.08);
-  --gk-control-text: rgba(255, 255, 255, 0.9);
-  --gk-control-icon-filter: invert(1) brightness(1.1) contrast(0.9);
-  --gk-control-hover-background: rgba(255, 255, 255, 0.08);
-  --gk-control-active-background: rgba(255, 255, 255, 0.12);
-  --gk-control-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
-  --gk-control-inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  --gk-placeholder-background: #141414;
-  --gk-placeholder-text: #8b949e;
-  --gk-popup-background: rgb(22, 27, 34);
-  --gk-popup-text: #c9d1d9;
-  --gk-popup-text-muted: #8b949e;
-  --gk-popup-close-button: #8b949e;
-  --gk-popup-tag-background: rgba(139, 148, 158, 0.15);
-  --gk-popup-tag-label-background: rgba(139, 148, 158, 0.08);
-  --gk-popup-tag-text: #c9d1d9;
-  --gk-popup-link-color: #58a6ff;
-  --gk-popup-border: none;
-  --gk-popup-border-radius: 6px;
-  --gk-popup-shadow: none;
-  --gk-popup-divider: rgba(139, 148, 158, 0.2);
-  --gk-primary-color: #3FB1CE;
-  --gk-primary-stroke: #1B8AA8;
-  --gk-focus-ring-color: #ffffff;
-  --gk-focus-shadow-color: rgba(0, 0, 0, 0.4);
-  --gk-point-color: #3b82f6;
-  --gk-point-stroke-color: #ffffff;
-  --gk-point-shadow-color: #000000;
-  --gk-point-opacity: 1;
-  --gk-point-glow-opacity: 0.4;
-  --gk-point-glow-hover-opacity: 0.75;
-  --gk-point-glow-focus-opacity: 0.5;
-  --gk-glow-blur: 0.5;
-  --gk-polygon-fill-color: #3FB1CE;
-  --gk-polygon-stroke-color: #000000;
-  --gk-polyline-color: #3FB1CE;
-  --gk-h3-color: #3FB1CE;
-  --gk-h3-stroke-color: #1B8AA8;
-  --gk-isochrone-color: #3FB1CE;
-  --gk-isochrone-stroke-color: #1B8AA8;
-  --gk-marker-color: #3FB1CE;
-  --gk-badge-dot-lighten: 0.45;
+ws-map.ws-theme-dark {
+  --ws-control-background: rgba(18, 18, 22, 0.52);
+  --ws-control-border: rgba(255, 255, 255, 0.08);
+  --ws-control-text: rgba(255, 255, 255, 0.9);
+  --ws-control-icon-filter: invert(1) brightness(1.1) contrast(0.9);
+  --ws-control-hover-background: rgba(255, 255, 255, 0.08);
+  --ws-control-active-background: rgba(255, 255, 255, 0.12);
+  --ws-control-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+  --ws-control-inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --ws-placeholder-background: #141414;
+  --ws-placeholder-text: #8b949e;
+  --ws-popup-background: rgb(22, 27, 34);
+  --ws-popup-text: #c9d1d9;
+  --ws-popup-text-muted: #8b949e;
+  --ws-popup-close-button: #8b949e;
+  --ws-popup-tag-background: rgba(139, 148, 158, 0.15);
+  --ws-popup-tag-label-background: rgba(139, 148, 158, 0.08);
+  --ws-popup-tag-text: #c9d1d9;
+  --ws-popup-link-color: #58a6ff;
+  --ws-popup-border: none;
+  --ws-popup-border-radius: 6px;
+  --ws-popup-shadow: none;
+  --ws-popup-divider: rgba(139, 148, 158, 0.2);
+  --ws-primary-color: #3FB1CE;
+  --ws-primary-stroke: #1B8AA8;
+  --ws-focus-ring-color: #ffffff;
+  --ws-focus-shadow-color: rgba(0, 0, 0, 0.4);
+  --ws-point-color: #3b82f6;
+  --ws-point-stroke-color: #ffffff;
+  --ws-point-shadow-color: #000000;
+  --ws-point-opacity: 1;
+  --ws-point-glow-opacity: 0.4;
+  --ws-point-glow-hover-opacity: 0.75;
+  --ws-point-glow-focus-opacity: 0.5;
+  --ws-glow-blur: 0.5;
+  --ws-polygon-fill-color: #3FB1CE;
+  --ws-polygon-stroke-color: #000000;
+  --ws-polyline-color: #3FB1CE;
+  --ws-h3-color: #3FB1CE;
+  --ws-h3-stroke-color: #1B8AA8;
+  --ws-isochrone-color: #3FB1CE;
+  --ws-isochrone-stroke-color: #1B8AA8;
+  --ws-marker-color: #3FB1CE;
+  --ws-badge-dot-lighten: 0.45;
 }
 
-/* Control rules – use var(--gk-*) from above */
-gk-map .maplibregl-ctrl-group,
-gk-map .mapboxgl-ctrl-group {
-  background: var(--gk-control-background) !important;
+/* Control rules – use var(--ws-*) from above */
+ws-map .maplibregl-ctrl-group,
+ws-map .mapboxgl-ctrl-group {
+  background: var(--ws-control-background) !important;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--gk-control-border) !important;
-  border-radius: var(--gk-control-radius, 10px) !important;
+  border: 1px solid var(--ws-control-border) !important;
+  border-radius: var(--ws-control-radius, 10px) !important;
   overflow: hidden;
-  box-shadow: var(--gk-control-shadow), var(--gk-control-inset-highlight) !important;
+  box-shadow: var(--ws-control-shadow), var(--ws-control-inset-highlight) !important;
 }
 
 /* Non-group controls only — do not wipe glass chrome on dual-class ctrl-groups. */
-gk-map .maplibregl-ctrl:not(.maplibregl-ctrl-group),
-gk-map .mapboxgl-ctrl:not(.mapboxgl-ctrl-group) {
+ws-map .maplibregl-ctrl:not(.maplibregl-ctrl-group),
+ws-map .mapboxgl-ctrl:not(.mapboxgl-ctrl-group) {
   background: transparent !important;
   border: none !important;
 }
 
-gk-map .maplibregl-ctrl button,
-gk-map .mapboxgl-ctrl button {
+ws-map .maplibregl-ctrl button,
+ws-map .mapboxgl-ctrl button {
   background: transparent !important;
   border: none !important;
   width: 29px !important;
   height: 29px !important;
 }
 
-gk-map .maplibregl-ctrl button.gk-ctrl-action,
-gk-map .mapboxgl-ctrl button.gk-ctrl-action {
+ws-map .maplibregl-ctrl button.ws-ctrl-action,
+ws-map .mapboxgl-ctrl button.ws-ctrl-action {
   width: auto !important;
   height: auto !important;
   min-height: 29px;
@@ -263,22 +263,22 @@ gk-map .mapboxgl-ctrl button.gk-ctrl-action {
   font-size: 12px;
   font-weight: 600;
   line-height: 1.25;
-  color: var(--gk-control-text) !important;
+  color: var(--ws-control-text) !important;
 }
 
-gk-map .maplibregl-ctrl button.gk-ctrl-action + button.gk-ctrl-action,
-gk-map .mapboxgl-ctrl button.gk-ctrl-action + button.gk-ctrl-action {
-  border-left: 1px solid var(--gk-control-border) !important;
+ws-map .maplibregl-ctrl button.ws-ctrl-action + button.ws-ctrl-action,
+ws-map .mapboxgl-ctrl button.ws-ctrl-action + button.ws-ctrl-action {
+  border-left: 1px solid var(--ws-control-border) !important;
 }
 
-gk-map .maplibregl-ctrl button.gk-ctrl-action-icon + button.gk-ctrl-action-icon,
-gk-map .mapboxgl-ctrl button.gk-ctrl-action-icon + button.gk-ctrl-action-icon {
-  border-left: 1px solid var(--gk-control-border) !important;
+ws-map .maplibregl-ctrl button.ws-ctrl-action-icon + button.ws-ctrl-action-icon,
+ws-map .mapboxgl-ctrl button.ws-ctrl-action-icon + button.ws-ctrl-action-icon {
+  border-left: 1px solid var(--ws-control-border) !important;
 }
 
-/* Same chrome as MapLibre terrain/zoom: filled #333 SVG background-image + --gk-control-icon-filter. */
-gk-map button.gk-ctrl-action-icon .maplibregl-ctrl-icon,
-gk-map button.gk-ctrl-action-icon .mapboxgl-ctrl-icon {
+/* Same chrome as MapLibre terrain/zoom: filled #333 SVG background-image + --ws-control-icon-filter. */
+ws-map button.ws-ctrl-action-icon .maplibregl-ctrl-icon,
+ws-map button.ws-ctrl-action-icon .mapboxgl-ctrl-icon {
   display: block;
   width: 100%;
   height: 100%;
@@ -289,19 +289,19 @@ gk-map button.gk-ctrl-action-icon .mapboxgl-ctrl-icon {
 
 /* Save = viewfinder-circle (lock map framing); snap = arrow-left-circle.
    Intrinsic 18px (not 29) so solid glyphs pad like MapLibre terrain (22) inside the 29px button. */
-gk-map button.gk-ctrl-action-icon--save .maplibregl-ctrl-icon,
-gk-map button.gk-ctrl-action-icon--save .mapboxgl-ctrl-icon {
+ws-map button.ws-ctrl-action-icon--save .maplibregl-ctrl-icon,
+ws-map button.ws-ctrl-action-icon--save .mapboxgl-ctrl-icon {
   background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='%23333' viewBox='0 0 24 24'%3E%3Cpath d='M6 3a3 3 0 0 0-3 3v2.25a.75.75 0 0 0 1.5 0V6A1.5 1.5 0 0 1 6 4.5h2.25a.75.75 0 0 0 0-1.5H6ZM15.75 3a.75.75 0 0 0 0 1.5H18A1.5 1.5 0 0 1 19.5 6v2.25a.75.75 0 0 0 1.5 0V6a3 3 0 0 0-3-3h-2.25ZM3.75 15.75a.75.75 0 0 0-1.5 0V18a3 3 0 0 0 3 3h2.25a.75.75 0 0 0 0-1.5H6A1.5 1.5 0 0 1 4.5 18v-2.25ZM20.25 15.75a.75.75 0 0 0-1.5 0V18a1.5 1.5 0 0 1-1.5 1.5h-2.25a.75.75 0 0 0 0 1.5H18a3 3 0 0 0 3-3v-2.25ZM12 8.25a3.75 3.75 0 1 0 0 7.5 3.75 3.75 0 0 0 0-7.5ZM9.75 12a2.25 2.25 0 1 1 4.5 0 2.25 2.25 0 0 1-4.5 0Z'/%3E%3C/svg%3E");
 }
 
-gk-map button.gk-ctrl-action-icon--snap .maplibregl-ctrl-icon,
-gk-map button.gk-ctrl-action-icon--snap .mapboxgl-ctrl-icon {
+ws-map button.ws-ctrl-action-icon--snap .maplibregl-ctrl-icon,
+ws-map button.ws-ctrl-action-icon--snap .mapboxgl-ctrl-icon {
   background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='%23333' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25Zm-4.28 9.28a.75.75 0 0 0 0 1.06l3 3a.75.75 0 1 0 1.06-1.06l-1.72-1.72h5.69a.75.75 0 0 0 0-1.5h-5.69l1.72-1.72a.75.75 0 0 0-1.06-1.06l-3 3Z'/%3E%3C/svg%3E");
 }
 
 /* Saved location H3 scope — #333 like other controls: outline off, filled on. */
-gk-map button.gk-ctrl-saved-scope .maplibregl-ctrl-icon,
-gk-map button.gk-ctrl-saved-scope .mapboxgl-ctrl-icon {
+ws-map button.ws-ctrl-saved-scope .maplibregl-ctrl-icon,
+ws-map button.ws-ctrl-saved-scope .mapboxgl-ctrl-icon {
   display: block;
   width: 100%;
   height: 100%;
@@ -312,8 +312,8 @@ gk-map button.gk-ctrl-saved-scope .mapboxgl-ctrl-icon {
   background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23333' stroke-width='2.25'%3E%3Cpath d='M12 3 20 7.5v9L12 21 4 16.5v-9L12 3z'/%3E%3C/svg%3E");
 }
 
-gk-map button.gk-ctrl-saved-scope-enabled .maplibregl-ctrl-icon,
-gk-map button.gk-ctrl-saved-scope-enabled .mapboxgl-ctrl-icon {
+ws-map button.ws-ctrl-saved-scope-enabled .maplibregl-ctrl-icon,
+ws-map button.ws-ctrl-saved-scope-enabled .mapboxgl-ctrl-icon {
   display: block;
   width: 100%;
   height: 100%;
@@ -326,10 +326,10 @@ gk-map button.gk-ctrl-saved-scope-enabled .mapboxgl-ctrl-icon {
 
 /* Terrain mountain — MapTiler SDK twin-peak glyph, #333 on/off (pressed via aria; no cyan).
    Size without maplibre-gl.css — otherwise the span is inline/auto and invisible. */
-gk-map button.maplibregl-ctrl-terrain .maplibregl-ctrl-icon,
-gk-map button.maplibregl-ctrl-terrain .mapboxgl-ctrl-icon,
-gk-map button.maplibregl-ctrl-terrain-enabled .maplibregl-ctrl-icon,
-gk-map button.maplibregl-ctrl-terrain-enabled .mapboxgl-ctrl-icon {
+ws-map button.maplibregl-ctrl-terrain .maplibregl-ctrl-icon,
+ws-map button.maplibregl-ctrl-terrain .mapboxgl-ctrl-icon,
+ws-map button.maplibregl-ctrl-terrain-enabled .maplibregl-ctrl-icon,
+ws-map button.maplibregl-ctrl-terrain-enabled .mapboxgl-ctrl-icon {
   display: block;
   width: 100%;
   height: 100%;
@@ -341,63 +341,63 @@ gk-map button.maplibregl-ctrl-terrain-enabled .mapboxgl-ctrl-icon {
 }
 
 /* Thick centered disc +/- (Mapbox + MapLibre navigation zoom). fill='%23333' not %2523. */
-gk-map button.mapboxgl-ctrl-zoom-in .mapboxgl-ctrl-icon,
-gk-map button.maplibregl-ctrl-zoom-in .maplibregl-ctrl-icon {
+ws-map button.mapboxgl-ctrl-zoom-in .mapboxgl-ctrl-icon,
+ws-map button.maplibregl-ctrl-zoom-in .maplibregl-ctrl-icon {
   background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 29 29' fill='%23333'%3E%3Cpath fill-rule='evenodd' d='M14.5 3.25a11.25 11.25 0 1 0 0 22.5 11.25 11.25 0 1 0 0-22.5zm-1.75 5.25h3.5v5h5v3.5h-5v5h-3.5v-5h-5v-3.5h5z'/%3E%3C/svg%3E");
 }
 
-gk-map button.mapboxgl-ctrl-zoom-out .mapboxgl-ctrl-icon,
-gk-map button.maplibregl-ctrl-zoom-out .maplibregl-ctrl-icon {
+ws-map button.mapboxgl-ctrl-zoom-out .mapboxgl-ctrl-icon,
+ws-map button.maplibregl-ctrl-zoom-out .maplibregl-ctrl-icon {
   background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 29 29' fill='%23333'%3E%3Cpath fill-rule='evenodd' d='M14.5 3.25a11.25 11.25 0 1 0 0 22.5 11.25 11.25 0 1 0 0-22.5zm-5.75 8.75h11.5v3.5h-11.5z'/%3E%3C/svg%3E");
 }
 
-gk-map .maplibregl-ctrl button:hover,
-gk-map .mapboxgl-ctrl button:hover {
-  background: var(--gk-control-hover-background) !important;
+ws-map .maplibregl-ctrl button:hover,
+ws-map .mapboxgl-ctrl button:hover {
+  background: var(--ws-control-hover-background) !important;
 }
 
-gk-map .maplibregl-ctrl button:active,
-gk-map .mapboxgl-ctrl button:active {
-  background: var(--gk-control-active-background) !important;
+ws-map .maplibregl-ctrl button:active,
+ws-map .mapboxgl-ctrl button:active {
+  background: var(--ws-control-active-background) !important;
 }
 
-gk-map .maplibregl-ctrl-icon,
-gk-map .mapboxgl-ctrl-icon {
-  filter: var(--gk-control-icon-filter) !important;
+ws-map .maplibregl-ctrl-icon,
+ws-map .mapboxgl-ctrl-icon {
+  filter: var(--ws-control-icon-filter) !important;
   opacity: 0.92;
 }
 
-gk-map .maplibregl-ctrl-scale,
-gk-map .mapboxgl-ctrl-scale {
-  background: var(--gk-control-background) !important;
+ws-map .maplibregl-ctrl-scale,
+ws-map .mapboxgl-ctrl-scale {
+  background: var(--ws-control-background) !important;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--gk-control-border) !important;
+  border: 1px solid var(--ws-control-border) !important;
   border-radius: 6px !important;
   padding: 4px 8px !important;
 }
 
-gk-map .maplibregl-ctrl-scale-inner,
-gk-map .mapboxgl-ctrl-scale-inner {
-  border-color: var(--gk-control-border) !important;
-  color: var(--gk-control-text) !important;
+ws-map .maplibregl-ctrl-scale-inner,
+ws-map .mapboxgl-ctrl-scale-inner {
+  border-color: var(--ws-control-border) !important;
+  color: var(--ws-control-text) !important;
   font-size: 10px !important;
 }
 
-gk-map .map-placeholder,
-gk-map [data-map-placeholder="true"] {
-  background: var(--gk-placeholder-background) !important;
-  color: var(--gk-placeholder-text) !important;
+ws-map .map-placeholder,
+ws-map [data-map-placeholder="true"] {
+  background: var(--ws-placeholder-background) !important;
+  color: var(--ws-placeholder-text) !important;
 }
 
 /* Prevent white flash when map loads - background matches placeholder until tiles render */
-gk-map {
-  background: var(--gk-placeholder-background);
+ws-map {
+  background: var(--ws-placeholder-background);
 }
 
-gk-map .maplibregl-map,
-gk-map .mapboxgl-map,
-gk-map .maplibregl-canvas-container,
-gk-map .mapboxgl-canvas-container {
-  background: var(--gk-placeholder-background) !important;
+ws-map .maplibregl-map,
+ws-map .mapboxgl-map,
+ws-map .maplibregl-canvas-container,
+ws-map .mapboxgl-canvas-container {
+  background: var(--ws-placeholder-background) !important;
 }

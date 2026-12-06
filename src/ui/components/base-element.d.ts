@@ -112,7 +112,7 @@ export declare class BaseElement extends HTMLElement {
      *
      * Dispatches three raw events (`${prefix}-click`, `${prefix}-mouseenter`,
      * `${prefix}-mouseleave`) and two semantic hover events
-     * (`gk-${prefix}-hover`, `gk-${prefix}-hover-end`) that bubble up the DOM.
+     * (`ws-${prefix}-hover`, `ws-${prefix}-hover-end`) that bubble up the DOM.
      */
     protected setupLayerInteractivity(layerId: string, eventPrefix: string): void;
     /**

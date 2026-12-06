@@ -34,7 +34,7 @@ export type EnsureMapReadyOptions = {
   apiRouters?: boolean | 'defer';
   importThemeCss?: boolean;
   onPhase?: MapReadyPhaseHandler;
-  /** Register `gk-map-collection` (home grids, pooled previews). Default false — `elements-lite` only. */
+  /** Register `ws-map-collection` (home grids, pooled previews). Default false — `elements-lite` only. */
   registerMapCollection?: boolean;
 };
 
@@ -92,7 +92,7 @@ async function initMapboxProvider(accessToken?: string, maptilerApiKey?: string)
       maptilerApiKey,
     });
   } catch (err) {
-    console.warn('[gk-bootstrap] Failed to initialize API capability routers:', err);
+    console.warn('[ws-bootstrap] Failed to initialize API capability routers:', err);
   }
 }
 
@@ -171,7 +171,7 @@ async function initMapProvider(options: EnsureMapReadyOptions): Promise<void> {
     if (options.protomaps) {
       await registerProtomaps(options.protomaps, true);
     } else {
-      console.warn('[gk-bootstrap] Protomaps config not set — Protomaps features disabled.');
+      console.warn('[ws-bootstrap] Protomaps config not set — Protomaps features disabled.');
     }
     phase(options.onPhase, 'protomaps provider', protomapsStep);
   } else if (maptilerConfig) {
@@ -195,13 +195,13 @@ async function initMapProvider(options: EnsureMapReadyOptions): Promise<void> {
       ...(mapboxOpts?.styleUrls ? { styleUrls: mapboxOpts.styleUrls } : {}),
     };
     if (!mapboxUiConfig.accessToken) {
-      console.warn('[gk-bootstrap] Mapbox accessToken not set — Mapbox basemap disabled.');
+      console.warn('[ws-bootstrap] Mapbox accessToken not set — Mapbox basemap disabled.');
     } else {
       if (!getUIProviderByName('mapbox')) {
         registerUIProvider('mapbox', new MapboxUIProvider());
       }
       await setUIProvider('mapbox', mapboxUiConfig).catch((err) => {
-        console.warn('[gk-bootstrap] Failed to initialize Mapbox UI provider:', err);
+        console.warn('[ws-bootstrap] Failed to initialize Mapbox UI provider:', err);
       });
     }
     phase(options.onPhase, 'mapbox provider', mapboxStep);
@@ -237,12 +237,12 @@ async function initMapProvider(options: EnsureMapReadyOptions): Promise<void> {
       const timeoutMs = maptiler?.initTimeoutMs ?? 8000;
       await Promise.race([
         setUIProvider('maptiler', maptilerConfig).catch((err) => {
-          console.warn('[gk-bootstrap] Failed to initialize MapTiler UI provider:', err);
+          console.warn('[ws-bootstrap] Failed to initialize MapTiler UI provider:', err);
         }),
         new Promise<void>((resolve) => setTimeout(resolve, timeoutMs)),
       ]);
     } else if (!apiKey) {
-      console.warn('[gk-bootstrap] MapTiler apiKey not set — MapTiler features disabled.');
+      console.warn('[ws-bootstrap] MapTiler apiKey not set — MapTiler features disabled.');
     }
     phase(options.onPhase, 'maptiler provider', providerStep);
 

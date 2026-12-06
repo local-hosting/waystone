@@ -254,7 +254,7 @@ export class BaseElement extends HTMLElement {
 
       this.isInitialized = true;
     } catch (error) {
-      console.error(`[gk-element] ${this.constructor.name}: Failed to initialize:`, error);
+      console.error(`[ws-element] ${this.constructor.name}: Failed to initialize:`, error);
     }
   }
 
@@ -330,7 +330,7 @@ export class BaseElement extends HTMLElement {
         }
       } catch (error) {
         console.error(
-          `[gk-element] ${this.constructor.name}: Failed to create control:`,
+          `[ws-element] ${this.constructor.name}: Failed to create control:`,
           error,
           '\nThis may indicate a provider SDK version mismatch or initialization issue.'
         );
@@ -507,7 +507,7 @@ export class BaseElement extends HTMLElement {
       addControlToMapInstance(this.map, this.control, position);
       this._controlAddedToMap = true;
     } catch (error) {
-      console.error(`[gk-element] ${this.constructor.name}: Failed to add control:`, error);
+      console.error(`[ws-element] ${this.constructor.name}: Failed to add control:`, error);
     }
   }
 
@@ -531,7 +531,7 @@ export class BaseElement extends HTMLElement {
         this._controlAddedToMap = true;
       }
     } catch (error) {
-      console.error(`[gk-element] ${this.constructor.name}: Failed to update position:`, error);
+      console.error(`[ws-element] ${this.constructor.name}: Failed to update position:`, error);
     }
   }
 
@@ -575,7 +575,7 @@ export class BaseElement extends HTMLElement {
       }
     } catch (error) {
       if (generation === this._recreateGeneration) {
-        console.error(`[gk-element] ${this.constructor.name}: Failed to recreate control:`, error);
+        console.error(`[ws-element] ${this.constructor.name}: Failed to recreate control:`, error);
       }
     }
   }
@@ -610,7 +610,7 @@ export class BaseElement extends HTMLElement {
    *
    * Dispatches three raw events (`${prefix}-click`, `${prefix}-mouseenter`,
    * `${prefix}-mouseleave`) and two semantic hover events
-   * (`gk-${prefix}-hover`, `gk-${prefix}-hover-end`) that bubble up the DOM.
+   * (`ws-${prefix}-hover`, `ws-${prefix}-hover-end`) that bubble up the DOM.
    */
   protected setupLayerInteractivity(layerId: string, eventPrefix: string): void {
     if (!this.map || !layerId) return;
@@ -647,9 +647,9 @@ export class BaseElement extends HTMLElement {
           bubbles: true,
         })
       );
-      // Semantic hover event (mirrors gk-point-hover pattern)
+      // Semantic hover event (mirrors ws-point-hover pattern)
       this.dispatchEvent(
-        new CustomEvent(`gk-${eventPrefix}-hover`, {
+        new CustomEvent(`ws-${eventPrefix}-hover`, {
           detail: {
             lngLat: e.lngLat,
             features: e.features,
@@ -679,9 +679,9 @@ export class BaseElement extends HTMLElement {
           bubbles: true,
         })
       );
-      // Semantic hover-end event (mirrors gk-point-hover-end pattern)
+      // Semantic hover-end event (mirrors ws-point-hover-end pattern)
       this.dispatchEvent(
-        new CustomEvent(`gk-${eventPrefix}-hover-end`, {
+        new CustomEvent(`ws-${eventPrefix}-hover-end`, {
           detail: {
             map: this.map,
             element: this,
@@ -790,7 +790,7 @@ export class BaseElement extends HTMLElement {
         }
       });
     } catch (error) {
-      console.warn(`[gk-element] Failed to update paint properties for ${layerId}:`, error);
+      console.warn(`[ws-element] Failed to update paint properties for ${layerId}:`, error);
     }
   }
 

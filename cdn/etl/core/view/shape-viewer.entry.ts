@@ -911,7 +911,7 @@ async function waitForMapBoot(map: MapElement, container: HTMLElement): Promise<
         reject(new Error('Map failed to initialize before layers could be added'));
       }, MAP_BOOT_TIMEOUT_MS);
       map.addEventListener(
-        'gk-map-ready',
+        'ws-map-ready',
         () => {
           window.clearTimeout(timeout);
           resolve();

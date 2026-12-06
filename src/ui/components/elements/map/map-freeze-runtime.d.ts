@@ -4,7 +4,7 @@
  * Main map container component
  *
  * Usage:
- * <gk-map lat="40.7128" lng="-74.006" zoom="10" style="streets"></gk-map>
+ * <ws-map lat="40.7128" lng="-74.006" zoom="10" style="streets"></ws-map>
  */
 import { MapChildrenTrack } from './map-children-track';
 export declare class MapFreezeRuntime extends MapChildrenTrack {
@@ -44,7 +44,7 @@ export declare class MapFreezeRuntime extends MapChildrenTrack {
     /** Wait until the host has non-zero layout (pool cards can mount before flex sizing). */
     protected waitForHostDimensions(timeoutMs?: number): Promise<boolean>;
     /**
-     * unfreeze finished with no map instance — avoid gk-map-failed for recoverable pool/layout cases.
+     * unfreeze finished with no map instance — avoid ws-map-failed for recoverable pool/layout cases.
      */
     protected failUnfreezeWithoutMap(cause: 'deferred-layout' | 'restore-without-map' | 'init-without-map'): boolean;
     whenStyleReady(timeout?: number): Promise<void>;

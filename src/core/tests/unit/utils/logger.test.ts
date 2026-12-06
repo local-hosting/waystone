@@ -127,9 +127,9 @@ describe('logger', () => {
   });
 
   describe('waystoneTag / scoped logger', () => {
-    it('waystoneTag normalizes scope to [gk-<scope>]', () => {
-      expect(waystoneTag('h3')).toBe('[gk-h3]');
-      expect(waystoneTag('gk-map')).toBe('[gk-map]');
+    it('waystoneTag normalizes scope to [ws-<scope>]', () => {
+      expect(waystoneTag('h3')).toBe('[ws-h3]');
+      expect(waystoneTag('ws-map')).toBe('[ws-map]');
     });
 
     it('createWaystoneLogger emits plain msg (module tag is logger %md%)', () => {
@@ -139,10 +139,10 @@ describe('logger', () => {
       expect(pbSpy.debug).toHaveBeenCalledWith('viewport cells', { detail: 3 });
     });
 
-    it('strips legacy [gk-*] prefixes from message text', () => {
+    it('strips legacy [ws-*] prefixes from message text', () => {
       const logger = createWaystoneLogger('h3', { windowFlag: FLAG });
       logger.setDebugEnabled(true);
-      logger.debug.log('[gk-map] already tagged');
+      logger.debug.log('[ws-map] already tagged');
       expect(pbSpy.debug).toHaveBeenCalledWith('already tagged');
     });
 
@@ -153,10 +153,10 @@ describe('logger', () => {
       expect(pbSpy.debug).toHaveBeenCalledWith('glow layer ADD done');
     });
 
-    it('strips [gk-map] from message when logger has no scope', () => {
+    it('strips [ws-map] from message when logger has no scope', () => {
       const logger = createLogger({ windowFlag: FLAG });
       logger.setDebugEnabled(true);
-      logger.debug.log('[gk-map] frozen');
+      logger.debug.log('[ws-map] frozen');
       expect(pbSpy.debug).toHaveBeenCalledWith('frozen');
     });
   });

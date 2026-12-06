@@ -11,12 +11,12 @@
       overflow: hidden;
     }
 
-    .gk-map-wrap #map-container {
+    .ws-map-wrap #map-container {
       position: absolute;
       inset: 0;
     }
 
-    .gk-map-wrap gk-map {
+    .ws-map-wrap ws-map {
       display: block;
       width: 100%;
       height: 100%;
@@ -30,32 +30,32 @@
     }
   </style>
 </head>
-<body class="gk-demo h3-viewport-demo" data-demo-active="h3-viewport">
+<body class="ws-demo h3-viewport-demo" data-demo-active="h3-viewport">
   <aside id="demo-nav" aria-label="Demo pages"></aside>
-  <div class="gk-shell">
-    <div class="gk-panel">
+  <div class="ws-shell">
+    <div class="ws-panel">
       <h1>h3 viewport</h1>
-      <p class="subtitle">gk-h3 grid tessellated to the map viewport</p>
+      <p class="subtitle">ws-h3 grid tessellated to the map viewport</p>
       <p class="h3-viewport-note">
         Uses <code>h3CellsForViewportBounds</code> and one shared GeoJSON layer for the
         viewport grid. Pan or zoom to refresh; raise resolution at closer zoom.
       </p>
-      <div class="gk-field">
+      <div class="ws-field">
         <label for="resolution">Resolution</label>
         <input id="resolution" type="number" min="0" max="6" value="1" />
       </div>
-      <div class="gk-field">
+      <div class="ws-field">
         <label for="max-cells">Max cells</label>
         <input id="max-cells" type="number" min="8" max="400" value="160" />
       </div>
-      <div class="gk-actions">
+      <div class="ws-actions">
         <button type="button" id="resync">Resync grid</button>
       </div>
-      <p class="h3-viewport-note">Grid sync output — DevTools console (<code>[gk-h3]</code>).</p>
+      <p class="h3-viewport-note">Grid sync output — DevTools console (<code>[ws-h3]</code>).</p>
     </div>
-    <div class="gk-map-wrap">
+    <div class="ws-map-wrap">
       <div id="map-container">
-        <gk-map
+        <ws-map
           id="h3-viewport-map"
           provider="protomaps"
           lat="37.19326"
@@ -70,7 +70,7 @@
           buildings-enabled="false"
           max-pitch="0"
           pitch="0">
-        </gk-map>
+        </ws-map>
       </div>
     </div>
   </div>

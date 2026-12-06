@@ -82,10 +82,10 @@ export function closeAllPopups(map: any): void {
 // Clear-popup event utilities (inlined to avoid importing popup module)
 //
 // These are simple CustomEvent dispatchers that don't depend on PopupElement.
-// Matches waystone's gk-clear-all-popups event contract.
+// Matches waystone's ws-clear-all-popups event contract.
 // ---------------------------------------------------------------------------
 
-const CLEAR_POPUPS_EVENT = 'gk-clear-all-popups';
+const CLEAR_POPUPS_EVENT = 'ws-clear-all-popups';
 
 /**
  * Dispatch event to close popups in other map instances.
@@ -122,7 +122,7 @@ export function onClearPopupsEvent(
   return () => document.removeEventListener(CLEAR_POPUPS_EVENT, handler);
 }
 
-const POPUP_CLOSED_EVENT = 'gk-popup-closed';
+const POPUP_CLOSED_EVENT = 'ws-popup-closed';
 
 import type { PopupCloseReason } from './utils/popup-close-reason';
 
@@ -136,7 +136,7 @@ export type PopupClosedDetail = {
 };
 
 /**
- * Listen for gk-popup-closed (dispatched by waystone popup-api on close).
+ * Listen for ws-popup-closed (dispatched by waystone popup-api on close).
  */
 export function onPopupClosedEvent(
   handler: (detail: PopupClosedDetail) => void,

@@ -5,8 +5,8 @@
  * Supports both smooth polygon rendering and H3 hexagon rendering
  *
  * Usage:
- * <gk-isochrone lat="40.7128" lng="-74.0060" time="15" mode="driving"></gk-isochrone>
- * <gk-isochrone lat="40.7128" lng="-74.0060" time="15" mode="driving" render="h3" h3-resolution="7"></gk-isochrone>
+ * <ws-isochrone lat="40.7128" lng="-74.0060" time="15" mode="driving"></ws-isochrone>
+ * <ws-isochrone lat="40.7128" lng="-74.0060" time="15" mode="driving" render="h3" h3-resolution="7"></ws-isochrone>
  */
 
 import { MapChildElement } from '../../map-child-element';
@@ -71,10 +71,10 @@ export class IsochroneBase extends MapChildElement {
   }
 
   protected override async onMapReady(): Promise<void> {
-    // By the time onMapReady is called, the parent gk-map is fully initialized
+    // By the time onMapReady is called, the parent ws-map is fully initialized
     // No need to wait for style - it's already loaded
     if (!isochroneEl(this).map) {
-      console.warn('[gk-isochrone] onMapReady called but no map instance');
+      console.warn('[ws-isochrone] onMapReady called but no map instance');
       return;
     }
 
@@ -106,7 +106,7 @@ export class IsochroneBase extends MapChildElement {
       return;
     }
     self.currentCacheKey = null;
-    // We're only called after gk-map-style-load. Use double rAF to avoid MapTiler coalesceChanges.
+    // We're only called after ws-map-style-load. Use double rAF to avoid MapTiler coalesceChanges.
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         self.fetchAndRenderIsochrone();
@@ -119,7 +119,7 @@ export class IsochroneBase extends MapChildElement {
 
   /**
    * Setup hover handlers on the fill layer so consumers receive
-   * `gk-isochrone-hover` / `gk-isochrone-hover-end` events.
+   * `ws-isochrone-hover` / `ws-isochrone-hover-end` events.
    */
   protected setupHoverHandlers(): void {
     if (!isochroneEl(this).map || !isochroneEl(this).fillLayerId) return;
@@ -135,7 +135,7 @@ export class IsochroneBase extends MapChildElement {
       if (canvas?.style) canvas.style.cursor = 'pointer';
 
       isochroneEl(this).dispatchEvent(
-        new CustomEvent('gk-isochrone-hover', {
+        new CustomEvent('ws-isochrone-hover', {
           detail: {
             lngLat: e.lngLat,
             features: e.features,
@@ -153,7 +153,7 @@ export class IsochroneBase extends MapChildElement {
       if (canvas?.style) canvas.style.cursor = '';
 
       isochroneEl(this).dispatchEvent(
-        new CustomEvent('gk-isochrone-hover-end', {
+        new CustomEvent('ws-isochrone-hover-end', {
           detail: {
             map: isochroneEl(this).map,
             element: this,

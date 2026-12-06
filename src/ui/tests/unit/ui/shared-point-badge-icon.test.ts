@@ -22,11 +22,11 @@ describe('shared point badge icon', () => {
       addImage,
     };
 
-    registerBadgeIconImage(map as never, 'gk-badge-cube', { width: 24, height: 24, data: 'img' });
+    registerBadgeIconImage(map as never, 'ws-badge-cube', { width: 24, height: 24, data: 'img' });
 
-    expect(removeImage).toHaveBeenCalledWith('gk-badge-cube');
+    expect(removeImage).toHaveBeenCalledWith('ws-badge-cube');
     expect(addImage).toHaveBeenCalledWith(
-      'gk-badge-cube',
+      'ws-badge-cube',
       { width: 24, height: 24, data: 'img' },
       { pixelRatio: 2 }
     );

@@ -1,5 +1,5 @@
 /**
- * gk-layer dataset registry types. The loader lives in `@local-hosting/waystone/ui/geojson-loader`.
+ * ws-layer dataset registry types. The loader lives in `@local-hosting/waystone/ui/geojson-loader`.
  */
 
 export type LayerDatasetId = string;

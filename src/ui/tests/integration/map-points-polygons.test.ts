@@ -127,13 +127,13 @@ describe('Multiple Points Rendering', () => {
 
     // Wait for custom elements to be defined
     await Promise.all([
-      customElements.whenDefined('gk-map'),
-      customElements.whenDefined('gk-point'),
-      customElements.whenDefined('gk-polygon'),
+      customElements.whenDefined('ws-map'),
+      customElements.whenDefined('ws-point'),
+      customElements.whenDefined('ws-polygon'),
     ]);
 
     mockMap = new MockMap();
-    mapElement = document.createElement('gk-map');
+    mapElement = document.createElement('ws-map');
 
     // Set required attributes
     mapElement.setAttribute('api-key', MAPTILER_KEY || 'test-key');
@@ -323,7 +323,7 @@ describe('Multiple Points Rendering', () => {
               [-74.006, 40.758],
               [-74.006, 40.7128],
             ],
-            // Hole (should be ignored - gk-polygon only uses outer ring)
+            // Hole (should be ignored - ws-polygon only uses outer ring)
             [
               [-73.98, 40.73],
               [-73.97, 40.73],

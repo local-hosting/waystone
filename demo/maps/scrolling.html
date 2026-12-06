@@ -208,12 +208,12 @@
       background: #ffffff;
     }
 
-    .map-slot gk-map {
+    .map-slot ws-map {
       width: 100%;
       height: 100%;
     }
 
-    .map-card gk-map {
+    .map-card ws-map {
       width: 100%;
       height: var(--map-height, 400px);
       display: block;
@@ -223,7 +223,7 @@
       overflow: hidden;
     }
 
-    .map-grid gk-map {
+    .map-grid ws-map {
       width: 100%;
       height: var(--map-height, 400px);
       display: block;
@@ -245,12 +245,12 @@
       z-index: 1;
     }
 
-    gk-map {
+    ws-map {
       position: relative;
       box-sizing: border-box;
     }
 
-    gk-map canvas {
+    ws-map canvas {
       max-width: 100%;
       max-height: 100%;
       box-sizing: border-box;
@@ -333,10 +333,10 @@
 
   <main class="scroll-main">
     <div class="info-banner">
-      This demo shows how <code>gk-map-collection</code> manages a pool of map instances that are reused as you scroll.
+      This demo shows how <code>ws-map-collection</code> manages a pool of map instances that are reused as you scroll.
     </div>
     <div class="map-grid">
-    <gk-map-collection 
+    <ws-map-collection
       id="map-collection"
       provider="protomaps"
       pool-size="10"
@@ -349,7 +349,7 @@
         <h3>New York City</h3>
         <p>40.7128°N, 74.0060°W</p>
       </div>
-      <gk-map lat="40.7128" lng="-74.0060" zoom="12"></gk-map>
+      <ws-map lat="40.7128" lng="-74.0060" zoom="12"></ws-map>
     </div>
 
     <div class="map-card" data-map-id="la">
@@ -357,8 +357,8 @@
         <h3>Los Angeles</h3>
         <p>34.0522°N, 118.2437°W</p>
       </div>
-      <gk-map lat="34.0522" lng="-118.2437" zoom="12">
-      </gk-map>
+      <ws-map lat="34.0522" lng="-118.2437" zoom="12">
+      </ws-map>
     </div>
 
     <div class="map-card" data-map-id="chicago">
@@ -366,8 +366,8 @@
         <h3>Chicago</h3>
         <p>41.8781°N, 87.6298°W</p>
       </div>
-      <gk-map lat="41.8781" lng="-87.6298" zoom="12">
-      </gk-map>
+      <ws-map lat="41.8781" lng="-87.6298" zoom="12">
+      </ws-map>
     </div>
 
     <div class="map-card" data-map-id="houston">
@@ -375,8 +375,8 @@
         <h3>Houston</h3>
         <p>29.7604°N, 95.3698°W</p>
       </div>
-      <gk-map lat="29.7604" lng="-95.3698" zoom="12">
-      </gk-map>
+      <ws-map lat="29.7604" lng="-95.3698" zoom="12">
+      </ws-map>
     </div>
 
     <div class="map-card" data-map-id="phoenix">
@@ -384,8 +384,8 @@
         <h3>Phoenix</h3>
         <p>33.4484°N, 112.0740°W</p>
       </div>
-      <gk-map lat="33.4484" lng="-112.0740" zoom="12">
-      </gk-map>
+      <ws-map lat="33.4484" lng="-112.0740" zoom="12">
+      </ws-map>
     </div>
 
     <div class="map-card" data-map-id="philadelphia">
@@ -393,8 +393,8 @@
         <h3>Philadelphia</h3>
         <p>39.9526°N, 75.1652°W</p>
       </div>
-      <gk-map lat="39.9526" lng="-75.1652" zoom="12">
-      </gk-map>
+      <ws-map lat="39.9526" lng="-75.1652" zoom="12">
+      </ws-map>
     </div>
 
     <div class="map-card" data-map-id="san-antonio">
@@ -402,8 +402,8 @@
         <h3>San Antonio</h3>
         <p>29.4241°N, 98.4936°W</p>
       </div>
-      <gk-map lat="29.4241" lng="-98.4936" zoom="12">
-      </gk-map>
+      <ws-map lat="29.4241" lng="-98.4936" zoom="12">
+      </ws-map>
     </div>
 
     <div class="map-card" data-map-id="san-diego">
@@ -411,8 +411,8 @@
         <h3>San Diego</h3>
         <p>32.7157°N, 117.1611°W</p>
       </div>
-      <gk-map lat="32.7157" lng="-117.1611" zoom="12">
-      </gk-map>
+      <ws-map lat="32.7157" lng="-117.1611" zoom="12">
+      </ws-map>
     </div>
 
     <div class="map-card" data-map-id="dallas">
@@ -420,8 +420,8 @@
         <h3>Dallas</h3>
         <p>32.7767°N, 96.7970°W</p>
       </div>
-      <gk-map lat="32.7767" lng="-96.7970" zoom="12">
-      </gk-map>
+      <ws-map lat="32.7767" lng="-96.7970" zoom="12">
+      </ws-map>
     </div>
 
     <div class="map-card" data-map-id="san-jose">
@@ -429,8 +429,8 @@
         <h3>San Jose</h3>
         <p>37.3382°N, 121.8863°W</p>
       </div>
-      <gk-map lat="37.3382" lng="-121.8863" zoom="12">
-      </gk-map>
+      <ws-map lat="37.3382" lng="-121.8863" zoom="12">
+      </ws-map>
     </div>
 
     <div class="map-card" data-map-id="austin">
@@ -438,8 +438,8 @@
         <h3>Austin</h3>
         <p>30.2672°N, 97.7431°W</p>
       </div>
-      <gk-map lat="30.2672" lng="-97.7431" zoom="12">
-      </gk-map>
+      <ws-map lat="30.2672" lng="-97.7431" zoom="12">
+      </ws-map>
     </div>
 
     <div class="map-card" data-map-id="jacksonville">
@@ -447,8 +447,8 @@
         <h3>Jacksonville</h3>
         <p>30.3322°N, 81.6557°W</p>
       </div>
-      <gk-map lat="30.3322" lng="-81.6557" zoom="12">
-      </gk-map>
+      <ws-map lat="30.3322" lng="-81.6557" zoom="12">
+      </ws-map>
     </div>
 
     <div class="map-card" data-map-id="san-francisco">
@@ -456,8 +456,8 @@
         <h3>San Francisco</h3>
         <p>37.7749°N, 122.4194°W</p>
       </div>
-      <gk-map lat="37.7749" lng="-122.4194" zoom="12">
-      </gk-map>
+      <ws-map lat="37.7749" lng="-122.4194" zoom="12">
+      </ws-map>
     </div>
 
     <div class="map-card" data-map-id="indianapolis">
@@ -465,8 +465,8 @@
         <h3>Indianapolis</h3>
         <p>39.7684°N, 86.1581°W</p>
       </div>
-      <gk-map lat="39.7684" lng="-86.1581" zoom="12">
-      </gk-map>
+      <ws-map lat="39.7684" lng="-86.1581" zoom="12">
+      </ws-map>
     </div>
 
     <div class="map-card" data-map-id="columbus">
@@ -474,7 +474,7 @@
         <h3>Columbus</h3>
         <p>39.9612°N, 82.9988°W</p>
       </div>
-      <gk-map lat="39.9612" lng="-82.9988" zoom="12"></gk-map>
+      <ws-map lat="39.9612" lng="-82.9988" zoom="12"></ws-map>
     </div>
 
     <div class="map-card" data-map-id="fort-worth">
@@ -482,7 +482,7 @@
         <h3>Fort Worth</h3>
         <p>32.7555°N, 97.3308°W</p>
       </div>
-      <gk-map lat="32.7555" lng="-97.3308" zoom="12"></gk-map>
+      <ws-map lat="32.7555" lng="-97.3308" zoom="12"></ws-map>
     </div>
 
     <div class="map-card" data-map-id="charlotte">
@@ -490,7 +490,7 @@
         <h3>Charlotte</h3>
         <p>35.2271°N, 80.8431°W</p>
       </div>
-      <gk-map lat="35.2271" lng="-80.8431" zoom="12"></gk-map>
+      <ws-map lat="35.2271" lng="-80.8431" zoom="12"></ws-map>
     </div>
 
     <div class="map-card" data-map-id="seattle">
@@ -498,7 +498,7 @@
         <h3>Seattle</h3>
         <p>47.6062°N, 122.3321°W</p>
       </div>
-      <gk-map lat="47.6062" lng="-122.3321" zoom="12"></gk-map>
+      <ws-map lat="47.6062" lng="-122.3321" zoom="12"></ws-map>
     </div>
 
     <div class="map-card" data-map-id="denver">
@@ -506,7 +506,7 @@
         <h3>Denver</h3>
         <p>39.7392°N, 104.9903°W</p>
       </div>
-      <gk-map lat="39.7392" lng="-104.9903" zoom="12"></gk-map>
+      <ws-map lat="39.7392" lng="-104.9903" zoom="12"></ws-map>
     </div>
 
     <div class="map-card" data-map-id="washington">
@@ -514,7 +514,7 @@
         <h3>Washington DC</h3>
         <p>38.9072°N, 77.0369°W</p>
       </div>
-      <gk-map lat="38.9072" lng="-77.0369" zoom="12"></gk-map>
+      <ws-map lat="38.9072" lng="-77.0369" zoom="12"></ws-map>
     </div>
 
     <div class="map-card" data-map-id="boston">
@@ -522,12 +522,12 @@
         <h3>Boston</h3>
         <p>42.3601°N, 71.0589°W</p>
       </div>
-      <gk-map lat="42.3601" lng="-71.0589" zoom="12"></gk-map>
+      <ws-map lat="42.3601" lng="-71.0589" zoom="12"></ws-map>
     </div>
 
-    </gk-map-collection>
+    </ws-map-collection>
     <script>
-      for (const mapElement of document.querySelectorAll('.map-card gk-map')) {
+      for (const mapElement of document.querySelectorAll('.map-card ws-map')) {
         mapElement.setAttribute('provider', 'protomaps');
       }
     </script>

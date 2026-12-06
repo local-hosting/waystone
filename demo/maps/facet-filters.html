@@ -7,10 +7,10 @@
   <link rel="stylesheet" href="../shared/maps-shell.css">
   <link rel="stylesheet" href="../shared/sdk-demo.css">
 </head>
-<body class="gk-demo" data-demo-active="facet-filters">
+<body class="ws-demo" data-demo-active="facet-filters">
   <aside id="demo-nav" aria-label="Demo pages"></aside>
-  <div class="gk-shell">
-    <div class="gk-panel">
+  <div class="ws-shell">
+    <div class="ws-panel">
       <h1>Facet filters</h1>
       <p class="subtitle">buildFacetFilterExpression on points</p>
       <p class="demo-note">Toggle categories to update the MapLibre layer filter.</p>
@@ -19,14 +19,14 @@
         <label><input type="checkbox" id="cat-beta" checked /> beta</label>
         <label><input type="checkbox" id="cat-gamma" checked /> gamma</label>
       </div>
-      <div class="gk-actions">
+      <div class="ws-actions">
         <button type="button" id="apply">Apply filter</button>
       </div>
-      <pre id="log" class="gk-log">Waiting for map…</pre>
+      <pre id="log" class="ws-log">Waiting for map…</pre>
     </div>
-    <div class="gk-map-wrap">
+    <div class="ws-map-wrap">
       <div id="map-container">
-        <gk-map
+        <ws-map
           id="facet-filters-map"
           provider="protomaps"
           lat="40.73"
@@ -36,7 +36,7 @@
           terrain-enabled="false"
           hillshade-enabled="false"
           buildings-enabled="false">
-        </gk-map>
+        </ws-map>
       </div>
     </div>
   </div>

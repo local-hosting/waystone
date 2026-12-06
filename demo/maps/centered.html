@@ -47,7 +47,7 @@
     }
     .map-card { width: 100%; height: 42vh; min-height: 240px; }
     .map-card h3 { margin: 0 0 0.5rem 0; font-family: sans-serif; font-size: 0.9rem; color: #000; }
-    .map-card gk-map {
+    .map-card ws-map {
       display: block;
       width: 100%;
       height: calc(100% - 1.4rem);
@@ -81,7 +81,7 @@
     <div class="map-card">
       <h3>Open Maps A</h3>
       <p class="provider-status">OpenFreeMap</p>
-      <gk-map
+      <ws-map
         id="provider-map-a"
         provider="protomaps"
         lat="40.7128"
@@ -90,15 +90,15 @@
         theme="light"
         auto-hide-controls
         hide-attribution>
-        <gk-control-navigation show-zoom="true" show-compass="false"></gk-control-navigation>
-        <gk-point lat="40.7128" lng="-74.006" color="#000000" size="12"></gk-point>
-      </gk-map>
+        <ws-control-navigation show-zoom="true" show-compass="false"></ws-control-navigation>
+        <ws-point lat="40.7128" lng="-74.006" color="#000000" size="12"></ws-point>
+      </ws-map>
     </div>
 
     <div class="map-card">
       <h3>Open Maps B</h3>
       <p class="provider-status">OpenFreeMap</p>
-      <gk-map
+      <ws-map
         id="provider-map-b"
         provider="protomaps"
         lat="40.7128"
@@ -107,9 +107,9 @@
         theme="light"
         auto-hide-controls
         hide-attribution>
-        <gk-control-navigation show-zoom="true" show-compass="false"></gk-control-navigation>
-        <gk-polygon points="[[40.72,-74.02],[40.72,-73.99],[40.70,-73.99],[40.70,-74.02]]" fill-color="#000000" fill-opacity="0.08" stroke-color="#000000" stroke-width="2"></gk-polygon>
-      </gk-map>
+        <ws-control-navigation show-zoom="true" show-compass="false"></ws-control-navigation>
+        <ws-polygon points="[[40.72,-74.02],[40.72,-73.99],[40.70,-73.99],[40.70,-74.02]]" fill-color="#000000" fill-opacity="0.08" stroke-color="#000000" stroke-width="2"></ws-polygon>
+      </ws-map>
     </div>
   </main>
   

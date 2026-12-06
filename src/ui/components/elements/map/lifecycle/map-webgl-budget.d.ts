@@ -12,7 +12,7 @@ export declare function getLiveMapCount(): number;
 export declare function registerLiveMap(): void;
 export declare function unregisterLiveMap(): void;
 /**
- * Re-sync the module counter with connected gk-map instances that still hold a map.
+ * Re-sync the module counter with connected ws-map instances that still hold a map.
  * HMR / failed teardowns can leave liveMapCount high while the DOM has zero live maps,
  * which permanently blocks createMap behind "Loading map...".
  */

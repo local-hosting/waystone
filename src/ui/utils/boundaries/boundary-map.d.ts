@@ -36,7 +36,7 @@ export declare function applyBasemapStateOutline(map: BoundaryMapLike | null | u
 export declare function applyBasemapCountyOutline(map: BoundaryMapLike | null | undefined, lineColor: string, minZoom?: number): void;
 /** Hide default basemap borders so custom boundary outlines read clearly. */
 export declare function suppressBasemapBorders(map: BoundaryMapLike | null | undefined, layerIds?: readonly string[]): void;
-/** True when the style has a gk-layer dataset outline line layer. */
+/** True when the style has a ws-layer dataset outline line layer. */
 export declare function isBoundaryOutlineLineLayerId(id: string): boolean;
 export declare function hasBoundaryOutlineLineLayers(map: BoundaryMapLike | null | undefined): boolean;
 /** @deprecated Use restoreBasemapBorders */

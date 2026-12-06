@@ -1,11 +1,11 @@
 /**
  * Buildings Control Component
  *
- * Toggle 3D building extrusions via parent `gk-map` `buildings-enabled`.
+ * Toggle 3D building extrusions via parent `ws-map` `buildings-enabled`.
  * Requires `buildings-min-zoom` on the map for extrusions to render.
  *
  * Usage:
- * <gk-control-buildings position="bottom-left"></gk-control-buildings>
+ * <ws-control-buildings position="bottom-left"></ws-control-buildings>
  *
  * Dispatches bubbling `change` with `detail: { enabled: boolean }` after toggle.
  */

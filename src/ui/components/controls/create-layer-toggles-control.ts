@@ -18,8 +18,8 @@ const SAVED_SCOPE_SPEC = {
   id: 'savedScope',
   label: 'Saved location scope',
   attributes: ['saved-scope-enabled'] as const,
-  offClass: 'gk-ctrl-saved-scope',
-  onClass: 'gk-ctrl-saved-scope-enabled',
+  offClass: 'ws-ctrl-saved-scope',
+  onClass: 'ws-ctrl-saved-scope-enabled',
 };
 
 /** Terrain (top) + saved scope hex (bottom) in one MapLibre ctrl-group. */

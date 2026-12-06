@@ -86,7 +86,7 @@ function bindMap(map) {
   applyFilter();
 }
 
-mapElement?.addEventListener('gk-map-ready', () => {
+mapElement?.addEventListener('ws-map-ready', () => {
   const map = mapElement.getMap?.();
   if (map) bindMap(map);
 });

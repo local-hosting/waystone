@@ -72,19 +72,19 @@ function nestedZoomInCircleRadius(expr: unknown, top = true): boolean {
 describe('sharedPointFloatingBadgePaintExpressions', () => {
   afterEach(() => {
     for (const name of [
-      '--gk-badge-fill',
-      '--gk-badge-float-y',
-      '--gk-badge-selected-y',
-      '--gk-badge-select-ms',
-      '--gk-badge-shadow-opacity',
-      '--gk-badge-outer-stroke-width',
+      '--ws-badge-fill',
+      '--ws-badge-float-y',
+      '--ws-badge-selected-y',
+      '--ws-badge-select-ms',
+      '--ws-badge-shadow-opacity',
+      '--ws-badge-outer-stroke-width',
     ]) {
       document.documentElement.style.removeProperty(name);
     }
   });
 
   it('keeps glass/glow circle-radius Mapbox-safe when outer stroke width is 0', () => {
-    document.documentElement.style.setProperty('--gk-badge-outer-stroke-width', '0')
+    document.documentElement.style.setProperty('--ws-badge-outer-stroke-width', '0')
     const paint = sharedPointFloatingBadgePaintExpressions({
       fallbackColor: '#2dbad2',
       themeElement: document.documentElement,
@@ -598,12 +598,12 @@ describe('sharedPointFloatingBadgePaintExpressions', () => {
     expect(SHARED_POINT_FLOATING_BADGE_SELECT_ANIMATION_MS).toBeLessThanOrEqual(280);
   });
 
-  it('reads floating-badge look from --gk-badge-* design tokens', () => {
-    document.documentElement.style.setProperty('--gk-badge-fill', '#fafafa');
-    document.documentElement.style.setProperty('--gk-badge-float-y', '-30');
-    document.documentElement.style.setProperty('--gk-badge-selected-y', '-26');
-    document.documentElement.style.setProperty('--gk-badge-select-ms', '220');
-    document.documentElement.style.setProperty('--gk-badge-shadow-opacity', '0.6');
+  it('reads floating-badge look from --ws-badge-* design tokens', () => {
+    document.documentElement.style.setProperty('--ws-badge-fill', '#fafafa');
+    document.documentElement.style.setProperty('--ws-badge-float-y', '-30');
+    document.documentElement.style.setProperty('--ws-badge-selected-y', '-26');
+    document.documentElement.style.setProperty('--ws-badge-select-ms', '220');
+    document.documentElement.style.setProperty('--ws-badge-shadow-opacity', '0.6');
 
     const tokens = resolveSharedPointFloatingBadgeTokens(document.documentElement);
     expect(tokens.fill).toBe('#fafafa');

@@ -1,5 +1,5 @@
 const MAP_VIEW_SCOPE_SAVE_ACTION_SELECTOR =
-  '[data-action-id="save"], button.gk-ctrl-action-icon--save';
+  '[data-action-id="save"], button.ws-ctrl-action-icon--save';
 
 type MapScopeSaveHoverHost = HTMLElement & {
   getMap?: () => { getContainer?: () => HTMLElement } | null | undefined;

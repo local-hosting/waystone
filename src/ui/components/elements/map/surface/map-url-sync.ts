@@ -10,7 +10,7 @@ export interface UrlHashState {
   bearing: number;
 }
 
-/** Clamp zoom to optional gk-map min-zoom / max-zoom navigation limits. */
+/** Clamp zoom to optional ws-map min-zoom / max-zoom navigation limits. */
 export function clampMapZoom(
   zoom: number,
   limits: { minZoom?: number; maxZoom?: number } = {},
@@ -139,7 +139,7 @@ export type MapUrlSyncHandle = {
 };
 
 /**
- * Debounced moveend → #map= hash sync (app-side; complements gk-map sync-url).
+ * Debounced moveend → #map= hash sync (app-side; complements ws-map sync-url).
  */
 export function bindMapMoveendUrlSync(
   map: MapMoveendLike | null | undefined,

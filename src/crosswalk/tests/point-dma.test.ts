@@ -4,7 +4,7 @@ import {
   clearCountyBoundaries,
   convert,
   ensureUsCrosswalkLoaded,
-  GKPoint,
+  WSPoint,
   registerCountyBoundaries,
   setCountyBoundaryLoader,
 } from '../src/index.ts';
@@ -51,13 +51,13 @@ describe('point → DMA', () => {
     const lat = 27.606887772143068;
     const lon = -99.47433471679688;
     registerCountyBoundaries(countyAround(lat, lon, 'laredo', '48479'));
-    const dma = convert(GKPoint(lat, lon), GeoKind.DMA);
+    const dma = convert(WSPoint(lat, lon), GeoKind.DMA);
     expect(dma?.slug).toBe('laredo');
     expect(dma?.region).toBeTruthy();
   });
 
   it('returns undefined when county boundaries are not registered', () => {
-    expect(convert(GKPoint(39.7684, -86.1581), GeoKind.DMA)).toBeUndefined();
+    expect(convert(WSPoint(39.7684, -86.1581), GeoKind.DMA)).toBeUndefined();
   });
 
   it('ensureUsCrosswalkLoaded registers boundaries from loader', async () => {
@@ -65,7 +65,7 @@ describe('point → DMA', () => {
     const lon = -86.1581;
     setCountyBoundaryLoader(async () => countyAround(lat, lon, 'indianapolis', '18097'));
     await ensureUsCrosswalkLoaded();
-    const dma = convert(GKPoint(lat, lon), GeoKind.DMA);
+    const dma = convert(WSPoint(lat, lon), GeoKind.DMA);
     expect(dma?.slug).toBe('indianapolis');
   });
 });

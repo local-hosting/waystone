@@ -2,7 +2,7 @@
  * Map style-load and theme switch tests
  *
  * Tests for _onStyleLoadReaddLayers behavior:
- * - When style load fails (error event), we do not dispatch gk-map-style-load
+ * - When style load fails (error event), we do not dispatch ws-map-style-load
  * - dispatchReadd skips when styleLoadFailed is true
  * - Error message matching (style / could not be loaded / distant)
  */

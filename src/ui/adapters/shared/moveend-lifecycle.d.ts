@@ -1,6 +1,6 @@
-import type { GkMapMoveEndDetail } from '../../utils/map-semantic-events';
-/** Attach gk-map-moveend listener when map inside container is ready/unfrozen. */
-export declare function bindGkMapMoveendLifecycle(container: HTMLElement | null, handler: (detail: GkMapMoveEndDetail) => void): () => void;
+import type { WsMapMoveEndDetail } from '../../utils/map-semantic-events';
+/** Attach ws-map-moveend listener when map inside container is ready/unfrozen. */
+export declare function bindWsMapMoveendLifecycle(container: HTMLElement | null, handler: (detail: WsMapMoveEndDetail) => void): () => void;
 /** Document-level fly-to listener scoped by sourceId. */
-export { bindGkFlyToBounds, dispatchGkFlyToBounds, GK_FLY_TO_BOUNDS_EVENT } from './fly-to-bounds-events';
-export type { GkFlyToBoundsDetail } from './fly-to-bounds-events';
+export { bindWsFlyToBounds, dispatchWsFlyToBounds, WS_FLY_TO_BOUNDS_EVENT } from './fly-to-bounds-events';
+export type { WsFlyToBoundsDetail } from './fly-to-bounds-events';

@@ -46,7 +46,7 @@ export class MapboxService extends Service {
     if (config?.accessToken) {
       this.accessToken = config.accessToken;
     } else {
-      console.warn('[gk-api-mapbox]  No access token provided. API calls will not work.');
+      console.warn('[ws-api-mapbox]  No access token provided. API calls will not work.');
     }
   }
 

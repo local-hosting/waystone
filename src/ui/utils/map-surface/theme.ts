@@ -1,7 +1,7 @@
 /**
  * Theme system – style values live in CSS (theme.css).
  * Import theme.css in your app: import 'waystone/ui/theme.css'
- * Theme logic here: name + mapStyle only; CSS provides --gk-* variables via :root and gk-map.gk-theme-*.
+ * Theme logic here: name + mapStyle only; CSS provides --ws-* variables via :root and ws-map.ws-theme-*.
  */
 
 // ============================================================================
@@ -87,8 +87,8 @@ export function getSystemThemeMediaQuery(): MediaQueryList | null {
 // Class-based theming (styles from theme.css)
 // ============================================================================
 
-const THEME_CLASS_LIGHT = 'gk-theme-light';
-const THEME_CLASS_DARK = 'gk-theme-dark';
+const THEME_CLASS_LIGHT = 'ws-theme-light';
+const THEME_CLASS_DARK = 'ws-theme-dark';
 
 /**
  * No-op. Styles are in theme.css – ensure your app imports it:
@@ -99,7 +99,7 @@ export function injectThemeStyles(): void {
 }
 
 /**
- * Apply theme by class so CSS (theme.css) supplies --gk-* variables.
+ * Apply theme by class so CSS (theme.css) supplies --ws-* variables.
  */
 export function applyThemeToElement(element: HTMLElement, theme: Theme): void {
   element.classList.remove(THEME_CLASS_LIGHT, THEME_CLASS_DARK);

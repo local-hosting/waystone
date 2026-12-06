@@ -1,4 +1,4 @@
-import { GeoCache, GKH3 } from '@local-hosting/waystone/core';
+import { GeoCache, WSH3 } from '@local-hosting/waystone/core';
 import { compactH3CellId, expandH3CellId } from '@local-hosting/waystone/h3/lite';
 import { getResolution } from 'h3-js';
 
@@ -51,7 +51,7 @@ function stateAbbrevDisplay(abbr: string): string {
 function computeLocalH3ScopeLabel(expandedCell: string): string | null {
   loadUsCrosswalkSync();
   const resolution = getResolution(expandedCell);
-  const result = crosswalk(GKH3(expandedCell));
+  const result = crosswalk(WSH3(expandedCell));
   if (resolution <= H3_SCOPE_COUNTRY_MAX_RES) {
     return 'United States';
   }

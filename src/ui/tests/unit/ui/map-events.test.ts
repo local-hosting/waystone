@@ -1,23 +1,23 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
-import { bindGkPointLayerEvents } from '../../../utils/map-events';
+import { bindWsPointLayerEvents } from '../../../utils/map-events';
 
 describe('map-events', () => {
-  it('bindGkPointLayerEvents forwards matching map events', () => {
-    const gkMap = document.createElement('gk-map');
+  it('bindWsPointLayerEvents forwards matching map events', () => {
+    const wsMap = document.createElement('ws-map');
     const map = {};
     const onClick = vi.fn();
-    const unbind = bindGkPointLayerEvents(gkMap, { onClick }, { mapInstance: map });
+    const unbind = bindWsPointLayerEvents(wsMap, { onClick }, { mapInstance: map });
 
-    gkMap.dispatchEvent(
-      new CustomEvent('gk-point-click', {
+    wsMap.dispatchEvent(
+      new CustomEvent('ws-point-click', {
         detail: { map, features: [{ properties: { slug: 'a' } }] },
       })
     );
     expect(onClick).toHaveBeenCalledTimes(1);
 
-    gkMap.dispatchEvent(
-      new CustomEvent('gk-point-click', {
+    wsMap.dispatchEvent(
+      new CustomEvent('ws-point-click', {
         detail: { map: {}, features: [{ properties: { slug: 'b' } }] },
       })
     );
@@ -26,16 +26,16 @@ describe('map-events', () => {
     unbind();
   });
 
-  it('bindGkPointLayerEvents matches by element when gkMap option is set', () => {
-    const gkMap = document.createElement('gk-map');
-    const otherMap = document.createElement('gk-map');
+  it('bindWsPointLayerEvents matches by element when wsMap option is set', () => {
+    const wsMap = document.createElement('ws-map');
+    const otherMap = document.createElement('ws-map');
     const onClick = vi.fn();
-    const unbind = bindGkPointLayerEvents(gkMap, { onClick }, { targetGkMap: gkMap });
+    const unbind = bindWsPointLayerEvents(wsMap, { onClick }, { targetWsMap: wsMap });
 
-    gkMap.dispatchEvent(
-      new CustomEvent('gk-point-click', {
+    wsMap.dispatchEvent(
+      new CustomEvent('ws-point-click', {
         detail: {
-          element: gkMap,
+          element: wsMap,
           map: {},
           features: [{ properties: { slug: 'a' } }],
         },
@@ -43,8 +43,8 @@ describe('map-events', () => {
     );
     expect(onClick).toHaveBeenCalledTimes(1);
 
-    gkMap.dispatchEvent(
-      new CustomEvent('gk-point-click', {
+    wsMap.dispatchEvent(
+      new CustomEvent('ws-point-click', {
         detail: {
           element: otherMap,
           map: {},

@@ -1,6 +1,6 @@
 import type { MapInstance } from '../../providers/types';
 /** Pre-blurred black rounded rect (non-SDF) — legacy sprite id; no longer painted. */
-export declare const GK_ROUNDED_RECT_SHADOW_IMAGE_ID = "gk-marker-rounded-rect-shadow";
+export declare const WS_ROUNDED_RECT_SHADOW_IMAGE_ID = "ws-marker-rounded-rect-shadow";
 export declare function sharedPointRoundedShadowLayerId(pointLayerId: string): string;
 export declare function sharedPointSelectionRoundedShadowLayerId(pointLayerId: string): string;
 /** `icon-size` so the rounded shadow spans the same radius as the circle shadow. */

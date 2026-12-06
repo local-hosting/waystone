@@ -18,10 +18,10 @@ const DEFAULT_STATE_LINE_WIDTH: unknown[] = [
 ];
 
 export const STATE_DATASET_IDS = {
-  polygonSourceId: 'gk-dataset-state',
-  lineSourceId: 'gk-dataset-state-line-src',
-  fillLayerId: 'gk-dataset-state-fill',
-  lineLayerId: 'gk-dataset-state-line',
+  polygonSourceId: 'ws-dataset-state',
+  lineSourceId: 'ws-dataset-state-line-src',
+  fillLayerId: 'ws-dataset-state-fill',
+  lineLayerId: 'ws-dataset-state-line',
 } as const;
 
 const stateOutlineOps = createOutlineOps('state');

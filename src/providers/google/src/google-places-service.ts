@@ -17,7 +17,7 @@ export class GooglePlacesService extends CachedService<PlaceSearchResult[]> {
   }
 
   async initialize(config: ServiceConfig): Promise<void> {
-    this.initCredentials(config, 'gk-google-places');
+    this.initCredentials(config, 'ws-google-places');
   }
 
   getCapabilities(): ServiceCapability[] {

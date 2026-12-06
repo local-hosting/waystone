@@ -4,7 +4,7 @@
  * Displays line/path shapes on the map with customizable styling
  *
  * Usage:
- * <gk-polyline points="[[40.7,-74],[40.8,-74],[40.8,-73.9]]" color="#ff0000" width="3"></gk-polyline>
+ * <ws-polyline points="[[40.7,-74],[40.8,-74],[40.8,-73.9]]" color="#ff0000" width="3"></ws-polyline>
  */
 
 import { MapChildElement } from '../map-child-element';
@@ -82,7 +82,7 @@ export class PolylineElement extends MapChildElement {
       // Parse points
       const coordinates = this.parsePoints();
       if (!coordinates || coordinates.length < 2) {
-        console.warn('[gk-polyline] Need at least 2 points');
+        console.warn('[ws-polyline] Need at least 2 points');
         return;
       }
 
@@ -130,7 +130,7 @@ export class PolylineElement extends MapChildElement {
         })
       );
     } catch (error) {
-      console.warn('[gk-polyline] Failed to create polyline:', error);
+      console.warn('[ws-polyline] Failed to create polyline:', error);
     }
   }
 
@@ -188,7 +188,7 @@ export class PolylineElement extends MapChildElement {
       // Normalize coordinates to GeoJSON [lng, lat] format
       return normalizeCoordinatesArray(coordinates, 'lonlat', 'auto') as number[][];
     } catch (error) {
-      console.warn('[gk-polyline] Failed to parse polyline points:', error);
+      console.warn('[ws-polyline] Failed to parse polyline points:', error);
       return null;
     }
   }
@@ -209,7 +209,7 @@ export class PolylineElement extends MapChildElement {
       }
       return null;
     } catch (error) {
-      console.warn('[gk-polyline] Failed to parse dash array:', error);
+      console.warn('[ws-polyline] Failed to parse dash array:', error);
       return null;
     }
   }
@@ -292,7 +292,7 @@ export class PolylineElement extends MapChildElement {
     try {
       this.map?.setLayoutProperty?.(this.layerId, 'visibility', this.visible ? 'visible' : 'none');
     } catch (error) {
-      console.warn('[gk-polyline] Failed to toggle polyline visibility:', error);
+      console.warn('[ws-polyline] Failed to toggle polyline visibility:', error);
     }
   }
 
@@ -349,7 +349,7 @@ export class PolylineElement extends MapChildElement {
   }
 
   get color(): string {
-    return this.getAttribute('color') || getCSSVariable(this.mapElement, '--gk-polyline-color', '');
+    return this.getAttribute('color') || getCSSVariable(this.mapElement, '--ws-polyline-color', '');
   }
 
   set color(value: string) {
@@ -443,6 +443,6 @@ export class PolylineElement extends MapChildElement {
 }
 
 // Register the custom element
-if (!customElements.get('gk-polyline')) {
-  customElements.define('gk-polyline', PolylineElement);
+if (!customElements.get('ws-polyline')) {
+  customElements.define('ws-polyline', PolylineElement);
 }

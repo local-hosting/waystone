@@ -34,7 +34,7 @@ describe('Map control visibility toggle (browser)', () => {
     expect(container.classList.contains('map-active')).toBe(false);
   });
 
-  it('should dispatch gk-control-visibility-toggle event', async () => {
+  it('should dispatch ws-control-visibility-toggle event', async () => {
     const { mapElement } = fixture;
     let eventFired = false;
     let eventDetail: { active: boolean; map: unknown } | null = null;
@@ -44,7 +44,7 @@ describe('Map control visibility toggle (browser)', () => {
       eventDetail = (e as CustomEvent).detail;
     };
 
-    mapElement.addEventListener('gk-control-visibility-toggle', handler);
+    mapElement.addEventListener('ws-control-visibility-toggle', handler);
     mapElement.click();
     await tick(100);
 
@@ -52,7 +52,7 @@ describe('Map control visibility toggle (browser)', () => {
     expect(eventDetail?.active).toBe(true);
     expect(eventDetail?.map).toBeDefined();
 
-    mapElement.removeEventListener('gk-control-visibility-toggle', handler);
+    mapElement.removeEventListener('ws-control-visibility-toggle', handler);
   });
 
   it('should remove map-active from other containers when clicked', async () => {

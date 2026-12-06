@@ -165,9 +165,9 @@ export function suppressBasemapBorders(
   }
 }
 
-/** True when the style has a gk-layer dataset outline line layer. */
+/** True when the style has a ws-layer dataset outline line layer. */
 export function isBoundaryOutlineLineLayerId(id: string): boolean {
-  return id.startsWith('gk-dataset-') && id.endsWith('-line');
+  return id.startsWith('ws-dataset-') && id.endsWith('-line');
 }
 
 export function hasBoundaryOutlineLineLayers(map: BoundaryMapLike | null | undefined): boolean {

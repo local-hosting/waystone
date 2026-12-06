@@ -4,7 +4,7 @@
  * Main map container component
  *
  * Usage:
- * <gk-map lat="40.7128" lng="-74.006" zoom="10" style="streets"></gk-map>
+ * <ws-map lat="40.7128" lng="-74.006" zoom="10" style="streets"></ws-map>
  */
 
 import { resolveSharedPointLayerIdForSource } from '../../../utils/shared-point-heal';
@@ -50,12 +50,12 @@ import {
   buildHashFromState,
   applyStateToMap,
 } from './surface/map-url-sync';
-import { bindGkMapSemanticEvents } from '../../../utils/map-semantic-events';
+import { bindWsMapSemanticEvents } from '../../../utils/map-semantic-events';
 import {
-  offGkMapEvent,
-  onGkMapEvent,
-  type GkMapEventHandler,
-  type GkMapListenEvent,
+  offWsMapEvent,
+  onWsMapEvent,
+  type WsMapEventHandler,
+  type WsMapListenEvent,
 } from '../../../utils/map-element-on';
 import {
   createTerrainZoomHandler,
@@ -134,18 +134,18 @@ export class MapPublicNav extends MapControlsState {
   }
 
 
-  public on<E extends GkMapListenEvent>(
+  public on<E extends WsMapListenEvent>(
     event: E,
-    handler: GkMapEventHandler<E>
+    handler: WsMapEventHandler<E>
   ): () => void {
-    return onGkMapEvent(this, event, handler);
+    return onWsMapEvent(this, event, handler);
   }
 
-  public off<E extends GkMapListenEvent>(
+  public off<E extends WsMapListenEvent>(
     event: E,
-    handler: GkMapEventHandler<E>
+    handler: WsMapEventHandler<E>
   ): void {
-    offGkMapEvent(this, event, handler);
+    offWsMapEvent(this, event, handler);
   }
 
   public getBounds(): unknown {
@@ -237,7 +237,7 @@ export class MapPublicNav extends MapControlsState {
     }
 
     this.dispatchEvent(
-      new CustomEvent('gk-theme-change', {
+      new CustomEvent('ws-theme-change', {
         detail: { theme, themeName },
         bubbles: true,
       })
@@ -312,7 +312,7 @@ export class MapPublicNav extends MapControlsState {
    *
    * If the style URL fails to load (e.g. invalid/missing API key, network error), the SDK logs
    * "The distant style could not be loaded. Leaving the style as is." and the map keeps the
-   * previous style. Ensure MapTiler API key is set (e.g. gk-map api-key or provider config).
+   * previous style. Ensure MapTiler API key is set (e.g. ws-map api-key or provider config).
    */
   protected updateMapStyle(styleName: string): void {
     void this._updateMapStyleAsync(styleName);
@@ -372,7 +372,7 @@ export class MapPublicNav extends MapControlsState {
           commitStyle(styleForTheme);
           return;
         } catch (error) {
-          console.warn('[gk-map] Failed to update map style:', error);
+          console.warn('[ws-map] Failed to update map style:', error);
           return;
         }
       }
@@ -391,7 +391,7 @@ export class MapPublicNav extends MapControlsState {
         commitStyle(styleUrl);
         return;
       } catch (error) {
-        console.warn('[gk-map] Failed to update map style:', error);
+        console.warn('[ws-map] Failed to update map style:', error);
         return;
       }
     }
@@ -411,7 +411,7 @@ export class MapPublicNav extends MapControlsState {
           commitStyle(sdkStyle as StyleOverlaySpec | string);
           return;
         } catch (error) {
-          console.warn('[gk-map] Failed to update map style via SDK:', error);
+          console.warn('[ws-map] Failed to update map style via SDK:', error);
         }
       }
     }
@@ -421,13 +421,13 @@ export class MapPublicNav extends MapControlsState {
         const styleUrl = `https://api.maptiler.com/maps/${normalized}/style.json?key=${apiKey}`;
         commitStyle(styleUrl);
       } catch (error) {
-        console.warn('[gk-map] Failed to update map style:', error);
+        console.warn('[ws-map] Failed to update map style:', error);
       }
     }
   }
 
   /**
    * Theme swaps use `mapStyleSwapOptions()` so app overlays survive `setStyle`.
-   * `gk-map-style-load` remains a safety net when overlays cannot be preserved.
+   * `ws-map-style-load` remains a safety net when overlays cannot be preserved.
    */
 }

@@ -1,5 +1,5 @@
 export type MapAttributeToggleControlOptions = {
-    /** Parent `gk-map` (or host that owns the toggled attributes). */
+    /** Parent `ws-map` (or host that owns the toggled attributes). */
     getMapElement: () => HTMLElement | null;
     /** Fired after the map attributes are updated. */
     onChange?: (enabled: boolean) => void;

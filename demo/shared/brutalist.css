@@ -37,7 +37,7 @@ body {
 .bk-btn,
 .theme-toggle,
 .demo-nav-link,
-.gk-actions button {
+.ws-actions button {
   font-family: var(--bk-font);
   font-size: 12px;
   font-weight: 700;
@@ -61,19 +61,19 @@ body {
 .bk-btn:hover,
 .theme-toggle:hover,
 .demo-nav-link:hover,
-.gk-actions button:hover {
+.ws-actions button:hover {
   background: var(--bk-fg);
   color: var(--bk-bg);
 }
 
 .bk-btn--active,
 .demo-nav-link.active,
-.gk-actions button:not(.secondary) {
+.ws-actions button:not(.secondary) {
   background: var(--bk-fg);
   color: var(--bk-bg);
 }
 
-.gk-actions button.secondary {
+.ws-actions button.secondary {
   background: var(--bk-bg);
   color: var(--bk-fg);
 }
@@ -111,16 +111,16 @@ body {
 }
 
 /* Waystone demo shell */
-body.gk-demo {
+body.ws-demo {
   background: var(--bk-bg);
   color: var(--bk-fg);
 }
 
-.gk-panel {
+.ws-panel {
   border-right: var(--bk-border);
 }
 
-.gk-field label {
+.ws-field label {
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
@@ -128,8 +128,8 @@ body.gk-demo {
   color: var(--bk-muted);
 }
 
-.gk-field input,
-.gk-field select {
+.ws-field input,
+.ws-field select {
   border: var(--bk-border);
   border-radius: 0;
   background: var(--bk-bg);
@@ -138,7 +138,7 @@ body.gk-demo {
   font-size: 12px;
 }
 
-.gk-log {
+.ws-log {
   font-family: var(--bk-mono);
   border: var(--bk-border);
   border-radius: 0;
@@ -146,34 +146,34 @@ body.gk-demo {
   color: var(--bk-fg);
 }
 
-.gk-card {
+.ws-card {
   border: var(--bk-border);
   border-radius: 0;
   background: var(--bk-bg);
   color: var(--bk-fg);
 }
 
-.gk-card:hover {
+.ws-card:hover {
   background: var(--bk-fg);
   color: var(--bk-bg);
 }
 
-.gk-panel h1,
-.gk-hub h1 {
+.ws-panel h1,
+.ws-hub h1 {
   font-size: 1rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
 
-.gk-panel .subtitle,
-.gk-card span {
+.ws-panel .subtitle,
+.ws-card span {
   font-family: var(--bk-mono);
   font-size: 12px;
   color: var(--bk-muted);
 }
 
-.gk-hub code {
+.ws-hub code {
   font-family: var(--bk-mono);
   border: 1px solid var(--bk-line);
   padding: 2px 6px;
@@ -190,32 +190,32 @@ body.gk-demo {
   border-radius: 0 !important;
 }
 
-/* Popups — wire waystone tokens to brutalist palette (inherits on gk-map children) */
-gk-map {
-  --gk-popup-background: var(--bk-bg);
-  --gk-popup-text: var(--bk-fg);
-  --gk-popup-text-muted: var(--bk-muted);
-  --gk-popup-close-button: var(--bk-fg);
-  --gk-popup-tag-background: var(--bk-bg);
-  --gk-popup-tag-label-background: var(--bk-bg);
-  --gk-popup-tag-text: var(--bk-fg);
-  --gk-popup-link-color: var(--bk-fg);
-  --gk-popup-border: var(--bk-border);
-  --gk-popup-border-radius: 0;
-  --gk-popup-shadow: none;
-  --gk-popup-divider: var(--bk-line);
-  --gk-control-background: var(--bk-bg);
-  --gk-control-border: var(--bk-line);
-  --gk-control-text: var(--bk-fg);
-  --gk-control-hover-background: var(--bk-fg);
-  --gk-control-active-background: var(--bk-fg);
-  --gk-control-shadow: none;
-  --gk-control-inset-highlight: none;
-  --gk-placeholder-background: var(--bk-bg);
+/* Popups — wire waystone tokens to brutalist palette (inherits on ws-map children) */
+ws-map {
+  --ws-popup-background: var(--bk-bg);
+  --ws-popup-text: var(--bk-fg);
+  --ws-popup-text-muted: var(--bk-muted);
+  --ws-popup-close-button: var(--bk-fg);
+  --ws-popup-tag-background: var(--bk-bg);
+  --ws-popup-tag-label-background: var(--bk-bg);
+  --ws-popup-tag-text: var(--bk-fg);
+  --ws-popup-link-color: var(--bk-fg);
+  --ws-popup-border: var(--bk-border);
+  --ws-popup-border-radius: 0;
+  --ws-popup-shadow: none;
+  --ws-popup-divider: var(--bk-line);
+  --ws-control-background: var(--bk-bg);
+  --ws-control-border: var(--bk-line);
+  --ws-control-text: var(--bk-fg);
+  --ws-control-hover-background: var(--bk-fg);
+  --ws-control-active-background: var(--bk-fg);
+  --ws-control-shadow: none;
+  --ws-control-inset-highlight: none;
+  --ws-placeholder-background: var(--bk-bg);
 }
 
-gk-map .maplibregl-ctrl-group,
-gk-map .mapboxgl-ctrl-group {
+ws-map .maplibregl-ctrl-group,
+ws-map .mapboxgl-ctrl-group {
   border: var(--bk-border) !important;
   border-radius: 0 !important;
   box-shadow: none !important;
@@ -223,26 +223,26 @@ gk-map .mapboxgl-ctrl-group {
   -webkit-backdrop-filter: none;
 }
 
-gk-map .maplibregl-ctrl button:hover,
-gk-map .mapboxgl-ctrl button:hover {
+ws-map .maplibregl-ctrl button:hover,
+ws-map .mapboxgl-ctrl button:hover {
   color: var(--bk-bg);
 }
 
-gk-map .maplibregl-popup-tip,
-gk-map .mapboxgl-popup-tip {
+ws-map .maplibregl-popup-tip,
+ws-map .mapboxgl-popup-tip {
   display: none;
 }
 
-gk-map .maplibregl-popup-content,
-gk-map .mapboxgl-popup-content {
+ws-map .maplibregl-popup-content,
+ws-map .mapboxgl-popup-content {
   font-family: var(--bk-font);
   min-width: 200px;
   padding: 10px 12px;
 }
 
-gk-map .maplibregl-popup-content h4,
-gk-map .mapboxgl-popup-content h4,
-gk-map h4.waystone-popup-title {
+ws-map .maplibregl-popup-content h4,
+ws-map .mapboxgl-popup-content h4,
+ws-map h4.waystone-popup-title {
   margin: 0 0 4px;
   padding-right: 24px;
   font-size: 11px;
@@ -252,22 +252,22 @@ gk-map h4.waystone-popup-title {
   color: var(--bk-fg);
 }
 
-gk-map .maplibregl-popup-content p,
-gk-map .mapboxgl-popup-content p {
+ws-map .maplibregl-popup-content p,
+ws-map .mapboxgl-popup-content p {
   margin: 0;
   font-size: 12px;
   line-height: 1.4;
   color: var(--bk-muted);
 }
 
-gk-map .maplibregl-popup-close-button,
-gk-map .mapboxgl-popup-close-button {
+ws-map .maplibregl-popup-close-button,
+ws-map .mapboxgl-popup-close-button {
   border-radius: 0;
   font-weight: 700;
 }
 
-gk-map .maplibregl-popup-close-button:hover,
-gk-map .mapboxgl-popup-close-button:hover {
+ws-map .maplibregl-popup-close-button:hover,
+ws-map .mapboxgl-popup-close-button:hover {
   background: var(--bk-fg);
   color: var(--bk-bg);
 }

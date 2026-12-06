@@ -46,7 +46,7 @@ describe('bindMapViewScopeSaveHover', () => {
     unbind();
   });
 
-  it('detects save controls reparented under the map container (not under gk-map host)', () => {
+  it('detects save controls reparented under the map container (not under ws-map host)', () => {
     const host = document.createElement('div') as HTMLDivElement & {
       getMap?: () => { getContainer: () => HTMLDivElement };
     };
@@ -54,7 +54,7 @@ describe('bindMapViewScopeSaveHover', () => {
     host.getMap = () => ({ getContainer: () => mapContainer });
     const save = document.createElement('button');
     save.setAttribute('data-action-id', 'save');
-    save.className = 'gk-ctrl-action-icon gk-ctrl-action-icon--save';
+    save.className = 'ws-ctrl-action-icon ws-ctrl-action-icon--save';
     const icon = document.createElement('span');
     icon.className = 'maplibregl-ctrl-icon mapboxgl-ctrl-icon';
     save.appendChild(icon);

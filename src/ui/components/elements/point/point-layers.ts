@@ -96,7 +96,7 @@ export function createPointLayers(
       ...POINT_GEOJSON_SOURCE_OPTIONS,
     });
   } catch (error) {
-    console.error('[gk-point] Failed to add source:', error);
+    console.error('[ws-point] Failed to add source:', error);
     return;
   }
 
@@ -109,7 +109,7 @@ export function createPointLayers(
         ...POINT_GEOJSON_SOURCE_OPTIONS,
       });
     } catch (error) {
-      console.error('[gk-point] Failed to add hover source:', error);
+      console.error('[ws-point] Failed to add hover source:', error);
     }
   }
 
@@ -132,7 +132,7 @@ export function createPointLayers(
         },
       });
     } catch (error) {
-      console.error('[gk-point] Failed to add glow layer:', error);
+      console.error('[ws-point] Failed to add glow layer:', error);
     }
   }
 
@@ -150,7 +150,7 @@ export function createPointLayers(
         },
       });
     } catch (error) {
-      console.error('[gk-point] Failed to add shadow layer:', error);
+      console.error('[ws-point] Failed to add shadow layer:', error);
     }
   }
 
@@ -177,18 +177,18 @@ export function createPointLayers(
     });
     debug.log(' createPointLayers main layer', { layerId });
   } catch (error) {
-    console.error('[gk-point] Failed to add main layer:', error);
+    console.error('[ws-point] Failed to add main layer:', error);
     return;
   }
 
   const el = mapElement ?? document.documentElement;
   const hoverOpacity = getCSSVariableNumber(
     el,
-    '--gk-point-glow-hover-opacity',
+    '--ws-point-glow-hover-opacity',
     HOVER_CONFIG.glowOpacity
   );
-  const hoverBlur = getCSSVariableNumber(el, '--gk-glow-blur', 0.8);
-  const hoverColor = getCSSVariable(el, '--gk-point-glow-color', glowColor) || glowColor;
+  const hoverBlur = getCSSVariableNumber(el, '--ws-glow-blur', 0.8);
+  const hoverColor = getCSSVariable(el, '--ws-point-glow-color', glowColor) || glowColor;
 
   if (hoverLayerId && hoverSourceId) {
     try {
@@ -207,7 +207,7 @@ export function createPointLayers(
         layerId
       );
     } catch (error) {
-      console.error('[gk-point] Failed to add hover layer:', error);
+      console.error('[ws-point] Failed to add hover layer:', error);
     }
   }
 
@@ -228,7 +228,7 @@ export function createPointLayers(
         },
       });
     } catch (error) {
-      console.error('[gk-point] Failed to add hover point layer:', error);
+      console.error('[ws-point] Failed to add hover point layer:', error);
     }
   }
 

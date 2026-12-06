@@ -7,7 +7,7 @@ const h3Source = readFileSync(
   'utf8',
 );
 
-describe('gk-h3 style ready gate', () => {
+describe('ws-h3 style ready gate', () => {
   it('waits for map style before addSource (avoids Style is not done loading)', () => {
     expect(h3Source).toMatch(/isMapStyleReady\(\)/);
     expect(h3Source).toMatch(/waitForMapStyleReady\(\)/);

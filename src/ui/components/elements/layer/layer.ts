@@ -5,7 +5,7 @@
  * Supports all layer types (circle, fill, line, symbol, etc.) with
  * data-driven styling via paint/layout expressions.
  *
- * Multiple gk-layer elements can share the same source-id for efficiency.
+ * Multiple ws-layer elements can share the same source-id for efficiency.
  *
  * Interactive features:
  * - Set `interactive` to enable click/hover events
@@ -13,12 +13,12 @@
  * - Set `cursor` to change cursor on hover (default: 'pointer' when interactive)
  *
  * Events emitted when interactive:
- * - `gk-layer-click`: { feature, lngLat, layerId, sourceId, originalEvent }
- * - `gk-layer-mouseenter`: { feature, lngLat, layerId, sourceId }
- * - `gk-layer-mouseleave`: { layerId, sourceId }
+ * - `ws-layer-click`: { feature, lngLat, layerId, sourceId, originalEvent }
+ * - `ws-layer-mouseenter`: { feature, lngLat, layerId, sourceId }
+ * - `ws-layer-mouseleave`: { layerId, sourceId }
  *
  * Usage:
- * <gk-layer
+ * <ws-layer
  *   source-id="points"
  *   layer-id="site-points"
  *   type="circle"
@@ -29,10 +29,10 @@
  * />
  *
  * Dataset mode (app registers mounts at bootstrap):
- * <gk-layer dataset="my-layer" mode="viewport" interactive />
+ * <ws-layer dataset="my-layer" mode="viewport" interactive />
  *
  * Vue / `:dataset` bindings conflict with HTMLElement.dataset — use layer-dataset instead:
- * <gk-layer layer-dataset="my-layer" mode="viewport" interactive />
+ * <ws-layer layer-dataset="my-layer" mode="viewport" interactive />
  *
  * Auth headers: set getRequestInit on the element in JS (not in markup).
  */
@@ -61,7 +61,7 @@ import {
 } from './layer-datasets';
 import {
   datasetFillLayerId,
-  stackGkOutlineLayersAboveDatasetFill,
+  stackWsOutlineLayersAboveDatasetFill,
 } from '../../../utils/layer-stack';
 
 export type LayerType =
@@ -97,7 +97,7 @@ export interface LayerOptions {
   minzoom?: number;
   /** Maximum zoom level */
   maxzoom?: number;
-  /** Enable click/hover events (emits gk-layer-click, gk-layer-mouseenter, gk-layer-mouseleave) */
+  /** Enable click/hover events (emits ws-layer-click, ws-layer-mouseenter, ws-layer-mouseleave) */
   interactive?: boolean;
   /** Auto-manage feature-state for hover effects (requires promoteId to work) */
   hoverState?: boolean;
@@ -107,7 +107,7 @@ export interface LayerOptions {
   hitLayers?: string[];
 }
 
-/** Event detail for gk-layer-ready (dataset mode) */
+/** Event detail for ws-layer-ready (dataset mode) */
 export type LayerReadyEventDetail = LayerDatasetReadyDetail;
 
 export class LayerElement extends MapChildElement {
@@ -205,7 +205,7 @@ export class LayerElement extends MapChildElement {
         await super.connectedCallback();
       }
     } catch (error) {
-      console.error('[gk-layer] Error in connectedCallback:', error);
+      console.error('[ws-layer] Error in connectedCallback:', error);
       throw error;
     }
   }
@@ -407,7 +407,7 @@ export class LayerElement extends MapChildElement {
   }
 
   private dispatchDatasetReady(detail: LayerDatasetReadyDetail): void {
-    this.dispatchEvent(new CustomEvent('gk-layer-ready', { detail, bubbles: true }));
+    this.dispatchEvent(new CustomEvent('ws-layer-ready', { detail, bubbles: true }));
   }
 
   /** Re-fetch and redraw registered dataset layers. */
@@ -434,20 +434,20 @@ export class LayerElement extends MapChildElement {
 
     if (generation !== this._datasetMountGeneration) {
       // Stale mount — do not call handle.cleanup(); layer ids are shared and a
-      // newer mount may already own gk-dataset-* on the map.
+      // newer mount may already own ws-dataset-* on the map.
       return;
     }
 
     if (!handle) {
-      console.warn(`[gk-layer] dataset "${dataset}" mount returned no layers`);
+      console.warn(`[ws-layer] dataset "${dataset}" mount returned no layers`);
       return;
     }
 
     this._datasetHandle = handle;
     this._hitLayers = handle.hitLayerIds;
 
-    stackGkOutlineLayersAboveDatasetFill(
-      this.map as Parameters<typeof stackGkOutlineLayersAboveDatasetFill>[0],
+    stackWsOutlineLayersAboveDatasetFill(
+      this.map as Parameters<typeof stackWsOutlineLayersAboveDatasetFill>[0],
       datasetFillLayerId(dataset)
     );
 
@@ -505,7 +505,7 @@ export class LayerElement extends MapChildElement {
     const type = this.layerType;
 
     if (!sourceId || !layerId) {
-      console.warn('[gk-layer] Missing source-id or layer-id');
+      console.warn('[ws-layer] Missing source-id or layer-id');
       return;
     }
 
@@ -523,11 +523,11 @@ export class LayerElement extends MapChildElement {
           });
           this._ownSource = true;
         } catch (error) {
-          console.error(`[gk-layer] Failed to add source ${sourceId}:`, error);
+          console.error(`[ws-layer] Failed to add source ${sourceId}:`, error);
           return;
         }
       } else {
-        console.warn(`[gk-layer] Source ${sourceId} does not exist and no data provided`);
+        console.warn(`[ws-layer] Source ${sourceId} does not exist and no data provided`);
         return;
       }
     }
@@ -563,7 +563,7 @@ export class LayerElement extends MapChildElement {
         this.setupInteractions();
       }
     } catch (error) {
-      console.error(`[gk-layer] Failed to add layer ${layerId}:`, error);
+      console.error(`[ws-layer] Failed to add layer ${layerId}:`, error);
     }
   }
 
@@ -654,12 +654,12 @@ export class LayerElement extends MapChildElement {
       state: this._interactionState,
       dispatchClick: (detail) =>
         this.dispatchEvent(
-          new CustomEvent('gk-layer-click', { detail, bubbles: true, cancelable: true })
+          new CustomEvent('ws-layer-click', { detail, bubbles: true, cancelable: true })
         ),
       dispatchMouseEnter: (detail) =>
-        this.dispatchEvent(new CustomEvent('gk-layer-mouseenter', { detail, bubbles: true })),
+        this.dispatchEvent(new CustomEvent('ws-layer-mouseenter', { detail, bubbles: true })),
       dispatchMouseLeave: (detail) =>
-        this.dispatchEvent(new CustomEvent('gk-layer-mouseleave', { detail, bubbles: true })),
+        this.dispatchEvent(new CustomEvent('ws-layer-mouseleave', { detail, bubbles: true })),
       element: this,
     });
   }
@@ -700,7 +700,7 @@ export class LayerElement extends MapChildElement {
       try {
         map.setPaintProperty(this.layerId, name, value);
       } catch (error) {
-        console.warn(`[gk-layer] Failed to set paint property ${name}:`, error);
+        console.warn(`[ws-layer] Failed to set paint property ${name}:`, error);
       }
     }
   }
@@ -717,7 +717,7 @@ export class LayerElement extends MapChildElement {
       try {
         map.setLayoutProperty(this.layerId, name, value);
       } catch (error) {
-        console.warn(`[gk-layer] Failed to set layout property ${name}:`, error);
+        console.warn(`[ws-layer] Failed to set layout property ${name}:`, error);
       }
     }
   }
@@ -733,7 +733,7 @@ export class LayerElement extends MapChildElement {
       try {
         map.setFilter(this.layerId, filter);
       } catch (error) {
-        console.warn('[gk-layer] Failed to set filter:', error);
+        console.warn('[ws-layer] Failed to set filter:', error);
       }
     }
   }
@@ -748,7 +748,7 @@ export class LayerElement extends MapChildElement {
     try {
       map.setFeatureState({ source: this.sourceId, id: featureId }, state);
     } catch (error) {
-      console.warn('[gk-layer] Failed to set feature state:', error);
+      console.warn('[ws-layer] Failed to set feature state:', error);
     }
   }
 
@@ -854,13 +854,13 @@ export class LayerElement extends MapChildElement {
    * Factory method to create and configure a layer element
    */
   static create(options: LayerOptions): LayerElement {
-    const layer = document.createElement('gk-layer') as LayerElement;
+    const layer = document.createElement('ws-layer') as LayerElement;
     (layer as any)._createOptions = options;
     return layer;
   }
 }
 
 // Register the custom element
-if (!customElements.get('gk-layer')) {
-  customElements.define('gk-layer', LayerElement);
+if (!customElements.get('ws-layer')) {
+  customElements.define('ws-layer', LayerElement);
 }

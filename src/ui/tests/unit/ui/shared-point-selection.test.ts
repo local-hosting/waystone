@@ -594,9 +594,9 @@ describe('shared point selection', () => {
 
   it('animates grounded select settle from float down toward the map', () => {
     // MapLibre: less-negative Y = down. Float above, selected closer to the cast.
-    document.documentElement.style.setProperty('--gk-badge-float-y', '-8');
-    document.documentElement.style.setProperty('--gk-badge-selected-y', '0');
-    document.documentElement.style.setProperty('--gk-badge-select-ms', '100');
+    document.documentElement.style.setProperty('--ws-badge-float-y', '-8');
+    document.documentElement.style.setProperty('--ws-badge-selected-y', '0');
+    document.documentElement.style.setProperty('--ws-badge-select-ms', '100');
     const map = createMockMap();
     const sourceId = 'canvas-venues';
     const pointLayerId = 'canvas-venues-point';
@@ -641,9 +641,9 @@ describe('shared point selection', () => {
     expect(translateCalls[0]?.[2]).toEqual([0, -8]);
     expect(translateCalls[translateCalls.length - 1]?.[2]).toEqual([0, 0]);
     raf.mockRestore();
-    document.documentElement.style.removeProperty('--gk-badge-float-y');
-    document.documentElement.style.removeProperty('--gk-badge-selected-y');
-    document.documentElement.style.removeProperty('--gk-badge-select-ms');
+    document.documentElement.style.removeProperty('--ws-badge-float-y');
+    document.documentElement.style.removeProperty('--ws-badge-selected-y');
+    document.documentElement.style.removeProperty('--ws-badge-select-ms');
   });
 
   it('shows the selection-source badge on click (resting feature is filtered off)', () => {
@@ -853,8 +853,8 @@ describe('shared point selection', () => {
     vi.spyOn(performance, 'now').mockReturnValue(t0);
 
     // Opt-in settle heights — defaults keep float === selected (no click move).
-    document.documentElement.style.setProperty('--gk-badge-float-y', '0');
-    document.documentElement.style.setProperty('--gk-badge-selected-y', '-6');
+    document.documentElement.style.setProperty('--ws-badge-float-y', '0');
+    document.documentElement.style.setProperty('--ws-badge-selected-y', '-6');
 
     animateSharedPointSelectionBadgeTranslate(map as never, pointLayerId, {
       durationMs: 100,
@@ -875,13 +875,13 @@ describe('shared point selection', () => {
     );
     expect(translateCalls[translateCalls.length - 1][2]).toEqual([0, -6]);
     raf.mockRestore();
-    document.documentElement.style.removeProperty('--gk-badge-float-y');
-    document.documentElement.style.removeProperty('--gk-badge-selected-y');
+    document.documentElement.style.removeProperty('--ws-badge-float-y');
+    document.documentElement.style.removeProperty('--ws-badge-selected-y');
   });
 
   it('continues a select lift from the current translate instead of snapping back to rest', () => {
-    document.documentElement.style.setProperty('--gk-badge-float-y', '0');
-    document.documentElement.style.setProperty('--gk-badge-selected-y', '-6');
+    document.documentElement.style.setProperty('--ws-badge-float-y', '0');
+    document.documentElement.style.setProperty('--ws-badge-selected-y', '-6');
     const map = createMockMap();
     const pointLayerId = 'canvas-venues-point';
     const badgeLayerId = `${pointLayerId}-selection-badge`;
@@ -916,13 +916,13 @@ describe('shared point selection', () => {
 
     frames[frames.length - 1]?.(t0 + 100);
     expect(currentTranslate).toEqual([0, -6]);
-    document.documentElement.style.removeProperty('--gk-badge-float-y');
-    document.documentElement.style.removeProperty('--gk-badge-selected-y');
+    document.documentElement.style.removeProperty('--ws-badge-float-y');
+    document.documentElement.style.removeProperty('--ws-badge-selected-y');
   });
 
   it('uses the same zoom-scaled lift as resting at mid zoom (no click jump)', () => {
-    document.documentElement.style.setProperty('--gk-badge-float-y', '0');
-    document.documentElement.style.setProperty('--gk-badge-selected-y', '-6');
+    document.documentElement.style.setProperty('--ws-badge-float-y', '0');
+    document.documentElement.style.setProperty('--ws-badge-selected-y', '-6');
     const map = createMockMap();
     const pointLayerId = 'canvas-venues-point';
     const badgeLayerId = `${pointLayerId}-selection-badge`;
@@ -950,13 +950,13 @@ describe('shared point selection', () => {
     expect(translateCalls[translateCalls.length - 1][2]).toEqual(
       sharedPointFloatingBadgeTranslateAtZoom(-6, 10)
     );
-    document.documentElement.style.removeProperty('--gk-badge-float-y');
-    document.documentElement.style.removeProperty('--gk-badge-selected-y');
+    document.documentElement.style.removeProperty('--ws-badge-float-y');
+    document.documentElement.style.removeProperty('--ws-badge-selected-y');
   });
 
   it('does not move the badge when selected height matches float', () => {
-    document.documentElement.style.setProperty('--gk-badge-float-y', '-10');
-    document.documentElement.style.setProperty('--gk-badge-selected-y', '-10');
+    document.documentElement.style.setProperty('--ws-badge-float-y', '-10');
+    document.documentElement.style.setProperty('--ws-badge-selected-y', '-10');
     const map = createMockMap({ pitch: 60 });
     const pointLayerId = 'canvas-venues-point';
     const badgeLayerId = `${pointLayerId}-selection-badge`;
@@ -976,8 +976,8 @@ describe('shared point selection', () => {
     expect(map.setPaintProperty).toHaveBeenCalledWith(badgeLayerId, 'circle-translate', [0, y]);
     expect(raf).not.toHaveBeenCalled();
     raf.mockRestore();
-    document.documentElement.style.removeProperty('--gk-badge-float-y');
-    document.documentElement.style.removeProperty('--gk-badge-selected-y');
+    document.documentElement.style.removeProperty('--ws-badge-float-y');
+    document.documentElement.style.removeProperty('--ws-badge-selected-y');
   });
 
   it('lifts rounded selection badges in viewport space (no sideways map-anchor slide)', () => {
@@ -1020,8 +1020,8 @@ describe('shared point selection', () => {
   });
 
   it('pitch+zoom scales select from/to so the badge does not jump to full-token height', () => {
-    document.documentElement.style.setProperty('--gk-badge-float-y', '-10');
-    document.documentElement.style.setProperty('--gk-badge-selected-y', '-6');
+    document.documentElement.style.setProperty('--ws-badge-float-y', '-10');
+    document.documentElement.style.setProperty('--ws-badge-selected-y', '-6');
     const pitch = 60;
     const zoom = 18;
     const map = createMockMap({ pitch });
@@ -1065,7 +1065,7 @@ describe('shared point selection', () => {
     );
     expect(translateCalls[translateCalls.length - 1][2]).toEqual([0, toY]);
 
-    document.documentElement.style.removeProperty('--gk-badge-float-y');
-    document.documentElement.style.removeProperty('--gk-badge-selected-y');
+    document.documentElement.style.removeProperty('--ws-badge-float-y');
+    document.documentElement.style.removeProperty('--ws-badge-selected-y');
   });
 });

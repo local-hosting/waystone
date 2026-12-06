@@ -2,7 +2,7 @@ import type { MapInstance } from '../../providers/types';
 import type { ApplySharedPointPaintOptions } from './shared-point-paint';
 import { SHARED_POINT_MARKER_SHAPE_PROPERTY } from '../markers/marker-shape';
 /** SDF sprite id — tinted via `icon-color` on the rounded body symbol layer. */
-export declare const GK_ROUNDED_RECT_MARKER_IMAGE_ID = "gk-marker-rounded-rect";
+export declare const WS_ROUNDED_RECT_MARKER_IMAGE_ID = "ws-marker-rounded-rect";
 export declare function sharedPointRoundedBodyLayerId(pointLayerId: string): string;
 export declare function sharedPointRoundedOuterLayerId(pointLayerId: string): string;
 export declare function sharedPointRoundedRingLayerId(pointLayerId: string): string;

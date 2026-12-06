@@ -28,21 +28,21 @@ async function waitForMapReady(
 ): Promise<void> {
   await new Promise<void>((resolve, reject) => {
     const timeout = setTimeout(() => {
-      mapElement.removeEventListener('gk-ready', handler);
+      mapElement.removeEventListener('ws-ready', handler);
       reject(new Error(`Map initialization timeout after ${timeoutMs}ms`));
     }, timeoutMs);
 
     const handler = () => {
       clearTimeout(timeout);
-      mapElement.removeEventListener('gk-ready', handler);
+      mapElement.removeEventListener('ws-ready', handler);
       resolve();
     };
 
-    mapElement.addEventListener('gk-ready', handler);
+    mapElement.addEventListener('ws-ready', handler);
 
     if (mapElement.getMap?.()) {
       clearTimeout(timeout);
-      mapElement.removeEventListener('gk-ready', handler);
+      mapElement.removeEventListener('ws-ready', handler);
       resolve();
     }
   });
@@ -50,27 +50,27 @@ async function waitForMapReady(
 
 function appendControl(mapElement: HTMLElement, kind: MapControlKind): void {
   if (kind === 'navigation') {
-    const control = document.createElement('gk-control-navigation');
+    const control = document.createElement('ws-control-navigation');
     control.setAttribute('position', 'top-right');
     mapElement.appendChild(control);
     return;
   }
 
   if (kind === 'scale') {
-    const control = document.createElement('gk-control-scale');
+    const control = document.createElement('ws-control-scale');
     control.setAttribute('position', 'bottom-left');
     control.setAttribute('unit', 'imperial');
     mapElement.appendChild(control);
     return;
   }
 
-  const control = document.createElement('gk-control-fullscreen');
+  const control = document.createElement('ws-control-fullscreen');
   control.setAttribute('position', 'top-left');
   mapElement.appendChild(control);
 }
 
 /**
- * Boot a gk-map with MapTiler provider and optional controls.
+ * Boot a ws-map with MapTiler provider and optional controls.
  * Used by Playwright browser tests under tests/unit/ui/browser/.
  */
 export async function createMapWithControlsFixture(
@@ -103,14 +103,14 @@ export async function createMapWithControlsFixture(
     }
   }
 
-  await customElements.whenDefined('gk-map');
+  await customElements.whenDefined('ws-map');
   for (const kind of controls) {
     const tag =
       kind === 'navigation'
-        ? 'gk-control-navigation'
+        ? 'ws-control-navigation'
         : kind === 'scale'
-          ? 'gk-control-scale'
-          : 'gk-control-fullscreen';
+          ? 'ws-control-scale'
+          : 'ws-control-fullscreen';
     await customElements.whenDefined(tag);
   }
 
@@ -124,7 +124,7 @@ export async function createMapWithControlsFixture(
   container.style.height = '400px';
   document.body.appendChild(container);
 
-  const mapElement = document.createElement('gk-map') as HTMLElement & { getMap?: () => unknown };
+  const mapElement = document.createElement('ws-map') as HTMLElement & { getMap?: () => unknown };
   mapElement.style.width = '100%';
   mapElement.style.height = '100%';
 
@@ -163,7 +163,7 @@ export async function createMapWithControlsFixture(
   };
 }
 
-/** Create a bare gk-map inside a container (no default controls). */
+/** Create a bare ws-map inside a container (no default controls). */
 export async function createMapFixture(
   options: Omit<MapWithControlsOptions, 'controls'> & {
     mapClass?: string;
@@ -185,7 +185,7 @@ export async function createMapFixture(
   const { registerUIProvider, setUIProvider } = await import('../../ui/providers/registry');
   const { MapTilerUIProvider } = await import('../../ui/providers/maptiler-provider');
   await import('../../ui/components/elements/map/map');
-  await customElements.whenDefined('gk-map');
+  await customElements.whenDefined('ws-map');
 
   const provider = new MapTilerUIProvider();
   registerUIProvider('maptiler', provider);
@@ -197,7 +197,7 @@ export async function createMapFixture(
   container.style.height = '400px';
   document.body.appendChild(container);
 
-  const mapElement = document.createElement('gk-map') as HTMLElement & { getMap?: () => unknown };
+  const mapElement = document.createElement('ws-map') as HTMLElement & { getMap?: () => unknown };
   mapElement.style.width = '100%';
   mapElement.style.height = '100%';
   if (mapClass) {

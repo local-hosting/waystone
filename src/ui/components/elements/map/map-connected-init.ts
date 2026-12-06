@@ -4,7 +4,7 @@
  * Main map container component
  *
  * Usage:
- * <gk-map lat="40.7128" lng="-74.006" zoom="10" style="streets"></gk-map>
+ * <ws-map lat="40.7128" lng="-74.006" zoom="10" style="streets"></ws-map>
  */
 
 import {
@@ -57,7 +57,7 @@ import { applyMapHostLayoutFromAncestors, measureMapHostLayout } from './map-hos
 import { mapEl } from './map-el';
 import { clampMapZoom } from './map-url-sync';
 
-/** How long a detached gk-map keeps its map before releasing WebGL. */
+/** How long a detached ws-map keeps its map before releasing WebGL. */
 const DETACHED_FREEZE_GRACE_MS = 300;
 
 const detachedMaps = new Set<MapConnectedInit>();
@@ -84,7 +84,7 @@ export class MapConnectedInit extends MapBase {
     // Initialize child element tracking
     mapEl(this)._initializeChildTracking();
 
-    // Defer only to an *upgraded* gk-map-collection. An unregistered tag still matches
+    // Defer only to an *upgraded* ws-map-collection. An unregistered tag still matches
     // closest(), and would leave maps blank forever (elements-lite does not define it).
     if (isUpgradedMapCollectionAncestor(this)) {
       this.setAttribute('data-pool-managed', 'true');
@@ -633,7 +633,7 @@ export class MapConnectedInit extends MapBase {
 
         // Dispatch map-ready immediately so layers can be added
         this.dispatchEvent(
-          new CustomEvent('gk-map-ready', {
+          new CustomEvent('ws-map-ready', {
             detail: { map: this.map, element: this },
             bubbles: true,
           })
@@ -689,14 +689,14 @@ export class MapConnectedInit extends MapBase {
             }
             const kind = 'style-timeout' as const;
             console.error(
-              '[gk-map]',
+              '[ws-map]',
               mapUnavailableLogDetail(kind),
               { _isFrozen: this._isFrozen, timeoutMs: 15000 },
             );
             mapEl(this).showPlaceholder(mapUnavailableMessage(kind));
             this.isInitialized = false;
             this.dispatchEvent(
-              new CustomEvent('gk-map-failed', {
+              new CustomEvent('ws-map-failed', {
                 detail: { element: this, reason: kind },
                 bubbles: true,
               }),
@@ -710,12 +710,12 @@ export class MapConnectedInit extends MapBase {
       if (kind === 'webgl') {
         debug.warn(mapUnavailableLogDetail(kind, message));
       } else {
-        console.error('[gk-map]', mapUnavailableLogDetail(kind, message), error);
+        console.error('[ws-map]', mapUnavailableLogDetail(kind, message), error);
       }
       mapEl(this).showPlaceholder(mapUnavailableMessage(kind));
       this.isInitialized = false;
       this.dispatchEvent(
-        new CustomEvent('gk-map-failed', {
+        new CustomEvent('ws-map-failed', {
           detail: { element: this, error, reason: kind },
           bubbles: true,
         })

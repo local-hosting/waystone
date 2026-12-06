@@ -590,11 +590,11 @@
       "require": "./src/ui/dist/cjs/bootstrap/ensure-map-ready.cjs",
       "default": "./src/ui/dist/esm/bootstrap/ensure-map-ready.js"
     },
-    "./ui/bootstrap/vite-gk-map-hmr": {
-      "types": "./src/ui/dist/esm/bootstrap/vite-gk-map-hmr.d.ts",
-      "import": "./src/ui/dist/esm/bootstrap/vite-gk-map-hmr.js",
-      "require": "./src/ui/dist/cjs/bootstrap/vite-gk-map-hmr.cjs",
-      "default": "./src/ui/dist/esm/bootstrap/vite-gk-map-hmr.js"
+    "./ui/bootstrap/vite-ws-map-hmr": {
+      "types": "./src/ui/dist/esm/bootstrap/vite-ws-map-hmr.d.ts",
+      "import": "./src/ui/dist/esm/bootstrap/vite-ws-map-hmr.js",
+      "require": "./src/ui/dist/cjs/bootstrap/vite-ws-map-hmr.cjs",
+      "default": "./src/ui/dist/esm/bootstrap/vite-ws-map-hmr.js"
     },
     "./ui/bootstrap/vite-consumer-resolve": {
       "types": "./src/ui/dist/esm/bootstrap/vite-consumer-resolve.d.ts",
@@ -731,17 +731,17 @@
       "require": "./src/ui/dist/cjs/utils/preserve-custom-style-overlays.cjs",
       "default": "./src/ui/dist/esm/utils/preserve-custom-style-overlays.js"
     },
-    "./ui/sync-gk-map-child-attributes": {
-      "types": "./src/ui/dist/esm/utils/sync-gk-map-child-attributes.d.ts",
-      "import": "./src/ui/dist/esm/utils/sync-gk-map-child-attributes.js",
-      "require": "./src/ui/dist/cjs/utils/sync-gk-map-child-attributes.cjs",
-      "default": "./src/ui/dist/esm/utils/sync-gk-map-child-attributes.js"
+    "./ui/sync-ws-map-child-attributes": {
+      "types": "./src/ui/dist/esm/utils/sync-ws-map-child-attributes.d.ts",
+      "import": "./src/ui/dist/esm/utils/sync-ws-map-child-attributes.js",
+      "require": "./src/ui/dist/cjs/utils/sync-ws-map-child-attributes.cjs",
+      "default": "./src/ui/dist/esm/utils/sync-ws-map-child-attributes.js"
     },
-    "./ui/gk-h3-scope-paint": {
-      "types": "./src/ui/dist/esm/utils/gk-h3-scope-paint.d.ts",
-      "import": "./src/ui/dist/esm/utils/gk-h3-scope-paint.js",
-      "require": "./src/ui/dist/cjs/utils/gk-h3-scope-paint.cjs",
-      "default": "./src/ui/dist/esm/utils/gk-h3-scope-paint.js"
+    "./ui/ws-h3-scope-paint": {
+      "types": "./src/ui/dist/esm/utils/ws-h3-scope-paint.d.ts",
+      "import": "./src/ui/dist/esm/utils/ws-h3-scope-paint.js",
+      "require": "./src/ui/dist/cjs/utils/ws-h3-scope-paint.cjs",
+      "default": "./src/ui/dist/esm/utils/ws-h3-scope-paint.js"
     },
     "./ui/map-view-scope": {
       "types": "./src/ui/dist/esm/map-view-scope/index.d.ts",
@@ -749,11 +749,11 @@
       "require": "./src/ui/dist/cjs/map-view-scope/index.cjs",
       "default": "./src/ui/dist/esm/map-view-scope/index.js"
     },
-    "./ui/gk-h3-map-camera-scope": {
-      "types": "./src/ui/dist/esm/utils/gk-h3-map-camera-scope.d.ts",
-      "import": "./src/ui/dist/esm/utils/gk-h3-map-camera-scope.js",
-      "require": "./src/ui/dist/cjs/utils/gk-h3-map-camera-scope.cjs",
-      "default": "./src/ui/dist/esm/utils/gk-h3-map-camera-scope.js"
+    "./ui/ws-h3-map-camera-scope": {
+      "types": "./src/ui/dist/esm/utils/ws-h3-map-camera-scope.d.ts",
+      "import": "./src/ui/dist/esm/utils/ws-h3-map-camera-scope.js",
+      "require": "./src/ui/dist/cjs/utils/ws-h3-map-camera-scope.cjs",
+      "default": "./src/ui/dist/esm/utils/ws-h3-map-camera-scope.js"
     },
     "./ui/map-navigation-limit-logging": {
       "types": "./src/ui/dist/esm/utils/map-navigation-limit-logging.d.ts",
@@ -785,11 +785,11 @@
       "require": "./src/ui/dist/cjs/utils/shared-point-layer-controller.cjs",
       "default": "./src/ui/dist/esm/utils/shared-point-layer-controller.js"
     },
-    "./ui/gk-dma-layer-bind": {
-      "types": "./src/ui/dist/esm/utils/gk-dma-layer-bind.d.ts",
-      "import": "./src/ui/dist/esm/utils/gk-dma-layer-bind.js",
-      "require": "./src/ui/dist/cjs/utils/gk-dma-layer-bind.cjs",
-      "default": "./src/ui/dist/esm/utils/gk-dma-layer-bind.js"
+    "./ui/ws-dma-layer-bind": {
+      "types": "./src/ui/dist/esm/utils/ws-dma-layer-bind.d.ts",
+      "import": "./src/ui/dist/esm/utils/ws-dma-layer-bind.js",
+      "require": "./src/ui/dist/cjs/utils/ws-dma-layer-bind.cjs",
+      "default": "./src/ui/dist/esm/utils/ws-dma-layer-bind.js"
     },
     "./ui/feature-state-hover": {
       "types": "./src/ui/dist/esm/utils/feature-state-hover.d.ts",

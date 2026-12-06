@@ -6,8 +6,8 @@
  * Visual states: hover (on mouseover), selected (ring + shadow; attribute `selected` or focus()/blur()).
  *
  * Usage:
- * <gk-point lat="40.7128" lng="-74.0060" color="#ff0000" size="8"></gk-point>
- * <gk-point lat="40.7128" lng="-74.0060" color="#ff0000" size="8" glow></gk-point>
+ * <ws-point lat="40.7128" lng="-74.0060" color="#ff0000" size="8"></ws-point>
+ * <ws-point lat="40.7128" lng="-74.0060" color="#ff0000" size="8" glow></ws-point>
  */
 export interface PointOptions {
     lat: number;
@@ -39,7 +39,7 @@ export declare class PointLayersRuntime extends PointStyleGetters {
     protected setHoverAt(coordinates: [number, number] | null): void;
     protected setupInteractions(_featureId: string): void;
     /**
-     * Remove only map event listeners (used on gk-map-unload before map.remove()).
+     * Remove only map event listeners (used on ws-map-unload before map.remove()).
      * Does not remove layers; map.remove() destroys the map.
      */
     protected removeMapListeners(): void;

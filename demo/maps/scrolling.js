@@ -1,7 +1,7 @@
 import { setupMapsDemo } from '../shared/bootstrap-maps.js';
 import { ensureMapReady } from '../../src/ui/bootstrap/ensure-map-ready.ts';
 
-document.querySelectorAll('.map-card gk-map').forEach((mapElement) => {
+document.querySelectorAll('.map-card ws-map').forEach((mapElement) => {
   mapElement.setAttribute('provider', 'protomaps');
 });
 
@@ -14,7 +14,7 @@ await ensureMapReady({
 let collection;
 
 try {
-  await customElements.whenDefined('gk-map-collection');
+  await customElements.whenDefined('ws-map-collection');
   collection = document.getElementById('map-collection');
 } catch (error) {
   console.error('[Demo] Error loading:', error);
@@ -27,12 +27,12 @@ const activeMapsNamesEl = document.getElementById('active-maps-names');
 
 function updateStats() {
   if (!collection) {
-    console.warn('[gk-demo] Collection element not found');
+    console.warn('[ws-demo] Collection element not found');
     return;
   }
 
   if (!collection.getStats) {
-    console.warn('[gk-demo] getStats method not available on collection');
+    console.warn('[ws-demo] getStats method not available on collection');
     return;
   }
 

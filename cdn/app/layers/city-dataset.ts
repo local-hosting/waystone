@@ -19,10 +19,10 @@ import {
 const CITY_VIEWPORT_SYNC_DEBOUNCE_MS = 400;
 
 export const CITY_DATASET_IDS = {
-  polygonSourceId: 'gk-dataset-city',
-  lineSourceId: 'gk-dataset-city-line-src',
-  fillLayerId: 'gk-dataset-city-fill',
-  lineLayerId: 'gk-dataset-city-line',
+  polygonSourceId: 'ws-dataset-city',
+  lineSourceId: 'ws-dataset-city-line-src',
+  fillLayerId: 'ws-dataset-city-fill',
+  lineLayerId: 'ws-dataset-city-line',
 } as const;
 
 const cityOutlineOps = createOutlineOps('city');
@@ -39,7 +39,7 @@ async function loadCityFeatures(ctx: LayerDatasetContext): Promise<GeoJSON.Featu
   const { map, options, getRequestInit } = ctx;
   const state = datasetAttr(options, 'state')?.trim().toLowerCase();
   if (!state) {
-    console.warn('[gk-layer] city dataset requires state attribute');
+    console.warn('[ws-layer] city dataset requires state attribute');
     return null;
   }
   const mode = options.mode ?? 'viewport';
@@ -78,7 +78,7 @@ function cityViewportLoader(ctx: LayerDatasetContext): () => Promise<GeoJSON.Fea
 
 export async function mountCityDataset(ctx: LayerDatasetContext): Promise<LayerDatasetHandle | null> {
   if (!datasetAttr(ctx.options, 'state')?.trim()) {
-    console.warn('[gk-layer] city dataset requires state attribute');
+    console.warn('[ws-layer] city dataset requires state attribute');
     return null;
   }
   let config = cityConfig(ctx.options);

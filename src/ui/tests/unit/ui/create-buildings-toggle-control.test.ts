@@ -11,7 +11,7 @@ describe('createBuildingsToggleControl', () => {
     const root = control.onAdd({});
     expect(root.className).toMatch(/maplibregl-ctrl-group/);
     const button = root.querySelector('button') as HTMLButtonElement;
-    expect(button.classList.contains('gk-ctrl-buildings')).toBe(true);
+    expect(button.classList.contains('ws-ctrl-buildings')).toBe(true);
     expect(button.getAttribute('aria-label')).toBe('3D buildings');
     const icon = button.querySelector('.maplibregl-ctrl-icon') as HTMLElement;
     expect(icon).not.toBeNull();
@@ -28,7 +28,7 @@ describe('createBuildingsToggleControl', () => {
 
     button.click();
     expect(mapEl.getAttribute('buildings-enabled')).toBe('true');
-    expect(button.classList.contains('gk-ctrl-buildings-enabled')).toBe(true);
+    expect(button.classList.contains('ws-ctrl-buildings-enabled')).toBe(true);
     expect(button.getAttribute('aria-pressed')).toBe('true');
     expect(onChange).toHaveBeenCalledWith(true);
 

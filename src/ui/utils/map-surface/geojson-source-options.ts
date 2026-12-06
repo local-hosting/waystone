@@ -47,7 +47,7 @@ export const CHOROPLETH_BOUNDARY_GEOJSON_SOURCE_OPTIONS = {
   maxzoom: 14,
 } as const;
 
-/** Point-only GeoJSON sources (gk-point main/hover/selection). Zero tolerance keeps sibling sources aligned at high zoom. */
+/** Point-only GeoJSON sources (ws-point main/hover/selection). Zero tolerance keeps sibling sources aligned at high zoom. */
 export const POINT_GEOJSON_SOURCE_OPTIONS = {
   tolerance: 0,
 } as const;

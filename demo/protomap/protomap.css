@@ -208,7 +208,7 @@
   z-index: 12;
 }
 
-.protomap-map-container gk-map {
+.protomap-map-container ws-map {
   position: relative;
   z-index: 1;
 }

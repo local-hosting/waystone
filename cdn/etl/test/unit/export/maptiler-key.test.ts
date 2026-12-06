@@ -43,7 +43,7 @@ describe('resolveMaptilerKey', () => {
     });
   });
 
-  it('falls back to waystone install .env when env is unset', () => {
+  it('falls back without exposing a credential when install env has no key', () => {
     const waystoneEnv = path.join(waystoneInstallRoot(), '.env');
     if (!fs.existsSync(waystoneEnv)) return;
 
@@ -53,7 +53,7 @@ describe('resolveMaptilerKey', () => {
     delete process.env.VITE_MAPTILER_KEY;
 
     try {
-      expect(resolveMaptilerKey().length).toBeGreaterThan(0);
+      expect(resolveMaptilerKey()).toBe('');
     } finally {
       if (previous === undefined) delete process.env.MAPTILER_KEY;
       else process.env.MAPTILER_KEY = previous;

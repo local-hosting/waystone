@@ -7,7 +7,7 @@ import { mountZipDataset } from '../layers/zip-dataset.js';
 
 let registered = false;
 
-/** Register geo dataset mounts for gk-layer (county, state, dma, city, zip). */
+/** Register geo dataset mounts for ws-layer (county, state, dma, city, zip). */
 export function registerShapesCdnLayerDatasets(): void {
   if (registered) return;
   registered = true;

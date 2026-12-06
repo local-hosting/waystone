@@ -6,7 +6,7 @@
 |-----|----------|
 | [architecture.md](architecture.md) | Three-layer model, package graph, import tiers |
 | [providers.md](providers.md) | Map UI backends (MapTiler / Mapbox) |
-| [events.md](events.md) | `gk-*` custom events |
+| [events.md](events.md) | `ws-*` custom events |
 | [parity.md](parity.md) | TypeScript ↔ Swift layout and fixture parity |
 | [offline.md](offline.md) | Offline map contract (`@local-hosting/waystone/core/contract`, `@local-hosting/waystone/ui/storage`) |
 | [mcp.md](mcp.md) | MCP plugin registry and geo tool boundary |

@@ -100,24 +100,24 @@
   <aside id="demo-nav" aria-label="Demo pages"></aside>
   <div class="selection-shell">
     <div id="map-container">
-      <gk-map
+      <ws-map
         id="selection-map"
         provider="protomaps"
         lat="39.5"
         lng="-98.5"
         zoom="4"
         theme="light">
-        <!-- Declarative gk-point: separate selection path (focus / blur) -->
-        <gk-point
+        <!-- Declarative ws-point: separate selection path (focus / blur) -->
+        <ws-point
           id="declarative-point"
           lat="40.7128"
           lng="-74.0060"
           point-id="nyc-declarative"
-          point-name="NYC — gk-point"
+          point-name="NYC — ws-point"
           color="#111111"
           size="4">
-        </gk-point>
-      </gk-map>
+        </ws-point>
+      </ws-map>
     </div>
 
     <aside id="demo-panel" aria-label="Selection demos">
@@ -125,13 +125,13 @@
 
     <section class="demo-block">
       <h3>1 — Click shared layers</h3>
-      <p>Five demo points use <code>createSharedPointLayers</code>. Waystone moves the ring on click before <code>gk-point-click</code> fires.</p>
+      <p>Five demo points use <code>createSharedPointLayers</code>. Waystone moves the ring on click before <code>ws-point-click</code> fires.</p>
       <div id="selection-state">No selection yet</div>
     </section>
 
     <section class="demo-block">
       <h3>2 — Programmatic API</h3>
-      <p><code>gk-map.setSelectedPoint</code> / <code>clearSelectedPoint</code> / <code>getSelectedPoint</code></p>
+      <p><code>ws-map.setSelectedPoint</code> / <code>clearSelectedPoint</code> / <code>getSelectedPoint</code></p>
       <div class="btn-row">
         <button type="button" class="demo-btn" data-select="point-3">Denver</button>
         <button type="button" class="demo-btn" data-select="point-5">New York</button>
@@ -142,8 +142,8 @@
     </section>
 
     <section class="demo-block">
-      <h3>3 — Declarative gk-point</h3>
-      <p>Single <code>gk-point</code> owns its own ring via <code>focus()</code> / <code>blur()</code>.</p>
+      <h3>3 — Declarative ws-point</h3>
+      <p>Single <code>ws-point</code> owns its own ring via <code>focus()</code> / <code>blur()</code>.</p>
       <div class="btn-row">
         <button type="button" class="demo-btn" id="btn-focus-point">Focus NYC point</button>
         <button type="button" class="demo-btn secondary" id="btn-blur-point">Blur</button>
@@ -153,9 +153,9 @@
     <section class="demo-block">
       <h3>4 — Events</h3>
       <p>
-        <code>gk-shared-point-selected</code>, <code>gk-point-click</code>,
-        <code>gk-point-focus</code>, <code>gk-point-blur</code> — open DevTools console
-        (<code>[gk-selection]</code> prefix).
+        <code>ws-shared-point-selected</code>, <code>ws-point-click</code>,
+        <code>ws-point-focus</code>, <code>ws-point-blur</code> — open DevTools console
+        (<code>[ws-selection]</code> prefix).
       </p>
     </section>
     </aside>

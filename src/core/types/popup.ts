@@ -1,5 +1,5 @@
 /**
- * Popup UI types (gk-popup element and static helpers)
+ * Popup UI types (ws-popup element and static helpers)
  */
 
 export interface PopupOptions {

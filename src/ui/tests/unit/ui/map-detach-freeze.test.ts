@@ -9,13 +9,13 @@ type TestMapElement = HTMLElement & {
 };
 
 function createPoolManagedMap(): TestMapElement {
-  const el = document.createElement('gk-map') as TestMapElement;
+  const el = document.createElement('ws-map') as TestMapElement;
   el.setAttribute('data-pool-managed', 'true');
   document.body.appendChild(el);
   return el;
 }
 
-describe('gk-map detach grace window', () => {
+describe('ws-map detach grace window', () => {
   afterEach(() => {
     vi.useRealTimers();
     document.body.innerHTML = '';
@@ -55,7 +55,7 @@ describe('gk-map detach grace window', () => {
     const freeze = vi.spyOn(previous, 'freeze').mockResolvedValue(undefined);
 
     previous.remove();
-    const replacement = document.createElement('gk-map');
+    const replacement = document.createElement('ws-map');
     replacement.id = 'hero-map';
     replacement.setAttribute('data-pool-managed', 'true');
     document.body.appendChild(replacement);
@@ -73,7 +73,7 @@ describe('gk-map detach grace window', () => {
     const freeze = vi.spyOn(previous, 'freeze').mockResolvedValue(undefined);
 
     previous.remove();
-    const other = document.createElement('gk-map');
+    const other = document.createElement('ws-map');
     other.id = 'side-map';
     other.setAttribute('data-pool-managed', 'true');
     document.body.appendChild(other);
@@ -82,7 +82,7 @@ describe('gk-map detach grace window', () => {
   });
 });
 
-describe('gk-map freeze/unfreeze ordering', () => {
+describe('ws-map freeze/unfreeze ordering', () => {
   afterEach(() => {
     document.body.innerHTML = '';
   });

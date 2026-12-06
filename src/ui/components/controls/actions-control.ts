@@ -4,10 +4,10 @@
  * Text buttons in MapLibre ctrl-group chrome for host-specific actions.
  *
  * Usage:
- * <gk-control-actions
+ * <ws-control-actions
  *   position="bottom-right"
  *   actions='[{"id":"save","label":"Save view"}]'
- * ></gk-control-actions>
+ * ></ws-control-actions>
  *
  * Dispatches bubbling `action` with `detail: { id: string }`.
  */
@@ -55,6 +55,6 @@ export class ActionsControlElement extends BaseControl {
   }
 }
 
-if (!customElements.get('gk-control-actions')) {
-  customElements.define('gk-control-actions', ActionsControlElement);
+if (!customElements.get('ws-control-actions')) {
+  customElements.define('ws-control-actions', ActionsControlElement);
 }

@@ -13,7 +13,7 @@ Swift mirror: [`waystone-swift/docs/providers.md`](../../waystone-swift/docs/pro
 | Static snapshot ids | `maptiler` \| `mapbox` | `mapbox` \| `apple` |
 | Registry | `configure()`, `src/ui/providers/registry.ts` | `WaystoneMapProviderRegistry` |
 | Env default | `WAYSTONE_MAP_PROVIDER`, `MAP_PROVIDER` (`@local-hosting/waystone/env`) | same + `Info.plist` |
-| Per-map override | `<gk-map provider="…">` | `MapContentRequest.mapProviderId` |
+| Per-map override | `<ws-map provider="…">` | `MapContentRequest.mapProviderId` |
 
 Default on web: **maptiler** (`resolveMapProviderIdFromEnv` in `@local-hosting/waystone/env`). Default on Swift: **mapbox**.
 
@@ -22,7 +22,7 @@ Default on web: **maptiler** (`resolveMapProviderIdFromEnv` in `@local-hosting/w
 Interactive basemap on web. Static snapshots stay `maptiler` or `mapbox`.
 
 ```html
-<gk-map provider="protomaps" api-key="YOUR_KEY" lat="40.71" lng="-74.01" zoom="11"></gk-map>
+<ws-map provider="protomaps" api-key="YOUR_KEY" lat="40.71" lng="-74.01" zoom="11"></ws-map>
 ```
 
 ```typescript

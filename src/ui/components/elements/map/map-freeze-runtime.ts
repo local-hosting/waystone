@@ -4,7 +4,7 @@
  * Main map container component
  *
  * Usage:
- * <gk-map lat="40.7128" lng="-74.006" zoom="10" style="streets"></gk-map>
+ * <ws-map lat="40.7128" lng="-74.006" zoom="10" style="streets"></ws-map>
  */
 
 import { resolveSharedPointLayerIdForSource } from '../../../utils/shared-point-heal';
@@ -50,12 +50,12 @@ import {
   buildHashFromState,
   applyStateToMap,
 } from './surface/map-url-sync';
-import { bindGkMapSemanticEvents } from '../../../utils/map-semantic-events';
+import { bindWsMapSemanticEvents } from '../../../utils/map-semantic-events';
 import {
-  offGkMapEvent,
-  onGkMapEvent,
-  type GkMapEventHandler,
-  type GkMapListenEvent,
+  offWsMapEvent,
+  onWsMapEvent,
+  type WsMapEventHandler,
+  type WsMapListenEvent,
 } from '../../../utils/map-element-on';
 import {
   createTerrainZoomHandler,
@@ -121,7 +121,7 @@ export class MapFreezeRuntime extends MapChildrenTrack {
         this.hidePlaceholder();
         resizeAndRepaintMapFn(this.map, this);
         this.dispatchEvent(
-          new CustomEvent('gk-map-unfreeze', {
+          new CustomEvent('ws-map-unfreeze', {
             detail: { map: this.map, element: this },
             bubbles: true,
           })
@@ -154,7 +154,7 @@ export class MapFreezeRuntime extends MapChildrenTrack {
         resizeAndRepaintMapFn(this.map, this);
         debug.log('active', { label: this.getMapLabel() });
         this.dispatchEvent(
-          new CustomEvent('gk-map-unfreeze', {
+          new CustomEvent('ws-map-unfreeze', {
             detail: { map: this.map, element: this },
             bubbles: true,
           })
@@ -176,7 +176,7 @@ export class MapFreezeRuntime extends MapChildrenTrack {
         }
         debug.log('active', { label: this.getMapLabel() });
         this.dispatchEvent(
-          new CustomEvent('gk-map-unfreeze', {
+          new CustomEvent('ws-map-unfreeze', {
             detail: { map: this.map, element: this },
             bubbles: true,
           })
@@ -195,7 +195,7 @@ export class MapFreezeRuntime extends MapChildrenTrack {
       this._isFrozen = false;
       this.showPlaceholder(mapUnavailableMessage(kind));
       this.dispatchEvent(
-        new CustomEvent('gk-map-failed', {
+        new CustomEvent('ws-map-failed', {
           detail: { element: this, error, reason: kind },
           bubbles: true,
         })
@@ -241,7 +241,7 @@ export class MapFreezeRuntime extends MapChildrenTrack {
 
     // Dispatch freeze event before freezing
     this.dispatchEvent(
-      new CustomEvent('gk-map-freeze', {
+      new CustomEvent('ws-map-freeze', {
         detail: { map: this.map, element: this },
         bubbles: true,
       })
@@ -294,9 +294,9 @@ export class MapFreezeRuntime extends MapChildrenTrack {
       }
     }
 
-    // Dispatch unload so children (gk-layer, gk-point) remove their map listeners before we destroy the map
+    // Dispatch unload so children (ws-layer, ws-point) remove their map listeners before we destroy the map
     this.dispatchEvent(
-      new CustomEvent('gk-map-unload', {
+      new CustomEvent('ws-map-unload', {
         detail: { map: this.map, element: this },
         bubbles: true,
       })
@@ -411,7 +411,7 @@ export class MapFreezeRuntime extends MapChildrenTrack {
   }
 
   /**
-   * unfreeze finished with no map instance — avoid gk-map-failed for recoverable pool/layout cases.
+   * unfreeze finished with no map instance — avoid ws-map-failed for recoverable pool/layout cases.
    */
   protected failUnfreezeWithoutMap(
     cause: 'deferred-layout' | 'restore-without-map' | 'init-without-map',
@@ -433,7 +433,7 @@ export class MapFreezeRuntime extends MapChildrenTrack {
       return false;
     }
 
-    console.error('[gk-map]', logDetail, {
+    console.error('[ws-map]', logDetail, {
       provider: this.getAttribute('provider'),
       hasAccessToken: Boolean(this.getAttribute('access-token')),
       hasApiKey: Boolean(this.getAttribute('api-key')),
@@ -442,7 +442,7 @@ export class MapFreezeRuntime extends MapChildrenTrack {
     });
     this.showPlaceholder(mapUnavailableMessage(kind));
     this.dispatchEvent(
-      new CustomEvent('gk-map-failed', {
+      new CustomEvent('ws-map-failed', {
         detail: { element: this, reason: kind },
         bubbles: true,
       }),

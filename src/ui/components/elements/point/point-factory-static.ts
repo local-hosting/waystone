@@ -56,7 +56,7 @@ export function installPointFactoryStatics<T extends typeof PointSelectRuntime>(
 ): PointElementCtor {
   const ctor = PointClass as unknown as PointElementCtor;
   ctor.create = function create(options: PointOptions) {
-    const point = document.createElement('gk-point');
+    const point = document.createElement('ws-point');
     (point as HTMLElement & { _createOptions?: PointOptions })._createOptions = options;
     return point;
   };
@@ -65,12 +65,12 @@ export function installPointFactoryStatics<T extends typeof PointSelectRuntime>(
     geojson: GeoJSON.FeatureCollection,
     options: PointCreateFromGeoJsonOptions = {},
   ) {
-    const cssPointColor = getCSSVariable(document.documentElement, '--gk-point-color', '');
-    const cssPointStroke = getCSSVariable(document.documentElement, '--gk-point-stroke-color', '');
-    const cssPointShadow = getCSSVariable(document.documentElement, '--gk-point-shadow-color', '');
+    const cssPointColor = getCSSVariable(document.documentElement, '--ws-point-color', '');
+    const cssPointStroke = getCSSVariable(document.documentElement, '--ws-point-stroke-color', '');
+    const cssPointShadow = getCSSVariable(document.documentElement, '--ws-point-shadow-color', '');
     const cssGlowOpacity = getCSSVariableNumber(
       document.documentElement,
-      '--gk-point-glow-opacity',
+      '--ws-point-glow-opacity',
       0,
     );
 
@@ -87,7 +87,7 @@ export function installPointFactoryStatics<T extends typeof PointSelectRuntime>(
       glow = false,
       glowColor,
       glowOpacity = cssGlowOpacity,
-      glowBlur = getCSSVariableNumber(document.documentElement, '--gk-glow-blur', 0),
+      glowBlur = getCSSVariableNumber(document.documentElement, '--ws-glow-blur', 0),
       strokeWidth = 0,
       strokeColor = cssPointStroke,
       idProperty = 'id',
@@ -98,7 +98,7 @@ export function installPointFactoryStatics<T extends typeof PointSelectRuntime>(
 
     geojson.features.forEach((feature) => {
       if (feature.geometry.type !== 'Point') {
-        console.warn('[gk-point] Skipping non-Point feature:', feature);
+        console.warn('[ws-point] Skipping non-Point feature:', feature);
         return;
       }
 

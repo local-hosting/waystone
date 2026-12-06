@@ -6,8 +6,8 @@
  * Visual states: hover (on mouseover), selected (ring + shadow; attribute `selected` or focus()/blur()).
  *
  * Usage:
- * <gk-point lat="40.7128" lng="-74.0060" color="#ff0000" size="8"></gk-point>
- * <gk-point lat="40.7128" lng="-74.0060" color="#ff0000" size="8" glow></gk-point>
+ * <ws-point lat="40.7128" lng="-74.0060" color="#ff0000" size="8"></ws-point>
+ * <ws-point lat="40.7128" lng="-74.0060" color="#ff0000" size="8" glow></ws-point>
  */
 import { MapChildElement } from '../../map-child-element';
 import type { MapEvent } from '../../../providers/types';
@@ -93,7 +93,7 @@ export declare class PointBase extends MapChildElement {
     protected onStyleLoad(): void;
     protected setupEventListeners(): void;
     /**
-     * When inside a gk-point-layer, the parent owns the shared layers; this point only contributes data.
+     * When inside a ws-point-layer, the parent owns the shared layers; this point only contributes data.
      */
     protected listingPopupProperties(): Record<string, unknown>;
     protected get isInsidePointLayer(): boolean;

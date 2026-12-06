@@ -40,7 +40,7 @@ describe('GooglePlacesService', () => {
       const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
       await provider.initialize({});
       expect(consoleSpy).toHaveBeenCalledWith(
-        '[gk-google-places] No credentials provided. API calls will not work.'
+        '[ws-google-places] No credentials provided. API calls will not work.'
       );
       consoleSpy.mockRestore();
     });

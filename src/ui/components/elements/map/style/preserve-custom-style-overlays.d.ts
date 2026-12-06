@@ -11,8 +11,8 @@ export type StyleOverlaySpec = {
     }>;
     [key: string]: unknown;
 };
-/** `gk-h3` scope previews — not durable app overlays across `setStyle`. */
-export declare function isEphemeralGkH3StyleOverlayId(id: string): boolean;
+/** `ws-h3` scope previews — not durable app overlays across `setStyle`. */
+export declare function isEphemeralWsH3StyleOverlayId(id: string): boolean;
 /**
  * Merge previous custom overlays into the next basemap style.
  * Anything whose id is not already in `nextStyle` is treated as app-owned.

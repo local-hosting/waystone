@@ -60,7 +60,7 @@ Framework adapters are available for Vue, React, and Svelte, with shared adapter
 
 - [Architecture](docs/architecture.md) — package graph, provider layers, and import tiers
 - [Providers](docs/providers.md) — MapTiler and Mapbox UI/service integrations
-- [Events](docs/EVENTS.md) — `gk-*` custom events
+- [Events](docs/EVENTS.md) — `ws-*` custom events
 - [Offline](docs/offline.md) — map and storage contracts
 - [TypeScript/Swift parity](docs/parity.md) — cross-platform layout and fixtures
 - [Documentation index](docs/README.md) — complete package documentation

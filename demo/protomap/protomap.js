@@ -312,7 +312,7 @@ function bindThemeToggle() {
     }
   });
 
-  mapElement?.addEventListener('gk-theme-change', (event) => {
+  mapElement?.addEventListener('ws-theme-change', (event) => {
     const { themeName } = event.detail ?? {};
     if (themeName) updateThemeUI(themeName);
   });
@@ -519,7 +519,7 @@ if (maptilerKey) {
 bindUi();
 bindThemeToggle();
 
-mapElement?.addEventListener('gk-map-ready', onMapReady);
+mapElement?.addEventListener('ws-map-ready', onMapReady);
 
 const existingMap = mapElement?.getMap?.();
 if (existingMap?.isStyleLoaded?.()) {

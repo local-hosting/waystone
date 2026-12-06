@@ -64,7 +64,7 @@ Mapping domains are framework-neutral and exported through stable subpaths:
 
 | Path | Role | Swift |
 |------|------|--------|
-| **`src/ui/`** | `gk-*` sources, `elements-lite`, facades | `WaystoneUI/Components/`, `Bootstrap/`, `Utils/` |
+| **`src/ui/`** | `ws-*` sources, `elements-lite`, facades | `WaystoneUI/Components/`, `Bootstrap/`, `Utils/` |
 | **`config/`** | Build/test config for UI slice | — |
 
 **Rule:** Geo math and offline **policy numbers** live under **`core/`**. **Rendering and lifecycle** live under **`ui/`** or **`providers/*/ui`**.

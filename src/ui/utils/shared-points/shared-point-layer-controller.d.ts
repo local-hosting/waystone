@@ -15,14 +15,14 @@ export interface SharedPointLayerMap {
         }>;
     } | null;
 }
-export interface SharedPointGkMap {
+export interface SharedPointWsMap {
     getMap?: () => SharedPointLayerMap | null;
     getAttribute?: (name: string) => string | null;
     whenStyleReady?: (timeoutMs: number) => Promise<void>;
     setAttribute?: (name: string, value: string) => void;
 }
 export interface SharedPointLayerControllerOptions {
-    getGkMap: () => SharedPointGkMap | null;
+    getWsMap: () => SharedPointWsMap | null;
     ids: SharedPointLayerIds | (() => SharedPointLayerIds);
     promoteId?: string;
     getGeoJson: () => FeatureCollection;

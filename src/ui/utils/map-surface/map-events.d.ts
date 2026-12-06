@@ -1,7 +1,7 @@
 /**
- * gk-map shared point layer event wiring — framework-agnostic.
+ * ws-map shared point layer event wiring — framework-agnostic.
  */
-export interface GkPointEventDetail {
+export interface WsPointEventDetail {
     lngLat?: {
         lng: number;
         lat: number;
@@ -16,11 +16,11 @@ export interface GkPointEventDetail {
     }>;
     sourceId?: string;
     map?: unknown;
-    /** gk-map element that dispatched the event (preferred for routing). */
+    /** ws-map element that dispatched the event (preferred for routing). */
     element?: HTMLElement;
 }
-/** `gk-map-click` that hit no shared-point marker. */
-export interface GkBackgroundClickDetail {
+/** `ws-map-click` that hit no shared-point marker. */
+export interface WsBackgroundClickDetail {
     lngLat?: {
         lng: number;
         lat: number;
@@ -29,30 +29,30 @@ export interface GkBackgroundClickDetail {
     element?: HTMLElement;
     originalEvent?: Event;
 }
-export interface GkPointEventHandlers {
-    onClick?: (detail: GkPointEventDetail) => void | Promise<void>;
+export interface WsPointEventHandlers {
+    onClick?: (detail: WsPointEventDetail) => void | Promise<void>;
     /** Map clicked off every marker — e.g. clear the selection. */
-    onBackgroundClick?: (detail: GkBackgroundClickDetail) => void;
-    onHover?: (detail: GkPointEventDetail) => void;
-    onHoverEnd?: (detail: GkPointEventDetail) => void;
+    onBackgroundClick?: (detail: WsBackgroundClickDetail) => void;
+    onHover?: (detail: WsPointEventDetail) => void;
+    onHoverEnd?: (detail: WsPointEventDetail) => void;
     onFocus?: (event: Event) => void;
     onBlur?: (event: Event) => void;
 }
-/** True when the event belongs to this gk-map (element identity beats map ref). */
-export declare function eventMatchesGkMap(detail: GkPointEventDetail, gkMap: HTMLElement | null | undefined): boolean;
-/** Bind gk-point-* events on a gk-map element; returns teardown. */
-export declare function bindGkPointLayerEvents(gkMap: HTMLElement, handlers: GkPointEventHandlers, options?: {
+/** True when the event belongs to this ws-map (element identity beats map ref). */
+export declare function eventMatchesWsMap(detail: WsPointEventDetail, wsMap: HTMLElement | null | undefined): boolean;
+/** Bind ws-point-* events on a ws-map element; returns teardown. */
+export declare function bindWsPointLayerEvents(wsMap: HTMLElement, handlers: WsPointEventHandlers, options?: {
     mapInstance?: unknown;
-    targetGkMap?: HTMLElement;
+    targetWsMap?: HTMLElement;
 }): () => void;
 export interface DebouncedHoverStateHandlers {
-    onHover?: (payload: GkPointEventDetail, sourceId: string) => void;
+    onHover?: (payload: WsPointEventDetail, sourceId: string) => void;
     onHoverEnd?: () => void;
     hoverDebounceMs?: number;
 }
 /** Generic debounced hover state for shared point layers. */
 export declare function createDebouncedHoverState(handlers?: DebouncedHoverStateHandlers): {
-    onHover: (payload: GkPointEventDetail, sourceId: string) => void;
+    onHover: (payload: WsPointEventDetail, sourceId: string) => void;
     onHoverEnd: () => void;
     cleanup: () => void;
 };

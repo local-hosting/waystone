@@ -4,7 +4,7 @@
  * Provides a button to toggle fullscreen mode
  *
  * Usage:
- * <gk-control-fullscreen position="top-right"></gk-control-fullscreen>
+ * <ws-control-fullscreen position="top-right"></ws-control-fullscreen>
  */
 
 import { BaseControl } from '../base-control';
@@ -37,6 +37,6 @@ export class FullscreenControlElement extends BaseControl {
 }
 
 // Register custom element
-if (!customElements.get('gk-control-fullscreen')) {
-  customElements.define('gk-control-fullscreen', FullscreenControlElement);
+if (!customElements.get('ws-control-fullscreen')) {
+  customElements.define('ws-control-fullscreen', FullscreenControlElement);
 }

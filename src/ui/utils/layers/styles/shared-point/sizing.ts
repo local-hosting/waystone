@@ -198,9 +198,9 @@ export function resolveSharedPointFeatureStateHoverPaint(
 }
 
 /**
- * Create GK point shared layers: one source, glow layer, and point layer for many features.
+ * Create WS point shared layers: one source, glow layer, and point layer for many features.
  * Layers use feature-state (hover/selected) so apps can wire hover via createHoverStateHandlers
- * or createSharedPointLayersWithHover. This is the GK point pattern for many points from one source.
+ * or createSharedPointLayersWithHover. This is the WS point pattern for many points from one source.
  */
 /** Same SE cast as resting — selection must not jump to a different offset. */
 export const DEFAULT_SELECTION_SHADOW_TRANSLATE: [number, number] = [3, 5];

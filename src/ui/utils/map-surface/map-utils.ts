@@ -43,8 +43,8 @@ export type { MapGpuCreateOptions, MapGpuPauseTarget } from './map-gpu-budget';
 // ============================================================================
 
 /**
- * Get map instance from a gk-map element
- * @param element The gk-map element
+ * Get map instance from a ws-map element
+ * @param element The ws-map element
  * @returns The map instance or null if not available
  */
 export function getMapInstance(element: HTMLElement | null): MapInstance | null {
@@ -53,18 +53,18 @@ export function getMapInstance(element: HTMLElement | null): MapInstance | null 
 }
 
 /**
- * Find gk-map element in DOM tree starting from given element
- * Traverses up the DOM tree to find the nearest parent gk-map element.
+ * Find ws-map element in DOM tree starting from given element
+ * Traverses up the DOM tree to find the nearest parent ws-map element.
  *
  * @param element Starting element to search from
- * @returns The gk-map element or null if not found
+ * @returns The ws-map element or null if not found
  */
 export function findMapElement(element: HTMLElement | null): HTMLElement | null {
   if (!element) return null;
 
   let current: HTMLElement | null = element;
   while (current) {
-    if (current.tagName?.toLowerCase() === 'gk-map') {
+    if (current.tagName?.toLowerCase() === 'ws-map') {
       return current;
     }
     current = current.parentElement;
@@ -74,11 +74,11 @@ export function findMapElement(element: HTMLElement | null): HTMLElement | null 
 }
 
 /**
- * Find gk-map element from a MapInstance
- * Uses the map container to locate the parent gk-map element.
+ * Find ws-map element from a MapInstance
+ * Uses the map container to locate the parent ws-map element.
  *
  * @param map MapInstance to find element for
- * @returns The gk-map element or null if not found
+ * @returns The ws-map element or null if not found
  */
 export function findMapElementFromInstance(map: MapInstance | null): HTMLElement | null {
   if (!map) return null;
@@ -93,7 +93,7 @@ export function findMapElementFromInstance(map: MapInstance | null): HTMLElement
  * Get map instance from element or find parent map element first
  * Convenience function that combines findMapElement() and getMapInstance()
  *
- * @param element Element to start from (can be any element, not just gk-map)
+ * @param element Element to start from (can be any element, not just ws-map)
  * @returns The map instance or null if not available
  */
 export function getMapInstanceFromElement(element: HTMLElement | null): MapInstance | null {
@@ -105,14 +105,14 @@ export function getMapInstanceFromElement(element: HTMLElement | null): MapInsta
 // Container-scoped map event helpers
 // ============================================================================
 
-/** gk-map-ready detail shape (element = gk-map, map = MapLibre instance) */
-export interface GkMapReadyDetail {
+/** ws-map-ready detail shape (element = ws-map, map = MapLibre instance) */
+export interface WsMapReadyDetail {
   map?: MapInstance;
   element?: HTMLElement;
 }
 
 /**
- * Run a handler when gk-map-ready fires and the event target is inside the given container.
+ * Run a handler when ws-map-ready fires and the event target is inside the given container.
  * Use when you have multiple maps (e.g. in a collection) and only want to react to maps in your subtree.
  *
  * @param container - Parent element (e.g. grid or hero node)
@@ -126,7 +126,7 @@ export function onMapReadyInContainer(
   if (!container) return () => {};
 
   const listener = async (event: Event): Promise<void> => {
-    const customEvent = event as CustomEvent<GkMapReadyDetail>;
+    const customEvent = event as CustomEvent<WsMapReadyDetail>;
     const mapElement = (customEvent.detail?.element ?? event.target) as HTMLElement;
     if (!mapElement || !container.contains(mapElement)) return;
 
@@ -137,8 +137,8 @@ export function onMapReadyInContainer(
     await handler(mapElement, mapInstance);
   };
 
-  document.addEventListener('gk-map-ready', listener as EventListener);
-  return () => document.removeEventListener('gk-map-ready', listener as EventListener);
+  document.addEventListener('ws-map-ready', listener as EventListener);
+  return () => document.removeEventListener('ws-map-ready', listener as EventListener);
 }
 
 /**
@@ -155,7 +155,7 @@ export function onMapUnloadInContainer(
   if (!container) return () => {};
 
   const listener = (event: Event): void => {
-    const customEvent = event as CustomEvent<GkMapReadyDetail>;
+    const customEvent = event as CustomEvent<WsMapReadyDetail>;
     const mapElement = (customEvent.detail?.element ?? event.target) as HTMLElement;
     if (!mapElement || !container.contains(mapElement)) return;
 
@@ -166,12 +166,12 @@ export function onMapUnloadInContainer(
     handler(mapElement, mapInstance);
   };
 
-  document.addEventListener('gk-map-unload', listener);
-  return () => document.removeEventListener('gk-map-unload', listener);
+  document.addEventListener('ws-map-unload', listener);
+  return () => document.removeEventListener('ws-map-unload', listener);
 }
 
 /**
- * Run a handler when gk-map-unfreeze fires and the event target is inside the given container.
+ * Run a handler when ws-map-unfreeze fires and the event target is inside the given container.
  *
  * @param container - Parent element
  * @param handler - Called with (mapElement, mapInstance) when a map in container unfreezes
@@ -184,7 +184,7 @@ export function onMapUnfreezeInContainer(
   if (!container) return () => {};
 
   const listener = async (event: Event): Promise<void> => {
-    const customEvent = event as CustomEvent<GkMapReadyDetail>;
+    const customEvent = event as CustomEvent<WsMapReadyDetail>;
     const mapElement = (customEvent.detail?.element ?? event.target) as HTMLElement;
     if (!mapElement || !container.contains(mapElement)) return;
 
@@ -195,8 +195,8 @@ export function onMapUnfreezeInContainer(
     await handler(mapElement, mapInstance);
   };
 
-  document.addEventListener('gk-map-unfreeze', listener as EventListener);
-  return () => document.removeEventListener('gk-map-unfreeze', listener as EventListener);
+  document.addEventListener('ws-map-unfreeze', listener as EventListener);
+  return () => document.removeEventListener('ws-map-unfreeze', listener as EventListener);
 }
 
 // ============================================================================
@@ -235,7 +235,7 @@ export function waitForMapStyleLoaded(
 ): Promise<void> {
   return new Promise((resolve, reject) => {
     if (!map) {
-      reject(new Error('[gk-map-utils] Map instance is required'));
+      reject(new Error('[ws-map-utils] Map instance is required'));
       return;
     }
 
@@ -267,7 +267,7 @@ export function waitForMapStyleLoaded(
       if (resolved) return;
       resolved = true;
       cleanup();
-      reject(new Error('[gk-map-utils] Map removed before style loaded'));
+      reject(new Error('[ws-map-utils] Map removed before style loaded'));
     };
 
     const handleResolve = () => {
@@ -302,7 +302,7 @@ export function waitForMapStyleLoaded(
       if (!resolved) {
         resolved = true;
         cleanup();
-        reject(new Error(`[gk-map-utils] Timeout waiting for map style to load (${timeoutMs}ms)`));
+        reject(new Error(`[ws-map-utils] Timeout waiting for map style to load (${timeoutMs}ms)`));
       }
     }, timeoutMs);
 
@@ -533,7 +533,7 @@ export function wrapMapResize(map: WrapMapResizeTarget | null | undefined): void
  * Safely update GeoJSON source data on a raw MapInstance.
  *
  * This is the standalone equivalent of `MapElement.updateSourceData()`.
- * Use it when you only have a MapInstance reference (not a gk-map element).
+ * Use it when you only have a MapInstance reference (not a ws-map element).
  *
  * Guards against:
  * - Missing source (returns false)
@@ -564,7 +564,7 @@ export function updateSourceData(
     (source as any).setData(data);
     return true;
   } catch (error) {
-    console.warn(`[gk-map-utils] Failed to update source: ${sourceId}`, error);
+    console.warn(`[ws-map-utils] Failed to update source: ${sourceId}`, error);
     return false;
   }
 }
@@ -666,7 +666,7 @@ export function setupIsochronePrefetch(
   let prefetchTimeout: ReturnType<typeof setTimeout> | null = null;
 
   const log = enableDebug
-    ? (...args: unknown[]) => console.log('[gk-prefetch]', ...args)
+    ? (...args: unknown[]) => console.log('[ws-prefetch]', ...args)
     : () => {};
 
   const prefetchHandler = (e: any) => {

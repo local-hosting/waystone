@@ -7,14 +7,14 @@
   <link rel="stylesheet" href="../shared/maps-shell.css">
   <link rel="stylesheet" href="../shared/sdk-demo.css">
 </head>
-<body class="gk-demo" data-demo-active="fit-bounds">
+<body class="ws-demo" data-demo-active="fit-bounds">
   <aside id="demo-nav" aria-label="Demo pages"></aside>
-  <div class="gk-shell">
-    <div class="gk-panel">
+  <div class="ws-shell">
+    <div class="ws-panel">
       <h1>Fit bounds</h1>
       <p class="subtitle">calculateFitBoundsViewport + flyTo</p>
       <p class="demo-note">Pick a preset bbox, then fit the map viewport to those bounds.</p>
-      <div class="gk-field">
+      <div class="ws-field">
         <label for="preset">Bounds preset</label>
         <select id="preset">
           <option value="nyc">NYC metro</option>
@@ -22,23 +22,23 @@
           <option value="conus">Continental US</option>
         </select>
       </div>
-      <div class="gk-field">
+      <div class="ws-field">
         <label for="width">Viewport width (px)</label>
         <input id="width" type="number" min="200" max="2000" value="900" />
       </div>
-      <div class="gk-field">
+      <div class="ws-field">
         <label for="height">Viewport height (px)</label>
         <input id="height" type="number" min="200" max="2000" value="600" />
       </div>
-      <div class="gk-actions">
+      <div class="ws-actions">
         <button type="button" id="fit">Fit bounds</button>
         <button type="button" class="secondary" id="show-box">Show bbox</button>
       </div>
-      <pre id="log" class="gk-log">Select a preset and click Fit bounds.</pre>
+      <pre id="log" class="ws-log">Select a preset and click Fit bounds.</pre>
     </div>
-    <div class="gk-map-wrap">
+    <div class="ws-map-wrap">
       <div id="map-container">
-        <gk-map
+        <ws-map
           id="fit-bounds-map"
           provider="protomaps"
           lat="39.5"
@@ -48,7 +48,7 @@
           terrain-enabled="false"
           hillshade-enabled="false"
           buildings-enabled="false">
-        </gk-map>
+        </ws-map>
       </div>
     </div>
   </div>

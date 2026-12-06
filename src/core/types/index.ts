@@ -90,7 +90,7 @@ export type {
   SpatialIndex,
 } from './spatial-index';
 
-// UI popup types (gk-popup element)
+// UI popup types (ws-popup element)
 export type {
   PopupOptions,
   StyledPopupOptions,

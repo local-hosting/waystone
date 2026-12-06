@@ -1,13 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
-import { bindGkMapContainerLifecycle } from '../../../../adapters/shared/container-lifecycle';
-import type { GkMapElement } from '../../../../adapters/shared/types';
+import { bindWsMapContainerLifecycle } from '../../../../adapters/shared/container-lifecycle';
+import type { WsMapElement } from '../../../../adapters/shared/types';
 
-describe('bindGkMapContainerLifecycle', () => {
+describe('bindWsMapContainerLifecycle', () => {
   it('forwards ready/unload/unfreeze only for maps inside the container', async () => {
     const container = document.createElement('div');
-    const innerMap = document.createElement('gk-map') as GkMapElement;
+    const innerMap = document.createElement('ws-map') as WsMapElement;
     innerMap.getMap = () => ({ id: 'inner' });
-    const outerMap = document.createElement('gk-map') as GkMapElement;
+    const outerMap = document.createElement('ws-map') as WsMapElement;
     outerMap.getMap = () => ({ id: 'outer' });
 
     container.appendChild(innerMap);
@@ -17,20 +17,20 @@ describe('bindGkMapContainerLifecycle', () => {
     const onReady = vi.fn();
     const onUnload = vi.fn();
     const onUnfreeze = vi.fn();
-    const unbind = bindGkMapContainerLifecycle(container, {
+    const unbind = bindWsMapContainerLifecycle(container, {
       onReady,
       onUnload,
       onUnfreeze,
     });
 
     innerMap.dispatchEvent(
-      new CustomEvent('gk-map-ready', {
+      new CustomEvent('ws-map-ready', {
         bubbles: true,
         detail: { element: innerMap, map: { id: 'inner' } },
       })
     );
     outerMap.dispatchEvent(
-      new CustomEvent('gk-map-ready', {
+      new CustomEvent('ws-map-ready', {
         bubbles: true,
         detail: { element: outerMap, map: { id: 'outer' } },
       })
@@ -40,7 +40,7 @@ describe('bindGkMapContainerLifecycle', () => {
     expect(onReady.mock.calls[0][0].map).toEqual({ id: 'inner' });
 
     innerMap.dispatchEvent(
-      new CustomEvent('gk-map-unfreeze', {
+      new CustomEvent('ws-map-unfreeze', {
         bubbles: true,
         detail: { element: innerMap, map: { id: 'inner' } },
       })
@@ -48,7 +48,7 @@ describe('bindGkMapContainerLifecycle', () => {
     expect(onUnfreeze).toHaveBeenCalledTimes(1);
 
     innerMap.dispatchEvent(
-      new CustomEvent('gk-map-unload', {
+      new CustomEvent('ws-map-unload', {
         bubbles: true,
         detail: { element: innerMap, map: { id: 'inner' } },
       })
@@ -61,7 +61,7 @@ describe('bindGkMapContainerLifecycle', () => {
   });
 
   it('no-ops for null container', () => {
-    const unbind = bindGkMapContainerLifecycle(null, { onReady: vi.fn() });
+    const unbind = bindWsMapContainerLifecycle(null, { onReady: vi.fn() });
     expect(unbind).toBeTypeOf('function');
     unbind();
   });

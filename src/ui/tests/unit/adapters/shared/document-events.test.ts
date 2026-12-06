@@ -5,16 +5,16 @@ describe('bindDocumentEvents', () => {
   it('registers listeners and removes them on cleanup', () => {
     const listener = vi.fn();
     const unbind = bindDocumentEvents([
-      { type: 'gk-map-freeze', listener },
-      { type: 'gk-map-stuck', listener, target: window },
+      { type: 'ws-map-freeze', listener },
+      { type: 'ws-map-stuck', listener, target: window },
     ]);
 
-    document.dispatchEvent(new CustomEvent('gk-map-freeze'));
-    window.dispatchEvent(new CustomEvent('gk-map-stuck'));
+    document.dispatchEvent(new CustomEvent('ws-map-freeze'));
+    window.dispatchEvent(new CustomEvent('ws-map-stuck'));
     expect(listener).toHaveBeenCalledTimes(2);
 
     unbind();
-    document.dispatchEvent(new CustomEvent('gk-map-freeze'));
+    document.dispatchEvent(new CustomEvent('ws-map-freeze'));
     expect(listener).toHaveBeenCalledTimes(2);
   });
 });

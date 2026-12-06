@@ -11,7 +11,7 @@ import {
 } from './point-style';
 
 export interface ApplySelectedVisualOptions {
-  /** Match focus halo to the point fill (defaults to --gk-focus-shadow-color). */
+  /** Match focus halo to the point fill (defaults to --ws-focus-shadow-color). */
   pointColor?: string;
   /** Point outline width (px); ring sits outside this edge. */
   strokeWidth?: number;
@@ -72,13 +72,13 @@ export function applySelectedVisual(
 
     const selectedShadowColor = getCSSVariable(
       mapElement,
-      '--gk-focus-shadow-color',
+      '--ws-focus-shadow-color',
       'rgba(0, 0, 0, 0.4)'
     );
-    const selectedRingColor = getCSSVariable(mapElement, '--gk-focus-ring-color', '#ffffff');
+    const selectedRingColor = getCSSVariable(mapElement, '--ws-focus-ring-color', '#ffffff');
     const focusHaloColor = options.pointColor || selectedShadowColor;
-    const focusHaloBlur = getCSSVariableNumber(mapElement, '--gk-glow-blur', 0.5);
-    const focusHaloOpacity = getCSSVariableNumber(mapElement, '--gk-point-glow-focus-opacity', 0.4);
+    const focusHaloBlur = getCSSVariableNumber(mapElement, '--ws-glow-blur', 0.5);
+    const focusHaloOpacity = getCSSVariableNumber(mapElement, '--ws-point-glow-focus-opacity', 0.4);
 
     map.addLayer(
       {
@@ -128,7 +128,7 @@ export function applySelectedVisual(
       sourceId: selectedSourceId,
     };
   } catch (error) {
-    console.error('[gk-point] Error applying selected visual:', error);
+    console.error('[ws-point] Error applying selected visual:', error);
     return null;
   }
 }

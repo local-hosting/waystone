@@ -4,11 +4,11 @@
  * Main map container component
  *
  * Usage:
- * <gk-map lat="40.7128" lng="-74.006" zoom="10" style="streets"></gk-map>
+ * <ws-map lat="40.7128" lng="-74.006" zoom="10" style="streets"></ws-map>
  */
 import type { MapInstance } from '../../../providers/types';
 import { type ThemeName, type Theme } from '../../../utils/theme';
-import { type GkMapEventHandler, type GkMapListenEvent } from '../../../utils/map-element-on';
+import { type WsMapEventHandler, type WsMapListenEvent } from '../../../utils/map-element-on';
 import { MapControlsState } from './map-controls-state';
 export declare class MapPublicNav extends MapControlsState {
     getMap(): MapInstance | null;
@@ -19,8 +19,8 @@ export declare class MapPublicNav extends MapControlsState {
     getEmbedPointScale(): number;
     setCenter(lat: number, lng: number): void;
     setZoom(zoom: number): void;
-    on<E extends GkMapListenEvent>(event: E, handler: GkMapEventHandler<E>): () => void;
-    off<E extends GkMapListenEvent>(event: E, handler: GkMapEventHandler<E>): void;
+    on<E extends WsMapListenEvent>(event: E, handler: WsMapEventHandler<E>): () => void;
+    off<E extends WsMapListenEvent>(event: E, handler: WsMapEventHandler<E>): void;
     getBounds(): unknown;
     getZoom(): number | undefined;
     getCenter(): {
@@ -62,7 +62,7 @@ export declare class MapPublicNav extends MapControlsState {
      *
      * If the style URL fails to load (e.g. invalid/missing API key, network error), the SDK logs
      * "The distant style could not be loaded. Leaving the style as is." and the map keeps the
-     * previous style. Ensure MapTiler API key is set (e.g. gk-map api-key or provider config).
+     * previous style. Ensure MapTiler API key is set (e.g. ws-map api-key or provider config).
      */
     protected updateMapStyle(styleName: string): void;
     /** Theme/style swap — prefer async proxied StyleSpec when the provider can resolve one. */

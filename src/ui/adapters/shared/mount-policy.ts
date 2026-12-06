@@ -9,7 +9,7 @@ function resolveMode(mode: MapMountMode | undefined): MapMountMode {
 }
 
 /**
- * Intersection + optional scroll-idle gate for deferring gk-map mount.
+ * Intersection + optional scroll-idle gate for deferring ws-map mount.
  * Card-grid mount gate: visible + optional scroll idle + stable delay.
  */
 export function createMapMountPolicy(options: MapMountPolicyOptions = {}): MapMountPolicy {

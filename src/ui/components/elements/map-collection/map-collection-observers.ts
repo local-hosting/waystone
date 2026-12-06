@@ -30,7 +30,7 @@ interface SlotInfo {
 const MAX_FAIL_COUNT = 3; // Max retries before giving up
 const RETRY_BACKOFF_MS = 2000; // Wait 2s between retries
 
-// Health check: only "stuck activating" (map handles placeholder stuck via gk-map-stuck)
+// Health check: only "stuck activating" (map handles placeholder stuck via ws-map-stuck)
 const STUCK_ACTIVATING_MS = 15000;
 const STUCK_RESTORING_PLACEHOLDER_MS = 5000;
 
@@ -43,7 +43,7 @@ import { MapCollectionPool } from './map-collection-pool';
 import { mapCollectionEl } from './map-collection-el';
 export class MapCollectionObservers extends MapCollectionPool {
   protected handleNewMaps(): void {
-    const mapElements = Array.from(mapCollectionEl(this).querySelectorAll('gk-map')) as MapElement[];
+    const mapElements = Array.from(mapCollectionEl(this).querySelectorAll('ws-map')) as MapElement[];
     const existingElements = new Set(mapCollectionEl(this).getAllSlots().map((s: SlotInfo) => s.mapElement));
     let hasNewMaps = false;
 
@@ -109,7 +109,7 @@ export class MapCollectionObservers extends MapCollectionPool {
    * Clean up slots for maps that have been removed from the DOM
    */
   protected handleRemovedMaps(): void {
-    const currentMapElements = new Set(Array.from(mapCollectionEl(this).querySelectorAll('gk-map')) as MapElement[]);
+    const currentMapElements = new Set(Array.from(mapCollectionEl(this).querySelectorAll('ws-map')) as MapElement[]);
 
     // Find slots whose map elements are no longer in the DOM
     const removedSlots = mapCollectionEl(this).getManySlots((s: SlotInfo) => !currentMapElements.has(s.mapElement));
@@ -148,7 +148,7 @@ export class MapCollectionObservers extends MapCollectionPool {
 
   /**
    * Check for maps stuck in loading state and reset them.
-   * Uses isCollectionHidden(). Stuck placeholder detection is handled by each map (gk-map-stuck / gk-map-failed).
+   * Uses isCollectionHidden(). Stuck placeholder detection is handled by each map (ws-map-stuck / ws-map-failed).
    * Here we only handle "stuck activating" (collection started activation but map never responded).
    */
   protected checkStuckMaps(): void {
@@ -173,7 +173,7 @@ export class MapCollectionObservers extends MapCollectionPool {
     }
   }
 
-  /** Visible slots frozen mid-restore (e.g. HMR) can miss gk-map-stuck — nudge activation. */
+  /** Visible slots frozen mid-restore (e.g. HMR) can miss ws-map-stuck — nudge activation. */
   protected checkStuckRestoringPlaceholder(slot: SlotInfo, now: number): void {
     if (slot.isActive || slot.isActivating || !slot.isVisible) {
       slot.firstSeenRestoringAt = 0;
@@ -226,12 +226,12 @@ export class MapCollectionObservers extends MapCollectionPool {
 
   protected cleanupState(): void {
     if (mapCollectionEl(this)._unfreezeHandler) {
-      mapCollectionEl(this).removeEventListener('gk-map-unfreeze', mapCollectionEl(this)._unfreezeHandler);
+      mapCollectionEl(this).removeEventListener('ws-map-unfreeze', mapCollectionEl(this)._unfreezeHandler);
       mapCollectionEl(this)._unfreezeHandler = null;
     }
     if (mapCollectionEl(this)._stuckOrFailedHandler) {
-      mapCollectionEl(this).removeEventListener('gk-map-stuck', mapCollectionEl(this)._stuckOrFailedHandler);
-      mapCollectionEl(this).removeEventListener('gk-map-failed', mapCollectionEl(this)._stuckOrFailedHandler);
+      mapCollectionEl(this).removeEventListener('ws-map-stuck', mapCollectionEl(this)._stuckOrFailedHandler);
+      mapCollectionEl(this).removeEventListener('ws-map-failed', mapCollectionEl(this)._stuckOrFailedHandler);
       mapCollectionEl(this)._stuckOrFailedHandler = null;
     }
     if (mapCollectionEl(this).scrollDebounceTimer) {

@@ -27,7 +27,7 @@ themeToggle?.addEventListener('click', () => {
   }
 });
 
-mapElement?.addEventListener('gk-theme-change', (event) => {
+mapElement?.addEventListener('ws-theme-change', (event) => {
   const { themeName } = event.detail;
   updateThemeUI(themeName);
 });

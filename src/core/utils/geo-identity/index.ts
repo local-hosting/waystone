@@ -26,15 +26,15 @@ export {
 } from './normalize';
 export { parseGeoRef } from './parse';
 export {
-  GKCountry,
-  GKCounty,
-  GKDMA,
-  GKDMARecord,
-  GKGeohash,
-  GKH3,
-  GKPlace,
-  GKPlaceInState,
-  GKPoint,
-  GKTract,
-  GKZip,
+  WSCountry,
+  WSCounty,
+  WSDMA,
+  WSDMARecord,
+  WSGeohash,
+  WSH3,
+  WSPlace,
+  WSPlaceInState,
+  WSPoint,
+  WSTract,
+  WSZip,
 } from './refs';

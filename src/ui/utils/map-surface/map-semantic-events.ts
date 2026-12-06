@@ -1,5 +1,5 @@
 /**
- * Semantic gk-map events from MapLibre (moveend, background click).
+ * Semantic ws-map events from MapLibre (moveend, background click).
  */
 
 type MapLike = {
@@ -8,21 +8,21 @@ type MapLike = {
   getBounds?: () => unknown;
 };
 
-export type GkMapMoveEndDetail = {
+export type WsMapMoveEndDetail = {
   map: unknown;
   element: HTMLElement;
   bounds?: unknown;
 };
 
-export type GkMapClickDetail = {
+export type WsMapClickDetail = {
   lngLat?: { lng: number; lat: number };
   map: unknown;
   element: HTMLElement;
   originalEvent?: Event;
 };
 
-/** Dispatch gk-map-moveend and gk-map-click from a MapLibre map instance. */
-export function bindGkMapSemanticEvents(
+/** Dispatch ws-map-moveend and ws-map-click from a MapLibre map instance. */
+export function bindWsMapSemanticEvents(
   mapElement: HTMLElement,
   map: MapLike
 ): () => void {
@@ -30,7 +30,7 @@ export function bindGkMapSemanticEvents(
 
   const onMoveEnd = (): void => {
     mapElement.dispatchEvent(
-      new CustomEvent<GkMapMoveEndDetail>('gk-map-moveend', {
+      new CustomEvent<WsMapMoveEndDetail>('ws-map-moveend', {
         detail: {
           map,
           element: mapElement,
@@ -43,7 +43,7 @@ export function bindGkMapSemanticEvents(
 
   const onClick = (e: { lngLat?: { lng: number; lat: number }; originalEvent?: Event }): void => {
     mapElement.dispatchEvent(
-      new CustomEvent<GkMapClickDetail>('gk-map-click', {
+      new CustomEvent<WsMapClickDetail>('ws-map-click', {
         detail: {
           lngLat: e.lngLat,
           map,

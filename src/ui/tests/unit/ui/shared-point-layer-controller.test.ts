@@ -54,13 +54,13 @@ describe('createSharedPointLayerController', () => {
       getSource: vi.fn(() => ({})),
       getLayer: vi.fn(() => ({})),
     };
-    const gkMap = {
+    const wsMap = {
       getMap: () => map,
       getAttribute: () => null,
     };
 
     const controller = createSharedPointLayerController({
-      getGkMap: () => gkMap,
+      getWsMap: () => wsMap,
       ids: {
         sourceId: 'venues-hero',
         glowLayerId: 'hero-venue-glow',
@@ -114,7 +114,7 @@ describe('createSharedPointLayerController', () => {
       getSource: vi.fn(() => ({})),
       getLayer: vi.fn(() => ({})),
     };
-    const gkMap = {
+    const wsMap = {
       getMap: () => map,
       getAttribute: () => null,
       whenStyleReady: vi.fn(
@@ -126,7 +126,7 @@ describe('createSharedPointLayerController', () => {
     };
 
     const controller = createSharedPointLayerController({
-      getGkMap: () => gkMap,
+      getWsMap: () => wsMap,
       ids: {
         sourceId: 'canvas-venues',
         glowLayerId: 'canvas-venues-glow',

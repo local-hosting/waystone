@@ -1,5 +1,5 @@
 /**
- * Map element debug logger — scope `gk-map` (tag from @local-hosting/logger; do not put `[gk-map]` in msg).
+ * Map element debug logger — scope `ws-map` (tag from @local-hosting/logger; do not put `[ws-map]` in msg).
  */
 
 import { createWaystoneLogger, waystoneTag } from '@local-hosting/waystone/core';

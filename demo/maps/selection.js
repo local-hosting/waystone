@@ -1,4 +1,4 @@
-// Shared-point selection demos: click ring, events, setSelectedPoint, gk-point focus.
+// Shared-point selection demos: click ring, events, setSelectedPoint, ws-point focus.
 import { setupMapsDemo } from '../shared/bootstrap-maps.js';
 import { createSharedPointLayers } from '../../src/ui/utils/layer-styles.ts';
 
@@ -11,7 +11,7 @@ const declarativePoint = document.getElementById('declarative-point');
 
 /** @param {string} message */
 function logEvent(message) {
-  console.log(`[gk-selection] ${message}`);
+  console.log(`[ws-selection] ${message}`);
 }
 
 function formatSelection() {
@@ -55,10 +55,10 @@ const testVenues = {
   ],
 };
 
-mapElement.addEventListener('gk-map-ready', () => {
+mapElement.addEventListener('ws-map-ready', () => {
   const map = mapElement.getMap();
   if (!map) {
-    logEvent('gk-map-ready but no map instance');
+    logEvent('ws-map-ready but no map instance');
     return;
   }
 
@@ -90,10 +90,10 @@ mapElement.addEventListener('gk-map-ready', () => {
   formatSelection();
 });
 
-mapElement.addEventListener('gk-shared-point-selected', (e) => {
+mapElement.addEventListener('ws-shared-point-selected', (e) => {
   const { sourceId, featureId, previousFeatureId, lngLat } = e.detail;
   logEvent(
-    `gk-shared-point-selected ${previousFeatureId ?? '∅'} → ${featureId ?? '∅'} (${sourceId})`
+    `ws-shared-point-selected ${previousFeatureId ?? '∅'} → ${featureId ?? '∅'} (${sourceId})`
   );
   if (lngLat) {
     logEvent(`  ring @ ${lngLat.lng.toFixed(4)}, ${lngLat.lat.toFixed(4)}`);
@@ -101,19 +101,19 @@ mapElement.addEventListener('gk-shared-point-selected', (e) => {
   formatSelection();
 });
 
-mapElement.addEventListener('gk-point-click', (e) => {
+mapElement.addEventListener('ws-point-click', (e) => {
   const { featureId, sourceId, features } = e.detail;
   const name = features?.[0]?.properties?.name ?? featureId ?? '?';
-  logEvent(`gk-point-click "${name}" featureId=${featureId ?? '∅'} (${sourceId})`);
+  logEvent(`ws-point-click "${name}" featureId=${featureId ?? '∅'} (${sourceId})`);
 });
 
-mapElement.addEventListener('gk-point-focus', (e) => {
+mapElement.addEventListener('ws-point-focus', (e) => {
   const { pointId, title } = e.detail;
-  logEvent(`gk-point-focus ${pointId} (${title ?? 'no title'})`);
+  logEvent(`ws-point-focus ${pointId} (${title ?? 'no title'})`);
 });
 
-mapElement.addEventListener('gk-point-blur', () => {
-  logEvent('gk-point-blur');
+mapElement.addEventListener('ws-point-blur', () => {
+  logEvent('ws-point-blur');
 });
 
 document.querySelectorAll('[data-select]').forEach((btn) => {
@@ -146,4 +146,4 @@ document.getElementById('btn-blur-point')?.addEventListener('click', () => {
   declarativePoint?.blur?.();
 });
 
-logEvent('Waiting for gk-map-ready…');
+logEvent('Waiting for ws-map-ready…');

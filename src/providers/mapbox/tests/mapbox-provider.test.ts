@@ -43,7 +43,7 @@ describe('MapboxService', () => {
       const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
       await provider.initialize({});
       expect(consoleSpy).toHaveBeenCalledWith(
-        '[gk-api-mapbox]  No access token provided. API calls will not work.'
+        '[ws-api-mapbox]  No access token provided. API calls will not work.'
       );
       consoleSpy.mockRestore();
     });

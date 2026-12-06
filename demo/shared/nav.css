@@ -126,9 +126,9 @@ body.demo-has-nav:not(.scrolling-demo) .scroll-main {
   margin-left: var(--demo-scroll-panel-width);
 }
 
-body.demo-has-nav.gk-demo .gk-shell,
-body.demo-has-nav.gk-demo .gk-hub,
-body.demo-has-nav.gk-demo .gk-only .gk-shell {
+body.demo-has-nav.ws-demo .ws-shell,
+body.demo-has-nav.ws-demo .ws-hub,
+body.demo-has-nav.ws-demo .ws-only .ws-shell {
   min-height: 100vh;
 }
 

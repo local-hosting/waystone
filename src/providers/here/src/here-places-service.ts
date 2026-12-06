@@ -94,7 +94,7 @@ export class HerePlacesService extends Service {
       this.apiKey = config.apiKey;
       return;
     }
-    console.warn('[gk-api-here-places] No API key provided. API calls will not work.');
+    console.warn('[ws-api-here-places] No API key provided. API calls will not work.');
   }
 
   async placeSearch(options: PlaceSearchOptions): Promise<PlaceSearchResult[]> {

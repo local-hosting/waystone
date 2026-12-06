@@ -51,28 +51,28 @@ export function listLayerIdsByPrefix(
 }
 
 export function datasetFillLayerId(dataset: string): string {
-  return `gk-dataset-${dataset}-fill`;
+  return `ws-dataset-${dataset}-fill`;
 }
 
-export function isGkDatasetOutlineLayerId(id: string, choroplethDataset?: string): boolean {
-  if (!id.startsWith('gk-dataset-')) return false;
+export function isWsDatasetOutlineLayerId(id: string, choroplethDataset?: string): boolean {
+  if (!id.startsWith('ws-dataset-')) return false;
   if (!id.endsWith('-line') && !id.endsWith('-lines')) return false;
-  if (choroplethDataset && id === `gk-dataset-${choroplethDataset}-line`) return false;
+  if (choroplethDataset && id === `ws-dataset-${choroplethDataset}-line`) return false;
   return true;
 }
 
-/** Stack gk-dataset outline line layers above a choropleth fill layer. */
-export function stackGkOutlineLayersAboveDatasetFill(
+/** Stack ws-dataset outline line layers above a choropleth fill layer. */
+export function stackWsOutlineLayersAboveDatasetFill(
   map: MapWithStyle | null | undefined,
   fillLayerId: string
 ): void {
   if (!map?.getLayer?.(fillLayerId)) return;
-  const choroplethDataset = fillLayerId.startsWith('gk-dataset-') && fillLayerId.endsWith('-fill')
-    ? fillLayerId.slice('gk-dataset-'.length, -'-fill'.length)
+  const choroplethDataset = fillLayerId.startsWith('ws-dataset-') && fillLayerId.endsWith('-fill')
+    ? fillLayerId.slice('ws-dataset-'.length, -'-fill'.length)
     : undefined;
   const outlineIds = [
-    ...listLayerIdsByPrefix(map, 'gk-dataset-').filter((id) =>
-      isGkDatasetOutlineLayerId(id, choroplethDataset)
+    ...listLayerIdsByPrefix(map, 'ws-dataset-').filter((id) =>
+      isWsDatasetOutlineLayerId(id, choroplethDataset)
     ),
   ];
   if (!outlineIds.length) return;

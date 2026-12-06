@@ -779,7 +779,7 @@ This package is designed to work in both browser and Node.js environments. It us
 
 ## Map UI (Web Components)
 
-Import from `@local-hosting/waystone/ui`. Custom elements (`gk-map`, `gk-point`, `gk-layer`, …) emit `gk-*` events for app integration.
+Import from `@local-hosting/waystone/ui`. Custom elements (`ws-map`, `ws-point`, `ws-layer`, …) emit `ws-*` events for app integration.
 
 See [docs/events.md](../../docs/events.md) for the event reference.
 
@@ -824,7 +824,7 @@ Waystone Swift (`waystone-swift`) shares core geo math via fixture tests.
 - [Architecture](../../docs/architecture.md) — services, plugins, UI providers
 - [Parity](../../docs/parity.md) — TypeScript ↔ Swift layout and fixtures
 - [Providers](../../docs/providers.md) — MapTiler / Mapbox / Apple map backends
-- [Events](../../docs/events.md) — `gk-*` custom events
+- [Events](../../docs/events.md) — `ws-*` custom events
 
 ```bash
 yarn verify:parity   # build + fixture check + Swift WaystoneCoreTests

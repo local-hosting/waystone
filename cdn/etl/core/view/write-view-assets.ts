@@ -936,7 +936,7 @@ html, body {
   background: var(--bg-panel);
 }
 
-#map-host gk-map {
+#map-host ws-map {
   display: block;
   width: 100%;
   height: 100%;

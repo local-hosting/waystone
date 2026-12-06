@@ -318,8 +318,8 @@
       "@waystone/ui/shared-point-controller": [
         "../node_modules/@local-hosting/waystone/src/ui/src/utils/shared-point-layer-controller.ts"
       ],
-      "@waystone/ui/gk-dma-layer-bind": [
-        "../node_modules/@local-hosting/waystone/src/ui/src/utils/gk-dma-layer-bind.ts"
+      "@waystone/ui/ws-dma-layer-bind": [
+        "../node_modules/@local-hosting/waystone/src/ui/src/utils/ws-dma-layer-bind.ts"
       ],
       "@waystone/ui/feature-state-hover": [
         "../node_modules/@local-hosting/waystone/src/ui/src/utils/feature-state-hover.ts"

@@ -2,7 +2,7 @@
  * Configurable debug logger
  *
  * Emits through {@link @local-hosting/logger} in browser and Node test hosts.
- * Waystone scopes use `gk-<scope>` child module names; @local-hosting/logger renders `[gk-<scope>]` via `%md%`.
+ * Waystone scopes use `ws-<scope>` child module names; @local-hosting/logger renders `[ws-<scope>]` via `%md%`.
  */
 
 import { createBrowserLogger } from '@local-hosting/logger/browser';
@@ -11,7 +11,7 @@ import { WAYSTONE_LOG_THEME } from './waystone-log-theme';
 
 export interface LoggerOptions {
   windowFlag?: string;
-  /** Waystone scope — binds @local-hosting/logger `module` (`gk-<scope>`); do not put tags in `msg`. */
+  /** Waystone scope — binds @local-hosting/logger `module` (`ws-<scope>`); do not put tags in `msg`. */
   scope?: string;
 }
 
@@ -28,25 +28,25 @@ export interface Logger {
 }
 
 /** Leading legacy tags in message text (stripped before emit; also selects pino `module`). */
-const WAYSTONE_TAG_PREFIX = /^\[(?:gk-[^\]]+|layer-styles)\]\s*/;
+const WAYSTONE_TAG_PREFIX = /^\[(?:ws-[^\]]+|layer-styles)\]\s*/;
 
-const DEFAULT_MODULE = 'gk-core';
+const DEFAULT_MODULE = 'ws-core';
 
 const rootPb = createBrowserLogger('waystone', { theme: WAYSTONE_LOG_THEME });
 const pbByModule = new Map<string, PBLogger>();
 
 function moduleNameForScope(scope: string | undefined): string {
   if (!scope) return DEFAULT_MODULE;
-  return scope.startsWith('gk-') ? scope : `gk-${scope}`;
+  return scope.startsWith('ws-') ? scope : `ws-${scope}`;
 }
 
 function legacyTagToModule(tag: string): string {
-  return tag === 'layer-styles' ? 'gk-layer-styles' : tag;
+  return tag === 'layer-styles' ? 'ws-layer-styles' : tag;
 }
 
-/** If the message starts with `[gk-…]` / `[layer-styles]`, use that module and strip the tag. */
+/** If the message starts with `[ws-…]` / `[layer-styles]`, use that module and strip the tag. */
 function parseLegacyTag(message: string): { module: string; text: string } | null {
-  const match = message.match(/^\[(gk-[^\]]+|layer-styles)\]\s*/);
+  const match = message.match(/^\[(ws-[^\]]+|layer-styles)\]\s*/);
   if (!match) return null;
   return { module: legacyTagToModule(match[1]), text: message.slice(match[0].length) };
 }
@@ -71,13 +71,13 @@ function pbForModule(module: string): PBLogger {
   return child;
 }
 
-/** @example waystoneTag('h3') // '[gk-h3]' */
+/** @example waystoneTag('h3') // '[ws-h3]' */
 export function waystoneTag(scope: string): string {
-  const normalized = scope.startsWith('gk-') ? scope : `gk-${scope}`;
+  const normalized = scope.startsWith('ws-') ? scope : `ws-${scope}`;
   return `[${normalized}]`;
 }
 
-/** Strip a legacy `[gk-*]` prefix from `msg`; scope tag comes from @local-hosting/logger `module`. */
+/** Strip a legacy `[ws-*]` prefix from `msg`; scope tag comes from @local-hosting/logger `module`. */
 export function formatWaystoneMessage(scope: string | undefined, message: string): string {
   void scope;
   return message.replace(WAYSTONE_TAG_PREFIX, '');

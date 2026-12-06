@@ -44,7 +44,7 @@ function rebuildCoverageIndex(resolution) {
 function log(message, detail) {
   const line = detail === undefined ? message : `${message} ${JSON.stringify(detail)}`;
   logEl.textContent = line;
-  console.log('[gk-h3]', message, detail ?? '');
+  console.log('[ws-h3]', message, detail ?? '');
 }
 
 /** @param {import('../../src/h3/src/viewport/viewport.ts').ViewportBounds} bounds */
@@ -158,7 +158,7 @@ function bindMapEvents(map) {
   syncCoverageGrid();
 }
 
-mapElement?.addEventListener('gk-map-ready', () => {
+mapElement?.addEventListener('ws-map-ready', () => {
   const map = mapElement.getMap?.();
   if (map) bindMapEvents(map);
 });

@@ -6,7 +6,7 @@ export type BuildingsToggleControlOptions = Pick<MapAttributeToggleControlOption
 export type BuildingsToggleControl = MapAttributeToggleControl;
 /**
  * IControl toggling `buildings-enabled` on the parent map. Hosts style the icon via
- * `button.gk-ctrl-buildings` / `button.gk-ctrl-buildings-enabled`.
+ * `button.ws-ctrl-buildings` / `button.ws-ctrl-buildings-enabled`.
  * Extrusions only render when the map also sets `buildings-min-zoom`.
  */
 export declare function createBuildingsToggleControl(options: BuildingsToggleControlOptions): BuildingsToggleControl;

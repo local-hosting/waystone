@@ -19,7 +19,7 @@ function setStatus(text) {
 
 function log(message) {
   logEl.textContent = message;
-  console.log('[gk-popup]', message);
+  console.log('[ws-popup]', message);
 }
 
 function refreshStatus() {
@@ -60,7 +60,7 @@ document.getElementById('clear').addEventListener('click', () => {
   });
 });
 
-mapElement?.addEventListener('gk-map-ready', () => {
+mapElement?.addEventListener('ws-map-ready', () => {
   const map = mapElement.getMap?.();
   if (!map) return;
 
@@ -74,7 +74,7 @@ mapElement?.addEventListener('gk-map-ready', () => {
       activePopup = null;
     }
 
-    const popup = document.createElement('gk-popup');
+    const popup = document.createElement('ws-popup');
     popup.setAttribute('lat', String(event.lngLat.lat));
     popup.setAttribute('lng', String(event.lngLat.lng));
     popup.setAttribute(

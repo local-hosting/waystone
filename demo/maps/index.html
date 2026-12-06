@@ -9,11 +9,11 @@
 <body data-demo-active="main">
   <aside id="demo-nav" aria-label="Demo pages"></aside>
   <div id="map-container">
-    <!-- Each gk-map shows its own loading UI until ready -->
+    <!-- Each ws-map shows its own loading UI until ready -->
     <button id="theme-toggle" class="theme-toggle" title="Toggle theme">
       <span class="theme-icon">INV</span>
     </button>
-    <gk-map 
+    <ws-map
       id="demo-map"
       provider="protomaps"
       lat="40.7128" 
@@ -23,7 +23,7 @@
       sync-url>
       <!-- Demo isochrone: 15-minute driving time from NYC center (H3 hexagon version) -->
       <!-- Color works on both light and dark themes so it stays visible after theme toggle -->
-      <gk-isochrone 
+      <ws-isochrone
         lat="40.7128" 
         lng="-74.006" 
         time="15" 
@@ -33,28 +33,28 @@
         color="#000000"
         opacity="0.12"
         stroke-width="0">
-      </gk-isochrone>
+      </ws-isochrone>
       
       <!-- Demo point: Interactive point with popup on click -->
       <!-- Point renders above the isochrone -->
-      <gk-point 
+      <ws-point
         lat="40.7128" 
         lng="-74.006"
         point-id="nyc-center"
         point-name="New York City Center"
         color="#000000"
         size="3">
-      </gk-point>
+      </ws-point>
       
       <!-- Demo popup: Styled popup showing information -->
-      <gk-popup 
+      <ws-popup
         lat="47.6101" 
         lng="-122.3421"
         content="<h4>Starbucks Pike Place</h4><p>1912 Pike Place, Seattle — Pike Place Market</p>"
         anchor="bottom"
         close-button="true">
-      </gk-popup>
-    </gk-map>
+      </ws-popup>
+    </ws-map>
   </div>
 
   <script type="module" src="./main.js"></script>

@@ -20,7 +20,7 @@ describe('createLabeledActionsControl', () => {
     const buttons = root.querySelectorAll('button');
     expect(buttons.length).toBe(2);
     expect(buttons[0]?.textContent).toBe('Save view');
-    expect(buttons[0]?.classList.contains('gk-ctrl-action')).toBe(true);
+    expect(buttons[0]?.classList.contains('ws-ctrl-action')).toBe(true);
     expect(buttons[0]?.getAttribute('data-action-id')).toBe('save');
     expect(buttons[1]?.getAttribute('data-action-id')).toBe('snap');
   });
@@ -34,7 +34,7 @@ describe('createLabeledActionsControl', () => {
     const root = control.onAdd({});
     const saveBtn = root.querySelector('[data-action-id="save"]') as HTMLButtonElement;
     const snapBtn = root.querySelector('[data-action-id="snap"]') as HTMLButtonElement;
-    expect(saveBtn.classList.contains('gk-ctrl-action-icon--save')).toBe(true);
+    expect(saveBtn.classList.contains('ws-ctrl-action-icon--save')).toBe(true);
     expect(saveBtn.textContent).toBe('');
     expect(saveBtn.title).toBe('Save map position');
     expect(saveBtn.getAttribute('aria-label')).toBe('Save map position');

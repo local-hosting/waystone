@@ -34,7 +34,7 @@ export type EnsureMapReadyOptions = {
     apiRouters?: boolean | 'defer';
     importThemeCss?: boolean;
     onPhase?: MapReadyPhaseHandler;
-    /** Register `gk-map-collection` (home grids, pooled previews). Default false — `elements-lite` only. */
+    /** Register `ws-map-collection` (home grids, pooled previews). Default false — `elements-lite` only. */
     registerMapCollection?: boolean;
 };
 type MapTilerSdkModule = typeof MapTilerSdkNamespace;

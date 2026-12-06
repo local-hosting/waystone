@@ -4,7 +4,7 @@
  * Displays markers on the map with optional popups
  *
  * Usage:
- * <gk-marker lat="40.7128" lng="-74.006" popup="true" title="New York"></gk-marker>
+ * <ws-marker lat="40.7128" lng="-74.006" popup="true" title="New York"></ws-marker>
  */
 import { MapChildElement } from '../map-child-element';
 export declare class MarkerElement extends MapChildElement {

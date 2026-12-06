@@ -70,13 +70,13 @@ describe('createSharedPointMapOrchestrator selection ring', () => {
       setPaintProperty: vi.fn(),
       moveLayer: vi.fn(),
     };
-    const gkMap = { getMap: () => map };
+    const wsMap = { getMap: () => map };
 
     const orchestrator = createSharedPointMapOrchestrator({
       marketSlug: 'canvas',
       isochroneFillColor: '#c3d361',
       selectionRingColor: '#ffffff',
-      getGkMap: () => gkMap,
+      getWsMap: () => wsMap,
       ids: {
         sourceId: 'canvas-venues',
         glowLayerId: 'canvas-venues-glow',
@@ -115,13 +115,13 @@ describe('createSharedPointMapOrchestrator selection ring', () => {
       setPaintProperty: vi.fn(),
       moveLayer: vi.fn(),
     };
-    const gkMap = { getMap: () => map };
+    const wsMap = { getMap: () => map };
 
     const orchestrator = createSharedPointMapOrchestrator({
       marketSlug: 'canvas',
       isochroneFillColor: '#ffffff',
       selectionRingColor: '#ffffff',
-      getGkMap: () => gkMap,
+      getWsMap: () => wsMap,
       ids: {
         sourceId: 'canvas-venues',
         glowLayerId: 'canvas-venues-glow',
@@ -164,12 +164,12 @@ describe('createSharedPointMapOrchestrator selection ring', () => {
       setPaintProperty: vi.fn(),
       moveLayer: vi.fn(),
     };
-    const gkMap = { getMap: () => map };
+    const wsMap = { getMap: () => map };
 
     const orchestrator = createSharedPointMapOrchestrator({
       marketSlug: 'canvas',
       isochroneFillColor: '#ffffff',
-      getGkMap: () => gkMap,
+      getWsMap: () => wsMap,
       ids: {
         sourceId: 'canvas-venues',
         glowLayerId: 'canvas-venues-glow',
@@ -207,14 +207,14 @@ describe('createSharedPointMapOrchestrator selection ring', () => {
       setPaintProperty: vi.fn(),
       moveLayer: vi.fn(),
     };
-    const gkMap = { getMap: () => map };
+    const wsMap = { getMap: () => map };
 
     const orchestrator = createSharedPointMapOrchestrator({
       marketSlug: 'canvas',
       isochroneFillColor: '#ffffff',
       selectionRingColor: '#ffffff',
       promoteId: 'venueId',
-      getGkMap: () => gkMap,
+      getWsMap: () => wsMap,
       ids: {
         sourceId: 'canvas-venues',
         glowLayerId: 'canvas-venues-glow',
