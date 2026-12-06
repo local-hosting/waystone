@@ -6,9 +6,9 @@ const { mapboxToken } = await setupMapsDemo({
 });
 scheduleMapboxApiInit(mapboxToken);
 
+const mapElement = document.getElementById('demo-map');
 const themeToggle = document.getElementById('theme-toggle');
 const themeIcon = themeToggle?.querySelector('.theme-icon');
-const mapElement = document.getElementById('demo-map');
 
 function updateThemeUI(themeName) {
   const invert = themeName === 'dark';

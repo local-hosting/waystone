@@ -6,30 +6,28 @@
   <title>waystone Standalone kit</title>
   <link rel="stylesheet" href="../shared/maps-shell.css">
   <link rel="stylesheet" href="../shared/brutalist.css">
+  <style>
+    #standalone-map {
+      display: block;
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      inset: 0;
+    }
+  </style>
 </head>
 <body data-demo-active="standalone-kit">
   <aside id="demo-nav" aria-label="Demo pages"></aside>
   <div id="map-container">
     <gk-map
       id="standalone-map"
-      provider="maptiler"
+      provider="protomaps"
+      style-url="https://tiles.openfreemap.org/styles/bright"
       lat="39.8283"
       lng="-98.5795"
       zoom="4"
-      theme="dark"
-      map-style="dataviz-dark">
-      <gk-layer
-        layer-dataset="territory"
-        fill-opacity="0.4"
-        fill-color="#6366f1"
-        interactive="true">
-      </gk-layer>
-      <gk-point-layer
-        source-id="demo-points"
-        point-layer-id="demo-points-layer"
-        glow-layer-id="demo-points-glow"
-        interactive="true">
-      </gk-point-layer>
+      theme="light"
+      interactive>
     </gk-map>
   </div>
   <script type="module" src="./standalone-kit.js"></script>

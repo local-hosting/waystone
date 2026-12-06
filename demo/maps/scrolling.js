@@ -1,6 +1,15 @@
 import { setupMapsDemo } from '../shared/bootstrap-maps.js';
+import { ensureMapReady } from '../../src/ui/bootstrap/ensure-map-ready.ts';
+
+document.querySelectorAll('.map-card gk-map').forEach((mapElement) => {
+  mapElement.setAttribute('provider', 'protomaps');
+});
 
 await setupMapsDemo({ useFullUi: true });
+await ensureMapReady({
+  provider: 'protomaps',
+  protomaps: {},
+});
 
 let collection;
 

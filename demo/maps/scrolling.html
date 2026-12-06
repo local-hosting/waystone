@@ -335,12 +335,11 @@
     <div class="info-banner">
       This demo shows how <code>gk-map-collection</code> manages a pool of map instances that are reused as you scroll.
     </div>
-
     <div class="map-grid">
     <gk-map-collection 
       id="map-collection"
+      provider="protomaps"
       pool-size="10"
-      map-style="dataviz-dark"
       viewport-padding="300"
       style="display: contents;">
     
@@ -527,6 +526,11 @@
     </div>
 
     </gk-map-collection>
+    <script>
+      for (const mapElement of document.querySelectorAll('.map-card gk-map')) {
+        mapElement.setAttribute('provider', 'protomaps');
+      }
+    </script>
     </div>
   </main>
   </div>

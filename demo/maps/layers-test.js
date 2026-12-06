@@ -20,6 +20,9 @@ import {
 configure({
   maptiler: { 
     apiKey: import.meta.env.MAPTILER_KEY 
+  },
+  protomaps: {
+    styleUrl: 'https://tiles.openfreemap.org/styles/bright'
   }
 });
 

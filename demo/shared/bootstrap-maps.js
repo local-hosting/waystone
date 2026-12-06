@@ -25,6 +25,12 @@ export async function setupMapsDemo(options = {}) {
   configure({
     maptiler: { apiKey: maptilerKey },
     mapbox: { accessToken: mapboxToken },
+    protomaps: {
+      styleUrl: 'https://tiles.openfreemap.org/styles/bright',
+    },
+    protomaps: {
+      styleUrl: 'https://tiles.openfreemap.org/styles/bright',
+    },
   });
 
   if (useFullUi) {
@@ -48,7 +54,6 @@ export async function setupMapsDemo(options = {}) {
 /** @param {string | undefined} mapboxToken */
 export function scheduleMapboxApiInit(mapboxToken) {
   if (!mapboxToken) {
-    console.warn('[gk-demo] No Mapbox token found. Isochrones will not work. Set MAPBOX_TOKEN environment variable.');
     return;
   }
   const initMapbox = async () => {
