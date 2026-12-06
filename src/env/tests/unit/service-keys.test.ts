@@ -11,7 +11,7 @@ import {
 describe('service-keys', () => {
   it('resolves geocoding and routing keys from env aliases', () => {
     const env = {
-      GEOKIT_MAPTILER_KEY: 'maptiler-key',
+      WAYSTONE_MAPTILER_KEY: 'maptiler-key',
       MAPBOX_TOKEN: 'mapbox-token',
     };
     expect(resolveGeocodingApiKey(env)).toBe('maptiler-key');
@@ -29,7 +29,7 @@ describe('service-keys', () => {
 
   it('falls back to default map host url and strips trailing slash', () => {
     expect(resolveMapHostBaseUrlFromEnv({})).toBe(DEFAULT_MAP_HOST_URL);
-    expect(resolveMapHostBaseUrlFromEnv({ GEOKIT_MAP_HOST_URL: 'https://maps.example.com/' })).toBe(
+    expect(resolveMapHostBaseUrlFromEnv({ WAYSTONE_MAP_HOST_URL: 'https://maps.example.com/' })).toBe(
       'https://maps.example.com'
     );
   });

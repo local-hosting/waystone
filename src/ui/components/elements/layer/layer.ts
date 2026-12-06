@@ -1,5 +1,5 @@
 /**
- * Geokit Layer Component
+ * Waystone Layer Component
  *
  * Generic MapLibre layer component for rendering GeoJSON features.
  * Supports all layer types (circle, fill, line, symbol, etc.) with

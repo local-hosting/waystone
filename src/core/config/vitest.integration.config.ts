@@ -9,20 +9,20 @@ if (existsSync(envPath)) {
   dotenv.config({ path: envPath });
 }
 
-const geokitRoot = path.resolve(__dirname, '..');
+const waystoneRoot = path.resolve(__dirname, '..');
 
 export default defineConfig({
   resolve: {
     alias: {
-      'geokit/bounds': path.join(geokitRoot, 'src/utils/bounds/index.ts'),
-      'geokit/types': path.join(geokitRoot, 'src/types/index.ts'),
-      'geokit/distance': path.join(geokitRoot, 'src/utils/distance/index.ts'),
+      'waystone/bounds': path.join(waystoneRoot, 'src/utils/bounds/index.ts'),
+      'waystone/types': path.join(waystoneRoot, 'src/types/index.ts'),
+      'waystone/distance': path.join(waystoneRoot, 'src/utils/distance/index.ts'),
     },
   },
   test: {
     globals: true,
     environment: 'happy-dom', // Happy-DOM has better Custom Elements support than jsdom
-    setupFiles: [path.join(geokitRoot, 'tests/setup/happy-dom-polyfills.ts')],
+    setupFiles: [path.join(waystoneRoot, 'tests/setup/happy-dom-polyfills.ts')],
     hookTimeout: 60000, // 60 seconds for hooks (map initialization can take time)
     testTimeout: 60000, // 60 seconds for integration tests (network requests take longer)
     // Only run integration tests

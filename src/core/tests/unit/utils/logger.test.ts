@@ -25,7 +25,7 @@ vi.mock('@local-hosting/logger/browser', () => ({
   })),
 }));
 
-import { createLogger, createGeokitLogger, geokitNotify, geokitTag } from '../../../utils/logger';
+import { createLogger, createWaystoneLogger, waystoneNotify, waystoneTag } from '../../../utils/logger';
 
 const FLAG = '__TEST_LOGGER_DEBUG__';
 
@@ -117,37 +117,37 @@ describe('logger', () => {
     });
   });
 
-  describe('geokitNotify', () => {
+  describe('waystoneNotify', () => {
     it('always calls @local-hosting/logger warn even when debug flag is off', () => {
       getWindow()[FLAG] = false;
-      const notify = geokitNotify('api');
+      const notify = waystoneNotify('api');
       notify.warn('rate limited', { attempt: 1 });
       expect(pbSpy.warn).toHaveBeenCalledWith('rate limited', { attempt: 1 });
     });
   });
 
-  describe('geokitTag / scoped logger', () => {
-    it('geokitTag normalizes scope to [gk-<scope>]', () => {
-      expect(geokitTag('h3')).toBe('[gk-h3]');
-      expect(geokitTag('gk-map')).toBe('[gk-map]');
+  describe('waystoneTag / scoped logger', () => {
+    it('waystoneTag normalizes scope to [gk-<scope>]', () => {
+      expect(waystoneTag('h3')).toBe('[gk-h3]');
+      expect(waystoneTag('gk-map')).toBe('[gk-map]');
     });
 
-    it('createGeokitLogger emits plain msg (module tag is logger %md%)', () => {
-      const logger = createGeokitLogger('h3', { windowFlag: FLAG });
+    it('createWaystoneLogger emits plain msg (module tag is logger %md%)', () => {
+      const logger = createWaystoneLogger('h3', { windowFlag: FLAG });
       logger.setDebugEnabled(true);
       logger.debug.log('viewport cells', 3);
       expect(pbSpy.debug).toHaveBeenCalledWith('viewport cells', { detail: 3 });
     });
 
     it('strips legacy [gk-*] prefixes from message text', () => {
-      const logger = createGeokitLogger('h3', { windowFlag: FLAG });
+      const logger = createWaystoneLogger('h3', { windowFlag: FLAG });
       logger.setDebugEnabled(true);
       logger.debug.log('[gk-map] already tagged');
       expect(pbSpy.debug).toHaveBeenCalledWith('already tagged');
     });
 
     it('strips [layer-styles] from message text', () => {
-      const logger = createGeokitLogger('layer-styles', { windowFlag: FLAG });
+      const logger = createWaystoneLogger('layer-styles', { windowFlag: FLAG });
       logger.setDebugEnabled(true);
       logger.debug.log('[layer-styles] glow layer ADD done');
       expect(pbSpy.debug).toHaveBeenCalledWith('glow layer ADD done');

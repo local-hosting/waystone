@@ -2,7 +2,7 @@
  * Configurable debug logger
  *
  * Emits through {@link @local-hosting/logger} in browser and Node test hosts.
- * Geokit scopes use `gk-<scope>` child module names; @local-hosting/logger renders `[gk-<scope>]` via `%md%`.
+ * Waystone scopes use `gk-<scope>` child module names; @local-hosting/logger renders `[gk-<scope>]` via `%md%`.
  */
 
 import { createBrowserLogger } from '@local-hosting/logger/browser';
@@ -11,7 +11,7 @@ import { WAYSTONE_LOG_THEME } from './waystone-log-theme';
 
 export interface LoggerOptions {
   windowFlag?: string;
-  /** Geokit scope — binds @local-hosting/logger `module` (`gk-<scope>`); do not put tags in `msg`. */
+  /** Waystone scope — binds @local-hosting/logger `module` (`gk-<scope>`); do not put tags in `msg`. */
   scope?: string;
 }
 
@@ -28,11 +28,11 @@ export interface Logger {
 }
 
 /** Leading legacy tags in message text (stripped before emit; also selects pino `module`). */
-const GEOKIT_TAG_PREFIX = /^\[(?:gk-[^\]]+|layer-styles)\]\s*/;
+const WAYSTONE_TAG_PREFIX = /^\[(?:gk-[^\]]+|layer-styles)\]\s*/;
 
 const DEFAULT_MODULE = 'gk-core';
 
-const rootPb = createBrowserLogger('geokit', { theme: WAYSTONE_LOG_THEME });
+const rootPb = createBrowserLogger('waystone', { theme: WAYSTONE_LOG_THEME });
 const pbByModule = new Map<string, PBLogger>();
 
 function moduleNameForScope(scope: string | undefined): string {
@@ -71,8 +71,8 @@ function pbForModule(module: string): PBLogger {
   return child;
 }
 
-/** @example geokitTag('h3') // '[gk-h3]' */
-export function geokitTag(scope: string): string {
+/** @example waystoneTag('h3') // '[gk-h3]' */
+export function waystoneTag(scope: string): string {
   const normalized = scope.startsWith('gk-') ? scope : `gk-${scope}`;
   return `[${normalized}]`;
 }
@@ -80,7 +80,7 @@ export function geokitTag(scope: string): string {
 /** Strip a legacy `[gk-*]` prefix from `msg`; scope tag comes from @local-hosting/logger `module`. */
 export function formatWaystoneMessage(scope: string | undefined, message: string): string {
   void scope;
-  return message.replace(GEOKIT_TAG_PREFIX, '');
+  return message.replace(WAYSTONE_TAG_PREFIX, '');
 }
 
 function isMetaObject(value: unknown): value is Record<string, unknown> {
@@ -104,22 +104,22 @@ function emitPb(
   pb[level](message, { detail: args.length === 1 ? args[0] : args });
 }
 
-/** Create a geokit-scoped logger using the standard `__GEOKIT_DEBUG__` flag. */
-export function createGeokitLogger(
+/** Create a waystone-scoped logger using the standard `__WAYSTONE_DEBUG__` flag. */
+export function createWaystoneLogger(
   scope: string,
   options?: Omit<LoggerOptions, 'scope'>,
 ): Logger {
   return createLogger({
-    windowFlag: '__GEOKIT_DEBUG__',
+    windowFlag: '__WAYSTONE_DEBUG__',
     ...options,
     scope,
   });
 }
 
 /**
- * Operational log surface — always emits through @local-hosting/logger (not gated by `__GEOKIT_DEBUG__`).
+ * Operational log surface — always emits through @local-hosting/logger (not gated by `__WAYSTONE_DEBUG__`).
  */
-export function geokitNotify(scope: string): Pick<DebugLogger, 'log' | 'warn' | 'error'> {
+export function waystoneNotify(scope: string): Pick<DebugLogger, 'log' | 'warn' | 'error'> {
   const defaultPb = pbForModule(moduleNameForScope(scope));
   return {
     log(message: string, ...args: unknown[]) {

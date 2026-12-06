@@ -40,7 +40,7 @@ import {
 import { _resetRegistries, configure } from '../../../providers/registry';
 
 describe('protomaps style', () => {
-  it('maps geokit theme names onto Protomaps flavors', () => {
+  it('maps waystone theme names onto Protomaps flavors', () => {
     expect(protomapsFlavorForStyle('dataviz')).toBe('white');
     expect(protomapsFlavorForStyle('dataviz-dark')).toBe('black');
     expect(protomapsFlavorForStyle('streets')).toBe('light');

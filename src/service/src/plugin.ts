@@ -1,6 +1,6 @@
 /**
  * Plugin registration — wraps API providers from @local-hosting/waystone/* service packages packages.
- * A plugin is metadata + factory; registerGeokitPlugin() installs the Service.
+ * A plugin is metadata + factory; registerWaystonePlugin() installs the Service.
  */
 
 import type { ServiceCapability, ServiceConfig } from './services/types';
@@ -14,23 +14,23 @@ import {
 import { _notifyPluginChainRebuild } from './services/capability-router-rebuild';
 import type { CapabilityRouterEnvOverrides } from './types/api-composite';
 
-export type GeokitPluginChainPosition = 'prepend' | 'append';
+export type WaystonePluginChainPosition = 'prepend' | 'append';
 
-export interface GeokitServicePlugin {
+export interface WaystoneServicePlugin {
   name: string;
   capabilities: ServiceCapability[];
   createService: () => Service;
   /** Where to insert this provider in composite fallback chains (default append). */
-  chain?: Partial<Record<ServiceCapability, GeokitPluginChainPosition>>;
+  chain?: Partial<Record<ServiceCapability, WaystonePluginChainPosition>>;
 }
 
-export interface GeokitPluginRegistration {
-  plugin: GeokitServicePlugin;
+export interface WaystonePluginRegistration {
+  plugin: WaystoneServicePlugin;
   provider: Service;
   initialized: boolean;
 }
 
-const pluginRegistrations: GeokitPluginRegistration[] = [];
+const pluginRegistrations: WaystonePluginRegistration[] = [];
 function notifyPluginChange(): void {
   _notifyPluginChainRebuild();
 }
@@ -39,18 +39,18 @@ function notifyPluginChange(): void {
  * Register an optional API provider plugin and insert it into capability chains.
  * Pass config to initialize immediately (e.g. api keys).
  */
-export async function registerGeokitPlugin(
-  plugin: GeokitServicePlugin,
+export async function registerWaystonePlugin(
+  plugin: WaystoneServicePlugin,
   config?: ServiceConfig
 ): Promise<Service> {
   if (getService(plugin.name)) {
-    throw new Error(`Geokit plugin "${plugin.name}" is already registered`);
+    throw new Error(`Waystone plugin "${plugin.name}" is already registered`);
   }
 
   const provider = plugin.createService();
   registerService(plugin.name, provider);
 
-  const registration: GeokitPluginRegistration = {
+  const registration: WaystonePluginRegistration = {
     plugin,
     provider,
     initialized: false,
@@ -67,13 +67,13 @@ export async function registerGeokitPlugin(
 }
 
 /** Initialize a registered plugin (idempotent). */
-export async function initGeokitPlugin(
+export async function initWaystonePlugin(
   name: string,
   config: ServiceConfig = {}
 ): Promise<Service> {
   const registration = pluginRegistrations.find((entry) => entry.plugin.name === name);
   if (!registration) {
-    throw new Error(`Geokit plugin "${name}" is not registered`);
+    throw new Error(`Waystone plugin "${name}" is not registered`);
   }
 
   if (!registration.initialized) {
@@ -84,13 +84,13 @@ export async function initGeokitPlugin(
 
   const provider = getService(name);
   if (!provider) {
-    throw new Error(`Geokit plugin "${name}" failed to initialize`);
+    throw new Error(`Waystone plugin "${name}" failed to initialize`);
   }
   return provider;
 }
 
 /** Remove a plugin from the registry and rebuild capability chains. */
-export function unregisterGeokitPlugin(name: string): void {
+export function unregisterWaystonePlugin(name: string): void {
   const index = pluginRegistrations.findIndex((entry) => entry.plugin.name === name);
   if (index === -1) {
     return;
@@ -101,7 +101,7 @@ export function unregisterGeokitPlugin(name: string): void {
   notifyPluginChange();
 }
 
-export function getGeokitPluginRegistrations(): readonly GeokitPluginRegistration[] {
+export function getWaystonePluginRegistrations(): readonly WaystonePluginRegistration[] {
   return pluginRegistrations;
 }
 
@@ -128,12 +128,12 @@ export function applyPluginsToCapabilityChains(
 }
 
 /** @internal test helper */
-export function _resetGeokitPlugins(): void {
+export function _resetWaystonePlugins(): void {
   pluginRegistrations.length = 0;
 }
 
 export function createKeyedPluginRegistrar<O extends CapabilityRouterEnvOverrides = CapabilityRouterEnvOverrides>(
-  plugin: GeokitServicePlugin,
+  plugin: WaystoneServicePlugin,
   resolveConfig: (overrides?: O) => ServiceConfig | null | undefined
 ): (overrides?: O) => Promise<void> {
   return async (overrides) => {
@@ -147,12 +147,12 @@ export function createKeyedPluginRegistrar<O extends CapabilityRouterEnvOverride
       return;
     }
 
-    await registerGeokitPlugin(plugin, config);
+    await registerWaystonePlugin(plugin, config);
   };
 }
 
 export function createOptionalPluginRegistrar(
-  plugin: GeokitServicePlugin,
+  plugin: WaystoneServicePlugin,
   config?: ServiceConfig
 ): () => Promise<void> {
   return async () => {
@@ -163,6 +163,6 @@ export function createOptionalPluginRegistrar(
       return;
     }
 
-    await registerGeokitPlugin(plugin, config);
+    await registerWaystonePlugin(plugin, config);
   };
 }

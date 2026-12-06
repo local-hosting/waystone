@@ -1,5 +1,5 @@
 /**
- * Geokit service types — request/response shapes for outbound HTTP integrations.
+ * Waystone service types — request/response shapes for outbound HTTP integrations.
  */
 
 import type { Position } from 'geojson';

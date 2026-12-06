@@ -1,4 +1,4 @@
-# Geokit docs
+# Waystone docs
 
 **Utils vs UI:** [folder-structure.md](folder-structure.md) (TypeScript ↔ Swift).
 

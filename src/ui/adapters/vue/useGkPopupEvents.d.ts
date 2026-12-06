@@ -8,5 +8,5 @@ export type UseGkPopupEventsOptions = {
     /** Called when any gk-popup-closed fires (filter in handler if needed). */
     onPopupClosed?: (detail: PopupClosedDetail) => void;
 };
-/** Wire geokit popup coordination events with automatic cleanup. */
+/** Wire waystone popup coordination events with automatic cleanup. */
 export declare function useGkPopupEvents(options: UseGkPopupEventsOptions): void;

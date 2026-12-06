@@ -1,5 +1,5 @@
 /**
- * Registry for geokit demo pages — map UI only (boundary/geo layer demos are host-app concerns).
+ * Registry for waystone demo pages — map UI only (boundary/geo layer demos are host-app concerns).
  * @typedef {{ id: string, path: string, label: string, description?: string }} DemoPage
  * @typedef {{ id: string, label: string, items: DemoPage[] }} DemoSection
  */

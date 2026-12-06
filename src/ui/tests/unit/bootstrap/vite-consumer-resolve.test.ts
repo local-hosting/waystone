@@ -3,14 +3,14 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-import { geokitConsumerViteResolveAliases } from '../../../bootstrap/vite-consumer-resolve';
+import { waystoneConsumerViteResolveAliases } from '../../../bootstrap/vite-consumer-resolve';
 
-const geokitRoot = join(dirname(fileURLToPath(import.meta.url)), '../../../../..');
+const waystoneRoot = join(dirname(fileURLToPath(import.meta.url)), '../../../../..');
 
-describe('geokitConsumerViteResolveAliases', () => {
-  it('points maplibre imports at the dev bundle with a default export under geokit', () => {
+describe('waystoneConsumerViteResolveAliases', () => {
+  it('points maplibre imports at the dev bundle with a default export under waystone', () => {
     // maplibre only — mapbox/maptiler covered when nested deps are installed
-    const aliases = geokitConsumerViteResolveAliases(geokitRoot);
+    const aliases = waystoneConsumerViteResolveAliases(waystoneRoot);
     const maplibreJs = aliases.find(
       (a) => a.find instanceof RegExp && a.find.source === '^maplibre-gl$'
     );

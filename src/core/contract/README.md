@@ -1,6 +1,6 @@
-# GeoKit contract (`geokit/contract`)
+# Waystone contract (`waystone/contract`)
 
-Map lifecycle, static provider ids, and bootstrap. Mirrors **geokit-swift `GeoKitContract`**.
+Map lifecycle, static provider ids, and bootstrap. Mirrors **waystone-swift `WaystoneContract`**.
 
 Application adapters live in host apps.
 

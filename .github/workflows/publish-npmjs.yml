@@ -12,7 +12,7 @@ permissions:
   id-token: write # npm Trusted Publishing (OIDC)
 
 concurrency:
-  group: geokit-publish-npmjs-${{ github.ref }}
+  group: waystone-publish-npmjs-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:

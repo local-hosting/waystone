@@ -1,5 +1,5 @@
 /**
- * Geokit Polyline Component
+ * Waystone Polyline Component
  *
  * Displays line/path shapes on the map with customizable styling
  *

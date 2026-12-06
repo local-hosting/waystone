@@ -1,6 +1,6 @@
 # API Provider Tests
 
-This directory contains tests for wired API providers in geokit (routing, geocoding, place search).
+This directory contains tests for wired API providers in waystone (routing, geocoding, place search).
 
 ## Test Files
 
@@ -31,7 +31,7 @@ This directory contains tests for wired API providers in geokit (routing, geocod
 
 - **placeSearch()**: `Promise<PlaceSearchResult[]>` - Always returns array (empty array if no results, throws on error)
 
-Ratings, reviews, weather, and behavioral enrichment are ingested in `packages/pipeline` and served from host catalogs — not live vendor calls from geokit.
+Ratings, reviews, weather, and behavioral enrichment are ingested in `packages/pipeline` and served from host catalogs — not live vendor calls from waystone.
 
 ## Response Guarantees
 

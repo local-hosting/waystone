@@ -79,7 +79,7 @@ Use `gkMap.on('moveend', handler)` / `gkMap.off(...)` or `addEventListener('gk-m
 
 | Event | Direction | Effect |
 |-------|-----------|--------|
-| `gk-clear-all-focus` | app → geokit | Clear all `gk-point` selection |
+| `gk-clear-all-focus` | app → waystone | Clear all `gk-point` selection |
 | `gk-clear-all-popups` | both | Close popups across maps |
 
 ## Shared point layers

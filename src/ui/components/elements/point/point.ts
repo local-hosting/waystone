@@ -1,5 +1,5 @@
 /**
- * Geokit Point Component
+ * Waystone Point Component
  *
  * Creates simple geometric points/dots on the map for marking coordinates.
  * Optional glow: set glow or glow="true" for a halo behind the point (off by default). Use glow-color or leave unset to match the point color.

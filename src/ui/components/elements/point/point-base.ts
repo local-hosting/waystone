@@ -1,5 +1,5 @@
 /**
- * Geokit Point Component
+ * Waystone Point Component
  *
  * Creates simple geometric points/dots on the map for marking coordinates.
  * Optional glow: set glow or glow="true" for a halo behind the point (off by default). Use glow-color or leave unset to match the point color.
@@ -18,7 +18,7 @@ import {
 } from '@local-hosting/waystone/core/coordinates';
 import type { MapEvent, MapRenderedFeature } from '../../../providers/types';
 import { getCSSVariable, getCSSVariableNumber } from '../../../utils/theme';
-import { createGeokitLogger } from '../../../utils/logger';
+import { createWaystoneLogger } from '../../../utils/logger';
 import { PopupElement } from '../popup/popup';
 import { readFirstPointCoordinatesFromGeoJsonSource } from '../../../utils/geojson-source-options';
 import { applyPointPaintProperties } from './point-style';
@@ -29,7 +29,7 @@ import {
 } from './point-selection';
 
 import { pointEl } from './point-el';
-const { debug } = createGeokitLogger('point');
+const { debug } = createWaystoneLogger('point');
 
 export interface PointOptions {
   lat: number;

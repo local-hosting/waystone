@@ -31,16 +31,16 @@ export function buildPopupContent(title?: string, properties?: PointPopupPropert
   const container = document.createElement('div');
   container.setAttribute(
     'class',
-    listingUrl ? 'geokit-popup-content geokit-popup-content--listing' : 'geokit-popup-content'
+    listingUrl ? 'waystone-popup-content waystone-popup-content--listing' : 'waystone-popup-content'
   );
 
   if (title) {
     const titleEl = document.createElement('h4');
-    titleEl.setAttribute('class', 'geokit-popup-title');
+    titleEl.setAttribute('class', 'waystone-popup-title');
     const titleText = decodeHtmlEntitiesForText(title);
     if (listingUrl) {
       const titleLink = document.createElement('a');
-      titleLink.setAttribute('class', 'geokit-popup-title-link');
+      titleLink.setAttribute('class', 'waystone-popup-title-link');
       titleLink.setAttribute('href', listingUrl);
       titleLink.setAttribute('target', '_blank');
       titleLink.setAttribute('rel', 'noopener noreferrer');
@@ -58,7 +58,7 @@ export function buildPopupContent(title?: string, properties?: PointPopupPropert
     if (properties.state) parts.push(decodeHtmlEntitiesForText(properties.state).trim());
     if (parts.length > 0) {
       const addressEl = document.createElement('h5');
-      addressEl.setAttribute('class', 'geokit-popup-address');
+      addressEl.setAttribute('class', 'waystone-popup-address');
       addressEl.textContent = parts.join(', ');
       container.appendChild(addressEl);
     }
@@ -66,7 +66,7 @@ export function buildPopupContent(title?: string, properties?: PointPopupPropert
 
   if (properties) {
     const tagsContainer = document.createElement('div');
-    tagsContainer.setAttribute('class', 'geokit-popup-tags');
+    tagsContainer.setAttribute('class', 'waystone-popup-tags');
     let hasTags = false;
 
     const idKeys = Object.keys(properties)
@@ -76,7 +76,7 @@ export function buildPopupContent(title?: string, properties?: PointPopupPropert
       const val = properties[key];
       if (val != null && val !== '') {
         const tag = document.createElement('span');
-        tag.setAttribute('class', 'geokit-popup-tag');
+        tag.setAttribute('class', 'waystone-popup-tag');
         tag.textContent = decodeHtmlEntitiesForText(String(val));
         tagsContainer.appendChild(tag);
         hasTags = true;
@@ -84,7 +84,7 @@ export function buildPopupContent(title?: string, properties?: PointPopupPropert
     }
     if (!hasTags && properties.id != null && properties.id !== '') {
       const tag = document.createElement('span');
-      tag.setAttribute('class', 'geokit-popup-tag');
+      tag.setAttribute('class', 'waystone-popup-tag');
       tag.textContent = decodeHtmlEntitiesForText(properties.id);
       tagsContainer.appendChild(tag);
       hasTags = true;
@@ -95,11 +95,11 @@ export function buildPopupContent(title?: string, properties?: PointPopupPropert
   if (listingUrl) {
     const linkLabel = listingUrl.includes('zillow.com') ? 'View on Zillow' : 'View listing';
     const actionsContainer = document.createElement('div');
-    actionsContainer.setAttribute('class', 'geokit-popup-actions geokit-popup-actions--listing');
+    actionsContainer.setAttribute('class', 'waystone-popup-actions waystone-popup-actions--listing');
     const linkEl = document.createElement('a');
     linkEl.setAttribute(
       'class',
-      'geokit-popup-action geokit-popup-action--text geokit-popup-action--listing'
+      'waystone-popup-action waystone-popup-action--text waystone-popup-action--listing'
     );
     linkEl.setAttribute('href', listingUrl);
     linkEl.setAttribute('target', '_blank');
@@ -131,26 +131,26 @@ export function buildPopupContentGeneric(options: PopupContentOptions): HTMLElem
   } = options;
 
   const container = document.createElement('div');
-  container.setAttribute('class', 'geokit-popup-content');
+  container.setAttribute('class', 'waystone-popup-content');
 
   if (headline || headlineBadge || headlineBadge2) {
     const headlineEl = document.createElement('h4');
-    headlineEl.setAttribute('class', 'geokit-popup-title');
+    headlineEl.setAttribute('class', 'waystone-popup-title');
 
     if (headline) {
       const textSpan = document.createElement('span');
-      textSpan.setAttribute('class', 'geokit-popup-title-text');
+      textSpan.setAttribute('class', 'waystone-popup-title-text');
       textSpan.appendChild(document.createTextNode(decodeHtmlEntitiesForText(headline)));
       headlineEl.appendChild(textSpan);
     }
 
     if (headlineBadge || headlineBadge2) {
       const badgesWrap = document.createElement('span');
-      badgesWrap.setAttribute('class', 'geokit-popup-title-badges');
+      badgesWrap.setAttribute('class', 'waystone-popup-title-badges');
 
       if (headlineBadge) {
         const badgeEl = document.createElement('span');
-        badgeEl.setAttribute('class', 'geokit-popup-badge');
+        badgeEl.setAttribute('class', 'waystone-popup-badge');
         badgeEl.textContent = decodeHtmlEntitiesForText(headlineBadge);
         if (headlineBadgeColor) {
           badgeEl.style.background = headlineBadgeColor;
@@ -164,7 +164,7 @@ export function buildPopupContentGeneric(options: PopupContentOptions): HTMLElem
           badgesWrap.appendChild(document.createTextNode('\u00A0'));
         }
         const badge2El = document.createElement('span');
-        badge2El.setAttribute('class', 'geokit-popup-badge');
+        badge2El.setAttribute('class', 'waystone-popup-badge');
         badge2El.textContent = decodeHtmlEntitiesForText(headlineBadge2);
         if (headlineBadge2Color) {
           badge2El.style.background = headlineBadge2Color;
@@ -181,21 +181,21 @@ export function buildPopupContentGeneric(options: PopupContentOptions): HTMLElem
 
   if (subhead) {
     const subheadEl = document.createElement('h5');
-    subheadEl.setAttribute('class', 'geokit-popup-address');
+    subheadEl.setAttribute('class', 'waystone-popup-address');
     subheadEl.textContent = decodeHtmlEntitiesForText(subhead);
     container.appendChild(subheadEl);
   }
 
   if (tags && tags.length > 0) {
     const tagsContainer = document.createElement('div');
-    tagsContainer.setAttribute('class', 'geokit-popup-tags');
+    tagsContainer.setAttribute('class', 'waystone-popup-tags');
     const truncate = (text: string, maxLen = 12) =>
       text.length > maxLen ? text.slice(0, maxLen) + '…' : text;
 
     for (const tagItem of tags) {
       if (!tagItem) continue;
       const tagEl = document.createElement('span');
-      tagEl.setAttribute('class', 'geokit-popup-tag');
+      tagEl.setAttribute('class', 'waystone-popup-tag');
 
       if (typeof tagItem === 'string') {
         const decoded = decodeHtmlEntitiesForText(tagItem);
@@ -204,7 +204,7 @@ export function buildPopupContentGeneric(options: PopupContentOptions): HTMLElem
       } else {
         if (tagItem.label) {
           const labelEl = document.createElement('span');
-          labelEl.setAttribute('class', 'geokit-popup-tag-label');
+          labelEl.setAttribute('class', 'waystone-popup-tag-label');
           labelEl.textContent = decodeHtmlEntitiesForText(tagItem.label);
           tagEl.appendChild(labelEl);
         }
@@ -221,17 +221,17 @@ export function buildPopupContentGeneric(options: PopupContentOptions): HTMLElem
 
   if ((actions && actions.length > 0) || footerLabel) {
     const actionsContainer = document.createElement('div');
-    actionsContainer.setAttribute('class', 'geokit-popup-actions');
+    actionsContainer.setAttribute('class', 'waystone-popup-actions');
 
     if (footerLabel) {
       const labelEl = document.createElement('span');
-      labelEl.setAttribute('class', 'geokit-popup-footer-label');
+      labelEl.setAttribute('class', 'waystone-popup-footer-label');
       labelEl.textContent = decodeHtmlEntitiesForText(footerLabel);
       actionsContainer.appendChild(labelEl);
     }
 
     const spacer = document.createElement('span');
-    spacer.setAttribute('class', 'geokit-popup-actions-spacer');
+    spacer.setAttribute('class', 'waystone-popup-actions-spacer');
     actionsContainer.appendChild(spacer);
 
     if (actions) {
@@ -239,8 +239,8 @@ export function buildPopupContentGeneric(options: PopupContentOptions): HTMLElem
         if (!action || !action.label || !action.href) continue;
         const linkEl = document.createElement('a');
         const baseClass = action.svg
-          ? 'geokit-popup-action geokit-popup-action--icon'
-          : 'geokit-popup-action geokit-popup-action--text';
+          ? 'waystone-popup-action waystone-popup-action--icon'
+          : 'waystone-popup-action waystone-popup-action--text';
         linkEl.setAttribute(
           'class',
           action.className ? `${baseClass} ${action.className}` : baseClass
@@ -273,13 +273,13 @@ export function addTagsToPopup(
   const popupEl = popup.getElement?.();
   if (!popupEl) return;
 
-  let tagsContainer = popupEl.querySelector('.geokit-popup-tags');
+  let tagsContainer = popupEl.querySelector('.waystone-popup-tags');
   if (!tagsContainer) {
-    const contentEl = popupEl.querySelector('.geokit-popup-content');
+    const contentEl = popupEl.querySelector('.waystone-popup-content');
     if (!contentEl) return;
     tagsContainer = document.createElement('div');
-    tagsContainer.setAttribute('class', 'geokit-popup-tags');
-    const actionsEl = contentEl.querySelector('.geokit-popup-actions');
+    tagsContainer.setAttribute('class', 'waystone-popup-tags');
+    const actionsEl = contentEl.querySelector('.waystone-popup-actions');
     if (actionsEl) contentEl.insertBefore(tagsContainer, actionsEl);
     else contentEl.appendChild(tagsContainer);
   }
@@ -287,17 +287,17 @@ export function addTagsToPopup(
   for (const tagItem of tags) {
     if (!tagItem) continue;
     const tagEl = document.createElement('span');
-    tagEl.setAttribute('class', 'geokit-popup-tag');
+    tagEl.setAttribute('class', 'waystone-popup-tag');
     if (typeof tagItem === 'string') {
       tagEl.textContent = decodeHtmlEntitiesForText(tagItem);
     } else {
       if (tagItem.label) {
         const labelEl = document.createElement('span');
-        labelEl.setAttribute('class', 'geokit-popup-tag-label');
+        labelEl.setAttribute('class', 'waystone-popup-tag-label');
         labelEl.textContent = decodeHtmlEntitiesForText(tagItem.label) + ' ';
         tagEl.appendChild(labelEl);
         const valueEl = document.createElement('span');
-        valueEl.setAttribute('class', 'geokit-popup-tag-value');
+        valueEl.setAttribute('class', 'waystone-popup-tag-value');
         valueEl.textContent = decodeHtmlEntitiesForText(tagItem.value);
         tagEl.appendChild(valueEl);
       } else {

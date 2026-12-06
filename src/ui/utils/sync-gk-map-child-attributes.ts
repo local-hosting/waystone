@@ -1,4 +1,4 @@
-/** Paint and geometry attrs for geokit map children (gk-h3, gk-isochrone, …). */
+/** Paint and geometry attrs for waystone map children (gk-h3, gk-isochrone, …). */
 export type GkMapChildAttributeValue = string | number | boolean;
 
 /**

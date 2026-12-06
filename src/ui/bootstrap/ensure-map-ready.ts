@@ -1,5 +1,5 @@
 /**
- * Lazy geokit map bootstrap — UI providers, MapTiler SDK, optional Mapbox API.
+ * Lazy waystone map bootstrap — UI providers, MapTiler SDK, optional Mapbox API.
  */
 
 import type * as MapTilerSdkNamespace from '@maptiler/sdk';
@@ -69,7 +69,7 @@ export function applyMapTilerSdkConfig(maptilerModule: MapTilerSdkModule, apiKey
   }
 }
 
-/** Start MapTiler SDK download/parse (separate chunk from geokit core). */
+/** Start MapTiler SDK download/parse (separate chunk from waystone core). */
 export function prefetchMapTilerSdk(apiKey?: string): Promise<MapTilerSdkModule> {
   if (apiKey) mapTilerSdkApiKey = apiKey;
   if (!mapTilerSdkPromise) {
@@ -141,12 +141,12 @@ async function initMapProvider(options: EnsureMapReadyOptions): Promise<void> {
       }
     : null;
 
-  const geokitStep = performance.now();
+  const waystoneStep = performance.now();
   await import('../elements-lite');
   const { configure, registerUIProvider, setUIProvider, getUIProviderByName } = await import(
     '../providers/registry'
   );
-  phase(options.onPhase, 'geokit core', geokitStep);
+  phase(options.onPhase, 'waystone core', waystoneStep);
 
   const mapboxOpts = options.mapbox;
   if (mapboxOpts?.accessToken || mapboxOpts?.styleUrl || mapboxOpts?.styleUrls) {
@@ -277,7 +277,7 @@ async function initMapProvider(options: EnsureMapReadyOptions): Promise<void> {
 }
 
 /**
- * Ensure geokit custom elements are registered and MapTiler is initialised.
+ * Ensure waystone custom elements are registered and MapTiler is initialised.
  * Cached — resolves immediately on subsequent calls with the same options shape.
  */
 export function ensureMapReady(options: EnsureMapReadyOptions = {}): Promise<void> {

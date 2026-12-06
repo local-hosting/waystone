@@ -1,7 +1,7 @@
 /**
  * Lazy Popup Utilities
  *
- * Defers loading of geokit's popup module (246 KB) from the critical path.
+ * Defers loading of waystone's popup module (246 KB) from the critical path.
  * PopupElement is only needed for user interactions (click, close, hover),
  * never during initial page render.
  *
@@ -48,6 +48,6 @@ export type PopupClosedDetail = {
     reason?: PopupCloseReason;
 };
 /**
- * Listen for gk-popup-closed (dispatched by geokit popup-api on close).
+ * Listen for gk-popup-closed (dispatched by waystone popup-api on close).
  */
 export declare function onPopupClosedEvent(handler: (detail: PopupClosedDetail) => void, target?: EventTarget): () => void;

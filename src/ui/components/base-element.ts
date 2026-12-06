@@ -795,7 +795,7 @@ export class BaseElement extends HTMLElement {
   }
 
   /**
-   * Utility: Calculate bounds from coordinates using geokit
+   * Utility: Calculate bounds from coordinates using waystone
    */
   protected calculateBounds(coordinates: number[][]): any {
     if (!coordinates || coordinates.length === 0) {

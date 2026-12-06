@@ -1,7 +1,7 @@
 # bounds
 
-Parity Tier 1 with geokit-swift `GeoKitCore/Utils/bounds/`.
+Parity Tier 1 with waystone-swift `WaystoneCore/Utils/bounds/`.
 
-Export: `geokit/bounds` or `geokit/core`.
+Export: `waystone/bounds` or `waystone/core`.
 
 See `docs/parity.md`.

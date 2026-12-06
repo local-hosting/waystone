@@ -10,7 +10,7 @@ export type CreateGkPopupEventsOptions = {
   onPopupClosed?: (detail: PopupClosedDetail) => void;
 };
 
-/** Wire geokit popup coordination events. */
+/** Wire waystone popup coordination events. */
 export function createGkPopupEvents(options: CreateGkPopupEventsOptions) {
   let unbindClear: (() => void) | null = null;
   let unbindClosed: (() => void) | null = null;

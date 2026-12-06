@@ -1,6 +1,6 @@
 export {
-  openGeoKitOfflineDB,
-  resetGeoKitOfflineDBForTesting,
+  openWaystoneOfflineDB,
+  resetWaystoneOfflineDBForTesting,
   STATE_STORE,
   SNAPSHOT_STORE,
   OFFLINE_REGIONS_STORE,

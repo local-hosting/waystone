@@ -18,7 +18,7 @@ A functional, curried geospatial utility toolkit for browser and Node.js.
 ## Installation
 
 ```bash
-yarn add geokit
+yarn add waystone
 ```
 
 Published on npm. Install with your package manager of choice.
@@ -36,7 +36,7 @@ import {
   greatCircleMeters,
   rhumbLineMeters,
   withinDistance,
-} from 'geokit';
+} from 'waystone';
 
 const nyc = [40.7128, -74.006];
 const la = [34.0522, -118.2437];
@@ -84,7 +84,7 @@ import {
   createPoint,
   serializeCoordinates,
   deserializeCoordinates,
-} from 'geokit';
+} from 'waystone';
 
 // Convert between [lat, lon] and [lon, lat] formats
 const geojsonCoords = toLonLat([40.7128, -74.006]); // [-74.0060, 40.7128]
@@ -126,7 +126,7 @@ import {
   createFeatureCollection,
   getCoordinates,
   extractGeometry,
-} from 'geokit';
+} from 'waystone';
 
 // Create features
 const point = { type: 'Point', coordinates: [-74.006, 40.7128] };
@@ -155,7 +155,7 @@ import {
   bufferPoint,
   bufferLine,
   bufferPolygon,
-} from 'geokit';
+} from 'waystone';
 
 // Calculate centroids
 const polygon = {
@@ -211,7 +211,7 @@ import {
   polygonAreaKm,
   circleArea,
   boundsArea,
-} from 'geokit';
+} from 'waystone';
 
 // Calculate line/polyline length
 const route = [
@@ -243,7 +243,7 @@ import {
   midpoint,
   destinationMeters,
   destinationKm,
-} from 'geokit';
+} from 'waystone';
 
 const nyc = [40.7128, -74.006];
 const la = [34.0522, -118.2437];
@@ -268,7 +268,7 @@ const northLocation = move5kmNorth(nyc);
 ### Clustering
 
 ```typescript
-import { gridCluster, gridClusterMeters, distanceCluster } from 'geokit';
+import { gridCluster, gridClusterMeters, distanceCluster } from 'waystone';
 
 const points = [
   { location: [40.7128, -74.006], data: { name: 'Point 1' } },
@@ -302,7 +302,7 @@ import {
   // Universal functions
   decodePointToCoordinates,
   getBoundsFromPoint,
-} from 'geokit';
+} from 'waystone';
 
 // Identify spatial index type
 getSpatialIndexType('dr5regw3p'); // 'geohash'
@@ -336,7 +336,7 @@ import {
   toDegrees,
   normalizeLongitude,
   normalizeLatitude,
-} from 'geokit';
+} from 'waystone';
 
 // Convert decimal degrees to DMS (Degrees, Minutes, Seconds)
 const dms = toDMS(40.7128); // { degrees: 40, minutes: 42, seconds: 46.08 }
@@ -361,7 +361,7 @@ const normalizedLat = normalizeLatitude(95); // 90 (clamped)
 ### String Normalization
 
 ```typescript
-import { slugify, normalize, normalizeName } from 'geokit';
+import { slugify, normalize, normalizeName } from 'waystone';
 
 slugify('New York City'); // 'new-york-city'
 slugify('Los Angeles, CA'); // 'los-angeles-ca'
@@ -390,7 +390,7 @@ import {
   encodeGeohashPoint,
   decodeGeohashPoint,
   geohashPointNeighbors,
-} from 'geokit';
+} from 'waystone';
 
 // Encode coordinates to geohash
 const hash = encodeGeohash([40.7128, -74.006], 9); // 'dr5regw3p'
@@ -441,7 +441,7 @@ import {
   // Type-safe functions
   coordinatesToH3Point,
   h3PointToPolygon,
-} from 'geokit';
+} from 'waystone';
 
 // Convert coordinates to H3 index
 const h3Index = coordinatesToH3([40.7128, -74.006], 9);
@@ -501,7 +501,7 @@ import {
   nearestPointOnLine,
   nearestPointOnPolyline,
   resample,
-} from 'geokit';
+} from 'waystone';
 
 const start = [40.7128, -74.006];
 const end = [40.758, -73.9855];
@@ -534,7 +534,7 @@ const resampled = resample(1000)(route); // Points every 1km
 ### Containment Checks
 
 ```typescript
-import { pointInPolygon, pointInCircle, boundsContains } from 'geokit';
+import { pointInPolygon, pointInCircle, boundsContains } from 'waystone';
 
 const polygon = {
   type: 'Polygon',
@@ -566,7 +566,7 @@ const contains = boundsContains(outerBounds)(innerBounds); // true
 ### Simplification
 
 ```typescript
-import { simplify, simplifyMeters } from 'geokit';
+import { simplify, simplifyMeters } from 'waystone';
 
 const complexRoute = [
   [40.7128, -74.006],
@@ -589,7 +589,7 @@ import {
   withinDistance,
   extractCoordinates,
   isValidCoordinate,
-} from 'geokit';
+} from 'waystone';
 
 // User location
 const userLocation = [40.7128, -74.006];
@@ -819,7 +819,7 @@ The pre-commit hook will automatically run on staged files when you commit. File
 
 ## Swift parity
 
-GeoKit Swift (`geokit-swift`) shares core geo math via fixture tests.
+Waystone Swift (`waystone-swift`) shares core geo math via fixture tests.
 
 - [Architecture](../../docs/architecture.md) — services, plugins, UI providers
 - [Parity](../../docs/parity.md) — TypeScript ↔ Swift layout and fixtures
@@ -827,5 +827,5 @@ GeoKit Swift (`geokit-swift`) shares core geo math via fixture tests.
 - [Events](../../docs/events.md) — `gk-*` custom events
 
 ```bash
-yarn verify:parity   # build + fixture check + Swift GeoKitCoreTests
+yarn verify:parity   # build + fixture check + Swift WaystoneCoreTests
 ```

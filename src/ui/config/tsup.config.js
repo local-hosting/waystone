@@ -6,7 +6,7 @@ import { transformSync } from 'esbuild';
 
 /** Dual ESM/CJS build via tsup; declarations via tsc (tsup dts OOMs at ~290 entries). */
 
-const geokitRoot = join(fileURLToPath(new URL('.', import.meta.url)), '..');
+const waystoneRoot = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 
 const ASSET_EXTENSIONS = ['.js', '.json', '.css', '.cjs'];
 
@@ -36,7 +36,7 @@ function srcEntries(ignore = new Set()) {
     const entries = [];
     for (const name of readdirSync(dir)) {
       const full = join(dir, name);
-      const rel = relative(geokitRoot, full).replace(/\\/g, '/');
+      const rel = relative(waystoneRoot, full).replace(/\\/g, '/');
       if (ignore.has(rel)) continue;
       if (
         ['vitest.config.ts', 'eslint.config.mjs', 'tsup.config.js'].includes(name)
@@ -71,7 +71,7 @@ function srcEntries(ignore = new Set()) {
     'storage',
     'utils',
   ]) {
-    const full = join(geokitRoot, name);
+    const full = join(waystoneRoot, name);
     if (existsSync(full)) {
       entries.push(...(statSync(full).isDirectory() ? walk(full) : [name]));
     }
@@ -82,15 +82,15 @@ function srcEntries(ignore = new Set()) {
 const cjsIgnore = new Set(['src/utils/performance/worker-pool.ts']);
 
 async function copyThemeCss() {
-  const src = join(geokitRoot, 'theme.css');
+  const src = join(waystoneRoot, 'theme.css');
   for (const dest of [
-    join(geokitRoot, 'dist/ui/theme.css'),
-    join(geokitRoot, 'dist/esm/ui/theme.css'),
-    join(geokitRoot, 'dist/esm/theme.css'),
+    join(waystoneRoot, 'dist/ui/theme.css'),
+    join(waystoneRoot, 'dist/esm/ui/theme.css'),
+    join(waystoneRoot, 'dist/esm/theme.css'),
   ]) {
     await mkdir(dirname(dest), { recursive: true });
     await copyFile(src, dest);
-    console.log(`[geokit build] copied theme.css → ${dest.replace(`${geokitRoot}/`, '')}`);
+    console.log(`[waystone build] copied theme.css → ${dest.replace(`${waystoneRoot}/`, '')}`);
   }
 }
 
@@ -198,25 +198,25 @@ function validateDistEsmJs(dir) {
         transformSync(code, { loader: 'js', format: 'esm' });
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
-        failures.push(`${full.replace(`${geokitRoot}/`, '')}: ${message}`);
+        failures.push(`${full.replace(`${waystoneRoot}/`, '')}: ${message}`);
       }
     }
   }
 
   walk(dir);
   if (failures.length > 0) {
-    console.error('[geokit build] dist/esm contains invalid JavaScript:');
+    console.error('[waystone build] dist/esm contains invalid JavaScript:');
     for (const line of failures) console.error(`  ${line}`);
-    throw new Error(`[geokit build] ${failures.length} invalid dist/esm .js file(s)`);
+    throw new Error(`[waystone build] ${failures.length} invalid dist/esm .js file(s)`);
   }
 }
 
 async function finalizeBuild() {
   await copyThemeCss();
-  await fixEsmImports(join(geokitRoot, 'dist/esm'));
-  await fixCjsRequires(join(geokitRoot, 'dist/cjs'));
-  validateDistEsmJs(join(geokitRoot, 'dist/esm'));
-  console.log('[geokit build] fixed ESM import and CJS require extensions');
+  await fixEsmImports(join(waystoneRoot, 'dist/esm'));
+  await fixCjsRequires(join(waystoneRoot, 'dist/cjs'));
+  validateDistEsmJs(join(waystoneRoot, 'dist/esm'));
+  console.log('[waystone build] fixed ESM import and CJS require extensions');
 }
 
 /** @type {import('tsup').Options[]} */

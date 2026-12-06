@@ -8,7 +8,7 @@ describe('static-map basemap', () => {
   it('converts a Mapbox style URI to a static style id', () => {
     expect(
       resolveMapboxStaticStyle({
-        GEOKIT_MAP_STYLE_URL: 'mapbox://styles/mapbox/dark-v11',
+        WAYSTONE_MAP_STYLE_URL: 'mapbox://styles/mapbox/dark-v11',
       })
     ).toBe('mapbox/dark-v11');
   });
@@ -20,7 +20,7 @@ describe('static-map basemap', () => {
   it('builds the MapTiler static maps base from the tile API prefix', () => {
     expect(
       resolveMaptilerStaticMapsBase({
-        GEOKIT_TILE_API_URL: 'https://tiles.example.com',
+        WAYSTONE_TILE_API_URL: 'https://tiles.example.com',
       })
     ).toBe('https://tiles.example.com/maps');
   });

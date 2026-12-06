@@ -1,7 +1,7 @@
 {
   "name": "@local-hosting/waystone-google",
   "version": "0.1.0",
-  "description": "Google Places search plugin for geokit",
+  "description": "Google Places search plugin for waystone",
   "license": "MPL-2.0",
   "type": "module",
   "exports": {

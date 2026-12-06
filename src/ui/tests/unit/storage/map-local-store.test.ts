@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { MapLocalStore } from '@local-hosting/waystone/ui/storage/map-local-store';
-import { resetGeoKitOfflineDBForTesting } from '@local-hosting/waystone/ui/storage/indexed-db';
+import { resetWaystoneOfflineDBForTesting } from '@local-hosting/waystone/ui/storage/indexed-db';
 import { MapOfflineDefaults } from '@local-hosting/waystone/core/contract/offline';
 
 const camera = {
@@ -12,7 +12,7 @@ const camera = {
 
 afterEach(async () => {
   MapLocalStore.resetForTesting();
-  await resetGeoKitOfflineDBForTesting();
+  await resetWaystoneOfflineDBForTesting();
   sessionStorage.clear();
 });
 
@@ -33,7 +33,7 @@ describe('storage/map-local-store', () => {
     );
     const loaded = await store.getLocalState('map-b', 'session');
     expect(loaded?.selectedPinId).toBe('pin-42');
-    expect(sessionStorage.getItem('geokit.map.local.state.map-b')).toContain('pin-42');
+    expect(sessionStorage.getItem('waystone.map.local.state.map-b')).toContain('pin-42');
   });
 
   it('stores snapshot blob in memory without IndexedDB', async () => {

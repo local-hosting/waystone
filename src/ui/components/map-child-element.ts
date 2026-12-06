@@ -9,10 +9,10 @@
 
 import { BaseElement } from './base-element';
 import { getUIProvider as getGlobalUIProvider, getUIProviderByName } from '../providers/registry';
-import { createGeokitLogger } from '../utils/logger';
+import { createWaystoneLogger } from '../utils/logger';
 import type { MapInstance } from '../providers/types';
 
-const { debug } = createGeokitLogger('map-child');
+const { debug } = createWaystoneLogger('map-child');
 
 /**
  * Base class for elements that need a parent gk-map

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 /** Dual ESM/CJS build via tsup; declarations via tsc (tsup dts OOMs at ~290 entries). */
 
-const geokitRoot = join(fileURLToPath(new URL('.', import.meta.url)), '..');
+const waystoneRoot = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 
 const ASSET_EXTENSIONS = ['.js', '.json', '.css', '.cjs'];
 
@@ -21,7 +21,7 @@ function srcEntries(ignore = new Set()) {
     const entries = [];
     for (const name of readdirSync(dir)) {
       const full = join(dir, name);
-      const rel = relative(geokitRoot, full).replace(/\\/g, '/');
+      const rel = relative(waystoneRoot, full).replace(/\\/g, '/');
       if (ignore.has(rel)) continue;
       if (
         ['vitest.browser.config.ts', 'vitest.config.ts', 'vitest.integration.config.ts'].includes(name)
@@ -45,7 +45,7 @@ function srcEntries(ignore = new Set()) {
     'types',
     'utils',
   ]) {
-    const full = join(geokitRoot, name);
+    const full = join(waystoneRoot, name);
     if (existsSync(full)) {
       entries.push(...(statSync(full).isDirectory() ? walk(full) : [name]));
     }
@@ -56,14 +56,14 @@ function srcEntries(ignore = new Set()) {
 const cjsIgnore = new Set(['utils/performance/worker-pool.ts']);
 
 async function copyThemeCss() {
-  const src = join(geokitRoot, '../ui/theme.css');
+  const src = join(waystoneRoot, '../ui/theme.css');
   for (const dest of [
-    join(geokitRoot, 'dist/ui/theme.css'),
-    join(geokitRoot, 'dist/esm/ui/theme.css'),
+    join(waystoneRoot, 'dist/ui/theme.css'),
+    join(waystoneRoot, 'dist/esm/ui/theme.css'),
   ]) {
     await mkdir(dirname(dest), { recursive: true });
     await copyFile(src, dest);
-    console.log(`[geokit build] copied theme.css → ${dest.replace(`${geokitRoot}/`, '')}`);
+    console.log(`[waystone build] copied theme.css → ${dest.replace(`${waystoneRoot}/`, '')}`);
   }
 }
 
@@ -172,9 +172,9 @@ async function fixCjsRequires(dir) {
 
 async function finalizeBuild() {
   await copyThemeCss();
-  await fixEsmImports(join(geokitRoot, 'dist/esm'));
-  await fixCjsRequires(join(geokitRoot, 'dist/cjs'));
-  console.log('[geokit build] fixed ESM import and CJS require extensions');
+  await fixEsmImports(join(waystoneRoot, 'dist/esm'));
+  await fixCjsRequires(join(waystoneRoot, 'dist/cjs'));
+  console.log('[waystone build] fixed ESM import and CJS require extensions');
 }
 
 /** @type {import('tsup').Options[]} */

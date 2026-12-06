@@ -1,16 +1,16 @@
 # Repository folder structure (Utils vs UI)
 
-Canonical cross-platform layout. Swift mirror: [`geokit-swift/docs/folder-structure.md`](../../geokit-swift/docs/folder-structure.md).
+Canonical cross-platform layout. Swift mirror: [`waystone-swift/docs/folder-structure.md`](../../waystone-swift/docs/folder-structure.md).
 
-## Top level (`geokit/src/`)
+## Top level (`waystone/src/`)
 
 | Folder | Role | Swift analogue |
 |--------|------|----------------|
-| **`core/`** | Geo math + map contract source (`utils/*`, `contract/`) | `GeoKitCore` + `GeoKitContract` |
-| **`h3/`**, **`env/`**, **`crosswalk/`**, **`formats/`** | Additional utils slices | `GeoKitCore/Utils/h3` (H3); env has no Swift module |
-| **`ui/`** | Custom elements, tokens, adapters | `GeoKitUI`, `GeoKitUIMapbox` |
+| **`core/`** | Geo math + map contract source (`utils/*`, `contract/`) | `WaystoneCore` + `WaystoneContract` |
+| **`h3/`**, **`env/`**, **`crosswalk/`**, **`formats/`** | Additional utils slices | `WaystoneCore/Utils/h3` (H3); env has no Swift module |
+| **`ui/`** | Custom elements, tokens, adapters | `WaystoneUI`, `WaystoneUIMapbox` |
 | **`service/`** | HTTP capability routers | — |
-| **`providers/`** | Vendor plugins: `util` \| `service` \| `ui` | Mapbox → `GeoKitUIMapbox` |
+| **`providers/`** | Vendor plugins: `util` \| `service` \| `ui` | Mapbox → `WaystoneUIMapbox` |
 
 ```text
 src/
@@ -34,8 +34,8 @@ src/
 
 | Path | npm subpath | Swift |
 |------|-------------|--------|
-| **`utils/<domain>/`** | `@local-hosting/waystone/core/<domain>` | `GeoKitCore/Utils/<domain>/` |
-| **`contract/`** | `@local-hosting/waystone/core/contract` | `GeoKitContract/` |
+| **`utils/<domain>/`** | `@local-hosting/waystone/core/<domain>` | `WaystoneCore/Utils/<domain>/` |
+| **`contract/`** | `@local-hosting/waystone/core/contract` | `WaystoneContract/` |
 
 Mapping domains are framework-neutral and exported through stable subpaths:
 
@@ -63,7 +63,7 @@ Mapping domains are framework-neutral and exported through stable subpaths:
 
 | Path | Role | Swift |
 |------|------|--------|
-| **`src/ui/`** | `gk-*` sources, `elements-lite`, facades | `GeoKitUI/Components/`, `Bootstrap/`, `Utils/` |
+| **`src/ui/`** | `gk-*` sources, `elements-lite`, facades | `WaystoneUI/Components/`, `Bootstrap/`, `Utils/` |
 | **`config/`** | Build/test config for UI slice | — |
 
 **Rule:** Geo math and offline **policy numbers** live under **`core/`**. **Rendering and lifecycle** live under **`ui/`** or **`providers/*/ui`**.
@@ -75,6 +75,6 @@ Dist: `src/core/dist/`, `src/ui/dist/`, … Post-build: `yarn build:postprocess-
 ## Verification
 
 - `yarn check:folder-layout`
-- `yarn check:parity-fixtures` / `yarn verify:parity` (sibling `geokit-swift`)
+- `yarn check:parity-fixtures` / `yarn verify:parity` (sibling `waystone-swift`)
 
 See [architecture.md](architecture.md), [parity.md](parity.md).

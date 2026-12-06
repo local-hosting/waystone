@@ -10,9 +10,9 @@ export * from './providers';
 
 // Provider-neutral headless/DOM map runtime mounting
 export {
-  mountGeokitMap,
-  type MountGeokitMapOptions,
-  type MountedGeokitMap,
+  mountWaystoneMap,
+  type MountWaystoneMapOptions,
+  type MountedWaystoneMap,
 } from './runtime';
 
 // Re-export base classes

@@ -25,7 +25,7 @@ MAPBOX_TOKEN=your_mapbox_token
 
 1. Go to https://account.mapbox.com/access-tokens/
 2. Click **"Create a token"**
-3. **Name**: `geokit-testing` (or similar)
+3. **Name**: `waystone-testing` (or similar)
 4. **Scopes**: Enable all these:
    - ✅ `styles:tiles` (for directions)
    - ✅ `styles:read` (for API access)

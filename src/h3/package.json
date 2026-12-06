@@ -1,7 +1,7 @@
 {
   "name": "@local-hosting/waystone-h3",
   "version": "0.1.0",
-  "description": "H3 hex grid geometry utilities for Geokit",
+  "description": "H3 hex grid geometry utilities for Waystone",
   "license": "MPL-2.0",
   "type": "module",
   "sideEffects": false,

@@ -1,7 +1,7 @@
 {
   "name": "@local-hosting/waystone-env",
   "version": "0.1.0",
-  "description": "Geokit environment key resolution and bootstrap (no geo dependencies)",
+  "description": "Waystone environment key resolution and bootstrap (no geo dependencies)",
   "license": "MPL-2.0",
   "type": "module",
   "sideEffects": false,

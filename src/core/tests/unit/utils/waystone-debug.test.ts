@@ -23,7 +23,7 @@ vi.mock('@local-hosting/logger/browser', () => ({
 
 import { waystoneDebug } from '../../../utils/waystone-debug';
 
-const FLAG = '__GEOKIT_DEBUG_TEST__';
+const FLAG = '__WAYSTONE_DEBUG_TEST__';
 
 describe('waystoneDebug', () => {
   beforeEach(() => {

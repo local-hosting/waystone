@@ -1,5 +1,5 @@
 /**
- * Map lifecycle constants and helpers (parity with geokit-swift GeoKitUI).
+ * Map lifecycle constants and helpers (parity with waystone-swift WaystoneUI).
  */
 
 export { STUCK_PLACEHOLDER_MS, createPlaceholderContent } from './components/elements/map/style/map-placeholder';

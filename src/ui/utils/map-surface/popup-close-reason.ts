@@ -1,4 +1,4 @@
-const POPUP_CLOSE_REASON = Symbol.for('geokit.popupCloseReason');
+const POPUP_CLOSE_REASON = Symbol.for('waystone.popupCloseReason');
 
 export type PopupCloseReason =
   | 'user'

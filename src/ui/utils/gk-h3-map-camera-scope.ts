@@ -1,4 +1,4 @@
-/** Map viewport → inner/outer `gk-h3` scope cells (re-exported from geokit H3). */
+/** Map viewport → inner/outer `gk-h3` scope cells (re-exported from waystone H3). */
 export {
   MAP_CAMERA_SCOPE_INNER_RESOLUTION_DELTA,
   mapCameraScopeH3Cells,

@@ -3,14 +3,14 @@ import type { Service } from '../service';
 import { createCompositeService } from '../routing/composite-service';
 import {
   applyPluginsToCapabilityChains,
-  getGeokitPluginRegistrations,
+  getWaystonePluginRegistrations,
 } from '../../plugin';
 import { getCapabilityRouter, initService, registerCapabilityRouter } from '../registry';
 
 let capabilityRoutersReady: Promise<void> | null = null;
 
 async function initRegisteredPlugins(): Promise<void> {
-  for (const registration of getGeokitPluginRegistrations()) {
+  for (const registration of getWaystonePluginRegistrations()) {
     if (registration.initialized) {
       continue;
     }

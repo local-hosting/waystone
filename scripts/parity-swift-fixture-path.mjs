@@ -1,31 +1,26 @@
 #!/usr/bin/env node
 /**
- * Canonical path to geokit-swift parity-fixtures.json (sibling repo under local-hosting).
+ * Canonical path to waystone-swift parity-fixtures.json (sibling repo under local-hosting).
  */
 import { existsSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const geokitRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const waystoneRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
-export function resolveGeokitSwiftParityFixturePath() {
+export function resolveWaystoneSwiftParityFixturePath() {
   const waystonePath = resolve(
-    geokitRoot,
-    '../waystone-swift/Tests/GeoKitCoreTests/Fixtures/parity-fixtures.json',
+    waystoneRoot,
+    '../waystone-swift/Tests/WaystoneCoreTests/Fixtures/parity-fixtures.json',
   );
-  if (existsSync(waystonePath)) return waystonePath;
-
-  return resolve(
-    geokitRoot,
-    '../geokit-swift/Tests/GeoKitCoreTests/Fixtures/parity-fixtures.json',
-  );
+  return waystonePath;
 }
 
-export function assertGeokitSwiftParityFixturePath() {
-  const path = resolveGeokitSwiftParityFixturePath();
+export function assertWaystoneSwiftParityFixturePath() {
+  const path = resolveWaystoneSwiftParityFixturePath();
   if (!existsSync(path)) {
     throw new Error(
-      `Swift parity fixture missing at ${path} (checkout local-hosting/waystone-swift or local-hosting/geokit-swift as a sibling)`,
+      `Swift parity fixture missing at ${path} (checkout local-hosting/waystone-swift as a sibling)`,
     );
   }
   return path;

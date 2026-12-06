@@ -10,7 +10,7 @@ const distFile = join(uiRoot, 'dist/esm/bootstrap/vite-gk-map-hmr.js');
 describe('vite-gk-map-hmr dist', () => {
   it('ships parseable ESM JavaScript (no TypeScript syntax in .js)', () => {
     if (!existsSync(distFile)) {
-      throw new Error('missing dist — run `yarn build:ui` from geokit root');
+      throw new Error('missing dist — run `yarn build:ui` from waystone root');
     }
     const code = readFileSync(distFile, 'utf8');
     expect(() => transformSync(code, { loader: 'js', format: 'esm' })).not.toThrow();

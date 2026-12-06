@@ -31,7 +31,7 @@ export default defineConfig({
       MAPTILER_KEY: process.env.MAPTILER_KEY || '',
       MAPBOX_TOKEN: process.env.MAPBOX_TOKEN || '',
       // Control browser console logging: 'none' (default), 'error', 'warn', or '1' (all)
-      GEOKIT_BROWSER_LOGS: process.env.GEOKIT_BROWSER_LOGS || 'none',
+      WAYSTONE_BROWSER_LOGS: process.env.WAYSTONE_BROWSER_LOGS || 'none',
     },
   },
 });

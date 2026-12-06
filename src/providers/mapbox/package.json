@@ -1,7 +1,7 @@
 {
   "name": "@local-hosting/waystone-mapbox",
   "version": "0.1.0",
-  "description": "Mapbox routing and geocoding plugin for geokit",
+  "description": "Mapbox routing and geocoding plugin for waystone",
   "license": "MPL-2.0",
   "type": "module",
   "exports": {

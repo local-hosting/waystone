@@ -129,7 +129,7 @@ export function isSharedPoint3dBuildingsMounted(map: MapInstance): boolean {
   return Boolean(m.getLayer?.(SHARED_POINT_3D_BUILDINGS_LAYER_ID));
 }
 
-/** True when draped terrain or geokit 3D buildings need marker depth heal. */
+/** True when draped terrain or waystone 3D buildings need marker depth heal. */
 export function isSharedPoint3dSurfaceActive(map: MapInstance): boolean {
   return isSharedPointTerrainDraped(map) || isSharedPoint3dBuildingsMounted(map);
 }

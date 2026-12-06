@@ -3,10 +3,10 @@ import { writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { resolveGeokitSwiftParityFixturePath } from '../../../scripts/parity-swift-fixture-path.mjs';
+import { resolveWaystoneSwiftParityFixturePath } from '../../../scripts/parity-swift-fixture-path.mjs';
 
-const geokitRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const requireFromGeokit = createRequire(path.join(geokitRoot, 'package.json'));
+const waystoneRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const requireFromWaystone = createRequire(path.join(waystoneRoot, 'package.json'));
 const {
   latLngToCell,
   cellToParent,
@@ -15,7 +15,7 @@ const {
   areNeighborCells,
   getHexagonEdgeLengthAvg,
   getHexagonAreaAvg,
-} = requireFromGeokit('h3-js');
+} = requireFromWaystone('h3-js');
 import { calculateCenterAndZoom } from '../dist/esm/utils/bounds/calculate-zoom.js';
 import { bearing } from '../dist/esm/utils/bearing/initial.js';
 import { midpoint, destinationMeters } from '../dist/esm/utils/bearing/index.js';
@@ -103,7 +103,7 @@ try {
 
 const fixtures = {
   version: 5,
-  description: 'Shared parity fixtures — generated from geokit',
+  description: 'Shared parity fixtures — generated from waystone',
   coordinates: { nyc, la, nearNyc },
   bounds: {
     nycPair: {
@@ -502,7 +502,7 @@ const fixtures = {
 
 const json = JSON.stringify(fixtures, null, 2) + '\n';
 if (process.argv.includes('--write-swift')) {
-  const out = resolveGeokitSwiftParityFixturePath();
+  const out = resolveWaystoneSwiftParityFixturePath();
   writeFileSync(out, json);
   console.error(`[export-parity-fixtures] wrote ${out}`);
 } else {

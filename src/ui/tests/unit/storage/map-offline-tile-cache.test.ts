@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MapOfflineTileCache, TILE_CACHE_NAME } from '@local-hosting/waystone/ui/storage/map-offline-tile-cache';
-import { resetGeoKitOfflineDBForTesting } from '@local-hosting/waystone/ui/storage/indexed-db';
+import { resetWaystoneOfflineDBForTesting } from '@local-hosting/waystone/ui/storage/indexed-db';
 import {
   buildOfflineTileUrl,
   enumerateOfflineTileCoordinates,
@@ -40,7 +40,7 @@ beforeEach(() => {
 
 afterEach(async () => {
   MapOfflineTileCache.resetForTesting();
-  await resetGeoKitOfflineDBForTesting();
+  await resetWaystoneOfflineDBForTesting();
   await caches.delete(TILE_CACHE_NAME);
   vi.restoreAllMocks();
 });

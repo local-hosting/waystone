@@ -1,6 +1,6 @@
 # Socket supply-chain scans in CI
 
-Geokit uses the **Socket GitHub App** on the **localhosting** org. You already get check runs on pull requests (for example **Socket Security: Pull Request Alerts** and **Socket Security: Project Report**). Repository policy lives in [`socket.yml`](../socket.yml) at the repo root.
+Waystone uses the **Socket GitHub App** on the **localhosting** org. You already get check runs on pull requests (for example **Socket Security: Pull Request Alerts** and **Socket Security: Project Report**). Repository policy lives in [`socket.yml`](../socket.yml) at the repo root.
 
 ## What runs today
 
@@ -27,7 +27,7 @@ The **Socket GitHub App** posts checks on **every pull request** against `main` 
 | `check` | This repo’s [`ci.yml`](../.github/workflows/ci.yml) job |
 | **Socket Security: Pull Request Alerts** | Socket GitHub App (`app_id` 156372) |
 
-Configured on **geokit**, **logger**, and **did** via branch protection. **render** is private on a plan without branch protection — use **PR discipline** + [`guard-main.yml`](../.github/workflows/guard-main.yml) until the repo is public or on Team/Pro (then add the same two checks).
+Configured on **waystone**, **logger**, and **did** via branch protection. **render** is private on a plan without branch protection — use **PR discipline** + [`guard-main.yml`](../.github/workflows/guard-main.yml) until the repo is public or on Team/Pro (then add the same two checks).
 
 API (maintainers):
 

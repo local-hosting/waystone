@@ -1,6 +1,6 @@
 /**
- * geokit theme – all styles in CSS.
- * Import this file in your app: import 'geokit/ui/theme.css'
+ * waystone theme – all styles in CSS.
+ * Import this file in your app: import 'waystone/ui/theme.css'
  * Default: light. Dark: @media (prefers-color-scheme: dark) or gk-map[theme="dark"].
  */
 
@@ -41,7 +41,7 @@
   --gk-point-glow-focus-opacity: 0.4;
   --gk-glow-blur: 0.5;
   /* floating badge (shared points) — same in every theme; override per theme only where it differs.
-     Read from :root by geokit paint, so set app overrides on :root / html too. */
+     Read from :root by waystone paint, so set app overrides on :root / html too. */
   --gk-badge-size-scale: 1;
   --gk-badge-resting-brighten: 0.3;
   --gk-badge-resting-saturate: 0.45;

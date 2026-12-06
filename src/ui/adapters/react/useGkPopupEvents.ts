@@ -11,7 +11,7 @@ export type UseGkPopupEventsOptions = {
   onPopupClosed?: (detail: PopupClosedDetail) => void;
 };
 
-/** Wire geokit popup coordination events with automatic cleanup. */
+/** Wire waystone popup coordination events with automatic cleanup. */
 export function useGkPopupEvents(options: UseGkPopupEventsOptions): void {
   const { sourceId, onClearFromOtherMap, onPopupClosed } = options;
 

@@ -1,9 +1,9 @@
-import { createKeyedPluginRegistrar, type GeokitServicePlugin } from '@local-hosting/waystone/service/plugin';
+import { createKeyedPluginRegistrar, type WaystoneServicePlugin } from '@local-hosting/waystone/service/plugin';
 import { resolveFoursquareApiKey } from '@local-hosting/waystone/env/service-keys';
 import type { CapabilityRouterEnvOverrides } from '@local-hosting/waystone/service/types/api-composite';
 import { FoursquareService } from './foursquare-service';
 
-export const foursquarePlugin: GeokitServicePlugin = {
+export const foursquarePlugin: WaystoneServicePlugin = {
   name: 'foursquare',
   capabilities: ['placeSearch'],
   createService: () => new FoursquareService(),

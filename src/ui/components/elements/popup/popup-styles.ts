@@ -2,11 +2,11 @@
  * Popup CSS styles (Single Responsibility: inject and provide popup styles)
  */
 
-const STYLE_ID = 'geokit-popup-styles';
+const STYLE_ID = 'waystone-popup-styles';
 
 export function getPopupStylesCss(): string {
   return `
-  /* Geokit Popup Styles - Theme-aware via CSS variables */
+  /* Waystone Popup Styles - Theme-aware via CSS variables */
   /* Variables are set by gk-map theme system, with dark theme defaults */
   
   /* CRITICAL: Fix canvas container position (MapLibre sometimes offsets it) */
@@ -26,7 +26,7 @@ export function getPopupStylesCss(): string {
     transition: opacity 0.3s ease-out;
   }
   
-  .maplibregl-popup.geokit-popup-fading {
+  .maplibregl-popup.waystone-popup-fading {
     opacity: 0;
   }
 
@@ -105,7 +105,7 @@ export function getPopupStylesCss(): string {
   }
 
   /* Utility classes for structured content */
-  .geokit-popup-content {
+  .waystone-popup-content {
     display: block;
     min-width: 60px;
     max-width: 100%;
@@ -116,7 +116,7 @@ export function getPopupStylesCss(): string {
     overflow: hidden;
   }
   
-  h4.geokit-popup-title {
+  h4.waystone-popup-title {
     margin: 0 0 2px 0;
     padding-right: 24px;
     font-weight: 700;
@@ -129,21 +129,21 @@ export function getPopupStylesCss(): string {
     min-width: 0;
   }
 
-  a.geokit-popup-title-link {
+  a.waystone-popup-title-link {
     color: var(--gk-popup-link-color, #58a6ff);
     text-decoration: underline;
     font: inherit;
   }
 
-  a.geokit-popup-title-link:hover {
+  a.waystone-popup-title-link:hover {
     filter: brightness(1.15);
   }
 
-  .geokit-popup-content--listing {
+  .waystone-popup-content--listing {
     overflow: visible;
   }
 
-  .geokit-popup-title-text {
+  .waystone-popup-title-text {
     min-width: 0;
     max-width: 280px;
     overflow: hidden;
@@ -151,15 +151,15 @@ export function getPopupStylesCss(): string {
     white-space: nowrap;
   }
 
-  .geokit-popup-title-badges {
+  .waystone-popup-title-badges {
     flex-shrink: 0;
   }
 
-  .geokit-popup-title-badges > .geokit-popup-badge:first-of-type {
+  .waystone-popup-title-badges > .waystone-popup-badge:first-of-type {
     margin-left: 0;
   }
 
-  .geokit-popup-badge {
+  .waystone-popup-badge {
     display: inline;
     margin-left: 6px;
     background: var(--gk-popup-link-color, #58a6ff);
@@ -171,7 +171,7 @@ export function getPopupStylesCss(): string {
     vertical-align: middle;
   }
 
-  h5.geokit-popup-address {
+  h5.waystone-popup-address {
     margin: 0 0 8px 0;
     font-size: 10px;
     font-weight: 400;
@@ -180,7 +180,7 @@ export function getPopupStylesCss(): string {
     display: block;
   }
 
-  .geokit-popup-tags {
+  .waystone-popup-tags {
     margin-top: 14px;
     margin-bottom: 2px;
     display: flex;
@@ -188,7 +188,7 @@ export function getPopupStylesCss(): string {
     gap: 6px;
   }
 
-  .geokit-popup-tag {
+  .waystone-popup-tag {
     display: inline-flex;
     align-items: center;
     background: var(--gk-popup-tag-background, rgba(139, 148, 158, 0.15));
@@ -201,12 +201,12 @@ export function getPopupStylesCss(): string {
   }
 
   /* Two-part pill: label has lighter bg, value has normal bg */
-  .geokit-popup-tag:has(.geokit-popup-tag-label) {
+  .waystone-popup-tag:has(.waystone-popup-tag-label) {
     padding: 0;
     gap: 0;
   }
 
-  .geokit-popup-tag-label {
+  .waystone-popup-tag-label {
     color: var(--gk-popup-text-muted, #6e7681);
     font-weight: 500;
     background: var(--gk-popup-tag-label-background, rgba(139, 148, 158, 0.08));
@@ -214,13 +214,13 @@ export function getPopupStylesCss(): string {
     border-radius: 5px 0 0 5px;
   }
 
-  .geokit-popup-tag-value {
+  .waystone-popup-tag-value {
     background: var(--gk-popup-tag-background, rgba(139, 148, 158, 0.15));
     padding: 5px 10px;
     border-radius: 0 5px 5px 0;
   }
 
-  .geokit-popup-actions {
+  .waystone-popup-actions {
     margin-top: 10px;
     padding-top: 10px;
     border-top: 1px solid var(--gk-popup-divider, rgba(139, 148, 158, 0.2));
@@ -230,11 +230,11 @@ export function getPopupStylesCss(): string {
     gap: 6px;
   }
 
-  .geokit-popup-actions-spacer {
+  .waystone-popup-actions-spacer {
     flex: 1;
   }
 
-  .geokit-popup-action {
+  .waystone-popup-action {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -245,41 +245,41 @@ export function getPopupStylesCss(): string {
   }
 
   /* Icon button style (when SVG is provided) */
-  .geokit-popup-action--icon {
+  .waystone-popup-action--icon {
     width: 28px;
     height: 28px;
     padding: 0;
   }
 
-  .geokit-popup-action--icon:hover {
+  .waystone-popup-action--icon:hover {
     background-color: var(--gk-popup-tag-background, rgba(139, 148, 158, 0.15));
   }
 
-  .geokit-popup-action svg {
+  .waystone-popup-action svg {
     width: 16px;
     height: 16px;
   }
 
   /* Text link style (fallback when no SVG) */
-  .geokit-popup-action--text {
+  .waystone-popup-action--text {
     color: var(--gk-popup-link-color, #58a6ff);
     font-size: 12px;
     padding: 4px 8px;
   }
 
-  .geokit-popup-action--text:hover {
+  .waystone-popup-action--text:hover {
     filter: brightness(1.2);
     text-decoration: underline;
   }
 
-  .geokit-popup-actions--listing {
+  .waystone-popup-actions--listing {
     margin-top: 8px;
     padding-top: 0;
     border-top: none;
     justify-content: flex-start;
   }
 
-  .geokit-popup-action--listing {
+  .waystone-popup-action--listing {
     gap: 6px;
     font-size: 13px;
     font-weight: 500;
@@ -287,13 +287,13 @@ export function getPopupStylesCss(): string {
     color: var(--gk-popup-link-color, #58a6ff);
   }
 
-  .geokit-popup-action--listing svg {
+  .waystone-popup-action--listing svg {
     width: 14px;
     height: 14px;
     flex-shrink: 0;
   }
 
-  .geokit-popup-footer-label {
+  .waystone-popup-footer-label {
     font-size: 10px;
     font-weight: 600;
     color: var(--gk-popup-text-muted, #6e7681);
@@ -304,15 +304,15 @@ export function getPopupStylesCss(): string {
     gap: 4px;
   }
   
-  .geokit-popup-footer-label svg {
+  .waystone-popup-footer-label svg {
     width: 12px;
     height: 12px;
     flex-shrink: 0;
   }
 
   /* Hover popup: lightweight preview that doesn't block clicks on the map */
-  .geokit-popup-hover .maplibregl-popup-content,
-  .geokit-popup-hover .mapboxgl-popup-content {
+  .waystone-popup-hover .maplibregl-popup-content,
+  .waystone-popup-hover .mapboxgl-popup-content {
     pointer-events: none;
     min-width: 100px;
     padding: 8px 12px;

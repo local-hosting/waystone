@@ -1,8 +1,8 @@
-import { createKeyedPluginRegistrar, type GeokitServicePlugin } from '@local-hosting/waystone/service/plugin';
+import { createKeyedPluginRegistrar, type WaystoneServicePlugin } from '@local-hosting/waystone/service/plugin';
 import { resolveGeocodingApiKey } from '@local-hosting/waystone/env/service-keys';
 import { MapTilerService } from './maptiler-service';
 
-export const maptilerPlugin: GeokitServicePlugin = {
+export const maptilerPlugin: WaystoneServicePlugin = {
   name: 'maptiler',
   capabilities: ['geocoding'],
   createService: () => new MapTilerService(),

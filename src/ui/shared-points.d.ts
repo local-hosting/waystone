@@ -1,7 +1,7 @@
 /**
  * Shared point layer utilities — feature caching, paint expressions, sync helpers.
  *
- * Import from `geokit/ui/shared-points` (keeps layer-styles lazy-loaded).
+ * Import from `waystone/ui/shared-points` (keeps layer-styles lazy-loaded).
  */
 export { generateGeodesicCirclePolygon, ensureGeodesicRadiusRingLayers, updateGeodesicRadiusRingData, getGeodesicRadiusRingLayerIds, type GeodesicRadiusRingSpec, type GeodesicRadiusRingLayerIds, } from './utils/geodesic-circle';
 export { convert, crosswalk, ensureUsCrosswalkLoaded, isUsCrosswalkLoaded, GKPoint, GKZip, GKH3, GKDMA, GeoKind, } from '@local-hosting/waystone/crosswalk';

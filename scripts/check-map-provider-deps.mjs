@@ -51,11 +51,11 @@ const failures = [];
 const rootPkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 for (const key of Object.keys(rootPkg.dependencies ?? {})) {
   if (key.startsWith('@types/')) {
-    failures.push(`geokit root: @types packages must be devDependencies only (found dependencies["${key}"])`);
+    failures.push(`waystone root: @types packages must be devDependencies only (found dependencies["${key}"])`);
   }
 }
 
-failures.push(...checkManifest('geokit root', join(root, 'package.json')));
+failures.push(...checkManifest('waystone root', join(root, 'package.json')));
 failures.push(
   ...checkManifest('@local-hosting/waystone-ui', join(root, 'src/ui/package.json')),
 );

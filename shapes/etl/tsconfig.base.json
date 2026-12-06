@@ -27,22 +27,22 @@
     ],
     "paths": {
       "@waystone/core": [
-        "../node_modules/@local-hosting/waystone/src/core/src/index.ts"
+        "../node_modules/@local-hosting/waystone/src/core/index.ts"
       ],
       "@waystone/core/bounds": [
-        "../node_modules/@local-hosting/waystone/src/core/src/utils/bounds/index.ts"
+        "../node_modules/@local-hosting/waystone/src/core/utils/bounds/index.ts"
       ],
       "@waystone/core/config/env": [
-        "../node_modules/@local-hosting/waystone/src/core/src/config/env/index.ts"
+        "../node_modules/@local-hosting/waystone/src/core/config/env/index.ts"
       ],
       "@waystone/core/config/env/map-credentials": [
-        "../node_modules/@local-hosting/waystone/src/core/src/config/env/map-credentials.ts"
+        "../node_modules/@local-hosting/waystone/src/core/config/env/map-credentials.ts"
       ],
       "@waystone/core/config/env/primitives": [
-        "../node_modules/@local-hosting/waystone/src/core/src/config/env/primitives.ts"
+        "../node_modules/@local-hosting/waystone/src/core/config/env/primitives.ts"
       ],
       "@waystone/core/config/env/service-keys": [
-        "../node_modules/@local-hosting/waystone/src/core/src/config/env/service-keys.ts"
+        "../node_modules/@local-hosting/waystone/src/core/config/env/service-keys.ts"
       ],
       "@waystone/core/config/map-style": [
         "../node_modules/@local-hosting/waystone/ui/config/map-style"
@@ -51,67 +51,67 @@
         "../node_modules/@local-hosting/waystone/ui/config/tile-cdn"
       ],
       "@waystone/core/contract": [
-        "../node_modules/@local-hosting/waystone/src/core/src/contract/index.ts"
+        "../node_modules/@local-hosting/waystone/src/core/contract/index.ts"
       ],
       "@waystone/core/coordinates": [
-        "../node_modules/@local-hosting/waystone/src/core/src/utils/coordinates/index.ts"
+        "../node_modules/@local-hosting/waystone/src/core/utils/coordinates/index.ts"
       ],
       "@waystone/core/core": [
-        "../node_modules/@local-hosting/waystone/src/core/src/core/index.ts"
+        "../node_modules/@local-hosting/waystone/src/core/core/index.ts"
       ],
       "@waystone/core/distance": [
-        "../node_modules/@local-hosting/waystone/src/core/src/utils/distance/index.ts"
+        "../node_modules/@local-hosting/waystone/src/core/utils/distance/index.ts"
       ],
       "@waystone/core/geohash": [
-        "../node_modules/@local-hosting/waystone/src/core/src/utils/geohash/index.ts"
+        "../node_modules/@local-hosting/waystone/src/core/utils/geohash/index.ts"
       ],
       "@waystone/core/geojson": [
-        "../node_modules/@local-hosting/waystone/src/core/src/utils/geojson/index.ts"
+        "../node_modules/@local-hosting/waystone/src/core/utils/geojson/index.ts"
       ],
       "@waystone/core/geojson-loader": [
         "../node_modules/@local-hosting/waystone/ui/geojson-loader"
       ],
       "@waystone/core/h3": [
-        "../node_modules/@local-hosting/waystone/src/core/src/utils/h3/index.ts"
+        "../node_modules/@local-hosting/waystone/src/core/utils/h3/index.ts"
       ],
       "@waystone/core/h3/lite": [
-        "../node_modules/@local-hosting/waystone/src/core/src/utils/h3/lite.ts"
+        "../node_modules/@local-hosting/waystone/src/core/utils/h3/lite.ts"
       ],
       "@waystone/core/normalize": [
-        "../node_modules/@local-hosting/waystone/src/core/src/utils/normalize/index.ts"
+        "../node_modules/@local-hosting/waystone/src/core/utils/normalize/index.ts"
       ],
       "@waystone/core/simplify": [
-        "../node_modules/@local-hosting/waystone/src/core/src/utils/simplify/index.ts"
+        "../node_modules/@local-hosting/waystone/src/core/utils/simplify/index.ts"
       ],
       "@waystone/core/spatial": [
-        "../node_modules/@local-hosting/waystone/src/core/src/utils/spatial/index.ts"
+        "../node_modules/@local-hosting/waystone/src/core/utils/spatial/index.ts"
       ],
       "@waystone/core/spatial/decode": [
-        "../node_modules/@local-hosting/waystone/src/core/src/utils/spatial/decode/index.ts"
+        "../node_modules/@local-hosting/waystone/src/core/utils/spatial/decode/index.ts"
       ],
       "@waystone/core/static-map": [
-        "../node_modules/@local-hosting/waystone/src/core/src/static-map/index.ts"
+        "../node_modules/@local-hosting/waystone/src/core/static-map/index.ts"
       ],
       "@waystone/core/storage": [
         "../node_modules/@local-hosting/waystone/ui/storage"
       ],
       "@waystone/core/turf": [
-        "../node_modules/@local-hosting/waystone/src/core/src/utils/turf/index.ts"
+        "../node_modules/@local-hosting/waystone/src/core/utils/turf/index.ts"
       ],
       "@waystone/core/types": [
-        "../node_modules/@local-hosting/waystone/src/core/src/types/index.ts"
+        "../node_modules/@local-hosting/waystone/src/core/types/index.ts"
       ],
       "@waystone/core/types/env": [
-        "../node_modules/@local-hosting/waystone/src/core/src/types/env.ts"
+        "../node_modules/@local-hosting/waystone/src/core/types/env.ts"
       ],
       "@waystone/core/types/geojson-loader": [
-        "../node_modules/@local-hosting/waystone/src/core/src/types/geojson-loader.ts"
+        "../node_modules/@local-hosting/waystone/src/core/types/geojson-loader.ts"
       ],
       "@waystone/core/types/map-display": [
-        "../node_modules/@local-hosting/waystone/src/core/src/types/map-display.ts"
+        "../node_modules/@local-hosting/waystone/src/core/types/map-display.ts"
       ],
       "@waystone/core/types/map-provider": [
-        "../node_modules/@local-hosting/waystone/src/core/src/types/map-provider.ts"
+        "../node_modules/@local-hosting/waystone/src/core/types/map-provider.ts"
       ],
       "@waystone/core/ui": [
         "../node_modules/@local-hosting/waystone/ui"
@@ -129,34 +129,34 @@
         "../node_modules/@local-hosting/waystone/ui/svelte"
       ],
       "@waystone/core/h3/cell-to-region-index": [
-        "../node_modules/@local-hosting/waystone/src/core/src/utils/h3/cell-to-region-index.ts"
+        "../node_modules/@local-hosting/waystone/src/core/utils/h3/cell-to-region-index.ts"
       ],
       "@waystone/core/utils/cache": [
-        "../node_modules/@local-hosting/waystone/src/core/src/utils/cache.ts"
+        "../node_modules/@local-hosting/waystone/src/core/utils/cache.ts"
       ],
       "@waystone/core/utils/retry": [
-        "../node_modules/@local-hosting/waystone/src/core/src/utils/retry.ts"
+        "../node_modules/@local-hosting/waystone/src/core/utils/retry.ts"
       ],
       "@waystone/core/src/providers/registry": [
-        "../node_modules/@local-hosting/waystone/src/core/src/integrations/src/providers/registry.ts"
+        "../node_modules/@local-hosting/waystone/src/core/integrations/src/providers/registry.ts"
       ],
       "@waystone/core/src/providers/setup-capability-routers": [
-        "../node_modules/@local-hosting/waystone/src/core/src/integrations/src/providers/setup-capability-routers.ts"
+        "../node_modules/@local-hosting/waystone/src/core/integrations/src/providers/setup-capability-routers.ts"
       ],
       "@waystone/core/buffer-point": [
-        "../node_modules/@local-hosting/waystone/src/core/src/utils/buffer/buffer-point.ts"
+        "../node_modules/@local-hosting/waystone/src/core/utils/buffer/buffer-point.ts"
       ],
       "@waystone/core/containment": [
-        "../node_modules/@local-hosting/waystone/src/core/src/utils/containment/index.ts"
+        "../node_modules/@local-hosting/waystone/src/core/utils/containment/index.ts"
       ],
       "@waystone/core/buffer": [
-        "../node_modules/@local-hosting/waystone/src/core/src/utils/buffer/buffer-turf.ts"
+        "../node_modules/@local-hosting/waystone/src/core/utils/buffer/buffer-turf.ts"
       ],
       "@waystone/core/config/maptiler-dev-proxy": [
-        "../node_modules/@local-hosting/waystone/src/core/src/config/maptiler-dev-proxy.ts"
+        "../node_modules/@local-hosting/waystone/src/core/config/maptiler-dev-proxy.ts"
       ],
       "@waystone/core/types/layer-datasets": [
-        "../node_modules/@local-hosting/waystone/src/core/src/types/layer-datasets.ts"
+        "../node_modules/@local-hosting/waystone/src/core/types/layer-datasets.ts"
       ],
       "@waystone/core/contract/bootstrap": [
         "../node_modules/@local-hosting/waystone/ui/bootstrap/ensure-map-ready"
@@ -168,10 +168,10 @@
         "../node_modules/@local-hosting/waystone/ui/storage/map-offline-context-loader"
       ],
       "@waystone/core/types/cell-layers.types": [
-        "../node_modules/@local-hosting/waystone/src/core/src/types/cell-layers.types.ts"
+        "../node_modules/@local-hosting/waystone/src/core/types/cell-layers.types.ts"
       ],
       "@waystone/core/contract/offline": [
-        "../node_modules/@local-hosting/waystone/src/core/src/contract/offline.ts"
+        "../node_modules/@local-hosting/waystone/src/core/contract/offline.ts"
       ],
       "@waystone/core/storage/map-local-store": [
         "../node_modules/@local-hosting/waystone/ui/storage/map-local-store"

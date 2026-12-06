@@ -1,8 +1,8 @@
-import { createKeyedPluginRegistrar, type GeokitServicePlugin } from '@local-hosting/waystone/service/plugin';
+import { createKeyedPluginRegistrar, type WaystoneServicePlugin } from '@local-hosting/waystone/service/plugin';
 import { resolveGooglePlacesApiKey } from '@local-hosting/waystone/env/service-keys';
 import { GooglePlacesService } from './google-places-service';
 
-export const googlePlacesPlugin: GeokitServicePlugin = {
+export const googlePlacesPlugin: WaystoneServicePlugin = {
   name: 'google-places',
   capabilities: ['placeSearch'],
   createService: () => new GooglePlacesService(),

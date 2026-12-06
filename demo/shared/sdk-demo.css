@@ -1,4 +1,4 @@
-/* Panel + map layout for geokit SDK demos */
+/* Panel + map layout for waystone SDK demos */
 body.gk-demo.demo-has-nav {
   margin-left: var(--demo-nav-width);
 }

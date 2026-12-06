@@ -189,7 +189,7 @@ export class MapConnectedInit extends MapBase {
     // Access env var - Vite will replace import.meta.env at build time
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
     // @ts-ignore - import.meta is available in ESNext modules
-    const envKey = import.meta.env?.PROTOMAPS_KEY || import.meta.env?.GEOKIT_PROTOMAPS_KEY;
+    const envKey = import.meta.env?.PROTOMAPS_KEY || import.meta.env?.WAYSTONE_PROTOMAPS_KEY;
     const apiKey = this.getAttribute('api-key') || envKey || undefined;
     const styleUrl = this.getAttribute('style-url') || undefined;
     const pmtilesUrl = this.getAttribute('pmtiles-url') || undefined;

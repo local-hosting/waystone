@@ -6,26 +6,26 @@ import {
   getRegisteredServices,
 } from '../src/services/registry';
 import {
-  _resetGeokitPlugins,
-  registerGeokitPlugin,
-  unregisterGeokitPlugin,
-  type GeokitServicePlugin,
+  _resetWaystonePlugins,
+  registerWaystonePlugin,
+  unregisterWaystonePlugin,
+  type WaystoneServicePlugin,
 } from '../src/plugin';
 import {
   rebuildCapabilityRouters,
   resetCapabilityRouterReady,
 } from '../src/services/capability-router-rebuild';
 
-describe('registerGeokitPlugin', () => {
+describe('registerWaystonePlugin', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     _resetRegistries();
-    _resetGeokitPlugins();
+    _resetWaystonePlugins();
     resetCapabilityRouterReady();
   });
 
   it('registers a plugin provider and appends it to placeSearch chain', async () => {
-    const plugin: GeokitServicePlugin = {
+    const plugin: WaystoneServicePlugin = {
       name: 'mock-places',
       capabilities: ['placeSearch'],
       createService: () => {
@@ -43,7 +43,7 @@ describe('registerGeokitPlugin', () => {
       chain: { placeSearch: 'append' },
     };
 
-    await registerGeokitPlugin(plugin);
+    await registerWaystonePlugin(plugin);
     await rebuildCapabilityRouters();
 
     expect(getRegisteredServices()).toContain('mock-places');
@@ -56,18 +56,18 @@ describe('registerGeokitPlugin', () => {
   });
 
   it('removes a plugin and rebuilds the chain', async () => {
-    const plugin: GeokitServicePlugin = {
+    const plugin: WaystoneServicePlugin = {
       name: 'mock-places',
       capabilities: ['placeSearch'],
       createService: () => new MockAPIProvider(['placeSearch']),
       chain: { placeSearch: 'append' },
     };
 
-    await registerGeokitPlugin(plugin);
+    await registerWaystonePlugin(plugin);
     await rebuildCapabilityRouters();
     expect(getRegisteredServices()).toContain('mock-places');
 
-    unregisterGeokitPlugin('mock-places');
+    unregisterWaystonePlugin('mock-places');
     expect(getRegisteredServices()).not.toContain('mock-places');
   });
 });
