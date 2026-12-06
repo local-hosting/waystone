@@ -1,5 +1,5 @@
 /**
- * Geokit Isochrone Component
+ * Waystone Isochrone Component
  *
  * Travel-time polygons from a routing provider (Mapbox, etc.).
  * Default `render="polygon"` — smooth GeoJSON fill; no H3 dependency.

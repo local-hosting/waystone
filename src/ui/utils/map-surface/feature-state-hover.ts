@@ -5,7 +5,7 @@
  * build data-driven opacity expressions. Used by PointElement and by
  * apps (e.g. shared point layers) that render many points from one source.
  *
- * This is the SOURCE OF TRUTH for all hover visual behavior in GeoKit.
+ * This is the SOURCE OF TRUTH for all hover visual behavior in Waystone.
  */
 
 // ============================================================================

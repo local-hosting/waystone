@@ -1,5 +1,5 @@
 /**
- * Geokit Point Layer Component
+ * Waystone Point Layer Component
  *
  * Shared point layer with optional glow behind. One source, one point layer, one optional glow layer.
  * Use with explicit setData(geojson) or with child gk-point elements (call syncFromChildren() to build data from them).

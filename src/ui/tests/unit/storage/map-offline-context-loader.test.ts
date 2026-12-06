@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MapOfflineContextLoader } from '@local-hosting/waystone/ui/storage/map-offline-context-loader';
 import { MapOfflineTileCache, TILE_CACHE_NAME } from '@local-hosting/waystone/ui/storage/map-offline-tile-cache';
-import { resetGeoKitOfflineDBForTesting } from '@local-hosting/waystone/ui/storage/indexed-db';
+import { resetWaystoneOfflineDBForTesting } from '@local-hosting/waystone/ui/storage/indexed-db';
 
 const bounds = { south: 40.7, west: -74.02, north: 40.72, east: -74.0 };
 
@@ -30,7 +30,7 @@ beforeEach(() => installMemoryCacheMock());
 afterEach(async () => {
   MapOfflineContextLoader.resetForTesting();
   MapOfflineTileCache.resetForTesting();
-  await resetGeoKitOfflineDBForTesting();
+  await resetWaystoneOfflineDBForTesting();
   await caches.delete(TILE_CACHE_NAME);
   vi.restoreAllMocks();
 });

@@ -1,8 +1,8 @@
-import { createKeyedPluginRegistrar, type GeokitServicePlugin } from '@local-hosting/waystone/service/plugin';
+import { createKeyedPluginRegistrar, type WaystoneServicePlugin } from '@local-hosting/waystone/service/plugin';
 import { resolveRoutingAccessToken } from '@local-hosting/waystone/env/service-keys';
 import { MapboxService } from './mapbox-service';
 
-export const mapboxPlugin: GeokitServicePlugin = {
+export const mapboxPlugin: WaystoneServicePlugin = {
   name: 'mapbox',
   capabilities: ['geocoding', 'isochrone', 'directions'],
   createService: () => new MapboxService(),

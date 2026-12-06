@@ -65,6 +65,7 @@ import {
   ensureValidMapStyleAfterLoad as ensureValidMapStyleAfterLoadFn,
   createStyleImageMissingHandler,
 } from './style/map-style';
+import { PEDESTRIAN_POLYGON_STYLE_IMAGE_ID } from '../../../utils/map-surface/map-style-images';
 import {
   whenStyleReady as whenStyleReadyFn,
   resizeAndRepaintMap as resizeAndRepaintMapFn,
@@ -125,6 +126,7 @@ export class MapStyleSetup extends MapConnectedInit {
     if (!handler) return;
     this._styleImageMissingHandler = handler;
     map.on('styleimagemissing', handler);
+    handler({ id: PEDESTRIAN_POLYGON_STYLE_IMAGE_ID });
   }
 
 

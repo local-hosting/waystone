@@ -1,7 +1,7 @@
 {
   "name": "@local-hosting/waystone-esri",
   "version": "0.1.0",
-  "description": "Esri ArcGIS Places near-point search plugin for geokit",
+  "description": "Esri ArcGIS Places near-point search plugin for waystone",
   "license": "MPL-2.0",
   "type": "module",
   "exports": {

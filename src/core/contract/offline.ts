@@ -1,6 +1,6 @@
 /**
- * Offline map contract — shared with geokit-swift `GeoKitContract`.
- * Geokit stores map/runtime state only; domain data (markers, domain records) stays in the host app.
+ * Offline map contract — shared with waystone-swift `WaystoneContract`.
+ * Waystone stores map/runtime state only; domain data (markers, domain records) stays in the host app.
  */
 
 export interface MapCameraFrame {

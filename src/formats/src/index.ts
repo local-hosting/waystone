@@ -7,7 +7,7 @@
  * - ZIP file extraction for shapefile components
  */
 
-// Re-export geokit types
+// Re-export waystone types
 export type {
   Polygon,
   MultiPolygon,

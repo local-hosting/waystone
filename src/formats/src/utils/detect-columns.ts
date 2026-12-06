@@ -17,7 +17,7 @@ function looksLikeH3(value: string): boolean {
   const trimmed = value.trim()
   if (!trimmed) return false
   
-  // Check if it's a valid H3 ID using geokit
+  // Check if it's a valid H3 ID using waystone
   try {
     return validateH3(trimmed)
   } catch {
@@ -27,7 +27,7 @@ function looksLikeH3(value: string): boolean {
 
 /**
  * Detect if a string looks like a latitude value
- * Requires decimal point and valid range (uses @geokit for normalization)
+ * Requires decimal point and valid range (uses @waystone for normalization)
  */
 function looksLikeLatitude(value: string): boolean {
   const num = parseFloat(value)
@@ -45,7 +45,7 @@ function looksLikeLatitude(value: string): boolean {
 
 /**
  * Detect if a string looks like a longitude value
- * Requires decimal point and valid range (uses @geokit for normalization)
+ * Requires decimal point and valid range (uses @waystone for normalization)
  */
 function looksLikeLongitude(value: string): boolean {
   const num = parseFloat(value)

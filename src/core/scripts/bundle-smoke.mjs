@@ -17,7 +17,7 @@ const esbuildAliases = [
 ].join(' ');
 
 function bundleEntry(importLine) {
-  const entry = join(tmpdir(), `geokit-bundle-smoke-${Date.now()}.mjs`);
+  const entry = join(tmpdir(), `waystone-bundle-smoke-${Date.now()}.mjs`);
   writeFileSync(entry, `${importLine}\nconsole.log(typeof coordinatesToH3, typeof compactH3CellId, typeof haversine);\n`);
   try {
     return execSync(

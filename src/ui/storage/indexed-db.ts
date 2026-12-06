@@ -1,8 +1,8 @@
 /**
- * Minimal IndexedDB helpers for geokit offline storage (browser only).
+ * Minimal IndexedDB helpers for waystone offline storage (browser only).
  */
 
-const DB_NAME = 'geokit-offline-v1';
+const DB_NAME = 'waystone-offline-v1';
 const DB_VERSION = 2;
 export const STATE_STORE = 'mapLocalState';
 export const SNAPSHOT_STORE = 'mapSnapshots';
@@ -17,7 +17,7 @@ function requireIndexedDB(): IDBFactory {
   return indexedDB;
 }
 
-export function openGeoKitOfflineDB(): Promise<IDBDatabase> {
+export function openWaystoneOfflineDB(): Promise<IDBDatabase> {
   if (!dbPromise) {
     dbPromise = new Promise((resolve, reject) => {
       const request = requireIndexedDB().open(DB_NAME, DB_VERSION);
@@ -41,7 +41,7 @@ export function openGeoKitOfflineDB(): Promise<IDBDatabase> {
 }
 
 export function idbGet<T>(storeName: string, key: IDBValidKey): Promise<T | undefined> {
-  return openGeoKitOfflineDB().then(
+  return openWaystoneOfflineDB().then(
     (db) =>
       new Promise((resolve, reject) => {
         const tx = db.transaction(storeName, 'readonly');
@@ -54,7 +54,7 @@ export function idbGet<T>(storeName: string, key: IDBValidKey): Promise<T | unde
 }
 
 export function idbGetAll<T>(storeName: string): Promise<T[]> {
-  return openGeoKitOfflineDB().then(
+  return openWaystoneOfflineDB().then(
     (db) =>
       new Promise((resolve, reject) => {
         const tx = db.transaction(storeName, 'readonly');
@@ -67,7 +67,7 @@ export function idbGetAll<T>(storeName: string): Promise<T[]> {
 }
 
 export function idbPut<T>(storeName: string, value: T): Promise<void> {
-  return openGeoKitOfflineDB().then(
+  return openWaystoneOfflineDB().then(
     (db) =>
       new Promise((resolve, reject) => {
         const tx = db.transaction(storeName, 'readwrite');
@@ -80,7 +80,7 @@ export function idbPut<T>(storeName: string, value: T): Promise<void> {
 }
 
 export function idbDelete(storeName: string, key: IDBValidKey): Promise<void> {
-  return openGeoKitOfflineDB().then(
+  return openWaystoneOfflineDB().then(
     (db) =>
       new Promise((resolve, reject) => {
         const tx = db.transaction(storeName, 'readwrite');
@@ -93,7 +93,7 @@ export function idbDelete(storeName: string, key: IDBValidKey): Promise<void> {
 }
 
 /** Test-only reset */
-export async function resetGeoKitOfflineDBForTesting(): Promise<void> {
+export async function resetWaystoneOfflineDBForTesting(): Promise<void> {
   dbPromise = null;
   if (typeof indexedDB === 'undefined') return;
   await new Promise<void>((resolve, reject) => {

@@ -1,4 +1,4 @@
-// geokit Layer Creation Test - Using Expression Builders
+// waystone Layer Creation Test - Using Expression Builders
 import { mountDemoNavFromDocument } from '../shared/nav.js';
 import '../../src/ui/theme.css';
 
@@ -147,8 +147,8 @@ mapElement.addEventListener('gk-map-ready', async () => {
     },
   };
 
-  // Build expressions using geokit builders
-  log('Building expressions with geokit builders...');
+  // Build expressions using waystone builders
+  log('Building expressions with waystone builders...');
   
   const colorExpression = buildCategoryColorExpression(categoryConfig);
   log(`Color expr: ${JSON.stringify(colorExpression).slice(0, 60)}...`);
@@ -203,7 +203,7 @@ mapElement.addEventListener('gk-map-ready', async () => {
 
     if (glowExists && pointExists) {
       log('✅ ALL LAYERS CREATED SUCCESSFULLY!', 'success');
-      log('Click a point — geokit moves the selection ring automatically');
+      log('Click a point — waystone moves the selection ring automatically');
       log('See /maps/selection.html for events + setSelectedPoint demos');
     } else {
       showStatusError('Layer creation failed');

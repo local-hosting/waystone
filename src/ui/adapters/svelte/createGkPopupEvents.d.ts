@@ -4,7 +4,7 @@ export type CreateGkPopupEventsOptions = {
     onClearFromOtherMap: () => void;
     onPopupClosed?: (detail: PopupClosedDetail) => void;
 };
-/** Wire geokit popup coordination events. */
+/** Wire waystone popup coordination events. */
 export declare function createGkPopupEvents(options: CreateGkPopupEventsOptions): {
     start(): void;
     refreshSourceId(): void;

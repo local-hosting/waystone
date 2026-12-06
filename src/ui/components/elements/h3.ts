@@ -1,5 +1,5 @@
 /**
- * Geokit H3 Component
+ * Waystone H3 Component
  *
  * Displays H3 hexagon cells on the map
  *

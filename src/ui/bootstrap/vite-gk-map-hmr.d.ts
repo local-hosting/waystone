@@ -10,7 +10,7 @@ type ViteHotLike = {
     on: (event: string, cb: () => void) => void;
 };
 /**
- * Debounced restore for Vue / app HMR that does not run geokit module `accept`.
+ * Debounced restore for Vue / app HMR that does not run waystone module `accept`.
  * Safe to call once per app entry (idempotent).
  */
 export declare function scheduleGkMapRestoreOnViteAfterUpdate(hot: Pick<ViteHotLike, 'on'>): void;

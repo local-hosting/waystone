@@ -1,5 +1,5 @@
 /**
- * geokit demos — brutalist white/black line system.
+ * waystone demos — brutalist white/black line system.
  */
 @import './nav.css';
 @import './map-chrome.css';
@@ -110,7 +110,7 @@ body {
   pointer-events: none;
 }
 
-/* GeoKit demo shell */
+/* Waystone demo shell */
 body.gk-demo {
   background: var(--bk-bg);
   color: var(--bk-fg);
@@ -190,7 +190,7 @@ body.gk-demo {
   border-radius: 0 !important;
 }
 
-/* Popups — wire geokit tokens to brutalist palette (inherits on gk-map children) */
+/* Popups — wire waystone tokens to brutalist palette (inherits on gk-map children) */
 gk-map {
   --gk-popup-background: var(--bk-bg);
   --gk-popup-text: var(--bk-fg);
@@ -242,7 +242,7 @@ gk-map .mapboxgl-popup-content {
 
 gk-map .maplibregl-popup-content h4,
 gk-map .mapboxgl-popup-content h4,
-gk-map h4.geokit-popup-title {
+gk-map h4.waystone-popup-title {
   margin: 0 0 4px;
   padding-right: 24px;
   font-size: 11px;

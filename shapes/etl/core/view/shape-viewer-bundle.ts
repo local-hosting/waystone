@@ -1,0 +1,79 @@
+/**
+ * Browser bundle for the globe shape viewer — shared by dist export and `yarn dev` watch.
+ */
+import * as esbuild from 'esbuild';
+import fs from 'node:fs';
+import * as path from 'path';
+import { fileURLToPath } from 'url';
+import { waystoneInstallRoot } from '../../src/lib/waystone-install-paths.js';
+import { GEO_PIPELINE_ROOT } from '../../src/repo-paths.js';
+import { ensureDir } from '../../src/fs/io.js';
+
+const moduleDir = path.dirname(fileURLToPath(import.meta.url));
+const shapesRoot = path.resolve(GEO_PIPELINE_ROOT, '..');
+
+
+function shapeViewerEntry(): string {
+  return path.join(moduleDir, 'shape-viewer.entry.ts');
+}
+
+/** Published waystone ships `src/ui/dist` only; sibling/portal installs may have sources. */
+function resolvePolygonRegisterEntry(): string {
+  const root = waystoneInstallRoot();
+  const candidates = [
+    path.join(root, 'src/ui/src/components/elements/polygon.ts'),
+    path.join(root, 'src/ui/dist/esm/components/elements/polygon.js'),
+  ];
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  throw new Error(
+    `Missing waystone polygon register under ${root} (tried src + dist). Run yarn install.`,
+  );
+}
+
+function shapeViewerEsbuildOptions(outFile: string): esbuild.BuildOptions {
+  const polygonEntry = resolvePolygonRegisterEntry();
+  return {
+    entryPoints: [shapeViewerEntry()],
+    outfile: outFile,
+    bundle: true,
+    format: 'esm',
+    platform: 'browser',
+    target: ['es2022'],
+    logLevel: 'info',
+    sourcemap: true,
+    treeShaking: true,
+    alias: {
+      '@globe/polygon/register': polygonEntry,
+    },
+  };
+}
+
+export function resolveShapeViewerBundlePath(destRoot: string): string {
+  return path.join(destRoot, '_view', 'shape.js');
+}
+
+/** One-shot esbuild of `shape-viewer.entry.ts` (dist export and dev cold start). */
+export async function buildShapeViewerBundle(outFile: string): Promise<void> {
+  ensureDir(path.dirname(outFile));
+  await esbuild.build({
+    ...shapeViewerEsbuildOptions(outFile),
+    logLevel: 'silent',
+    sourcemap: false,
+  });
+}
+
+/** Watch viewer sources and rewrite `outFile` on change (`yarn dev`). */
+export async function watchShapeViewerBundle(
+  outFile: string,
+): Promise<{ dispose: () => Promise<void> }> {
+  ensureDir(path.dirname(outFile));
+  const context = await esbuild.context(shapeViewerEsbuildOptions(outFile));
+  await context.watch();
+  return {
+    dispose: async () => {
+      await context.dispose();
+    },
+  };
+}

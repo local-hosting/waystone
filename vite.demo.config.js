@@ -21,7 +21,7 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       port: 3001,
-      open: env.GEOKIT_DEV_OPEN || '/maps/index.html',
+      open: env.WAYSTONE_DEV_OPEN || '/maps/index.html',
       host: true,
       fs: { allow: [repoRoot] },
     },

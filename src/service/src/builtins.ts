@@ -92,7 +92,7 @@ export function ensureGeocodingRouterReady(
   return requireCapabilityRouter(
     'geocoding',
     overrides,
-    'Geocoding is not configured. Set GEOKIT_MAP_API_KEY or a routing token.',
+    'Geocoding is not configured. Set WAYSTONE_MAP_API_KEY or a routing token.',
   );
 }
 
@@ -114,7 +114,7 @@ export function ensureIsochroneRouterReady(
   return requireCapabilityRouter(
     'isochrone',
     overrides,
-    'Isochrone routing is not configured. Set GEOKIT_ROUTING_TOKEN or MAPBOX_TOKEN.',
+    'Isochrone routing is not configured. Set WAYSTONE_ROUTING_TOKEN or MAPBOX_TOKEN.',
   );
 }
 

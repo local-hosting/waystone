@@ -1,7 +1,7 @@
 # geojson
 
-Parity Tier 1 with geokit-swift `GeoKitCore/Utils/geojson/`.
+Parity Tier 1 with waystone-swift `WaystoneCore/Utils/geojson/`.
 
-Export: `geokit/geojson` or `geokit/core`.
+Export: `waystone/geojson` or `waystone/core`.
 
 See `docs/parity.md`.

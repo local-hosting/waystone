@@ -1,10 +1,10 @@
 /**
- * Tear down geokit / MapTiler terrain and hillshade on a flat map.
+ * Tear down waystone / MapTiler terrain and hillshade on a flat map.
  */
 
-export const GEOKIT_TERRAIN_SOURCE_IDS = ['gk-terrain-dem', 'maptiler-terrain'] as const;
-export const GEOKIT_HILLSHADE_LAYER_ID = 'gk-hillshade-layer';
-export const GEOKIT_HILLSHADE_SOURCE_ID = 'gk-hillshade';
+export const WAYSTONE_TERRAIN_SOURCE_IDS = ['gk-terrain-dem', 'maptiler-terrain'] as const;
+export const WAYSTONE_HILLSHADE_LAYER_ID = 'gk-hillshade-layer';
+export const WAYSTONE_HILLSHADE_SOURCE_ID = 'gk-hillshade';
 
 type TerrainMap = {
   setPitch?: (pitch: number) => void;
@@ -77,11 +77,11 @@ export function disableMapTerrain(map: unknown): void {
     /* map torn down */
   }
   try {
-    if (m.getLayer?.(GEOKIT_HILLSHADE_LAYER_ID)) m.removeLayer?.(GEOKIT_HILLSHADE_LAYER_ID);
+    if (m.getLayer?.(WAYSTONE_HILLSHADE_LAYER_ID)) m.removeLayer?.(WAYSTONE_HILLSHADE_LAYER_ID);
   } catch {
     /* map torn down */
   }
-  for (const sourceId of [...GEOKIT_TERRAIN_SOURCE_IDS, GEOKIT_HILLSHADE_SOURCE_ID]) {
+  for (const sourceId of [...WAYSTONE_TERRAIN_SOURCE_IDS, WAYSTONE_HILLSHADE_SOURCE_ID]) {
     try {
       if (m.getSource?.(sourceId)) m.removeSource?.(sourceId);
     } catch {

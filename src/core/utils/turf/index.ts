@@ -1,6 +1,6 @@
 /**
  * Turf-backed geometry utilities (parity Tier 1.5).
- * Mirrors geokit-swift GeoKitCore measurement modules.
+ * Mirrors waystone-swift WaystoneCore measurement modules.
  *
  * Line/polygon buffers use `@turf/buffer` (Node-only — Swift throws until turf-swift ports buffer).
  */

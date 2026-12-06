@@ -1,6 +1,6 @@
 import type { MapRuntime } from '@local-hosting/waystone/core/map-runtime';
 import type { BaseUIProvider, MapInstance, MapOptions, UIProviderConfig } from './providers/types';
-export type MountGeokitMapOptions = {
+export type MountWaystoneMapOptions = {
     runtime: MapRuntime;
     providerId: string;
     container: HTMLElement;
@@ -8,11 +8,11 @@ export type MountGeokitMapOptions = {
     config?: UIProviderConfig;
     mapOptions?: Partial<MapOptions>;
 };
-export type MountedGeokitMap = {
+export type MountedWaystoneMap = {
     runtime: MapRuntime;
     providerId: () => string;
     getMap: () => MapInstance | null;
     switchProvider: (providerId: string, provider?: BaseUIProvider, config?: UIProviderConfig) => Promise<void>;
     destroy: () => void;
 };
-export declare function mountGeokitMap(options: MountGeokitMapOptions): Promise<MountedGeokitMap>;
+export declare function mountWaystoneMap(options: MountWaystoneMapOptions): Promise<MountedWaystoneMap>;

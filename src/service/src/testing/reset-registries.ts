@@ -1,12 +1,12 @@
 import { _resetRegistries as resetAPIRegistries } from '../services/registry';
-import { _resetGeokitPlugins } from '../plugin';
+import { _resetWaystonePlugins } from '../plugin';
 import { resetCapabilityRouterReady } from '../services/routing/capability-router-rebuild';
 
 /** Reset service registry, plugin registrar, and capability router (tests). */
-export function resetGeokitServiceRegistries(): void {
+export function resetWaystoneServiceRegistries(): void {
   resetAPIRegistries();
-  _resetGeokitPlugins();
+  _resetWaystonePlugins();
   resetCapabilityRouterReady();
 }
 
-export { resetAPIRegistries, _resetGeokitPlugins, resetCapabilityRouterReady };
+export { resetAPIRegistries, _resetWaystonePlugins, resetCapabilityRouterReady };

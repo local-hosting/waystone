@@ -3,7 +3,7 @@
  * Scan a package tree for closed-host product references.
  * Deny tokens live in ENCODED (base64); CI reports rule ids only.
  *
- * Canonical copy for local-hosting. Sync into geokit/geotypes:
+ * Canonical copy for local-hosting. Sync into waystone/geotypes:
  *   node tooling/scripts/sync-vendor-neutral-lib.mjs
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs';

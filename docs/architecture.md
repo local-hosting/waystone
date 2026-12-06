@@ -2,17 +2,17 @@
 
 **Utils vs UI folders:** [folder-structure.md](folder-structure.md).
 
-Geokit uses **provider** in three layers. Each has its own registry — they are not interchangeable.
+Waystone uses **provider** in three layers. Each has its own registry — they are not interchangeable.
 
 | Layer | Location | Role |
 |-------|----------|------|
 | **Service** | `@local-hosting/waystone/service` + `src/providers/*` | HTTP: place search, geocoding, isochrones, directions |
-| **Plugin** | `GeokitServicePlugin` in each `src/providers/*` package | npm install boundary + `registerGeokitPlugin()` |
+| **Plugin** | `WaystoneServicePlugin` in each `src/providers/*` package | npm install boundary + `registerWaystonePlugin()` |
 | **UI provider** | `@local-hosting/waystone/ui` (`src/providers/`) | Map rendering (MapTiler SDK, Mapbox GL JS) |
 
 ```text
 @local-hosting/waystone/foursquare          ← service package
-  └── GeokitServicePlugin
+  └── WaystoneServicePlugin
         └── FoursquareService
               └── registerService('foursquare', …)
 
@@ -85,9 +85,9 @@ await ensurePlaceSearchRouterReady();
 ## Authoring a service plugin
 
 ```typescript
-import type { GeokitServicePlugin } from '@local-hosting/waystone/service/plugin';
+import type { WaystoneServicePlugin } from '@local-hosting/waystone/service/plugin';
 import { Service } from '@local-hosting/waystone/service/types';
-import { registerGeokitPlugin } from '@local-hosting/waystone/service/plugin';
+import { registerWaystonePlugin } from '@local-hosting/waystone/service/plugin';
 
 class HerePlacesProvider extends Service {
   getName() { return 'here-places'; }
@@ -96,14 +96,14 @@ class HerePlacesProvider extends Service {
   async placeSearch() { return []; }
 }
 
-export const herePlacesPlugin: GeokitServicePlugin = {
+export const herePlacesPlugin: WaystoneServicePlugin = {
   name: 'here-places',
   capabilities: ['placeSearch'],
   createProvider: () => new HerePlacesProvider(),
   chain: { placeSearch: 'append' },
 };
 
-await registerGeokitPlugin(herePlacesPlugin, { apiKey: process.env.HERE_API_KEY });
+await registerWaystonePlugin(herePlacesPlugin, { apiKey: process.env.HERE_API_KEY });
 ```
 
 ## Framework adapters

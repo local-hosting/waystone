@@ -33,7 +33,7 @@ export declare const MAPBOX_VENUE_OVERLAY_SLOT = "top";
 export declare const SHARED_POINT_FLOATING_BADGE_CIRCLE_OCCLUSION_OPACITY = 0;
 export declare function isSharedPointTerrainDraped(map: MapInstance): boolean;
 export declare function isSharedPoint3dBuildingsMounted(map: MapInstance): boolean;
-/** True when draped terrain or geokit 3D buildings need marker depth heal. */
+/** True when draped terrain or waystone 3D buildings need marker depth heal. */
 export declare function isSharedPoint3dSurfaceActive(map: MapInstance): boolean;
 export type SharedPointFloatedVenueHealOptions = {
     /** Mapbox Standard `top` slot — only while terrain drapes. */

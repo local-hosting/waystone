@@ -4,7 +4,7 @@ coverage
 
 # Generated monorepo path maps (yarn generate:dev-config)
 config/tsconfig.waystone-imports.json
-config/vitest.geokit-aliases.json
+config/vitest.waystone-aliases.json
 src/core/config/tsconfig.build.pre-ui.paths.json
 src/ui/config/tsconfig.build.paths.json
 .DS_Store

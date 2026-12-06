@@ -1,41 +1,41 @@
 # TypeScript ↔ Swift parity
 
-Canonical Swift notes: [`geokit-swift/docs/parity.md`](../../geokit-swift/docs/parity.md).
+Canonical Swift notes: [`waystone-swift/docs/parity.md`](../../waystone-swift/docs/parity.md).
 
 ## Module map
 
-Layer overview (detail: cheat sheet below and [`geokit-swift/docs/module-map.md`](../../geokit-swift/docs/module-map.md)):
+Layer overview (detail: cheat sheet below and [`waystone-swift/docs/module-map.md`](../../waystone-swift/docs/module-map.md)):
 
 | Layer | TypeScript | Swift |
 |-------|------------|-------|
-| Core utils | `src/core/utils/*` | `GeoKitCore` |
-| H3 | `src/h3/src/` | `GeoKitCore` H3 subset |
-| Turf | `src/core/utils/turf/` | `GeoKitCore/Utils/*` |
-| Contract | `src/core/contract/` | `GeoKitContract` |
-| UI | `src/ui/` | `GeoKitUI`, `GeoKitUIMapbox` |
+| Core utils | `src/core/utils/*` | `WaystoneCore` |
+| H3 | `src/h3/src/` | `WaystoneCore` H3 subset |
+| Turf | `src/core/utils/turf/` | `WaystoneCore/Utils/*` |
+| Contract | `src/core/contract/` | `WaystoneContract` |
+| UI | `src/ui/` | `WaystoneUI`, `WaystoneUIMapbox` |
 | Env | `src/env/src/` | — |
 | Services | `src/service/`, `src/providers/*/` | — |
 
 ## Fixture contract
 
-- **File:** `geokit-swift/Tests/GeoKitCoreTests/Fixtures/parity-fixtures.json`
-- **Full verify:** `bash geokit/src/core/scripts/verify-parity.sh` from repo root, or `yarn verify:parity` from `geokit/`
-- **Export only:** `yarn link-self` in `geokit/`, then `yarn build:h3 && yarn build:core:bundle`, then `node geokit/src/core/scripts/export-parity-fixtures.mjs` → fixture path above
-- **Drift check:** `yarn link-self` (if needed), then `node geokit/src/core/scripts/check-parity-fixtures.mjs` from `geokit/src/core/` (after core dist exists)
+- **File:** `waystone-swift/Tests/WaystoneCoreTests/Fixtures/parity-fixtures.json`
+- **Full verify:** `bash waystone/src/core/scripts/verify-parity.sh` from repo root, or `yarn verify:parity` from `waystone/`
+- **Export only:** `yarn link-self` in `waystone/`, then `yarn build:h3 && yarn build:core:bundle`, then `node waystone/src/core/scripts/export-parity-fixtures.mjs` → fixture path above
+- **Drift check:** `yarn link-self` (if needed), then `node waystone/src/core/scripts/check-parity-fixtures.mjs` from `waystone/src/core/` (after core dist exists)
 
 ## API cheat sheet (cross-platform)
 
-Use **GeoKit wrappers** on both platforms for behavior locked by `parity-fixtures.json`. Both Tier 1.5 stacks use Turf (Turf.js on Node, [turf-swift](https://github.com/mapbox/turf-swift) on Swift via `TurfBridge`).
+Use **Waystone wrappers** on both platforms for behavior locked by `parity-fixtures.json`. Both Tier 1.5 stacks use Turf (Turf.js on Node, [turf-swift](https://github.com/mapbox/turf-swift) on Swift via `TurfBridge`).
 
 ### Package imports
 
 | Concern | TypeScript | Swift |
 |---------|------------|--------|
-| Core geo (Tier 1) | `@local-hosting/waystone/core/bounds`, `…/bearing`, `…/distance`, `…/coordinates`, `…/geohash`, `…/geojson` | `import GeoKitCore` → `BoundsCalculator`, `Bearing`, `Distance`, `Coordinates`, `Geohash`, `GeoJSON*` |
-| H3 | `@local-hosting/waystone/h3` | `GeoKitCore` → `H3` |
-| Turf bucket (Tier 1.5) | `@local-hosting/waystone/core/turf` | `GeoKitCore` → `Containment`, `Centroid`, `Area`, `Length`, `Buffer`, `Conversions`, `BoundsGeo`, `CoordinateExtraction` |
-| Map contract (Tier 2) | `@local-hosting/waystone/core/contract` | `GeoKitContract` |
-| Map UI (Tier 2) | `@local-hosting/waystone/ui` | `GeoKitUI`, `GeoKitUIMapbox` |
+| Core geo (Tier 1) | `@local-hosting/waystone/core/bounds`, `…/bearing`, `…/distance`, `…/coordinates`, `…/geohash`, `…/geojson` | `import WaystoneCore` → `BoundsCalculator`, `Bearing`, `Distance`, `Coordinates`, `Geohash`, `GeoJSON*` |
+| H3 | `@local-hosting/waystone/h3` | `WaystoneCore` → `H3` |
+| Turf bucket (Tier 1.5) | `@local-hosting/waystone/core/turf` | `WaystoneCore` → `Containment`, `Centroid`, `Area`, `Length`, `Buffer`, `Conversions`, `BoundsGeo`, `CoordinateExtraction` |
+| Map contract (Tier 2) | `@local-hosting/waystone/core/contract` | `WaystoneContract` |
+| Map UI (Tier 2) | `@local-hosting/waystone/ui` | `WaystoneUI`, `WaystoneUIMapbox` |
 
 **Import convention (TypeScript):** Tier 1 geo → `@local-hosting/waystone/core/*` and `@local-hosting/waystone/h3`. Turf-backed measure/contain/center-on-geometry → prefer **`@local-hosting/waystone/core/turf`** (also re-exports `getCenter`, Node-only line/polygon buffers).
 
@@ -43,7 +43,7 @@ Use **GeoKit wrappers** on both platforms for behavior locked by `parity-fixture
 
 | TypeScript | Swift |
 |------------|--------|
-| Curried helpers: `midpoint(from)(to)`, `pointInPolygon(point)(polygon)` | Same **export names** as top-level functions / mirrored files under `GeoKitCore/Utils/*` and `GeoKitContract/Offline.swift`, plus static methods: `Bearing.midpoint(from:to:)`, `Containment.isPointInPolygon(_:polygon:)` |
+| Curried helpers: `midpoint(from)(to)`, `pointInPolygon(point)(polygon)` | Same **export names** as top-level functions / mirrored files under `WaystoneCore/Utils/*` and `WaystoneContract/Offline.swift`, plus static methods: `Bearing.midpoint(from:to:)`, `Containment.isPointInPolygon(_:polygon:)` |
 | `[lat, lon]` tuples / `LatLon` objects per export | `LatLon(latitude:longitude:)` and `[Double]` bounds `[minLon, minLat, maxLon, maxLat]` |
 
 ### Tier 1 — same fixtures
@@ -69,7 +69,7 @@ const meters = haversineMeters([40.7128, -74.006], [34.0522, -118.2437]);
 ```
 
 ```swift
-import GeoKitCore
+import WaystoneCore
 
 let centerZoom = BoundsCalculator.centerAndZoom(from: [-74.1, 40.6, -73.9, 40.8])
 let meters = Distance.haversineMeters(
@@ -78,7 +78,7 @@ let meters = Distance.haversineMeters(
 )
 ```
 
-### Tier 1.5 — `@local-hosting/waystone/core/turf` ↔ GeoKitCore + turf-swift
+### Tier 1.5 — `@local-hosting/waystone/core/turf` ↔ WaystoneCore + turf-swift
 
 | TypeScript (`core/turf` barrel) | Swift |
 |-----------------------------------|--------|
@@ -102,7 +102,7 @@ const circle = bufferPoint([40.7128, -74.006], 500);
 ```
 
 ```swift
-import GeoKitCore
+import WaystoneCore
 
 let inside = Containment.isPointInPolygon(point, polygon: polygon)
 let circle = try Buffer.bufferPoint(point, radiusMeters: 500)
@@ -113,17 +113,17 @@ let circle = try Buffer.bufferPoint(point, radiusMeters: 500)
 - Import **`@local-hosting/waystone/core/turf`** on Node for containment, measure, **`getCenter`**, **`getBounds(geometry)`**, and point buffers; line/polygon buffers are exported there too (**Node-only**).
 - Prefer **`bufferPoint` only** for shared geometry; Swift throws on line/polygon buffer.
 - Expect **small numeric drift** on area/length/point-buffer rings; fixtures use looser epsilons than Tier 1.
-- Do not rely on raw `@turf/*` or `import Turf` for parity claims — use the GeoKit modules above.
+- Do not rely on raw `@turf/*` or `import Turf` for parity claims — use the Waystone modules above.
 
 ### Tier 2 — conceptual mirror (no fixture suite)
 
 | TypeScript | Swift |
 |------------|--------|
-| `ensureMapReady`, map bootstrap | `GeoKitMapBootstrap`, `GeoKitMapLifecycle` |
-| placeholder / snapshot / live phases | `MapContentPhase`, `MapContentPhaseResolver`, `GeoKitMapContentWithLifecycle` |
-| `GeoKitMapLifecycleConstants` / freeze timing | `GeoKitMapLifecycleConstants`, `GeoKitMapLifecycle` |
+| `ensureMapReady`, map bootstrap | `WaystoneMapBootstrap`, `WaystoneMapLifecycle` |
+| placeholder / snapshot / live phases | `MapContentPhase`, `MapContentPhaseResolver`, `WaystoneMapContentWithLifecycle` |
+| `WaystoneMapLifecycleConstants` / freeze timing | `WaystoneMapLifecycleConstants`, `WaystoneMapLifecycle` |
 
-Detail: [`geokit-swift/docs/parity.md`](../../geokit-swift/docs/parity.md) (providers, platforms, v5 helpers).
+Detail: [`waystone-swift/docs/parity.md`](../../waystone-swift/docs/parity.md) (providers, platforms, v5 helpers).
 
 ### Node-only (do not expect on Swift)
 

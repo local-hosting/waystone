@@ -131,6 +131,6 @@ export interface CreateSharedPointLayersFromPaintOptions {
 }
 /**
  * Create glow + point + hover + selection layers from app paint config.
- * Apps own feature properties (_color, brand, ratings); geokit owns layer structure and sync.
+ * Apps own feature properties (_color, brand, ratings); waystone owns layer structure and sync.
  */
 export declare function createSharedPointLayersFromPaint(options: CreateSharedPointLayersFromPaintOptions): Promise<void>;

@@ -1,6 +1,6 @@
 /**
  * Passthrough dataset attributes from gk-layer markup to mount functions.
- * Geokit forwards app-specific attrs without hardcoding product geography names.
+ * Waystone forwards app-specific attrs without hardcoding product geography names.
  */
 
 /** Standard gk-layer attributes — not forwarded to dataset mounts. */

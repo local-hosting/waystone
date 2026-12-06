@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Run a binary from geokit root node_modules with cwd set to a slice directory.
+ * Run a binary from waystone root node_modules with cwd set to a slice directory.
  * Needed because nested slice package.json dirs are not Yarn workspaces.
  */
 import { spawnSync } from 'node:child_process';

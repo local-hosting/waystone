@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Fail when compiled dist still references non-@local-hosting geokit package scopes.
+ * Fail when compiled dist still references non-@local-hosting waystone package scopes.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -8,12 +8,12 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 const CANONICAL_SCOPE = '@local-hosting/waystone';
-const FOREIGN_GEOKIT_SCOPE = /@[\w-]+\/geokit/g;
+const FOREIGN_WAYSTONE_SCOPE = /@[\w-]+\/waystone/g;
 const EXT = new Set(['.js', '.cjs', '.mjs', '.d.ts']);
 
-function foreignGeokitScopesIn(text) {
+function foreignWaystoneScopesIn(text) {
   const found = new Set();
-  for (const match of text.matchAll(FOREIGN_GEOKIT_SCOPE)) {
+  for (const match of text.matchAll(FOREIGN_WAYSTONE_SCOPE)) {
     if (match[0] !== CANONICAL_SCOPE) {
       found.add(match[0]);
     }
@@ -42,7 +42,7 @@ function walkDist(dir, hits) {
     } catch {
       continue;
     }
-    for (const needle of foreignGeokitScopesIn(text)) {
+    for (const needle of foreignWaystoneScopesIn(text)) {
       hits.push({ path, needle });
     }
   }
@@ -78,11 +78,11 @@ for (const distRoot of collectDistRoots(join(root, 'src'))) {
 }
 
 if (hits.length > 0) {
-  console.error('[check-no-retired-scopes-in-dist] non-canonical geokit scopes in dist:\n');
+  console.error('[check-no-retired-scopes-in-dist] non-canonical waystone scopes in dist:\n');
   for (const { path, needle } of hits) {
     console.error(`  ${needle}\n    ${path.replace(`${root}/`, '')}`);
   }
-  console.error('\nRun `yarn build` (or rebuild affected packages) in geokit.');
+  console.error('\nRun `yarn build` (or rebuild affected packages) in waystone.');
   process.exit(1);
 }
 

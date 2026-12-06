@@ -94,7 +94,7 @@ function scheduleDebouncedRestore(): void {
 }
 
 /**
- * Debounced restore for Vue / app HMR that does not run geokit module `accept`.
+ * Debounced restore for Vue / app HMR that does not run waystone module `accept`.
  * Safe to call once per app entry (idempotent).
  */
 export function scheduleGkMapRestoreOnViteAfterUpdate(hot: Pick<ViteHotLike, 'on'>): void {

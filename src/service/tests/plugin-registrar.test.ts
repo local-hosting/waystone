@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
-  _resetGeokitPlugins,
+  _resetWaystonePlugins,
   createKeyedPluginRegistrar,
   createOptionalPluginRegistrar,
-  type GeokitServicePlugin,
+  type WaystoneServicePlugin,
 } from '../src/plugin';
 import { _resetRegistries, getService } from '../src/services/registry';
 import { Service, type ServiceCapability, type ServiceConfig } from '../src/services/types';
@@ -20,7 +20,7 @@ class StubProvider extends Service {
   }
 }
 
-const stubPlugin: GeokitServicePlugin = {
+const stubPlugin: WaystoneServicePlugin = {
   name: 'stub-provider',
   capabilities: ['placeSearch'],
   createService: () => new StubProvider(),
@@ -29,7 +29,7 @@ const stubPlugin: GeokitServicePlugin = {
 describe('plugin registrars', () => {
   beforeEach(() => {
     _resetRegistries();
-    _resetGeokitPlugins();
+    _resetWaystonePlugins();
   });
 
   it('registers keyed plugins when config resolves', async () => {

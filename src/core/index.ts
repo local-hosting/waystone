@@ -1,5 +1,5 @@
 /**
- * @geokit - Geospatial utility toolkit
+ * @waystone - Geospatial utility toolkit
  *
  * A functional, curried geospatial utility library for browser and Node.js
  */
@@ -529,9 +529,9 @@ export { withRetry, delay } from './utils/retry';
 export type { LoggerOptions, DebugLogger, Logger } from './utils/logger';
 export {
   createLogger,
-  createGeokitLogger,
-  geokitNotify,
-  geokitTag,
+  createWaystoneLogger,
+  waystoneNotify,
+  waystoneTag,
   formatWaystoneMessage,
 } from './utils/logger';
 export { WAYSTONE_LOG_THEME } from './utils/waystone-log-theme';

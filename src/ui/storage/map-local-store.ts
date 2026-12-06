@@ -44,7 +44,7 @@ const memoryStates = new Map<string, MapLocalState>();
 const memorySnapshots = new Map<string, MapSnapshotRecord>();
 
 function sessionStateKey(mapId: string): string {
-  return `geokit.map.local.state.${mapId}`;
+  return `waystone.map.local.state.${mapId}`;
 }
 
 function snapshotKey(mapId: string, providerHint?: string): string {

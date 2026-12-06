@@ -2,17 +2,17 @@
 
 Map rendering only. HTTP geocoding, isochrones, and place search use `@local-hosting/waystone/service` and `src/providers/*` — see [architecture.md](architecture.md).
 
-Swift mirror: [`geokit-swift/docs/providers.md`](../../geokit-swift/docs/providers.md).
+Swift mirror: [`waystone-swift/docs/providers.md`](../../waystone-swift/docs/providers.md).
 
 ## Platform matrix
 
-| | TypeScript (`@local-hosting/waystone/ui`) | Swift (`geokit-swift`) |
+| | TypeScript (`@local-hosting/waystone/ui`) | Swift (`waystone-swift`) |
 |---|---------------------------|-------------------------|
 | Primary GL backend | MapTiler (`@maptiler/sdk`) | Mapbox (`MapboxMaps`) |
 | Alternate backend | Mapbox GL JS, Protomaps (`maplibre-gl`) | Apple MapKit |
 | Static snapshot ids | `maptiler` \| `mapbox` | `mapbox` \| `apple` |
-| Registry | `configure()`, `src/ui/providers/registry.ts` | `GeoKitMapProviderRegistry` |
-| Env default | `GEOKIT_MAP_PROVIDER`, `MAP_PROVIDER` (`@local-hosting/waystone/env`) | same + `Info.plist` |
+| Registry | `configure()`, `src/ui/providers/registry.ts` | `WaystoneMapProviderRegistry` |
+| Env default | `WAYSTONE_MAP_PROVIDER`, `MAP_PROVIDER` (`@local-hosting/waystone/env`) | same + `Info.plist` |
 | Per-map override | `<gk-map provider="…">` | `MapContentRequest.mapProviderId` |
 
 Default on web: **maptiler** (`resolveMapProviderIdFromEnv` in `@local-hosting/waystone/env`). Default on Swift: **mapbox**.
@@ -32,17 +32,17 @@ ensureMapReady({ provider: 'protomaps', protomaps: { apiKey: 'YOUR_KEY' } });
 
 Hosted styles come from `https://api.protomaps.com/styles/v5/{flavor}/{lang}.json`. Theme names `dataviz` and `dataviz-dark` map to the `white` and `black` flavors. A self-hosted archive uses `pmtilesUrl` (or the `pmtiles-url` attribute) and the `pmtiles://` protocol.
 
-Env: `GEOKIT_MAP_PROVIDER=protomaps` and `PROTOMAPS_KEY` (alias `GEOKIT_PROTOMAPS_KEY`). When that key is the only map key present, provider resolution selects `protomaps`.
+Env: `WAYSTONE_MAP_PROVIDER=protomaps` and `PROTOMAPS_KEY` (alias `WAYSTONE_PROTOMAPS_KEY`). When that key is the only map key present, provider resolution selects `protomaps`.
 
 ## Runtime surfaces
 
 | Backend | TypeScript path | Swift |
 |---------|-----------------|-------|
 | MapTiler | `src/ui/providers/maptiler-provider.ts` | — |
-| Mapbox GL | `src/ui/providers/mapbox-provider.ts` | `GeoKitUIMapbox/` |
+| Mapbox GL | `src/ui/providers/mapbox-provider.ts` | `WaystoneUIMapbox/` |
 | Protomaps | `src/ui/providers/protomaps-provider.ts` | — |
-| Apple Maps | — | `GeoKitUI/Providers/Apple/` |
-| Bootstrap | `ensureMapReady` (`@local-hosting/waystone/ui/bootstrap/ensure-map-ready`) | `GeoKitMapBootstrap.prepare()` |
+| Apple Maps | — | `WaystoneUI/Providers/Apple/` |
+| Bootstrap | `ensureMapReady` (`@local-hosting/waystone/ui/bootstrap/ensure-map-ready`) | `WaystoneMapBootstrap.prepare()` |
 
 ## Choropleth fills
 

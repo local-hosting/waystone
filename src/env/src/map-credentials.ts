@@ -51,7 +51,7 @@ export function resolveMapProviderIdFromEnv(
 
   if (raw) {
     if (isMapUiProviderId(raw)) return raw;
-    throw new Error(`Unknown map provider "${raw}". Set GEOKIT_MAP_PROVIDER to a supported value.`);
+    throw new Error(`Unknown map provider "${raw}". Set WAYSTONE_MAP_PROVIDER to a supported value.`);
   }
 
   const maptilerKey = resolveMaptilerKeyFromEnv(env);

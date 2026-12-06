@@ -2,7 +2,7 @@
  * TopoJSON conversion utilities
  *
  * Typed wrappers around topojson-client for converting TopoJSON to GeoJSON.
- * Follows the same pattern as other geokit utilities — thin, typed, functional.
+ * Follows the same pattern as other waystone utilities — thin, typed, functional.
  */
 
 import type * as GeoJSON from 'geojson';

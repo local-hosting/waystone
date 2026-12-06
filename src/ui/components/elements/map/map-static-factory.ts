@@ -313,7 +313,7 @@ export class MapElement extends MapControlsApi {
       }
     }
 
-    // Polylines not yet implemented in geokit, but structure is ready
+    // Polylines not yet implemented in waystone, but structure is ready
     if (polylineFeatures.length > 0) {
       console.warn(
         `[gk-map] Polylines not yet supported, ${polylineFeatures.length} features skipped`

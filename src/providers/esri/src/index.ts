@@ -1,8 +1,8 @@
-import { createKeyedPluginRegistrar, type GeokitServicePlugin } from '@local-hosting/waystone/service/plugin';
+import { createKeyedPluginRegistrar, type WaystoneServicePlugin } from '@local-hosting/waystone/service/plugin';
 import { resolveEsriApiKey } from '@local-hosting/waystone/env/service-keys';
 import { EsriPlacesService } from './esri-places-service';
 
-export const esriPlacesPlugin: GeokitServicePlugin = {
+export const esriPlacesPlugin: WaystoneServicePlugin = {
   name: 'esri-places',
   capabilities: ['placeSearch'],
   createService: () => new EsriPlacesService(),

@@ -1,4 +1,4 @@
-# Geokit tests
+# Waystone tests
 
 ## Layout
 

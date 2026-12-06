@@ -1,7 +1,7 @@
-import { createOptionalPluginRegistrar, type GeokitServicePlugin } from '@local-hosting/waystone/service/plugin';
+import { createOptionalPluginRegistrar, type WaystoneServicePlugin } from '@local-hosting/waystone/service/plugin';
 import { OsmService } from './osm-service';
 
-export const osmPlugin: GeokitServicePlugin = {
+export const osmPlugin: WaystoneServicePlugin = {
   name: 'osm',
   capabilities: ['placeSearch'],
   createService: () => new OsmService(),

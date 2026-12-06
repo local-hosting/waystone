@@ -1,7 +1,7 @@
 {
   "name": "@local-hosting/waystone-ui",
   "version": "0.2.33",
-  "description": "Geokit map UI - Web Components, layer controllers, and framework adapters",
+  "description": "Waystone map UI - Web Components, layer controllers, and framework adapters",
   "type": "module",
   "main": "./dist/cjs/index.cjs",
   "module": "./dist/esm/index.js",

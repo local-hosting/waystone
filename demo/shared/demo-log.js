@@ -1,4 +1,4 @@
-/** Demo-only log helper (not part of geokit library). */
+/** Demo-only log helper (not part of waystone library). */
 export function appendLog(logEl, message, data) {
   const time = new Date().toISOString().slice(11, 19);
   const line =

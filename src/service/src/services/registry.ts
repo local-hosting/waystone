@@ -1,6 +1,6 @@
 /**
  * Service registry — HTTP capabilities (geocoding, place search, isochrones).
- * Not the UI map backend registry — see geokit src/ui/providers/registry.ts.
+ * Not the UI map backend registry — see waystone src/ui/providers/registry.ts.
  */
 
 import type { ServiceCapability, ServiceConfig } from './types';

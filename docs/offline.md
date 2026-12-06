@@ -1,8 +1,8 @@
 # Offline maps
 
-Shared contract in `@local-hosting/waystone/core/contract`. Web storage in `@local-hosting/waystone/ui/storage`. Swift mirror: [`geokit-swift/docs/offline.md`](../../geokit-swift/docs/offline.md).
+Shared contract in `@local-hosting/waystone/core/contract`. Web storage in `@local-hosting/waystone/ui/storage`. Swift mirror: [`waystone-swift/docs/offline.md`](../../waystone-swift/docs/offline.md).
 
-Geokit stores **map runtime state** (camera, tile cache, snapshots) keyed by `mapId`. Domain data (venues, markers, sync) stays in the host app.
+Waystone stores **map runtime state** (camera, tile cache, snapshots) keyed by `mapId`. Domain data (venues, markers, sync) stays in the host app.
 
 ## Key types
 
@@ -36,6 +36,6 @@ Coverage policy:
 
 Use `validateOfflinePrefetchRequest()` before prefetching; it enforces zoom range and tile-count budgets.
 
-## Not stored by geokit
+## Not stored by waystone
 
 Venue/marker documents, auth tokens, signed geo URLs, application datasets.

@@ -5,7 +5,7 @@
 
 import { resolveMapboxKeyFromEnv, resolveMaptilerKeyFromEnv } from './env/index';
 
-export interface GeokitConfig {
+export interface WaystoneConfig {
   // Default providers
   defaultUIProvider?: string;
   defaultAPIProviders?: {
@@ -69,13 +69,13 @@ export interface GeokitConfig {
 }
 
 class ConfigManager {
-  private config: GeokitConfig = {};
-  private listeners: Array<(config: GeokitConfig) => void> = [];
+  private config: WaystoneConfig = {};
+  private listeners: Array<(config: WaystoneConfig) => void> = [];
 
   /**
    * Set configuration
    */
-  set(config: Partial<GeokitConfig>): void {
+  set(config: Partial<WaystoneConfig>): void {
     this.config = this.mergeConfig(this.config, config);
     this.notifyListeners();
   }
@@ -83,7 +83,7 @@ class ConfigManager {
   /**
    * Get configuration value
    */
-  get<K extends keyof GeokitConfig>(key: K): GeokitConfig[K] {
+  get<K extends keyof WaystoneConfig>(key: K): WaystoneConfig[K] {
     return this.config[key];
   }
 
@@ -97,7 +97,7 @@ class ConfigManager {
   /**
    * Get full configuration
    */
-  getAll(): GeokitConfig {
+  getAll(): WaystoneConfig {
     return { ...this.config };
   }
 
@@ -112,7 +112,7 @@ class ConfigManager {
   /**
    * Listen for configuration changes
    */
-  onChange(listener: (config: GeokitConfig) => void): () => void {
+  onChange(listener: (config: WaystoneConfig) => void): () => void {
     this.listeners.push(listener);
     return () => {
       const index = this.listeners.indexOf(listener);
@@ -122,17 +122,17 @@ class ConfigManager {
     };
   }
 
-  private mergeConfig(base: GeokitConfig, update: Partial<GeokitConfig>): GeokitConfig {
+  private mergeConfig(base: WaystoneConfig, update: Partial<WaystoneConfig>): WaystoneConfig {
     const result = { ...base };
 
     for (const [key, value] of Object.entries(update)) {
       if (value && typeof value === 'object' && !Array.isArray(value)) {
-        result[key as keyof GeokitConfig] = {
-          ...(result[key as keyof GeokitConfig] as any),
+        result[key as keyof WaystoneConfig] = {
+          ...(result[key as keyof WaystoneConfig] as any),
           ...value,
         };
       } else {
-        result[key as keyof GeokitConfig] = value as any;
+        result[key as keyof WaystoneConfig] = value as any;
       }
     }
 
@@ -143,7 +143,7 @@ class ConfigManager {
     this.listeners.forEach((listener) => listener(this.config));
   }
 
-  private getDefaultConfig(): GeokitConfig {
+  private getDefaultConfig(): WaystoneConfig {
     return {
       defaultUIProvider: 'maptiler',
       defaultAPIProviders: {
@@ -197,14 +197,14 @@ const configManager = new ConfigManager();
 /**
  * Configure the library
  */
-export function configure(config: Partial<GeokitConfig>): void {
+export function configure(config: Partial<WaystoneConfig>): void {
   configManager.set(config);
 }
 
 /**
  * Get configuration value
  */
-export function getConfig<K extends keyof GeokitConfig>(key: K): GeokitConfig[K] {
+export function getConfig<K extends keyof WaystoneConfig>(key: K): WaystoneConfig[K] {
   return configManager.get(key);
 }
 
@@ -218,7 +218,7 @@ export function getConfigValue(path: string): any {
 /**
  * Get all configuration
  */
-export function getAllConfig(): GeokitConfig {
+export function getAllConfig(): WaystoneConfig {
   return configManager.getAll();
 }
 
@@ -232,14 +232,14 @@ export function resetConfig(): void {
 /**
  * Listen for configuration changes
  */
-export function onConfigChange(listener: (config: GeokitConfig) => void): () => void {
+export function onConfigChange(listener: (config: WaystoneConfig) => void): () => void {
   return configManager.onChange(listener);
 }
 
 /**
  * Initialize configuration from environment or external source
  */
-export function initializeConfig(source?: 'env' | 'localStorage' | GeokitConfig): void {
+export function initializeConfig(source?: 'env' | 'localStorage' | WaystoneConfig): void {
   if (!source) {
     configManager.reset();
     return;
@@ -251,7 +251,7 @@ export function initializeConfig(source?: 'env' | 'localStorage' | GeokitConfig)
   }
 
   if (source === 'env' && typeof process !== 'undefined') {
-    const envConfig: Partial<GeokitConfig> = {};
+    const envConfig: Partial<WaystoneConfig> = {};
 
     const mapbox = resolveMapboxKeyFromEnv();
     const maptiler = resolveMaptilerKeyFromEnv();
@@ -261,7 +261,7 @@ export function initializeConfig(source?: 'env' | 'localStorage' | GeokitConfig)
     if (maptiler) {
       envConfig.apiKeys = { ...envConfig.apiKeys, maptiler };
     }
-    if (process.env.GEOKIT_DEBUG === 'true') {
+    if (process.env.WAYSTONE_DEBUG === 'true') {
       envConfig.debug = { enabled: true };
     }
 
@@ -271,7 +271,7 @@ export function initializeConfig(source?: 'env' | 'localStorage' | GeokitConfig)
   if (source === 'localStorage' && typeof localStorage !== 'undefined') {
     // Load from localStorage
     try {
-      const stored = localStorage.getItem('geokit-config');
+      const stored = localStorage.getItem('waystone-config');
       if (stored) {
         const config = JSON.parse(stored);
         configManager.set(config);
@@ -288,7 +288,7 @@ export function initializeConfig(source?: 'env' | 'localStorage' | GeokitConfig)
 export function saveConfigToLocalStorage(): void {
   if (typeof localStorage !== 'undefined') {
     try {
-      localStorage.setItem('geokit-config', JSON.stringify(configManager.getAll()));
+      localStorage.setItem('waystone-config', JSON.stringify(configManager.getAll()));
     } catch (error) {
       console.warn('[gk-config] Failed to save config to localStorage:', error);
     }

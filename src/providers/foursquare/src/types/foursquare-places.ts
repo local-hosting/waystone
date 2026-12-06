@@ -11,7 +11,7 @@ export type FoursquarePlacesSort = 'RELEVANCE' | 'RATING' | 'DISTANCE' | 'POPULA
 
 export interface FoursquarePlacesSearchParams {
   query?: string;
-  /** Geokit order: [longitude, latitude] */
+  /** Waystone order: [longitude, latitude] */
   ll?: Position;
   radius?: number;
   categories?: string[];

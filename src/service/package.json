@@ -1,7 +1,7 @@
 {
   "name": "@local-hosting/waystone-service",
   "version": "0.1.0",
-  "description": "Geokit service registry, routing, and shared HTTP utilities",
+  "description": "Waystone service registry, routing, and shared HTTP utilities",
   "license": "MPL-2.0",
   "type": "module",
   "exports": {

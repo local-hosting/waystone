@@ -5,7 +5,7 @@
  * Uses MapLibre terrain button chrome (`maplibregl-ctrl-terrain` + icon).
  *
  * Does **not** call MapTiler `enableTerrain()` — that loads tiles.json without a
- * key through the geo proxy and 403s. Geokit DEM setup uses proxy-safe tile URLs.
+ * key through the geo proxy and 403s. Waystone DEM setup uses proxy-safe tile URLs.
  *
  * Usage:
  * <gk-control-terrain position="bottom-right"></gk-control-terrain>

@@ -1,5 +1,5 @@
 /**
- * Lazy geokit map bootstrap — UI providers, MapTiler SDK, optional Mapbox API.
+ * Lazy waystone map bootstrap — UI providers, MapTiler SDK, optional Mapbox API.
  */
 import type * as MapTilerSdkNamespace from '@maptiler/sdk';
 import type { MapTilerTransformRequest } from '../config/maptiler-dev-proxy';
@@ -40,12 +40,12 @@ export type EnsureMapReadyOptions = {
 type MapTilerSdkModule = typeof MapTilerSdkNamespace;
 /** Apply SPA-safe MapTiler SDK config (telemetry/caching off, window global). */
 export declare function applyMapTilerSdkConfig(maptilerModule: MapTilerSdkModule, apiKey?: string): void;
-/** Start MapTiler SDK download/parse (separate chunk from geokit core). */
+/** Start MapTiler SDK download/parse (separate chunk from waystone core). */
 export declare function prefetchMapTilerSdk(apiKey?: string): Promise<MapTilerSdkModule>;
 /** Ensure Mapbox API provider is ready (needed for live isochrones). */
 export declare function ensureMapboxApiReady(accessToken?: string, maptilerApiKey?: string): Promise<void>;
 /**
- * Ensure geokit custom elements are registered and MapTiler is initialised.
+ * Ensure waystone custom elements are registered and MapTiler is initialised.
  * Cached — resolves immediately on subsequent calls with the same options shape.
  */
 export declare function ensureMapReady(options?: EnsureMapReadyOptions): Promise<void>;

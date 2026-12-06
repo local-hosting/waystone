@@ -5,7 +5,7 @@
  * Exports all components, providers, and utilities
  */
 export * from './providers';
-export { mountGeokitMap, type MountGeokitMapOptions, type MountedGeokitMap, } from './runtime';
+export { mountWaystoneMap, type MountWaystoneMapOptions, type MountedWaystoneMap, } from './runtime';
 export { BaseElement } from './components/base-element';
 export { MapChildElement } from './components/map-child-element';
 export { BaseControl } from './components/base-control';

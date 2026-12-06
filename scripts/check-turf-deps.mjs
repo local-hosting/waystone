@@ -130,7 +130,7 @@ for (const name of forbidden) {
 }
 
 const manifests = [
-  ['geokit root', join(root, 'package.json')],
+  ['waystone root', join(root, 'package.json')],
   ['@local-hosting/waystone-core', join(root, 'src/core/package.json')],
 ];
 

@@ -624,7 +624,7 @@ export function attachLayerDrawProfiler(
   };
 
   if (typeof window !== 'undefined') {
-    const prefix = options.globalKeyPrefix ?? 'geokit';
+    const prefix = options.globalKeyPrefix ?? 'waystone';
     const win = window as unknown as Record<string, unknown>;
     win[`__${prefix}DetachLayerDrawProfiler`] = cleanup;
     win[`__${prefix}LayerDrawSummary`] = () => {

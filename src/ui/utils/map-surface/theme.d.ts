@@ -1,6 +1,6 @@
 /**
  * Theme system – style values live in CSS (theme.css).
- * Import theme.css in your app: import 'geokit/ui/theme.css'
+ * Import theme.css in your app: import 'waystone/ui/theme.css'
  * Theme logic here: name + mapStyle only; CSS provides --gk-* variables via :root and gk-map.gk-theme-*.
  */
 export type ThemeName = 'light' | 'dark';
@@ -28,7 +28,7 @@ export declare function getSystemTheme(): ThemeName;
 export declare function getSystemThemeMediaQuery(): MediaQueryList | null;
 /**
  * No-op. Styles are in theme.css – ensure your app imports it:
- * import 'geokit/ui/theme.css'
+ * import 'waystone/ui/theme.css'
  */
 export declare function injectThemeStyles(): void;
 /**

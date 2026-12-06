@@ -1,5 +1,5 @@
 /**
- * GeoKit contract — offline policy and provider ids.
+ * Waystone contract — offline policy and provider ids.
  * Map storage and bootstrap live in `@local-hosting/waystone/ui`.
  */
 

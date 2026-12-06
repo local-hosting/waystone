@@ -9,7 +9,7 @@ if (existsSync(envPath)) {
   dotenv.config({ path: envPath });
 }
 
-const geokitRoot = path.resolve(__dirname, '..');
+const waystoneRoot = path.resolve(__dirname, '..');
 
 export default defineConfig({
   resolve: {
@@ -18,7 +18,7 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'happy-dom', // Happy-DOM has better Custom Elements support than jsdom
-    setupFiles: [path.join(geokitRoot, 'tests/setup/happy-dom-polyfills.ts')],
+    setupFiles: [path.join(waystoneRoot, 'tests/setup/happy-dom-polyfills.ts')],
     hookTimeout: 60000, // 60 seconds for hooks (map initialization can take time)
     testTimeout: 30000, // 30 seconds for individual tests
     // Exclude browser-only tests and integration tests (they require Playwright/real API keys)

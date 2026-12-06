@@ -16,7 +16,7 @@ export type MapStyleImageHost = {
     hasImage?: (id: string) => boolean;
     removeImage?: (id: string) => void;
 };
-/** Skip GeoKit 1×1 `styleimagemissing` placeholders for ids loaded via {@link loadMapStyleImageAndAdd}. */
+/** Skip Waystone 1×1 `styleimagemissing` placeholders for ids loaded via {@link loadMapStyleImageAndAdd}. */
 export declare function reserveMapStyleImageIds(...ids: string[]): void;
 export declare function isReservedMapStyleImageId(id: string): boolean;
 export declare function clearReservedMapStyleImageIdsForTests(): void;

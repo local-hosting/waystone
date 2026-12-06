@@ -10,12 +10,12 @@
 import { MapChildElement } from '../map-child-element';
 import { normalizeCoordinatesArray } from '@local-hosting/waystone/core/coordinates';
 import { simplifyPolygonRingToMaxPoints } from '@local-hosting/waystone/core/simplify';
-import { createGeokitLogger } from '@local-hosting/waystone/core';
+import { createWaystoneLogger } from '@local-hosting/waystone/core';
 import { getCSSVariable } from '../../utils/theme';
 import { buildChoroplethFillPaint, type FillAntialiasMap } from '../../utils/choropleth-fill-paint';
 import type { LatLon } from '@local-hosting/waystone/core/types';
 
-const { debug } = createGeokitLogger('polygon');
+const { debug } = createWaystoneLogger('polygon');
 
 export interface PolygonOptions {
   points: number[][]; // Array of [lat, lng] coordinates

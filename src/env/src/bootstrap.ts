@@ -15,17 +15,17 @@ function mergeDotenvFile(env: WaystoneEnv, dotenvPath: string): void {
 }
 
 /**
- * Load geokit + monorepo dotenv files, apply legacy key aliases, and apply MCP defaults.
+ * Load waystone + monorepo dotenv files, apply legacy key aliases, and apply MCP defaults.
  * Cursor-injected process.env wins over dotenv when both are set.
  */
 export function loadWaystoneProcessEnv(
-  geokitRoot: string,
+  waystoneRoot: string,
   baseEnv: WaystoneEnv = process.env
 ): WaystoneEnv {
   const env = { ...baseEnv };
-  const monorepoRoot = join(geokitRoot, '..', '..');
+  const monorepoRoot = join(waystoneRoot, '..', '..');
 
-  mergeDotenvFile(env, join(geokitRoot, '.env'));
+  mergeDotenvFile(env, join(waystoneRoot, '.env'));
   mergeDotenvFile(env, join(monorepoRoot, '.env'));
 
   const normalized = applyWaystoneEnvAliases(env);
@@ -46,8 +46,8 @@ export function applyLoadedEnvToProcess(env: WaystoneEnv): void {
   }
 }
 
-export function bootstrapWaystoneMcpEnv(geokitRoot: string): WaystoneEnv {
-  const loaded = loadWaystoneProcessEnv(geokitRoot);
+export function bootstrapWaystoneMcpEnv(waystoneRoot: string): WaystoneEnv {
+  const loaded = loadWaystoneProcessEnv(waystoneRoot);
   applyLoadedEnvToProcess(loaded);
   return loaded;
 }

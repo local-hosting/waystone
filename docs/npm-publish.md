@@ -11,7 +11,7 @@ GitHub Packages publishing (optional, separate) remains in `scripts/publish-pack
 
    | Organization or user | Repository | Workflow filename |
    | --- | --- | --- |
-   | `local-hosting` | `geokit` | `publish-npmjs.yml` |
+   | `local-hosting` | `waystone` | `publish-npmjs.yml` |
 
 3. Enable **Allow `npm publish`** (direct publish, not staged-only).
 4. `package.json` **`repository.url`** must be `https://github.com/local-hosting/waystone`.

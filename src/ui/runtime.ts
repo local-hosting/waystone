@@ -17,7 +17,7 @@ import {
   setUIProvider,
 } from './providers/registry';
 
-export type MountGeokitMapOptions = {
+export type MountWaystoneMapOptions = {
   runtime: MapRuntime;
   providerId: string;
   container: HTMLElement;
@@ -26,7 +26,7 @@ export type MountGeokitMapOptions = {
   mapOptions?: Partial<MapOptions>;
 };
 
-export type MountedGeokitMap = {
+export type MountedWaystoneMap = {
   runtime: MapRuntime;
   providerId: () => string;
   getMap: () => MapInstance | null;
@@ -120,7 +120,7 @@ function createViewAdapter(
   };
 }
 
-export async function mountGeokitMap(options: MountGeokitMapOptions): Promise<MountedGeokitMap> {
+export async function mountWaystoneMap(options: MountWaystoneMapOptions): Promise<MountedWaystoneMap> {
   const snapshot = options.runtime.getSnapshot();
   if (options.provider) {
     registerUIProvider(options.providerId, options.provider);
@@ -128,7 +128,7 @@ export async function mountGeokitMap(options: MountGeokitMapOptions): Promise<Mo
 
   const provider = getUIProviderByName(options.providerId);
   if (!provider) {
-    throw new Error(`Geokit UI provider "${options.providerId}" is not registered`);
+    throw new Error(`Waystone UI provider "${options.providerId}" is not registered`);
   }
   await setUIProvider(options.providerId, options.config);
 
@@ -179,7 +179,7 @@ export async function mountGeokitMap(options: MountGeokitMapOptions): Promise<Mo
     moveendHandler,
   );
 
-  const mounted: MountedGeokitMap = {
+  const mounted: MountedWaystoneMap = {
     runtime: options.runtime,
     providerId: () => currentProviderId,
     getMap,
@@ -189,7 +189,7 @@ export async function mountGeokitMap(options: MountGeokitMapOptions): Promise<Mo
       }
       const nextProvider = getUIProviderByName(providerId);
       if (!nextProvider) {
-        throw new Error(`Geokit UI provider "${providerId}" is not registered`);
+        throw new Error(`Waystone UI provider "${providerId}" is not registered`);
       }
       await setUIProvider(providerId, config);
 

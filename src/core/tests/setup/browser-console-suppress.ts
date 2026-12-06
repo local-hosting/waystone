@@ -2,17 +2,17 @@
  * Browser Test Console Suppression
  *
  * Suppresses console output during browser tests to reduce noise.
- * Can be controlled via GEOKIT_BROWSER_LOGS environment variable.
+ * Can be controlled via WAYSTONE_BROWSER_LOGS environment variable.
  *
- * Set GEOKIT_BROWSER_LOGS=1 to enable all logs
- * Set GEOKIT_BROWSER_LOGS=warn to show only warnings and errors
- * Set GEOKIT_BROWSER_LOGS=error to show only errors
+ * Set WAYSTONE_BROWSER_LOGS=1 to enable all logs
+ * Set WAYSTONE_BROWSER_LOGS=warn to show only warnings and errors
+ * Set WAYSTONE_BROWSER_LOGS=error to show only errors
  * Default: suppress all console output
  */
 
 // Get log level from environment variable
 // Vitest makes process.env available in setup files
-const logLevel = (typeof process !== 'undefined' && process.env?.GEOKIT_BROWSER_LOGS) || 'none';
+const logLevel = (typeof process !== 'undefined' && process.env?.WAYSTONE_BROWSER_LOGS) || 'none';
 
 // Patterns to always suppress (expected warnings/errors)
 const suppressedPatterns = [

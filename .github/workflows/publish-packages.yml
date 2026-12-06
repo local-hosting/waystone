@@ -12,7 +12,7 @@ permissions:
   id-token: write # npm Trusted Publishing when dual-publishing to npmjs
 
 concurrency:
-  group: geokit-publish-${{ github.ref }}
+  group: waystone-publish-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:

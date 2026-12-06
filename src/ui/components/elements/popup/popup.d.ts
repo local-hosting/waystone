@@ -1,5 +1,5 @@
 /**
- * Geokit Popup Component
+ * Waystone Popup Component
  *
  * Creates styled popups for displaying information on maps.
  * Works with both MapTiler (MapLibre GL JS) and Mapbox GL JS providers.

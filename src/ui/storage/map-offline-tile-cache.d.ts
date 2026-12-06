@@ -2,7 +2,7 @@
  * Web tile prefetch via Cache API + coverage reporting (Tier C).
  */
 import type { MapOfflineCoverage, MapOfflinePolicy, MapOfflinePrefetchRequest } from '@local-hosting/waystone/core/contract/offline';
-export declare const TILE_CACHE_NAME = "geokit-tiles-v1";
+export declare const TILE_CACHE_NAME = "waystone-tiles-v1";
 export interface OfflineRegionRecord {
     mapId: string;
     urlTemplate: string;

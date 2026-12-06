@@ -16,18 +16,18 @@ export function mapboxStyleUriToStaticStyle(styleUri: string): string {
 }
 
 export function resolveMapboxStyleUri(
-  env: { GEOKIT_MAP_STYLE_URL?: string; MAP_STYLE_URL?: string } = process.env as {
-    GEOKIT_MAP_STYLE_URL?: string;
+  env: { WAYSTONE_MAP_STYLE_URL?: string; MAP_STYLE_URL?: string } = process.env as {
+    WAYSTONE_MAP_STYLE_URL?: string;
     MAP_STYLE_URL?: string;
   }
 ): string {
-  const explicit = env.GEOKIT_MAP_STYLE_URL?.trim() || env.MAP_STYLE_URL?.trim();
+  const explicit = env.WAYSTONE_MAP_STYLE_URL?.trim() || env.MAP_STYLE_URL?.trim();
   return explicit || DEFAULT_MAPBOX_STYLE_URI;
 }
 
 export function resolveMapboxStaticStyle(
-  env: { GEOKIT_MAP_STYLE_URL?: string; MAP_STYLE_URL?: string } = process.env as {
-    GEOKIT_MAP_STYLE_URL?: string;
+  env: { WAYSTONE_MAP_STYLE_URL?: string; MAP_STYLE_URL?: string } = process.env as {
+    WAYSTONE_MAP_STYLE_URL?: string;
     MAP_STYLE_URL?: string;
   }
 ): string {

@@ -1,6 +1,6 @@
 /**
- * GeoKit core — geo math, types, and constants.
- * Parity Tier 1 with geokit-swift `GeoKitCore` (see docs/parity.md).
+ * Waystone core — geo math, types, and constants.
+ * Parity Tier 1 with waystone-swift `WaystoneCore` (see docs/parity.md).
  */
 
 export type {

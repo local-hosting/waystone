@@ -30,8 +30,8 @@ Requires npm CLI **11.5.1+** (bundled with Node **26** in CI; see `TOOLCHAIN_NOD
 
    | Organization or user | Repository | Workflow filename |
    | --- | --- | --- |
-   | `local-hosting` | `geokit` | `publish-npmjs.yml` |
-   | `local-hosting` | `geokit` | `publish-packages.yml` (optional, dual-publish) |
+   | `local-hosting` | `waystone` | `publish-npmjs.yml` |
+   | `local-hosting` | `waystone` | `publish-packages.yml` (optional, dual-publish) |
 
 4. Enable **Allow `npm publish`** (direct publish, not only staged).
 5. Finish the **first successful publish within 2 days** or the config expires ([docs](https://docs.npmjs.com/trusted-publishers/#trusted-publisher-configuration-expiry)).

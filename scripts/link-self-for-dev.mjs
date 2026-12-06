@@ -7,8 +7,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const geokitRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const linkDir = path.join(geokitRoot, "node_modules", "@local-hosting");
+const waystoneRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const linkDir = path.join(waystoneRoot, "node_modules", "@local-hosting");
 const linkPath = path.join(linkDir, "waystone");
 
 fs.mkdirSync(linkDir, { recursive: true });
@@ -24,6 +24,6 @@ try {
   }
 }
 
-fs.symlinkSync(geokitRoot, linkPath, "dir");
+fs.symlinkSync(waystoneRoot, linkPath, "dir");
 
-console.log(`@local-hosting/waystone → ${geokitRoot}`);
+console.log(`@local-hosting/waystone → ${waystoneRoot}`);

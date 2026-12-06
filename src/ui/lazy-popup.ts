@@ -1,7 +1,7 @@
 /**
  * Lazy Popup Utilities
  *
- * Defers loading of geokit's popup module (246 KB) from the critical path.
+ * Defers loading of waystone's popup module (246 KB) from the critical path.
  * PopupElement is only needed for user interactions (click, close, hover),
  * never during initial page render.
  *
@@ -82,7 +82,7 @@ export function closeAllPopups(map: any): void {
 // Clear-popup event utilities (inlined to avoid importing popup module)
 //
 // These are simple CustomEvent dispatchers that don't depend on PopupElement.
-// Matches geokit's gk-clear-all-popups event contract.
+// Matches waystone's gk-clear-all-popups event contract.
 // ---------------------------------------------------------------------------
 
 const CLEAR_POPUPS_EVENT = 'gk-clear-all-popups';
@@ -136,7 +136,7 @@ export type PopupClosedDetail = {
 };
 
 /**
- * Listen for gk-popup-closed (dispatched by geokit popup-api on close).
+ * Listen for gk-popup-closed (dispatched by waystone popup-api on close).
  */
 export function onPopupClosedEvent(
   handler: (detail: PopupClosedDetail) => void,

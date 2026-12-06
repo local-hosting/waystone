@@ -9,7 +9,7 @@ export type H3CellMapView = {
   resolution: number;
 };
 
-/** Map camera anchored to an H3 cell (zoom follows the geokit resolution curve). */
+/** Map camera anchored to an H3 cell (zoom follows the waystone resolution curve). */
 export function h3CellToMapView(h3Cell: string): H3CellMapView {
   const trimmed = h3Cell.trim();
   const expanded = expandH3CellId(trimmed);

@@ -8,4 +8,4 @@
 | **`service/`** | HTTP routers | [architecture.md](../docs/architecture.md) |
 | **`providers/`** | Vendor plugins | [providers/README.md](providers/README.md) |
 
-Swift mirror: `../geokit-swift/Sources/`.
+Swift mirror: `../waystone-swift/Sources/`.

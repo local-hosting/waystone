@@ -1,5 +1,5 @@
 /**
- * Geokit Isochrone Component
+ * Waystone Isochrone Component
  *
  * Displays isochrone (travel time) polygons on the map
  * Supports both smooth polygon rendering and H3 hexagon rendering

@@ -310,7 +310,7 @@ export function fadeOutPopup(
     onComplete?.();
     return;
   }
-  popupElement.classList.add('geokit-popup-fading');
+  popupElement.classList.add('waystone-popup-fading');
   setTimeout(() => {
     try {
       popup.remove();

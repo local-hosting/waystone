@@ -7,7 +7,7 @@ import {
   idbGet,
   idbGetAll,
   idbPut,
-  resetGeoKitOfflineDBForTesting,
+  resetWaystoneOfflineDBForTesting,
 } from '@local-hosting/waystone/ui/storage/indexed-db';
 
 type StoreData = Map<IDBValidKey, unknown>;
@@ -117,7 +117,7 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
-  await resetGeoKitOfflineDBForTesting();
+  await resetWaystoneOfflineDBForTesting();
   vi.unstubAllGlobals();
 });
 

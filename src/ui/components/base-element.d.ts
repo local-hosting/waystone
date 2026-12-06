@@ -136,7 +136,7 @@ export declare class BaseElement extends HTMLElement {
      */
     protected updatePaintProperties(layerId: string, properties: Record<string, any>): void;
     /**
-     * Utility: Calculate bounds from coordinates using geokit
+     * Utility: Calculate bounds from coordinates using waystone
      */
     protected calculateBounds(coordinates: number[][]): any;
     /**

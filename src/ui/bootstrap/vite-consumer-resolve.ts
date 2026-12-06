@@ -9,21 +9,21 @@ function firstExistingPath(paths: string[]): string | null {
   return null;
 }
 
-function nestedPackageRoot(geokitPackageRoot: string, ...segments: string[]): string | null {
+function nestedPackageRoot(waystonePackageRoot: string, ...segments: string[]): string | null {
   return firstExistingPath([
-    resolve(geokitPackageRoot, 'node_modules', ...segments),
-    resolve(geokitPackageRoot, '..', ...segments),
+    resolve(waystonePackageRoot, 'node_modules', ...segments),
+    resolve(waystonePackageRoot, '..', ...segments),
   ]);
 }
 
 /**
- * Resolve map SDK paths nested under geokit without adding maplibre / mapbox / maptiler as app deps.
+ * Resolve map SDK paths nested under waystone without adding maplibre / mapbox / maptiler as app deps.
  * MapTiler SDK expects a default export; the production UMD build does not provide one under native ESM.
  */
-export function geokitConsumerViteResolveAliases(geokitPackageRoot: string): Alias[] {
+export function waystoneConsumerViteResolveAliases(waystonePackageRoot: string): Alias[] {
   const aliases: Alias[] = [];
 
-  const maplibrePkg = nestedPackageRoot(geokitPackageRoot, 'maplibre-gl');
+  const maplibrePkg = nestedPackageRoot(waystonePackageRoot, 'maplibre-gl');
   if (maplibrePkg) {
     const maplibreDev = firstExistingPath([
       resolve(maplibrePkg, 'dist/maplibre-gl-dev.mjs'),
@@ -42,7 +42,7 @@ export function geokitConsumerViteResolveAliases(geokitPackageRoot: string): Ali
     }
   }
 
-  const mapboxPkg = nestedPackageRoot(geokitPackageRoot, 'mapbox-gl');
+  const mapboxPkg = nestedPackageRoot(waystonePackageRoot, 'mapbox-gl');
   if (mapboxPkg) {
     const mapboxJs = resolve(mapboxPkg, 'dist/mapbox-gl.js');
     const mapboxCss = resolve(mapboxPkg, 'dist/mapbox-gl.css');
@@ -57,7 +57,7 @@ export function geokitConsumerViteResolveAliases(geokitPackageRoot: string): Ali
     }
   }
 
-  const maptilerPkg = nestedPackageRoot(geokitPackageRoot, '@maptiler', 'sdk');
+  const maptilerPkg = nestedPackageRoot(waystonePackageRoot, '@maptiler', 'sdk');
   if (maptilerPkg) {
     const maptilerJs = resolve(maptilerPkg, 'dist/maptiler-sdk.mjs');
     const maptilerCss = resolve(maptilerPkg, 'dist/maptiler-sdk.css');
@@ -84,11 +84,11 @@ const OPTIMIZE_DEPS_ALIAS_KEYS: Record<string, string> = {
   '^@maptiler\\/sdk\\/dist\\/maptiler-sdk\\.css$': '@maptiler/sdk/dist/maptiler-sdk.css',
 };
 
-/** esbuild alias map for optimizeDeps (same paths as {@link geokitConsumerViteResolveAliases}). */
-export function geokitConsumerOptimizeDepsEsbuildAliases(
-  geokitPackageRoot: string,
+/** esbuild alias map for optimizeDeps (same paths as {@link waystoneConsumerViteResolveAliases}). */
+export function waystoneConsumerOptimizeDepsEsbuildAliases(
+  waystonePackageRoot: string,
 ): Record<string, string> {
-  const aliases = geokitConsumerViteResolveAliases(geokitPackageRoot);
+  const aliases = waystoneConsumerViteResolveAliases(waystonePackageRoot);
   const out: Record<string, string> = {};
   for (const entry of aliases) {
     if (typeof entry.find === 'string') {
@@ -114,10 +114,10 @@ function replacementForFind(aliases: Alias[], id: string): string | null {
 }
 
 /** Pre-resolve nested map SDK ids (Vite alias alone can miss optimizeDeps edge cases). */
-export function geokitConsumerViteResolvePlugin(geokitPackageRoot: string): Plugin {
-  const aliases = geokitConsumerViteResolveAliases(geokitPackageRoot);
+export function waystoneConsumerViteResolvePlugin(waystonePackageRoot: string): Plugin {
+  const aliases = waystoneConsumerViteResolveAliases(waystonePackageRoot);
   return {
-    name: 'geokit-map-sdk-resolve',
+    name: 'waystone-map-sdk-resolve',
     enforce: 'pre',
     resolveId(source) {
       return replacementForFind(aliases, source) ?? null;
