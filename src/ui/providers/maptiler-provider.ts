@@ -251,6 +251,15 @@ export class MapTilerUIProvider extends BaseUIProvider {
 
     // Style: configured URL, full URL, or resolve known names to URLs
     let style: string = options.style ?? '';
+    const explicitStyleUrl =
+      typeof options.style === 'string' && options.style.trim().startsWith('http')
+        ? options.style.trim()
+        : null;
+    if (!apiKey && !configuredStyleUrl && !explicitStyleUrl) {
+      throw new Error(
+        'MapTiler apiKey is required when using a MapTiler style name. Configure apiKey or provide a styleUrl.'
+      );
+    }
     if (!style && configuredStyleUrl) {
       style = configuredStyleUrl;
     } else if (!style) {

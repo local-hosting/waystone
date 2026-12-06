@@ -665,7 +665,11 @@ export class MapConnectedInit extends MapBase {
           mapEl(this).setupUrlSync();
         };
 
-        requestIdleCallback(deferredSetup, { timeout: 200 });
+        if (typeof requestIdleCallback === 'function') {
+          requestIdleCallback(deferredSetup, { timeout: 200 });
+        } else {
+          setTimeout(deferredSetup, 0);
+        }
       };
 
       // MapTiler SDK (MapLibre) events: 'load' = style loaded; 'idle' = no pending renders (tiles painted)

@@ -146,6 +146,51 @@ export function buildPmtilesStyle(
   };
 }
 
+export function sanitizeProtomapsStyleObject(style: unknown): Record<string, unknown> {
+  if (!style || typeof style !== 'object' || Array.isArray(style)) return {};
+
+  function sanitizeExpression(value: unknown): unknown {
+    if (Array.isArray(value)) {
+      if (
+        value.length === 2 &&
+        value[0] === 'get' &&
+        value[1] === 'ref_length'
+      ) {
+        return ['coalesce', ['get', 'ref_length'], 0];
+      }
+      return value.map(sanitizeExpression);
+    }
+    if (value && typeof value === 'object') {
+      const result: Record<string, unknown> = {};
+      for (const [key, nested] of Object.entries(value)) {
+        result[key] = sanitizeExpression(nested);
+      }
+      return result;
+    }
+    return value;
+  }
+
+  const result = sanitizeExpression(style) as Record<string, unknown>;
+  if (Array.isArray(result.layers)) {
+    result.layers = result.layers.filter((layer) => {
+      if (!layer || typeof layer !== 'object' || Array.isArray(layer)) return true;
+      const id = (layer as Record<string, unknown>).id;
+      return typeof id !== 'string' || !id.toLowerCase().includes('shield');
+    });
+  }
+  return result;
+}
+
+async function fetchSanitizedStyleUrl(url: string): Promise<Record<string, unknown> | null> {
+  try {
+    const response = await fetch(url);
+    if (!response.ok) return null;
+    return sanitizeProtomapsStyleObject(await response.json());
+  } catch {
+    return null;
+  }
+}
+
 function mapLibreFromModule(mod: unknown): MapLibreModule {
   const candidate = mod as MapLibreModule;
   if (typeof candidate.Map === 'function') return candidate;
@@ -248,6 +293,12 @@ export class ProtomapsUIProvider extends BaseUIProvider {
 
     if (pinned) {
       style = pinned;
+      if (pinned.startsWith('http://') || pinned.startsWith('https://')) {
+        const sanitized = await fetchSanitizedStyleUrl(pinned);
+        if (sanitized && Object.keys(sanitized).length > 0) {
+          style = sanitized;
+        }
+      }
       if (pinned.startsWith('pmtiles://') || (config.pmtilesUrl && config.pmtilesUrl.trim())) {
         await ensurePmtilesProtocol(sdk);
       }
@@ -337,6 +388,18 @@ export class ProtomapsUIProvider extends BaseUIProvider {
     }
     if (!config.apiKey?.trim()) return null;
     return buildProtomapsHostedStyleUrl(flavor, lang, config.apiKey.trim());
+  }
+
+  async resolveStyleForTheme(
+    styleName: string,
+  ): Promise<string | Record<string, unknown> | null> {
+    const style = this.getStyleForTheme(styleName);
+    if (typeof style !== 'string') return style;
+    if (!style.startsWith('http://') && !style.startsWith('https://')) {
+      return style;
+    }
+    const sanitized = await fetchSanitizedStyleUrl(style);
+    return sanitized ?? style;
   }
 }
 

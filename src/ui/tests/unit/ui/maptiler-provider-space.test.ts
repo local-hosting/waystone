@@ -42,4 +42,20 @@ describe('MapTilerUIProvider createMap space/halo', () => {
     expect(options.terrain).toBe(false);
     expect(options.logSDKVersion).toBe(false);
   });
+
+  it('requires an apiKey or explicit styleUrl for stock MapTiler styles', async () => {
+    const provider = new MapTilerUIProvider();
+    (provider as { sdk: unknown }).sdk = {
+      Map: vi.fn(),
+      config: { caching: false, session: false },
+    };
+    (provider as { config: unknown }).config = {};
+
+    await expect(provider.createMap(document.createElement('div'), {
+      style: 'streets',
+      lat: 0,
+      lng: 0,
+      zoom: 2,
+    })).rejects.toThrow(/MapTiler apiKey is required/);
+  });
 });

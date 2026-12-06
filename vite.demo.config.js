@@ -15,9 +15,12 @@ export default defineConfig(({ mode }) => {
           repoRoot,
           'node_modules/maplibre-gl/dist/maplibre-gl.css'
         ),
-        'maplibre-gl': resolve(repoRoot, 'node_modules/maplibre-gl/dist/maplibre-gl-dev.js'),
       },
       preserveSymlinks: false,
+    },
+    optimizeDeps: {
+      include: ['@maptiler/sdk', 'events'],
+      exclude: ['maplibre-gl', '@protomaps/basemaps', 'pmtiles'],
     },
     server: {
       port: 3001,

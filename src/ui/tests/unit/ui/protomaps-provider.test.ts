@@ -36,6 +36,7 @@ import {
   protomapsLabelLanguage,
   ProtomapsUIProvider,
   resetProtomapsProviderForTests,
+  sanitizeProtomapsStyleObject,
 } from '../../../providers/protomaps-provider';
 import { _resetRegistries, configure } from '../../../providers/registry';
 
@@ -69,6 +70,32 @@ describe('protomaps style', () => {
     const sources = style.sources as { protomaps: { url: string } };
     expect(sources.protomaps.url).toBe('pmtiles://https://example.com/basemap.pmtiles');
     expect(style.sprite).toBe('https://protomaps.github.io/basemaps-assets/sprites/v4/dark');
+  });
+
+  it('coalesces missing ref_length values in shield filters', () => {
+    const style = sanitizeProtomapsStyleObject({
+      layers: [{
+        id: 'road',
+        filter: ['all', ['<=', ['get', 'ref_length'], 6]],
+      }],
+    });
+    expect(style).toEqual({
+      layers: [{
+        id: 'road',
+        filter: ['all', ['<=', ['coalesce', ['get', 'ref_length'], 0], 6]],
+      }],
+    });
+  });
+
+  it('drops remote highway shield layers that require generated images', () => {
+    const style = sanitizeProtomapsStyleObject({
+      layers: [
+        { id: 'road' },
+        { id: 'highway-shield-us-interstate' },
+        { id: 'road_shield_us' },
+      ],
+    });
+    expect(style.layers).toEqual([{ id: 'road' }]);
   });
 });
 
@@ -114,5 +141,30 @@ describe('ProtomapsUIProvider', () => {
     const provider = new ProtomapsUIProvider();
     await provider.initialize({});
     await expect(provider.createMap(document.createElement('div'), {})).rejects.toThrow(/API key/);
+  });
+
+  it('sanitizes an HTTP style resolved for theme changes', async () => {
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = vi.fn(async () => new Response(JSON.stringify({
+      version: 8,
+      layers: [{
+        id: 'road_shield_us',
+        filter: ['all', ['<=', ['get', 'ref_length'], 6]],
+      }],
+    }), { status: 200 })) as typeof fetch;
+
+    try {
+      const provider = new ProtomapsUIProvider();
+      await provider.initialize({
+        styleUrl: 'https://tiles.openfreemap.org/styles/bright',
+      });
+      const resolved = await provider.resolveStyleForTheme('dark');
+      expect(resolved).toEqual({
+        version: 8,
+        layers: [],
+      });
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
   });
 });

@@ -34,6 +34,16 @@ Hosted styles come from `https://api.protomaps.com/styles/v5/{flavor}/{lang}.jso
 
 Env: `WAYSTONE_MAP_PROVIDER=protomaps` and `PROTOMAPS_KEY` (alias `WAYSTONE_PROTOMAPS_KEY`). When that key is the only map key present, provider resolution selects `protomaps`.
 
+## Credential requirements
+
+| Provider | Required configuration |
+|---|---|
+| MapTiler | `apiKey`, or an explicit style URL |
+| Mapbox | `accessToken`, or a per-map `accessToken` |
+| Protomaps | `apiKey`, `styleUrl`, or `pmtilesUrl` |
+
+MapTiler and Mapbox stock style names do not activate without credentials.
+
 ## Runtime surfaces
 
 | Backend | TypeScript path | Swift |
