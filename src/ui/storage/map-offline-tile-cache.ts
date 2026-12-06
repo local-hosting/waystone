@@ -124,6 +124,21 @@ export class MapOfflineTileCache {
     return resolveOfflineCoverage(cached, required, policy);
   }
 
+  /**
+   * Resolve a renderer tile request using the prefetched cache. Hosts can call
+   * this from their service worker for explicitly selected tile requests.
+   */
+  async fetchTile(request: Request, cacheOnly = false): Promise<Response> {
+    if (request.method !== 'GET') {
+      throw new Error('Offline tile requests must use GET');
+    }
+    const cache = await openTileCache();
+    const cached = await cache.match(request);
+    if (cached) return cached;
+    if (cacheOnly) throw new Error('Offline tile is not cached');
+    return fetch(request);
+  }
+
   async prefetch(
     request: MapOfflinePrefetchRequest,
     options: MapOfflinePrefetchOptions,
