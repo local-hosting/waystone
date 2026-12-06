@@ -122,21 +122,37 @@ export function getSelectionRingRadiusFromPointRadius(
     if (Array.isArray(pointRadius) && pointRadius[0] === 'interpolate') {
       return offsetRadiusInterpolation(pointRadius, offset);
     }
-    if (Array.isArray(pointRadius)) return ['+', pointRadius, offset];
+    if (
+      Array.isArray(pointRadius) &&
+      pointRadius[0] === 'literal' &&
+      typeof pointRadius[1] === 'number'
+    ) {
+      return pointRadius[1] + offset;
+    }
+    if (Array.isArray(pointRadius)) {
+      return offsetRadiusInterpolation(getPointRadiusInterpolation(), offset);
+    }
     return offsetRadiusInterpolation(getPointRadiusInterpolation(), offset);
   }
 
   // Data-driven outline: gap+ring in stops; add per-feature stroke on the ring layer.
   if (typeof pointRadius === 'number') {
-    return ['+', pointRadius + gapAndRing, stroke];
+    return pointRadius + gapAndRing;
   }
   if (Array.isArray(pointRadius) && pointRadius[0] === 'interpolate') {
-    return ['+', offsetRadiusInterpolation(pointRadius, gapAndRing), stroke];
+    return offsetRadiusInterpolation(pointRadius, gapAndRing);
+  }
+  if (
+    Array.isArray(pointRadius) &&
+    pointRadius[0] === 'literal' &&
+    typeof pointRadius[1] === 'number'
+  ) {
+    return pointRadius[1] + gapAndRing;
   }
   if (Array.isArray(pointRadius)) {
-    return ['+', ['+', pointRadius, gapAndRing], stroke];
+    return offsetRadiusInterpolation(getPointRadiusInterpolation(), gapAndRing);
   }
-  return ['+', offsetRadiusInterpolation(getPointRadiusInterpolation(), gapAndRing), stroke];
+  return offsetRadiusInterpolation(getPointRadiusInterpolation(), gapAndRing);
 }
 
 

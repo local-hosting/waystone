@@ -1464,11 +1464,19 @@ function setupSelectionRingLayer(
   // Create selection ring layer (pure zoom interpolation, no data-driven expressions)
   if (!map.getLayer?.(ringLayerId)) {
     try {
+      const computedRadius = getSelectionRingRadiusFromPointRadius(
+        pointRadius ?? getPointRadiusInterpolation(),
+        pointStrokeWidth ?? 0
+      );
+      const safeRadius =
+        typeof computedRadius === 'number'
+          ? computedRadius
+          : Array.isArray(computedRadius) &&
+              (computedRadius[0] === 'interpolate' || computedRadius[0] === 'step')
+            ? computedRadius
+            : 8;
       const ringPaint: Record<string, unknown> = {
-        'circle-radius': getSelectionRingRadiusFromPointRadius(
-          pointRadius ?? getPointRadiusInterpolation(),
-          pointStrokeWidth ?? 0
-        ),
+        'circle-radius': safeRadius,
         'circle-color': 'rgba(0,0,0,0)',
         'circle-stroke-width': SELECTION_RING_STROKE_WIDTH,
         'circle-stroke-color': selectionRingColor,

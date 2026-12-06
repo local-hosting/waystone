@@ -14,6 +14,7 @@ import {
   sharedPointStrokeFromFillColorExpression,
   sharedPointStrokeFromFillWidthExpression,
 } from '../../../utils/shared-point-paint';
+import { getSelectionRingRadiusFromPointRadius } from '../../../utils/layers/styles/shared-point/sizing';
 
 /** Stand-in for host identity `blendHexWithBlack(hex, 0.45)`. */
 function darkenTowardBlack(hex: string, blackWeight = 0.45): string {
@@ -106,6 +107,14 @@ describe('shared point paint', () => {
       ['literal', 4],
       3.5,
     ]);
+  });
+
+  it('keeps selection-ring radius expressions top-level zoom-safe', () => {
+    const nestedZoomExpression = ['+', ['interpolate', ['linear'], ['zoom'], 0, 3, 10, 9], 4];
+    const ringRadius = getSelectionRingRadiusFromPointRadius(nestedZoomExpression, 0);
+    expect(Array.isArray(ringRadius)).toBe(true);
+    expect((ringRadius as unknown[])[0]).toBe('interpolate');
+    expect(JSON.stringify(ringRadius)).not.toContain('"+"');
   });
 });
 
