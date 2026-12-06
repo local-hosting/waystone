@@ -61,6 +61,12 @@ export const DEMO_SECTIONS = [
         label: 'Fit bounds',
         description: 'calculateFitBoundsViewport then flyTo on gk-map',
       },
+      {
+        id: 'mcp-chat',
+        path: '/maps/mcp-chat.html',
+        label: 'MCP chat',
+        description: 'Use MCP tool calls from a chat panel to move and control a map',
+      },
     ],
   },
   {

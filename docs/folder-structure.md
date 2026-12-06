@@ -58,6 +58,7 @@ Mapping domains are framework-neutral and exported through stable subpaths:
 | `src/env/src/` | `@local-hosting/waystone/env` |
 | `src/crosswalk/src/` | `@local-hosting/waystone/crosswalk` |
 | `src/formats/src/` | `@local-hosting/waystone/formats` |
+| `src/mcp/src/` | `@local-hosting/waystone/mcp` |
 
 ## UI — TypeScript (`src/ui/`)
 

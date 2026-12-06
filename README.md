@@ -46,6 +46,7 @@ await ensurePlaceSearchRouterReady();
 | `ui` | Map web components and framework adapters |
 | `service` | Service registry, routing, and plugin hooks |
 | `crosswalk` | ZIP, DMA, H3, and identity crosswalks |
+| `mcp` | Transport-neutral MCP registry and geo tool adapters |
 | `foursquare`, `google`, `mapbox`, `maptiler`, `here`, `osm`, `esri` | Provider plugins |
 
 Framework adapters are available for Vue, React, and Svelte, with shared adapter utilities:
