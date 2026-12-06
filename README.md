@@ -2,21 +2,21 @@
 
 ![version](https://raw.githubusercontent.com/local-hosting/waystone/main/docs/badges/version.svg) ![tests](https://raw.githubusercontent.com/local-hosting/waystone/main/docs/badges/tests.svg)
 
-**Provider-neutral maps, places, and spatial tools for application teams.**
+**Maps and places for apps that need more than a single vendor SDK.**
 
-Waystone separates spatial behavior from vendor implementations:
-
-- core geometry and geographic utilities;
-- map web components and framework adapters;
-- place search, geocoding, routing, and isochrones;
-- provider plugins for MapTiler, Mapbox, Google, Foursquare, HERE, OSM, and Esri;
-- ZIP, DMA, and H3 crosswalks.
-
-Core logic stays independent from UI. UI stays independent from service providers.
+Waystone provides a unified mapping kit to handle search, routing, math and visualizations. Built with MCP in mind, we enable event-driven controls for interfaces with chat. It's plugin-based so you can choose your favorite tile providers, or go offline-first.
 
 ![A map interface built with Waystone](https://raw.githubusercontent.com/local-hosting/waystone/main/docs/assets/waystone-map-banner.png)
 
+## Waystone Shape CDN
+
+Waystone now includes a companion project: the **Waystone Shape CDN** (`@local-hosting/waystone-cdn`). It brings together the pipeline and host for reusable GeoJSON shapes and shared spatial data, including US, Japan, Canada and UK crosswalks and H3 index assets. It lives in this repository as a separate workspace from the Waystone SDK.
+
+See the [CDN guide](cdn/README.md) for what it contains and how to run it locally.
+
 ## Install
+
+Install the SDK from npm:
 
 ```bash
 npm install @local-hosting/waystone
@@ -24,9 +24,9 @@ npm install @local-hosting/waystone
 
 ## Use
 
+For example, you can start Waystone's built-in service routers like this:
+
 ```ts
-import { h3ToCoordinates, validateH3 } from '@local-hosting/waystone/h3';
-import { ensureMapReady } from '@local-hosting/waystone/ui/bootstrap/ensure-map-ready';
 import {
   ensureCapabilityRoutersReady,
   ensurePlaceSearchRouterReady,
@@ -36,7 +36,7 @@ await ensureCapabilityRoutersReady();
 await ensurePlaceSearchRouterReady();
 ```
 
-## Package model
+## What's included
 
 | Subpath | Purpose |
 | --- | --- |
@@ -46,9 +46,9 @@ await ensurePlaceSearchRouterReady();
 | `ui` | Map web components and framework adapters |
 | `service` | Service registry, routing, and plugin hooks |
 | `crosswalk` | ZIP, DMA, H3, and identity crosswalks |
-| `foursquare` / `google` / `mapbox` / `maptiler` / `here` / `osm` / `esri` | Provider plugins |
+| `foursquare`, `google`, `mapbox`, `maptiler`, `here`, `osm`, `esri` | Provider plugins |
 
-## Framework adapters
+Framework adapters are available for Vue, React, and Svelte, with shared adapter utilities:
 
 - `@local-hosting/waystone/ui/vue`
 - `@local-hosting/waystone/ui/react`
