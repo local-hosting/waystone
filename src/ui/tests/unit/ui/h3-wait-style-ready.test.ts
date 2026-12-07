@@ -37,5 +37,6 @@ describe('ws-h3 style ready gate', () => {
     expect(baseSource).toMatch(/const mapAtStart = this\.map/);
     expect(baseSource).toMatch(/const providerAtStart/);
     expect(baseSource).toMatch(/this\.map !== mapAtStart/);
+    expect(baseSource).toMatch(/await this\.waitForMapLoad\(\)/);
   });
 });

@@ -365,7 +365,17 @@ export class BaseElement extends HTMLElement {
       }
     } else if (this.control) {
       // Control already created, wait for map load then add to map
+      const mapAtStart = this.map;
+      const providerAtStart =
+        this.mapElement?.getAttribute('provider') ?? null;
       await this.waitForMapLoad();
+      if (
+        this.map !== mapAtStart ||
+        providerAtStart !==
+          (this.mapElement?.getAttribute('provider') ?? null)
+      ) {
+        return;
+      }
       this.addControlToMap();
     }
   }
