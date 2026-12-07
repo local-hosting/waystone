@@ -324,26 +324,47 @@ function readUnifiedUrlState() {
   return null;
 }
 
+let unifiedUrlTimer = null;
+let unifiedUrlMap = null;
+let lastUnifiedUrlHref = '';
+
 function updateUnifiedUrl(liveMap) {
   if (!liveMap?.getCenter || typeof liveMap.getZoom !== 'function') return;
-  const center = liveMap.getCenter();
-  const lat = finiteOr(center.lat, 0);
-  const lng = finiteOr(center.lng, 0);
-  const zoom = Math.round(liveMap.getZoom() * 100) / 100;
-  const pitch = typeof liveMap.getPitch === 'function' ? Math.round(liveMap.getPitch() * 10) / 10 : 0;
-  const bearing = typeof liveMap.getBearing === 'function' ? Math.round(liveMap.getBearing() * 10) / 10 : 0;
-  const url = new URL(window.location.href);
+  unifiedUrlMap = liveMap;
+  if (unifiedUrlTimer) clearTimeout(unifiedUrlTimer);
+  unifiedUrlTimer = setTimeout(() => {
+    unifiedUrlTimer = null;
+    const map = unifiedUrlMap;
+    unifiedUrlMap = null;
+    if (!map) return;
+    const center = map.getCenter();
+    const lat = finiteOr(center.lat, 0);
+    const lng = finiteOr(center.lng, 0);
+    const zoom = Math.round(map.getZoom() * 100) / 100;
+    const pitch = typeof map.getPitch === 'function' ? Math.round(map.getPitch() * 10) / 10 : 0;
+    const bearing = typeof map.getBearing === 'function' ? Math.round(map.getBearing() * 10) / 10 : 0;
+    const url = new URL(window.location.href);
 
-  url.searchParams.delete('lat');
-  url.searchParams.delete('lng');
-  url.searchParams.delete('zoom');
-  url.searchParams.delete('pitch');
-  url.searchParams.delete('bearing');
-  url.searchParams.delete('geohash');
-  url.searchParams.delete('h3');
-  url.hash =
-    `#map=${zoom}/${Math.round(lat * 100000) / 100000}/${Math.round(lng * 100000) / 100000}/${pitch}/${bearing}`;
-  history.replaceState(history.state, '', url);
+    url.searchParams.delete('lat');
+    url.searchParams.delete('lng');
+    url.searchParams.delete('zoom');
+    url.searchParams.delete('pitch');
+    url.searchParams.delete('bearing');
+    url.searchParams.delete('geohash');
+    url.searchParams.delete('h3');
+    let hash = `#map=${zoom}/${Math.round(lat * 100000) / 100000}/${Math.round(lng * 100000) / 100000}`;
+    if (pitch !== 0 || bearing !== 0) {
+      hash += `/${pitch}/${bearing}`;
+    }
+    url.hash = hash;
+    if (url.href === window.location.href || url.href === lastUnifiedUrlHref) return;
+    lastUnifiedUrlHref = url.href;
+    try {
+      history.replaceState(history.state, '', url);
+    } catch (error) {
+      if (!(error instanceof DOMException) || error.name !== 'SecurityError') throw error;
+    }
+  }, 250);
 }
 
 function syncMapInspector(liveMap) {
