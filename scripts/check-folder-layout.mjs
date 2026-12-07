@@ -33,6 +33,7 @@ const waystoneRequired = [
   'src/h3/src',
   'src/ui',
   'src/service',
+  'src/mcp',
   'src/providers',
 ];
 
