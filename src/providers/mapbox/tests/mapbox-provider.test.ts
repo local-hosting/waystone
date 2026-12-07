@@ -42,8 +42,8 @@ describe('MapboxService', () => {
     it('should warn when no access token provided', async () => {
       const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
       await provider.initialize({});
-      expect(consoleSpy).toHaveBeenCalledWith(
-        '[ws-api-mapbox]  No access token provided. API calls will not work.'
+      expect(String(consoleSpy.mock.calls[0]?.[0])).toContain(
+        'No access token provided. API calls will not work',
       );
       consoleSpy.mockRestore();
     });

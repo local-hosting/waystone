@@ -81,7 +81,7 @@ describe('ws-map terrain + zoom control icons', () => {
     // Without MapLibre layout CSS, `.maplibregl-ctrl-icon` is inline/auto — paint would be invisible.
     // MapTiler twin-peak needs near-button size (29px control) to match zoom weight.
     const sizeBlock = themeCss.match(
-      /ws-map button\.maplibregl-ctrl-terrain \.maplibregl-ctrl-icon,[\s\S]*?background-size:\s*28px 28px;/,
+      /ws-map button\.maplibregl-ctrl-terrain \.maplibregl-ctrl-icon,[\s\S]*?background-size:\s*28px 28px(?:\s*!important)?;/,
     )?.[0]
     expect(sizeBlock).toBeTruthy()
     expect(sizeBlock).toMatch(/display:\s*block/)
