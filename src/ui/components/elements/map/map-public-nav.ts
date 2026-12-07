@@ -209,6 +209,152 @@ export class MapPublicNav extends MapControlsState {
   }
 
   /**
+   * Switch providers by recreating the map with the selected backend.
+   */
+  public async setProvider(providerName: string, styleUrl?: string): Promise<boolean> {
+    const previousProviderName =
+      this.getAttribute('provider') ?? 'protomaps';
+    const previousStyleUrl = this.getAttribute('style-url');
+    let previousCamera: {
+      lat: number;
+      lng: number;
+      zoom: number;
+      pitch: number;
+      bearing: number;
+    } | null = null;
+
+    try {
+      const camera = (() => {
+        const map = this.map as {
+          getCenter?: () => { lat: number; lng: number };
+          getZoom?: () => number;
+          getPitch?: () => number;
+          getBearing?: () => number;
+        } | null;
+        if (!map?.getCenter) return null;
+        const center = map.getCenter();
+        const zoom = map.getZoom?.();
+        if (!center || zoom === undefined) return null;
+        return {
+          lat: center.lat,
+          lng: center.lng,
+          zoom,
+          pitch: map.getPitch?.() ?? 0,
+          bearing: map.getBearing?.() ?? 0,
+        };
+      })();
+      previousCamera = camera;
+
+      await mapEl(this).teardownMapInstance({ markFrozen: false });
+      this.setAttribute('provider', providerName);
+      if (styleUrl) {
+        this.setAttribute('style-url', styleUrl);
+      } else {
+        this.removeAttribute('style-url');
+      }
+
+      await mapEl(this).initializeMap();
+      if (!this.map) {
+        if (previousProviderName) {
+          this.setAttribute('provider', previousProviderName);
+        }
+        if (previousStyleUrl) {
+          this.setAttribute('style-url', previousStyleUrl);
+        } else {
+          this.removeAttribute('style-url');
+        }
+        await mapEl(this).initializeMap().catch(() => undefined);
+        const error = new Error(`Could not initialize ${providerName} provider`);
+        this.dispatchEvent(
+          new CustomEvent('ws-map-provider-change', {
+            detail: {
+              success: false,
+              provider: providerName,
+              previousProvider: previousProviderName,
+              error,
+              map: this.map,
+              element: this,
+            },
+            bubbles: true,
+          }),
+        );
+        return false;
+      }
+
+      if (camera) {
+        const map = this.map as {
+          jumpTo?: (options: {
+            center: [number, number];
+            zoom: number;
+            pitch?: number;
+            bearing?: number;
+          }) => void;
+        };
+        map.jumpTo?.({
+          center: [camera.lng, camera.lat],
+          zoom: camera.zoom,
+          pitch: camera.pitch,
+          bearing: camera.bearing,
+        });
+      }
+      this.dispatchEvent(
+        new CustomEvent('ws-map-provider-change', {
+          detail: {
+            success: true,
+            provider: providerName,
+            previousProvider: previousProviderName,
+            styleUrl: styleUrl ?? null,
+            map: this.map,
+            element: this,
+          },
+          bubbles: true,
+        }),
+      );
+      return true;
+    } catch (error) {
+      if (previousProviderName) {
+        this.setAttribute('provider', previousProviderName);
+      }
+      if (previousStyleUrl) {
+        this.setAttribute('style-url', previousStyleUrl);
+      } else {
+        this.removeAttribute('style-url');
+      }
+      await mapEl(this).initializeMap().catch(() => undefined);
+      if (previousCamera && this.map) {
+        const map = this.map as {
+          jumpTo?: (options: {
+            center: [number, number];
+            zoom: number;
+            pitch?: number;
+            bearing?: number;
+          }) => void;
+        };
+        map.jumpTo?.({
+          center: [previousCamera.lng, previousCamera.lat],
+          zoom: previousCamera.zoom,
+          pitch: previousCamera.pitch,
+          bearing: previousCamera.bearing,
+        });
+      }
+      this.dispatchEvent(
+        new CustomEvent('ws-map-provider-change', {
+          detail: {
+            success: false,
+            provider: providerName,
+            previousProvider: previousProviderName,
+            error,
+            element: this,
+          },
+          bubbles: true,
+        }),
+      );
+      debug.log('setProvider failed', { providerName, error });
+      return false;
+    }
+  }
+
+  /**
    * Toggle between light and dark themes
    */
   public toggleTheme(): ThemeName {

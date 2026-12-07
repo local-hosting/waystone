@@ -5,7 +5,12 @@
  * HTTP geocoding/isochrones use @local-hosting/waystone/service/registry (API providers), not this registry.
  */
 
-import type { BaseUIProvider, UIProviderConfig } from './types';
+import type {
+  BaseUIProvider,
+  UIProviderConfig,
+  UIProviderConfigById,
+  UIProviderId,
+} from './types';
 
 /**
  * UI Providers Registry
@@ -37,6 +42,10 @@ const providerConfigs = new Map<string, UIProviderConfig>();
  * });
  * ```
  */
+export function configure(config: Record<string, UIProviderConfig>): void;
+export function configure<T extends UIProviderId>(
+  config: Partial<UIProviderConfigById> & { [K in T]?: UIProviderConfigById[K] },
+): void;
 export function configure(config: Record<string, UIProviderConfig>): void {
   for (const [provider, providerConfig] of Object.entries(config)) {
     const existing = providerConfigs.get(provider);
@@ -69,6 +78,14 @@ export function registerUIProvider(name: string, provider: BaseUIProvider): void
  * @returns Initialized provider
  * @throws Error if provider not found or initialization fails
  */
+export function setUIProvider<T extends UIProviderId>(
+  name: T,
+  config?: Partial<UIProviderConfigById[T]>,
+): Promise<BaseUIProvider>;
+export function setUIProvider(
+  name: string,
+  config?: UIProviderConfig,
+): Promise<BaseUIProvider>;
 export async function setUIProvider(
   name: string,
   config?: UIProviderConfig

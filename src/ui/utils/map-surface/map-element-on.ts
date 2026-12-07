@@ -2,13 +2,18 @@
  * Lifecycle-safe map listeners on ws-map — map.on ergonomics over ws-map-* DOM events.
  */
 
-import type { WsMapClickDetail, WsMapMoveEndDetail } from './map-semantic-events';
+import type {
+  WsMapClickDetail,
+  WsMapControlClickDetail,
+  WsMapMoveEndDetail,
+} from './map-semantic-events';
 
-export type WsMapListenEvent = 'moveend' | 'click';
+export type WsMapListenEvent = 'moveend' | 'click' | 'controlclick';
 
 export type WsMapEventDetailMap = {
   moveend: WsMapMoveEndDetail;
   click: WsMapClickDetail;
+  controlclick: WsMapControlClickDetail;
 };
 
 export type WsMapEventHandler<E extends WsMapListenEvent> = (
@@ -18,6 +23,7 @@ export type WsMapEventHandler<E extends WsMapListenEvent> = (
 const DOM_EVENT_BY_MAP_EVENT: Record<WsMapListenEvent, string> = {
   moveend: 'ws-map-moveend',
   click: 'ws-map-click',
+  controlclick: 'ws-map-control-click',
 };
 
 const handlerWrappers = new WeakMap<object, EventListener>();

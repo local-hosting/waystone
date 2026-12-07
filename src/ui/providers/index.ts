@@ -19,4 +19,10 @@ export {
   protomapsFlavorForStyle,
   protomapsLabelLanguage,
 } from './protomaps-provider';
+export { MapLibreStyleUIProvider } from './maplibre-style-provider';
+export {
+  MAPLIBRE_PROVIDER_PRESETS,
+  presetForProvider,
+  resolvePresetStyle,
+} from './provider-presets';
 

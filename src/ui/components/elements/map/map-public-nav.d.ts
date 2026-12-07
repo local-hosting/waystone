@@ -42,6 +42,10 @@ export declare class MapPublicNav extends MapControlsState {
      */
     setTheme(themeName: ThemeName): void;
     /**
+     * Switch providers on the existing map instance without recreating the map.
+     */
+    setProvider(providerName: string, styleUrl?: string): Promise<boolean>;
+    /**
      * Toggle between light and dark themes
      */
     toggleTheme(): ThemeName;

@@ -16,6 +16,9 @@ import { mapGpuCreateOptions } from '../utils/map-surface/map-gpu-budget';
 import { BaseUIProvider } from './types';
 import { getProviderConfig } from './registry';
 import { wrapMapResize } from '../utils/map-utils';
+import { waystoneNotify } from '@local-hosting/waystone/core';
+
+const maptilerUiLog = waystoneNotify('maptiler');
 
 function loadScriptAndGetGlobal(url: string, globalName: string): Promise<unknown> {
   return new Promise((resolve, reject) => {
@@ -140,7 +143,7 @@ export class MapTilerUIProvider extends BaseUIProvider {
   private sdkLoadPromise: Promise<any> | null = null;
   protected config: UIProviderConfig | null = null;
 
-  getName(): string {
+  getName(): 'maptiler' {
     return 'maptiler';
   }
 
@@ -217,7 +220,7 @@ export class MapTilerUIProvider extends BaseUIProvider {
         this.sdk = maptilerModule;
         return this.sdk;
       } catch (error) {
-        console.error('[ws-maptiler] Failed to load MapTiler SDK:', error);
+        maptilerUiLog.error('Failed to load MapTiler SDK', error);
         throw error;
       }
     })();
@@ -292,14 +295,14 @@ export class MapTilerUIProvider extends BaseUIProvider {
         try {
           styleOption = await getProxiedStyleObject(styleFetchUrl, transformRequest);
         } catch (e) {
-          console.warn('[ws-maptiler] Proxied style fetch failed, using URL:', e);
+          maptilerUiLog.warn('Proxied style fetch failed, using URL', e);
           styleOption = styleFetchUrl;
         }
       } else {
         try {
           styleOption = await getStyleObject(styleFetchUrl);
         } catch (e) {
-          console.warn('[ws-maptiler] Style cache fetch failed, using URL:', e);
+          maptilerUiLog.warn('Style cache fetch failed, using URL', e);
         }
       }
     }
@@ -480,7 +483,7 @@ export class MapTilerUIProvider extends BaseUIProvider {
     try {
       return await getProxiedStyleObject(styleFetchUrl, transformRequest);
     } catch (e) {
-      console.warn('[ws-maptiler] resolveStyleForTheme proxy failed, using URL:', e);
+      maptilerUiLog.warn('resolveStyleForTheme proxy failed, using URL', e);
       return styleFetchUrl;
     }
   }

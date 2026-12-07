@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   bindMapMoveendUrlSync,
+  buildHashFromGeohash,
   clampMapZoom,
+  parseGeohashUrlHash,
   sanitizeMapHashFlatView,
 } from '../../../../components/elements/map/map-url-sync';
 
@@ -39,5 +41,18 @@ describe('map url sync helpers', () => {
     expect(window.location.hash).toBe('#map=5/40/-90');
     handle.unbind();
     vi.useRealTimers();
+  });
+
+  it('parses and builds geohash URL hashes', () => {
+    const parsed = parseGeohashUrlHash('#geohash=dr5regw3p9/5/10/20');
+    expect(parsed?.geohash).toBe('dr5regw3p9');
+    expect(parsed?.zoom).toBe(5);
+    expect(parsed?.pitch).toBe(10);
+    expect(parsed?.bearing).toBe(20);
+    expect(buildHashFromGeohash('dr5regw3p9', {
+      zoom: 5,
+      pitch: 10,
+      bearing: 20,
+    })).toBe('#geohash=dr5regw3p9/5/10/20');
   });
 });

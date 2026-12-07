@@ -11,6 +11,8 @@ import type { MapCapability } from '@local-hosting/waystone/core/map-runtime';
 export interface UIProviderConfig {
   apiKey?: string;
   accessToken?: string;
+  apiKeyParam?: string;
+  rasterTileUrl?: string;
   /** Full MapLibre style.json URL — overrides built-in theme/style names. */
   styleUrl?: string;
   /** Theme-keyed style URIs (e.g. Corio light/dark). Wins over stock theme names. */
@@ -28,6 +30,62 @@ export interface UIProviderConfig {
   ) => { url: string; headers?: Record<string, string> };
   [key: string]: unknown;
 }
+
+export type UIProviderId =
+  | 'maptiler'
+  | 'mapbox'
+  | 'protomaps'
+  | 'openfreemap'
+  | 'open-maps'
+  | 'carto'
+  | 'stadia'
+  | 'esri'
+  | 'here'
+  | 'tomtom'
+  | 'azure'
+  | 'osm';
+
+export interface MapTilerUIProviderConfig extends UIProviderConfig {
+  apiKey?: string;
+  styleUrl?: string;
+  transformRequest?: UIProviderConfig['transformRequest'];
+}
+
+export interface MapboxUIProviderConfig extends UIProviderConfig {
+  accessToken?: string;
+  styleUrl?: string;
+  styleUrls?: UIProviderConfig['styleUrls'];
+}
+
+export interface ProtomapsUIProviderConfig extends UIProviderConfig {
+  apiKey?: string;
+  styleUrl?: string;
+  pmtilesUrl?: string;
+  labelLanguage?: string;
+}
+
+export interface MapLibreStyleUIProviderConfig extends UIProviderConfig {
+  apiKey?: string;
+  apiKeyParam?: string;
+  styleUrl?: string;
+  styleUrls?: UIProviderConfig['styleUrls'];
+  rasterTileUrl?: string;
+}
+
+export type UIProviderConfigById = {
+  maptiler: MapTilerUIProviderConfig;
+  mapbox: MapboxUIProviderConfig;
+  protomaps: ProtomapsUIProviderConfig;
+  openfreemap: MapLibreStyleUIProviderConfig;
+  'open-maps': MapLibreStyleUIProviderConfig;
+  carto: MapLibreStyleUIProviderConfig;
+  stadia: MapLibreStyleUIProviderConfig;
+  esri: MapLibreStyleUIProviderConfig;
+  here: MapLibreStyleUIProviderConfig;
+  tomtom: MapLibreStyleUIProviderConfig;
+  azure: MapLibreStyleUIProviderConfig;
+  osm: MapLibreStyleUIProviderConfig;
+};
 
 /**
  * Map creation options

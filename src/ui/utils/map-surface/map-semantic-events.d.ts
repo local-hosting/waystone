@@ -5,6 +5,7 @@ type MapLike = {
     on?: (event: string, layerOrHandler?: unknown, handler?: unknown) => void;
     off?: (event: string, layerOrHandler?: unknown, handler?: unknown) => void;
     getBounds?: () => unknown;
+    getContainer?: () => HTMLElement;
 };
 export type WsMapMoveEndDetail = {
     map: unknown;
@@ -20,6 +21,13 @@ export type WsMapClickDetail = {
     element: HTMLElement;
     originalEvent?: Event;
 };
-/** Dispatch ws-map-moveend and ws-map-click from a MapLibre map instance. */
+export type WsMapControlClickDetail = {
+    action?: string;
+    button: HTMLButtonElement;
+    map: unknown;
+    element: HTMLElement;
+    originalEvent: Event;
+};
+/** Dispatch map camera, background click, and control button click semantic events. */
 export declare function bindWsMapSemanticEvents(mapElement: HTMLElement, map: MapLike): () => void;
 export {};

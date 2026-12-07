@@ -231,6 +231,27 @@ describe('map-terrain-buildings', () => {
     );
   });
 
+  it('generic MapLibre providers without a style DEM remain flat', () => {
+    const map = createMapStub([]);
+    map.getStyle = vi.fn(() => ({
+      layers: [],
+      sources: {},
+    }));
+    const attrs = new Map<string, string>([
+      ['terrain-enabled', 'true'],
+      ['provider', 'osm'],
+    ]);
+
+    const handler = createTerrainZoomHandler({
+      getAttribute: (name) => attrs.get(name) ?? null,
+      map: map as never,
+    });
+
+    expect(handler).toBeNull();
+    expect(map.addSource).not.toHaveBeenCalled();
+    expect(map.setTerrain).not.toHaveBeenCalled();
+  });
+
   it('hides basemap contour lines when terrain is toggled off', () => {
     const layers = [
       { id: 'contour-line', type: 'line', 'source-layer': 'contour' },
@@ -276,6 +297,10 @@ describe('map-terrain-buildings', () => {
     cleanupTerrain(map as never, null);
     expect(map.setTerrain).not.toHaveBeenCalled();
     expect(map.setLayoutProperty).toHaveBeenCalledWith('contour-line', 'visibility', 'none');
+  });
+
+  it('cleanupTerrain is a no-op after provider teardown leaves no map', () => {
+    expect(() => cleanupTerrain(null, null)).not.toThrow();
   });
 
   it('setBasemapTerrainChromeVisible is a no-op without style APIs', () => {

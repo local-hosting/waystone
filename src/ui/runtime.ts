@@ -193,13 +193,14 @@ export async function mountWaystoneMap(options: MountWaystoneMapOptions): Promis
       }
       await setUIProvider(providerId, config);
 
+      const liveMap = getMap();
       if (moveendHandler) {
-        (map as unknown as { off?: (event: string, handler: () => void) => void }).off?.(
+        (liveMap as unknown as { off?: (event: string, handler: () => void) => void }).off?.(
           'moveend',
           moveendHandler,
         );
       }
-      (map as unknown as { remove?: () => void }).remove?.();
+      (liveMap as unknown as { remove?: () => void }).remove?.();
 
       const document = options.runtime.getSnapshot();
       map = await nextProvider.createMap(
@@ -209,16 +210,17 @@ export async function mountWaystoneMap(options: MountWaystoneMapOptions): Promis
           container: options.container,
         }),
       );
+
       currentProviderId = providerId;
       currentProvider = nextProvider;
       view = createViewAdapter(getMap, currentProvider);
       await registerAndAttach();
 
       moveendHandler = () => {
-        const liveMap = getMap();
-        if (!liveMap) return;
-        const camera = readCameraFromMap(liveMap);
-        const viewport = readViewportBounds(liveMap);
+        const nextLiveMap = getMap();
+        if (!nextLiveMap) return;
+        const camera = readCameraFromMap(nextLiveMap);
+        const viewport = readViewportBounds(nextLiveMap);
         if (!camera) return;
         const current = options.runtime.getSnapshot();
         options.runtime.syncFromProvider(

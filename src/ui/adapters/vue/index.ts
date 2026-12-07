@@ -39,4 +39,11 @@ export {
 } from '../shared/fly-to-bounds-events';
 export { bindWsMapPointEventsLifecycle } from '../shared/point-events-lifecycle';
 export { bindWsMapMoveendLifecycle } from '../shared/moveend-lifecycle';
+export {
+  buildWsMapDisplayAttrs,
+  resolveWsMapStyleUrl,
+  type WsMapDisplayConfig,
+  type WsMapDisplayTheme,
+} from '../../map-display';
+export { useWsMapDisplayAttrs } from './useWsMapDisplayAttrs';
 

@@ -8,6 +8,10 @@ export interface UrlHashState {
     pitch: number;
     bearing: number;
 }
+export declare function parseGeohashUrlHash(hash: string, defaultZoom?: number): (UrlHashState & {
+    geohash: string;
+}) | null;
+export declare function buildHashFromGeohash(geohash: string, state: Omit<UrlHashState, "lat" | "lng">): string;
 /** Clamp zoom to optional ws-map min-zoom / max-zoom navigation limits. */
 export declare function clampMapZoom(zoom: number, limits?: {
     minZoom?: number;

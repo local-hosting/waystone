@@ -244,7 +244,7 @@ export class ProtomapsUIProvider extends BaseUIProvider {
   private sdkLoadPromise: Promise<MapLibreModule> | null = null;
   private maplibre: MapLibreModule | null = null;
 
-  getName(): string {
+  getName(): 'protomaps' {
     return 'protomaps';
   }
 
@@ -380,6 +380,9 @@ export class ProtomapsUIProvider extends BaseUIProvider {
 
   getStyleForTheme(styleName: string): string | Record<string, unknown> | null {
     const config = this.resolvedConfig();
+    const dark = styleName.trim().toLowerCase().includes('dark');
+    const themeUrl = dark ? config.styleUrls?.dark : config.styleUrls?.light;
+    if (themeUrl?.trim()) return themeUrl.trim();
     if (config.styleUrl?.trim()) return config.styleUrl.trim();
     const flavor = protomapsFlavorForStyle(styleName);
     const lang = protomapsLabelLanguage(config.labelLanguage);

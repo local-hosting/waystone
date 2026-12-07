@@ -18,6 +18,9 @@ import type {
   MarkerOptions,
   PopupOptions,
 } from './types';
+import { waystoneNotify } from '@local-hosting/waystone/core';
+
+const mapboxUiLog = waystoneNotify('mapbox');
 
 /** Vite/Rollup ESM often exports mapbox-gl with a read-only namespace `accessToken`. */
 function trySetMapboxAccessToken(sdk: unknown, token: string | undefined): void {
@@ -34,7 +37,7 @@ export class MapboxUIProvider extends BaseUIProvider {
   private sdkLoadPromise: Promise<any> | null = null;
   protected config: UIProviderConfig | null = null;
 
-  getName(): string {
+  getName(): 'mapbox' {
     return 'mapbox';
   }
 
@@ -88,7 +91,7 @@ export class MapboxUIProvider extends BaseUIProvider {
         this.sdk = mapboxgl;
         return this.sdk;
       } catch (error) {
-        console.error('[ws-mapbox] Failed to load Mapbox GL JS:', error);
+        mapboxUiLog.error('Failed to load Mapbox GL JS', error);
         throw error;
       }
     })();

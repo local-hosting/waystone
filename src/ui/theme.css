@@ -6,6 +6,7 @@
 
 /* Light (default). `:where` keeps defaults at zero specificity: bootstrap may inject this file after app tokens. */
 :where(:root) {
+  --ws-key-color: #2f74da;
   --ws-control-background: rgba(255, 255, 255, 0.72);
   --ws-control-border: rgba(0, 0, 0, 0.08);
   --ws-control-text: rgba(0, 0, 0, 0.85);
@@ -28,11 +29,11 @@
   --ws-popup-border-radius: 6px;
   --ws-popup-shadow: none;
   --ws-popup-divider: rgba(208, 215, 222, 0.5);
-  --ws-primary-color: #0891b2;
+  --ws-primary-color: var(--ws-key-color);
   --ws-primary-stroke: #0e7490;
   --ws-focus-ring-color: #1f2937;
   --ws-focus-shadow-color: rgba(0, 0, 0, 0.2);
-  --ws-point-color: #2563eb;
+  --ws-point-color: var(--ws-key-color);
   --ws-point-stroke-color: #1f2937;
   --ws-point-shadow-color: rgba(0, 0, 0, 0.3);
   --ws-point-opacity: 1;
@@ -76,18 +77,19 @@
   --ws-badge-hover-shadow-scale: 0.78;
   --ws-badge-selected-shadow-scale: 1;
   --ws-badge-selected-shadow-opacity: 0.2;
-  --ws-polygon-fill-color: #0891b2;
+  --ws-polygon-fill-color: var(--ws-key-color);
   --ws-polygon-stroke-color: #ffffff;
-  --ws-polyline-color: #0891b2;
-  --ws-h3-color: #0891b2;
+  --ws-polyline-color: var(--ws-key-color);
+  --ws-h3-color: var(--ws-key-color);
   --ws-h3-stroke-color: #0e7490;
-  --ws-isochrone-color: #0891b2;
+  --ws-isochrone-color: var(--ws-key-color);
   --ws-isochrone-stroke-color: #0e7490;
-  --ws-marker-color: #0891b2;
+  --ws-marker-color: var(--ws-key-color);
 }
 
 @media (prefers-color-scheme: dark) {
   :where(:root) {
+    --ws-key-color: #2f74da;
     --ws-control-background: rgba(18, 18, 22, 0.52);
     --ws-control-border: rgba(255, 255, 255, 0.08);
     --ws-control-text: rgba(255, 255, 255, 0.9);
@@ -110,11 +112,11 @@
     --ws-popup-border-radius: 6px;
     --ws-popup-shadow: none;
     --ws-popup-divider: rgba(139, 148, 158, 0.2);
-    --ws-primary-color: #3FB1CE;
+    --ws-primary-color: var(--ws-key-color);
     --ws-primary-stroke: #1B8AA8;
     --ws-focus-ring-color: #ffffff;
     --ws-focus-shadow-color: rgba(0, 0, 0, 0.4);
-    --ws-point-color: #3b82f6;
+    --ws-point-color: var(--ws-key-color);
     --ws-point-stroke-color: #ffffff;
     --ws-point-shadow-color: #000000;
     --ws-point-opacity: 1;
@@ -122,20 +124,21 @@
     --ws-point-glow-hover-opacity: 0.75;
     --ws-point-glow-focus-opacity: 0.5;
     --ws-glow-blur: 0.5;
-    --ws-polygon-fill-color: #3FB1CE;
+    --ws-polygon-fill-color: var(--ws-key-color);
     --ws-polygon-stroke-color: #000000;
-    --ws-polyline-color: #3FB1CE;
-    --ws-h3-color: #3FB1CE;
+    --ws-polyline-color: var(--ws-key-color);
+    --ws-h3-color: var(--ws-key-color);
     --ws-h3-stroke-color: #1B8AA8;
-    --ws-isochrone-color: #3FB1CE;
+    --ws-isochrone-color: var(--ws-key-color);
     --ws-isochrone-stroke-color: #1B8AA8;
-    --ws-marker-color: #3FB1CE;
+    --ws-marker-color: var(--ws-key-color);
     --ws-badge-dot-lighten: 0.45;
   }
 }
 
 /* Explicit theme overrides (theme="light" | theme="dark" on ws-map) */
 ws-map.ws-theme-light {
+  --ws-key-color: #2f74da;
   --ws-control-background: rgba(255, 255, 255, 0.72);
   --ws-control-border: rgba(0, 0, 0, 0.08);
   --ws-control-text: rgba(0, 0, 0, 0.85);
@@ -158,11 +161,11 @@ ws-map.ws-theme-light {
   --ws-popup-border-radius: 6px;
   --ws-popup-shadow: none;
   --ws-popup-divider: rgba(208, 215, 222, 0.5);
-  --ws-primary-color: #0891b2;
+  --ws-primary-color: var(--ws-key-color);
   --ws-primary-stroke: #0e7490;
   --ws-focus-ring-color: #1f2937;
   --ws-focus-shadow-color: rgba(0, 0, 0, 0.2);
-  --ws-point-color: #2563eb;
+  --ws-point-color: var(--ws-key-color);
   --ws-point-stroke-color: #1f2937;
   --ws-point-shadow-color: rgba(0, 0, 0, 0.3);
   --ws-point-opacity: 1;
@@ -170,18 +173,19 @@ ws-map.ws-theme-light {
   --ws-point-glow-hover-opacity: 0.5;
   --ws-point-glow-focus-opacity: 0.4;
   --ws-glow-blur: 0.5;
-  --ws-polygon-fill-color: #0891b2;
+  --ws-polygon-fill-color: var(--ws-key-color);
   --ws-polygon-stroke-color: #ffffff;
-  --ws-polyline-color: #0891b2;
-  --ws-h3-color: #0891b2;
+  --ws-polyline-color: var(--ws-key-color);
+  --ws-h3-color: var(--ws-key-color);
   --ws-h3-stroke-color: #0e7490;
-  --ws-isochrone-color: #0891b2;
+  --ws-isochrone-color: var(--ws-key-color);
   --ws-isochrone-stroke-color: #0e7490;
-  --ws-marker-color: #0891b2;
+  --ws-marker-color: var(--ws-key-color);
   --ws-badge-dot-lighten: 0;
 }
 
 ws-map.ws-theme-dark {
+  --ws-key-color: #2f74da;
   --ws-control-background: rgba(18, 18, 22, 0.52);
   --ws-control-border: rgba(255, 255, 255, 0.08);
   --ws-control-text: rgba(255, 255, 255, 0.9);
@@ -204,11 +208,11 @@ ws-map.ws-theme-dark {
   --ws-popup-border-radius: 6px;
   --ws-popup-shadow: none;
   --ws-popup-divider: rgba(139, 148, 158, 0.2);
-  --ws-primary-color: #3FB1CE;
+  --ws-primary-color: var(--ws-key-color);
   --ws-primary-stroke: #1B8AA8;
   --ws-focus-ring-color: #ffffff;
   --ws-focus-shadow-color: rgba(0, 0, 0, 0.4);
-  --ws-point-color: #3b82f6;
+  --ws-point-color: var(--ws-key-color);
   --ws-point-stroke-color: #ffffff;
   --ws-point-shadow-color: #000000;
   --ws-point-opacity: 1;
@@ -216,14 +220,14 @@ ws-map.ws-theme-dark {
   --ws-point-glow-hover-opacity: 0.75;
   --ws-point-glow-focus-opacity: 0.5;
   --ws-glow-blur: 0.5;
-  --ws-polygon-fill-color: #3FB1CE;
+  --ws-polygon-fill-color: var(--ws-key-color);
   --ws-polygon-stroke-color: #000000;
-  --ws-polyline-color: #3FB1CE;
-  --ws-h3-color: #3FB1CE;
+  --ws-polyline-color: var(--ws-key-color);
+  --ws-h3-color: var(--ws-key-color);
   --ws-h3-stroke-color: #1B8AA8;
-  --ws-isochrone-color: #3FB1CE;
+  --ws-isochrone-color: var(--ws-key-color);
   --ws-isochrone-stroke-color: #1B8AA8;
-  --ws-marker-color: #3FB1CE;
+  --ws-marker-color: var(--ws-key-color);
   --ws-badge-dot-lighten: 0.45;
 }
 
@@ -231,8 +235,8 @@ ws-map.ws-theme-dark {
 ws-map .maplibregl-ctrl-group,
 ws-map .mapboxgl-ctrl-group {
   background: var(--ws-control-background) !important;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(18px) saturate(1.65);
+  -webkit-backdrop-filter: blur(18px) saturate(1.65);
   border: 1px solid var(--ws-control-border) !important;
   border-radius: var(--ws-control-radius, 10px) !important;
   overflow: hidden;
@@ -336,8 +340,8 @@ ws-map button.maplibregl-ctrl-terrain-enabled .mapboxgl-ctrl-icon {
   background-color: transparent;
   background-repeat: no-repeat;
   background-position: center;
-  background-size: 28px 28px;
-  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='33' height='33' viewBox='0 0 33 33' fill='%23333'%3E%3Cg transform='translate(8,11)'%3E%3Cpath fill-rule='nonzero' d='M1.083,10.209C0.722,10.209 0.458,10.049 0.292,9.73C0.125,9.41 0.153,9.105 0.375,8.813L3.625,4.48C3.805,4.244 4.041,4.126 4.333,4.126C4.625,4.126 4.861,4.244 5.042,4.48L8.021,8.459L14.167,8.459L10.167,3.147L8.188,5.751L7.104,4.313L9.458,1.147C9.638,0.91 9.875,0.792 10.167,0.792C10.458,0.792 10.694,0.91 10.875,1.147L16.625,8.813C16.847,9.105 16.874,9.41 16.708,9.73C16.541,10.049 16.277,10.209 15.917,10.209L1.083,10.209ZM2.833,8.459L5.833,8.459L4.333,6.459L2.833,8.459Z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 28px 28px !important;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='33' height='33' viewBox='0 0 33 33' fill='%23333'%3E%3Cg transform='translate(8,11)'%3E%3Cpath fill-rule='nonzero' d='M1.083,10.209C0.722,10.209 0.458,10.049 0.292,9.73C0.125,9.41 0.153,9.105 0.375,8.813L3.625,4.48C3.805,4.244 4.041,4.126 4.333,4.126C4.625,4.126 4.861,4.244 5.042,4.48L8.021,8.459L14.167,8.459L10.167,3.147L8.188,5.751L7.104,4.313L9.458,1.147C9.638,0.91 9.875,0.792 10.167,0.792C10.458,0.792 10.694,0.91 10.875,1.147L16.625,8.813C16.847,9.105 16.874,9.41 16.708,9.73C16.541,10.049 16.277,10.209 15.917,10.209L1.083,10.209ZM2.833,8.459L5.833,8.459L4.333,6.459L2.833,8.459Z'/%3E%3C/g%3E%3C/svg%3E") !important;
 }
 
 /* Thick centered disc +/- (Mapbox + MapLibre navigation zoom). fill='%23333' not %2523. */

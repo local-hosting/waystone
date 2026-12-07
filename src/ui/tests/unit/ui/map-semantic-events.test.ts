@@ -28,4 +28,44 @@ describe('bindWsMapSemanticEvents', () => {
     handlers.click?.[0]?.({ lngLat: { lng: 1, lat: 2 } });
     expect(click).toHaveBeenCalledTimes(1);
   });
+
+  it('dispatches a semantic event for control button clicks', () => {
+    const wsMap = document.createElement('ws-map');
+    const container = document.createElement('div');
+    const controls = document.createElement('div');
+    controls.className = 'maplibregl-control-container';
+    const button = document.createElement('button');
+    button.setAttribute('data-action-id', 'save');
+    button.setAttribute('aria-label', 'Save map view');
+    const icon = document.createElement('span');
+    icon.className = 'maplibregl-ctrl-icon mapboxgl-ctrl-icon';
+    button.appendChild(icon);
+    controls.appendChild(button);
+    container.appendChild(controls);
+    wsMap.appendChild(container);
+
+    const map = {
+      on: vi.fn(),
+      off: vi.fn(),
+      getContainer: () => container,
+    };
+    const controlClick = vi.fn();
+    wsMap.addEventListener('ws-map-control-click', controlClick);
+    const cleanup = bindWsMapSemanticEvents(wsMap, map);
+
+    icon.click();
+
+    expect(controlClick).toHaveBeenCalledTimes(1);
+    expect(controlClick.mock.calls[0]?.[0]).toEqual(
+      expect.objectContaining({
+        detail: expect.objectContaining({
+          action: 'save',
+          button,
+          element: wsMap,
+        }),
+      })
+    );
+
+    cleanup();
+  });
 });

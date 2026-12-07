@@ -71,18 +71,32 @@ export class IsochroneBase extends MapChildElement {
   }
 
   protected override async onMapReady(): Promise<void> {
-    // By the time onMapReady is called, the parent ws-map is fully initialized
-    // No need to wait for style - it's already loaded
-    if (!isochroneEl(this).map) {
-      console.warn('[ws-isochrone] onMapReady called but no map instance');
-      return;
+    let map = isochroneEl(this).map;
+    if (!map) {
+      let parent: HTMLElement | null = this.parentElement;
+      while (parent) {
+        if (parent.tagName.toLowerCase() === 'ws-map') {
+          const getMap = (parent as HTMLElement & {
+            getMap?: () => unknown;
+          }).getMap;
+          map = typeof getMap === 'function' ? getMap.call(parent) as any : null;
+          if (map) {
+            isochroneEl(this).map = map as any;
+            isochroneEl(this).mapElement = parent;
+          }
+          break;
+        }
+        parent = parent.parentElement;
+      }
     }
+    if (!map) return;
 
     // Setup visibility observer to only fetch when element is visible
     isochroneEl(this).setupVisibilityObserver();
 
-    // Fetch immediately - map is ready, no need to wait
-    isochroneEl(this).fetchAndRenderIsochrone();
+    isochroneEl(this).waitForStyleLoaded(() => {
+      isochroneEl(this).fetchAndRenderIsochrone();
+    });
 
     if (
       isochroneEl(this).render === 'h3' &&

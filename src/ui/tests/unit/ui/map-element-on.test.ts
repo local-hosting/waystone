@@ -69,4 +69,21 @@ describe('map-element-on', () => {
     handlers.moveend?.[0]?.();
     expect(moveend).toHaveBeenCalledTimes(1);
   });
+
+  it('onWsMapEvent receives control click details', () => {
+    const wsMap = document.createElement('ws-map');
+    const handler = vi.fn();
+    onWsMapEvent(wsMap, 'controlclick', handler);
+    const button = document.createElement('button');
+
+    wsMap.dispatchEvent(
+      new CustomEvent('ws-map-control-click', {
+        detail: { action: 'save', button, element: wsMap, map: {} },
+      })
+    );
+
+    expect(handler).toHaveBeenCalledWith(
+      expect.objectContaining({ action: 'save', button, element: wsMap })
+    );
+  });
 });
