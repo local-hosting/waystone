@@ -34,6 +34,46 @@ async function resolveMapLibreStyleObject(
   style: string | Record<string, unknown> | null,
   providerId: string
 ): Promise<string | Record<string, unknown> | null> {
+  if (
+    (providerId === 'open-maps' || providerId === 'openfreemap') &&
+    typeof style === 'string'
+  ) {
+    try {
+      const response = await fetch(style);
+      if (!response.ok) throw new Error(`OpenFreeMap style fetch failed: ${response.status}`);
+      const object = await response.json() as Record<string, unknown>;
+      const base = new URL(style);
+      if (typeof object.sprite === 'string') {
+        object.sprite = new URL(object.sprite, base).toString();
+      }
+      if (typeof object.glyphs === 'string') {
+        object.glyphs = new URL(object.glyphs, base)
+          .toString()
+          .replaceAll('%7B', '{')
+          .replaceAll('%7D', '}');
+      }
+      return object;
+    } catch {
+      return {
+        version: 8,
+        sources: {
+          waystoneRaster: {
+            type: 'raster',
+            tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+            tileSize: 256,
+            attribution: '© OpenStreetMap contributors',
+          },
+        },
+        layers: [
+          {
+            id: 'waystone-raster',
+            type: 'raster',
+            source: 'waystoneRaster',
+          },
+        ],
+      };
+    }
+  }
   if (providerId !== 'esri' || typeof style !== 'string') return style;
   try {
     const response = await fetch(style);

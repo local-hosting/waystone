@@ -62,4 +62,26 @@ describe('MapLibre style provider presets', () => {
       fetchMock.mockRestore();
     }
   });
+
+  it('falls back to OSM raster when OpenFreeMap style loading fails', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockRejectedValue(
+      new TypeError('Failed to fetch')
+    );
+
+    try {
+      const provider = new MapLibreStyleUIProvider('open-maps');
+      const style = await provider.resolveStyleForTheme('light');
+      expect(style).toMatchObject({
+        version: 8,
+        sources: {
+          waystoneRaster: {
+            type: 'raster',
+            tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+          },
+        },
+      });
+    } finally {
+      fetchMock.mockRestore();
+    }
+  });
 });
