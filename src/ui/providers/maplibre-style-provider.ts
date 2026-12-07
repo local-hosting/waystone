@@ -27,6 +27,54 @@ function decodeStyleTemplateBraces(value: string): string {
   return value.split('%7B').join('{').split('%7D').join('}');
 }
 
+export function sanitizeMapLibreStyleObject(
+  style: unknown,
+): Record<string, unknown> {
+  if (!style || typeof style !== 'object' || Array.isArray(style)) return {};
+
+  function sanitizeExpression(value: unknown): unknown {
+    if (Array.isArray(value)) {
+      if (
+        value.length === 2 &&
+        value[0] === 'get' &&
+        value[1] === 'ref_length'
+      ) {
+        return ['coalesce', ['get', 'ref_length'], 0];
+      }
+      return value.map(sanitizeExpression);
+    }
+    if (value && typeof value === 'object') {
+      const result: Record<string, unknown> = {};
+      for (const [key, nested] of Object.entries(value)) {
+        result[key] = sanitizeExpression(nested);
+      }
+      return result;
+    }
+    return value;
+  }
+
+  const result = sanitizeExpression(style) as Record<string, unknown>;
+  if (Array.isArray(result.layers)) {
+    result.layers = result.layers.map((layer) => {
+      if (!layer || typeof layer !== 'object' || Array.isArray(layer)) return layer;
+      const layerRecord = layer as Record<string, unknown>;
+      const layout =
+        layerRecord.layout &&
+        typeof layerRecord.layout === 'object' &&
+        !Array.isArray(layerRecord.layout)
+          ? layerRecord.layout as Record<string, unknown>
+          : null;
+      if (!layout) return layerRecord;
+      const sortKey = layout['symbol-sort-key'];
+      if (Array.isArray(sortKey) && sortKey[0] !== 'coalesce') {
+        layout['symbol-sort-key'] = ['coalesce', sortKey, 0];
+      }
+      return layerRecord;
+    });
+  }
+  return result;
+}
+
 function mapLibreFromModule(mod: unknown): MapLibreModule {
   const candidate = mod as MapLibreModule;
   if (typeof candidate.Map === 'function') return candidate;
@@ -55,7 +103,7 @@ async function resolveMapLibreStyleObject(
           new URL(object.glyphs, base).toString()
         );
       }
-      return object;
+      return sanitizeMapLibreStyleObject(object);
     } catch {
       return {
         version: 8,
@@ -127,7 +175,7 @@ async function resolveMapLibreStyleObject(
         }
       }
     }
-    return object;
+    return sanitizeMapLibreStyleObject(object);
   } catch {
     return style;
   }

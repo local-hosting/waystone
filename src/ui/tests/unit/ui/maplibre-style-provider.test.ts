@@ -3,7 +3,10 @@ import {
   presetForProvider,
   resolvePresetStyle,
 } from '../../../providers/provider-presets';
-import { MapLibreStyleUIProvider } from '../../../providers/maplibre-style-provider';
+import {
+  MapLibreStyleUIProvider,
+  sanitizeMapLibreStyleObject,
+} from '../../../providers/maplibre-style-provider';
 
 describe('MapLibre style provider presets', () => {
   it('resolves OpenFreeMap and CARTO themes', () => {
@@ -19,6 +22,28 @@ describe('MapLibre style provider presets', () => {
     expect(resolvePresetStyle('here', { styleUrl: 'https://example.test/style.json' })).toBe(
       'https://example.test/style.json'
     );
+  });
+
+  it('coalesces nullable MapLibre filter and sort-key expressions', () => {
+    const style = sanitizeMapLibreStyleObject({
+      version: 8,
+      layers: [{
+        id: 'road_shield_us',
+        filter: ['all', ['<=', ['get', 'ref_length'], 6]],
+        layout: {
+          'symbol-sort-key': ['get', 'sort_key'],
+        },
+      }],
+    });
+    expect(style).toMatchObject({
+      layers: [{
+        id: 'road_shield_us',
+        filter: ['all', ['<=', ['coalesce', ['get', 'ref_length'], 0], 6]],
+        layout: {
+          'symbol-sort-key': ['coalesce', ['get', 'sort_key'], 0],
+        },
+      }],
+    });
   });
 
   it('builds an OSM raster style', () => {
