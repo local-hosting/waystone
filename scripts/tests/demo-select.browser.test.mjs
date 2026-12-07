@@ -41,6 +41,10 @@ test('demo menu switches abstract demo modes independently of provider selection
       Boolean(document.querySelector('#ws-map-workspace-map')?.getMap?.()),
     );
 
+    await page.goto(`${baseUrl}?provider=open-maps&demo=overview#map=9.6/48.20253/-86.78444/32.4/9.6`);
+    await page.waitForTimeout(200);
+    assert.notEqual(await page.inputValue('#ws-map-geohash-outer'), '');
+
     const modes = await page.locator('#ws-demo-select option').evaluateAll((options) =>
       options.map((option) => option.value),
     );

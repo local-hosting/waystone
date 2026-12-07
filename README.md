@@ -65,6 +65,15 @@ Framework adapters are available for Vue, React, and Svelte, with shared adapter
 - [TypeScript/Swift parity](docs/parity.md) — cross-platform layout and fixtures
 - [Documentation index](docs/README.md) — complete package documentation
 
+## CI
+
+| Workflow | Role |
+| --- | --- |
+| `ci.yml` | build + parity fixtures + `yarn check` |
+| `guard-main.yml` | reject direct pushes to main |
+
+Toolchain: [toolchain.json](toolchain.json) — `yarn verify:toolchain` is the first step of `yarn check`.
+
 ## Develop
 
 This repository requires **Node ≥ 26**.
