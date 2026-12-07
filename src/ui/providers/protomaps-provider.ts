@@ -131,7 +131,7 @@ export function buildPmtilesStyle(
   lang: string
 ): Record<string, unknown> {
   const resolved = archiveFlavor(basemaps, flavor);
-  return {
+  return sanitizeProtomapsStyleObject({
     version: 8,
     glyphs: GLYPHS_URL,
     sprite: `${SPRITE_BASE}/${resolved.name}`,
@@ -143,7 +143,7 @@ export function buildPmtilesStyle(
       },
     },
     layers: basemaps.layers('protomaps', resolved.flavor, { lang: protomapsLabelLanguage(lang) }),
-  };
+  });
 }
 
 export function sanitizeProtomapsStyleObject(style: unknown): Record<string, unknown> {
@@ -176,6 +176,22 @@ export function sanitizeProtomapsStyleObject(style: unknown): Record<string, unk
       if (!layer || typeof layer !== 'object' || Array.isArray(layer)) return true;
       const id = (layer as Record<string, unknown>).id;
       return typeof id !== 'string' || !id.toLowerCase().includes('shield');
+    }).map((layer) => {
+      if (!layer || typeof layer !== 'object' || Array.isArray(layer)) return layer;
+      const layerRecord = layer as Record<string, unknown>;
+      const layout =
+        layerRecord.layout && typeof layerRecord.layout === 'object' && !Array.isArray(layerRecord.layout)
+          ? layerRecord.layout as Record<string, unknown>
+          : null;
+      if (!layout) return layer;
+      const sortKey = layout['symbol-sort-key'];
+      if (
+        Array.isArray(sortKey) &&
+        !(sortKey[0] === 'coalesce')
+      ) {
+        layout['symbol-sort-key'] = ['coalesce', sortKey, 0];
+      }
+      return layerRecord;
     });
   }
   return result;

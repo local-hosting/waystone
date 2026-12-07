@@ -102,17 +102,29 @@ export class MapChildElement extends BaseElement {
     if (!this.map) return false;
 
     const getStyle = (this.map as { getStyle?: () => unknown }).getStyle;
-    if (typeof getStyle === 'function' && getStyle.call(this.map) == null) {
-      return false;
+    if (typeof getStyle === 'function') {
+      try {
+        if (getStyle.call(this.map) == null) return false;
+      } catch {
+        return false;
+      }
     }
     const isStyleLoaded = (this.map as { isStyleLoaded?: () => boolean }).isStyleLoaded;
     if (isStyleLoaded) {
-      return isStyleLoaded.call(this.map);
+      try {
+        return isStyleLoaded.call(this.map);
+      } catch {
+        return false;
+      }
     }
 
     const loaded = (this.map as { loaded?: () => boolean }).loaded;
     if (loaded) {
-      return loaded.call(this.map);
+      try {
+        return loaded.call(this.map);
+      } catch {
+        return false;
+      }
     }
 
     return false;

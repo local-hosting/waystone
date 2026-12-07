@@ -36,7 +36,7 @@ import {
   getPlaceholderSelector,
 } from './style/map-placeholder';
 import {
-  mapStyleSwapOptions,
+  setMapStyleOnceReady,
   styleWithPreservedOverlays,
   type StyleOverlaySpec,
 } from './style/preserve-custom-style-overlays';
@@ -321,7 +321,7 @@ export class MapPublicNav extends MapControlsState {
             }
           }
           if (replacementStyle && typeof map.setStyle === 'function') {
-            map.setStyle(replacementStyle);
+            setMapStyleOnceReady(map as any, replacementStyle);
           }
         }
         map.resize?.();
@@ -542,14 +542,23 @@ export class MapPublicNav extends MapControlsState {
 
     // MapTiler often ignores transformStyle — pre-merge overlays into object styles before commit.
     const commitStyle = (next: string | StyleOverlaySpec | object): void => {
-      const previous =
-        typeof map.getStyle === 'function' ? (map.getStyle() as StyleOverlaySpec) : null;
+      let previous: StyleOverlaySpec | null = null;
+      if (typeof map.getStyle === 'function') {
+        try {
+          previous = map.getStyle() as StyleOverlaySpec;
+        } catch {
+          previous = null;
+        }
+      }
       const merged = styleWithPreservedOverlays(
         previous,
         next as string | StyleOverlaySpec
       );
-      mapEl(this)._onStyleLoadReaddLayers();
-      map.setStyle(merged, mapStyleSwapOptions());
+      setMapStyleOnceReady(
+        map as any,
+        merged,
+        () => mapEl(this)._onStyleLoadReaddLayers(),
+      );
     };
 
     const providerName = this.getAttribute('provider') || 'maptiler';

@@ -29,6 +29,12 @@ export declare function mapStyleSwapOptions(): {
  * URL/string styles still rely on `transformStyle` + remount safety nets.
  */
 export declare function styleWithPreservedOverlays(previousStyle: StyleOverlaySpec | null | undefined, nextStyle: string | StyleOverlaySpec): string | StyleOverlaySpec;
+export declare function setMapStyleOnceReady(map: {
+    getStyle?: () => StyleOverlaySpec | null | undefined;
+    isStyleLoaded?: () => boolean;
+    once?: (event: string, handler: () => void) => unknown;
+    setStyle?: (style: unknown, options?: object) => void;
+} | null | undefined, nextStyle: string | StyleOverlaySpec, beforeSet?: () => void): void;
 /** True when an app overlay source+layer survived a basemap style swap. */
 export declare function mapHasOverlay(map: {
     getSource?: (id: string) => unknown;

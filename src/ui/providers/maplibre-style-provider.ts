@@ -23,6 +23,10 @@ type MapLibreModule = {
   default?: MapLibreModule;
 };
 
+function decodeStyleTemplateBraces(value: string): string {
+  return value.split('%7B').join('{').split('%7D').join('}');
+}
+
 function mapLibreFromModule(mod: unknown): MapLibreModule {
   const candidate = mod as MapLibreModule;
   if (typeof candidate.Map === 'function') return candidate;
@@ -47,10 +51,9 @@ async function resolveMapLibreStyleObject(
         object.sprite = new URL(object.sprite, base).toString();
       }
       if (typeof object.glyphs === 'string') {
-        object.glyphs = new URL(object.glyphs, base)
-          .toString()
-          .replaceAll('%7B', '{')
-          .replaceAll('%7D', '}');
+        object.glyphs = decodeStyleTemplateBraces(
+          new URL(object.glyphs, base).toString()
+        );
       }
       return object;
     } catch {
@@ -84,10 +87,9 @@ async function resolveMapLibreStyleObject(
       object.sprite = new URL(object.sprite, base).toString();
     }
     if (typeof object.glyphs === 'string') {
-      object.glyphs = new URL(object.glyphs, base)
-        .toString()
-        .replaceAll('%7B', '{')
-        .replaceAll('%7D', '}');
+      object.glyphs = decodeStyleTemplateBraces(
+        new URL(object.glyphs, base).toString()
+      );
     }
     if (object.sources && typeof object.sources === 'object' && !Array.isArray(object.sources)) {
       for (const source of Object.values(object.sources as Record<string, unknown>)) {
@@ -105,10 +107,9 @@ async function resolveMapLibreStyleObject(
                 };
                 if (Array.isArray(tileJson.tiles) && tileJson.tiles.length > 0) {
                   sourceRecord.tiles = tileJson.tiles.map((tile) =>
-                    new URL(tile, sourceUrl)
-                      .toString()
-                      .replaceAll('%7B', '{')
-                      .replaceAll('%7D', '}')
+                    decodeStyleTemplateBraces(
+                      new URL(tile, sourceUrl).toString()
+                    )
                   );
                   if (typeof tileJson.tileSize === 'number') {
                     sourceRecord.tileSize = tileJson.tileSize;

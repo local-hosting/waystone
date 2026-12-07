@@ -1,9 +1,10 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import {
   mapHasOverlay,
   mapStyleSwapOptions,
   preserveCustomStyleOverlays,
+  setMapStyleOnceReady,
   styleWithPreservedOverlays,
 } from '../../../components/elements/map/style/preserve-custom-style-overlays'
 
@@ -79,6 +80,26 @@ describe('preserveCustomStyleOverlays', () => {
 
   it('disables incremental style diff so sprite/glyph swaps do not warn on MapTiler GL', () => {
     expect(mapStyleSwapOptions().diff).toBe(false)
+  })
+
+  it('waits for style.load before replacing a style that is still loading', () => {
+    let styleLoadHandler: (() => void) | undefined
+    const setStyle = vi.fn()
+    const map = {
+      getStyle: () => ({ sources: {}, layers: [] }),
+      isStyleLoaded: () => false,
+      once: (_event: string, handler: () => void) => {
+        styleLoadHandler = handler
+      },
+      setStyle,
+    }
+
+    setMapStyleOnceReady(map, { version: 8, sources: {}, layers: [] })
+
+    expect(setStyle).not.toHaveBeenCalled()
+    styleLoadHandler?.()
+    expect(setStyle).toHaveBeenCalledTimes(1)
+    expect(setStyle.mock.calls[0]?.[1]).toMatchObject({ diff: false })
   })
 
   it('exposes transformStyle options for setStyle theme swaps', () => {

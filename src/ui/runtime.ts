@@ -16,6 +16,7 @@ import {
   registerUIProvider,
   setUIProvider,
 } from './providers/registry';
+import { setMapStyleOnceReady } from './components/elements/map/style/preserve-custom-style-overlays';
 
 export type MountWaystoneMapOptions = {
   runtime: MapRuntime;
@@ -110,10 +111,15 @@ function createViewAdapter(
           style = provider.getStyleForTheme(styleName);
         }
         if (style) {
-          const setStyle = (map as unknown as {
-            setStyle?: (next: string | Record<string, unknown>) => void;
-          }).setStyle;
-          setStyle?.call(map, style);
+          setMapStyleOnceReady(
+            map as unknown as {
+              setStyle?: (
+                next: unknown,
+                options?: object,
+              ) => void
+            },
+            style,
+          )
         }
       }
     },

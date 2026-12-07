@@ -63,6 +63,57 @@ export function mapStyleSwapOptions(): {
   }
 }
 
+export type MapStyleSettable = {
+  getStyle?: () => StyleOverlaySpec | null | undefined
+  isStyleLoaded?: () => boolean
+  once?: (event: string, handler: () => void) => unknown
+  setStyle?: (style: unknown, options?: object) => void
+}
+
+/**
+ * MapLibre rejects incremental setStyle calls while the initial style is still
+ * loading. Wait for style.load, then commit a full, overlay-preserving swap.
+ */
+export function setMapStyleOnceReady(
+  map: MapStyleSettable | null | undefined,
+  nextStyle: string | StyleOverlaySpec,
+  beforeSet?: () => void,
+): void {
+  if (!map?.setStyle) return
+
+  const commit = () => {
+    beforeSet?.()
+    let previous: StyleOverlaySpec | null = null
+    if (typeof map.getStyle === 'function') {
+      try {
+        previous = map.getStyle() ?? null
+      } catch {
+        previous = null
+      }
+    }
+    const merged = styleWithPreservedOverlays(previous, nextStyle)
+    map.setStyle!(merged, mapStyleSwapOptions())
+  }
+
+  let loaded = true
+  try {
+    loaded = typeof map.isStyleLoaded !== 'function' || map.isStyleLoaded()
+  } catch {
+    loaded = false
+  }
+
+  if (!loaded) {
+    if (typeof map.once === 'function') {
+      map.once('style.load', commit)
+      return
+    }
+    setTimeout(commit, 0)
+    return
+  }
+
+  commit()
+}
+
 /**
  * MapTiler's `setStyle` often ignores `transformStyle`. When the next style is already
  * an object, merge overlays from `previous` up front so venues never flash away.

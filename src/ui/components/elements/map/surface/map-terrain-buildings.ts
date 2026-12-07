@@ -63,7 +63,15 @@ export function ensureGeoJsonOverlaysAbove3dBuildings(map: MapInstance | null | 
   const buildingsActive = Boolean(m.getLayer?.(BUILDINGS_LAYER_ID));
   if (!terrainActive && !buildingsActive) return;
 
-  const style = m.getStyle();
+  let style: {
+    sources?: Record<string, { type?: string } | undefined>;
+    layers?: Array<{ id: string; source?: string; type?: string }>;
+  } | null = null;
+  try {
+    style = m.getStyle?.() ?? null;
+  } catch {
+    return;
+  }
   const sources = style?.sources ?? {};
   const layers = style?.layers ?? [];
   for (const layer of layers) {
@@ -146,7 +154,12 @@ export function setBasemapTerrainChromeVisible(
   if (!m?.getStyle || !m.setLayoutProperty) return;
 
   const visibility = visible ? 'visible' : 'none';
-  const layers = m.getStyle()?.layers ?? [];
+  let layers: Array<{ id: string; 'source-layer'?: string }> = [];
+  try {
+    layers = m.getStyle()?.layers ?? [];
+  } catch {
+    return;
+  }
   for (const layer of layers) {
     if (!isBasemapTerrainChromeLayer(layer)) continue;
     try {
@@ -177,7 +190,12 @@ function mapTilerTileTemplate(
 export function findStyleRasterDemSourceId(map: {
   getStyle?: () => { sources?: Record<string, { type?: string } | undefined> };
 }): string | null {
-  const sources = map.getStyle?.()?.sources;
+  let sources: Record<string, { type?: string } | undefined> | undefined;
+  try {
+    sources = map.getStyle?.()?.sources;
+  } catch {
+    return null;
+  }
   if (!sources) return null;
   for (const [id, source] of Object.entries(sources)) {
     if (source?.type === 'raster-dem') return id;

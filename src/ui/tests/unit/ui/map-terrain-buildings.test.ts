@@ -6,6 +6,7 @@ import {
   createBuildingsZoomHandler,
   createTerrainZoomHandler,
   ensureGeoJsonOverlaysAbove3dBuildings,
+  findStyleRasterDemSourceId,
   findBuildingsInsertBeforeLayer,
   isBasemapTerrainChromeLayer,
   setBasemapTerrainChromeVisible,
@@ -35,6 +36,16 @@ function createMapStub(layers: Array<Record<string, unknown>> = []) {
 describe('map-terrain-buildings', () => {
   afterEach(() => {
     configure({ maptiler: { transformRequest: undefined } });
+  });
+
+  it('does not call getStyle while Mapbox is still loading the style', () => {
+    const map = {
+      getStyle: vi.fn(() => {
+        throw new Error('Style is not done loading');
+      }),
+    };
+
+    expect(findStyleRasterDemSourceId(map)).toBeNull();
   });
 
   it('createTerrainZoomHandler enables terrain without terrain-min-zoom', () => {

@@ -122,8 +122,14 @@ export class BaseElement extends HTMLElement {
 
     // Check if style is already loaded
     const getStyle = (this.map as { getStyle?: () => unknown }).getStyle;
-    const hasStyle =
-      typeof getStyle !== 'function' || getStyle.call(this.map) != null;
+    let hasStyle = typeof getStyle !== 'function';
+    if (typeof getStyle === 'function') {
+      try {
+        hasStyle = getStyle.call(this.map) != null;
+      } catch {
+        hasStyle = false;
+      }
+    }
     const isStyleLoaded = (this.map as { isStyleLoaded?: () => boolean }).isStyleLoaded;
     const styleLoaded =
       hasStyle && typeof isStyleLoaded === 'function'
@@ -397,8 +403,14 @@ export class BaseElement extends HTMLElement {
       const getStyle = (this.map as { getStyle?: () => unknown }).getStyle;
 
       const loadedResult = mapLoaded ? mapLoaded.call(this.map) : false;
-      const hasStyle =
-        typeof getStyle !== 'function' || getStyle.call(this.map) != null;
+      let hasStyle = typeof getStyle !== 'function';
+      if (typeof getStyle === 'function') {
+        try {
+          hasStyle = getStyle.call(this.map) != null;
+        } catch {
+          hasStyle = false;
+        }
+      }
       const styleLoadedResult =
         hasStyle && isStyleLoaded ? isStyleLoaded.call(this.map) : false;
 

@@ -87,6 +87,23 @@ describe('protomaps style', () => {
     });
   });
 
+  it('coalesces nullable Protomaps symbol sort keys', () => {
+    const style = sanitizeProtomapsStyleObject({
+      layers: [{
+        id: 'places_region',
+        layout: {
+          'symbol-sort-key': ['get', 'sort_key'],
+        },
+      }],
+    });
+    expect(style.layers).toEqual([{
+      id: 'places_region',
+      layout: {
+        'symbol-sort-key': ['coalesce', ['get', 'sort_key'], 0],
+      },
+    }]);
+  });
+
   it('drops remote highway shield layers that require generated images', () => {
     const style = sanitizeProtomapsStyleObject({
       layers: [
