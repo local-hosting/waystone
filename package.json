@@ -81,6 +81,7 @@
     "lint:ui": "node scripts/run-in-slice.mjs src/ui eslint --config config/eslint.config.mjs . tests --max-warnings 0",
     "pretypecheck": "yarn generate:tsconfig-paths",
     "demo": "vite --config vite.demo.config.js",
+    "dev": "yarn install --immutable && yarn demo",
     "publish:package": "npm publish --access public --registry=https://npm.pkg.github.com",
     "publish:npmjs": "npm publish --access public --registry=https://registry.npmjs.org",
     "build:env": "cd src/env && tsup --config config/tsup.config.js && tsc -p config/tsconfig.build.json",
