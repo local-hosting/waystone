@@ -223,7 +223,8 @@ export function buildTerrainDemSource(options: {
 function clearMapTerrain(map: {
   getTerrain?: () => unknown;
   setTerrain?: (terrain: null) => void;
-}): void {
+} | null): void {
+  if (!map) return;
   if (!map.setTerrain) return;
   try {
     if (typeof map.getTerrain === 'function' && !map.getTerrain()) return;
@@ -292,20 +293,10 @@ export function createTerrainZoomHandler(ctx: MapTerrainContext): (() => void) |
     const styleDemId = findStyleRasterDemSourceId(map);
     if (styleDemId) return styleDemId;
 
-    if (provider === 'mapbox') {
-      // Corio/outdoors embeds mapbox-dem; do not fall back to MapLibre demotiles.
-      return null;
-    }
-
-    if (map.getSource?.(TERRAIN_SOURCE_ID)) return TERRAIN_SOURCE_ID;
-    if (!map.addSource) return null;
-    try {
-      map.addSource(TERRAIN_SOURCE_ID, buildTerrainDemSource({ provider, apiKey, explicitUrl }));
-      return TERRAIN_SOURCE_ID;
-    } catch (err) {
-      debug.warn('Failed to add terrain source', err);
-      return null;
-    }
+    // Generic MapLibre styles do not reliably provide a DEM source, and the historical
+    // MapLibre demotiles fallback is not consistently available. Flat providers should
+    // remain flat instead of emitting a burst of missing-terrain tile 404s.
+    return null;
   };
 
   // Style swaps / full rebuilds drop DEM; zoom/move still call updateTerrain.

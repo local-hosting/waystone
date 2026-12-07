@@ -273,6 +273,12 @@ export class MapConnectedInit extends MapBase {
           if (!isMaplibreLayoutCssLoaded()) {
             await ensureMaplibreGlCss();
           }
+        } else if (
+          ['openfreemap', 'open-maps', 'carto', 'stadia', 'esri', 'here', 'tomtom', 'azure', 'osm'].includes(providerName)
+        ) {
+          if (!isMaplibreLayoutCssLoaded()) {
+            await ensureMaplibreGlCss();
+          }
         }
 
         if (!existingProvider) {
@@ -303,9 +309,25 @@ export class MapConnectedInit extends MapBase {
             const { ProtomapsUIProvider } = await import('../../../providers/protomaps-provider');
             registerUIProvider('protomaps', new ProtomapsUIProvider());
             provider = await getProviderByName('protomaps', this.protomapsConfigFromAttributes());
+          } else if (
+            ['openfreemap', 'open-maps', 'carto', 'stadia', 'esri', 'here', 'tomtom', 'azure', 'osm'].includes(providerName)
+          ) {
+            const { MapLibreStyleUIProvider } = await import('../../../providers/maplibre-style-provider');
+            const providerInstance = new MapLibreStyleUIProvider(providerName);
+            registerUIProvider(providerName, providerInstance);
+            const styleUrl = this.getAttribute('style-url') || undefined;
+            provider = await getProviderByName(
+              providerName,
+              apiKey || styleUrl
+                ? {
+                    ...(apiKey ? { apiKey } : {}),
+                    ...(styleUrl ? { styleUrl } : {}),
+                  }
+                : undefined
+            );
           } else {
             throw new Error(
-              `Unknown provider: ${providerName}. Supported: maptiler, mapbox, protomaps`
+              `Unknown provider: ${providerName}. Supported: maptiler, mapbox, protomaps, openfreemap, carto, stadia, esri, here, tomtom, azure, osm`
             );
           }
         } else {
@@ -328,6 +350,16 @@ export class MapConnectedInit extends MapBase {
             }
           } else if (providerName === 'protomaps') {
             config = this.protomapsConfigFromAttributes();
+          } else if (
+            ['openfreemap', 'open-maps', 'carto', 'stadia', 'esri', 'here', 'tomtom', 'azure', 'osm'].includes(providerName)
+          ) {
+            const styleUrl = this.getAttribute('style-url') || undefined;
+            if (apiKey || styleUrl) {
+              config = {
+                ...(apiKey ? { apiKey } : {}),
+                ...(styleUrl ? { styleUrl } : {}),
+              };
+            }
           } else if (apiKey) {
             config = { apiKey };
           }

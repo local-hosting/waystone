@@ -10,6 +10,7 @@ Swift mirror: [`waystone-swift/docs/providers.md`](../../waystone-swift/docs/pro
 |---|---------------------------|-------------------------|
 | Primary GL backend | MapTiler (`@maptiler/sdk`) | Mapbox (`MapboxMaps`) |
 | Alternate backend | Mapbox GL JS, Protomaps (`maplibre-gl`) | Apple MapKit |
+| MapLibre style backends | OpenFreeMap, CARTO, Stadia, Esri, HERE, TomTom, Azure Maps, OSM | — |
 | Static snapshot ids | `maptiler` \| `mapbox` | `mapbox` \| `apple` |
 | Registry | `configure()`, `src/ui/providers/registry.ts` | `WaystoneMapProviderRegistry` |
 | Env default | `WAYSTONE_MAP_PROVIDER`, `MAP_PROVIDER` (`@local-hosting/waystone/env`) | same + `Info.plist` |
@@ -41,6 +42,26 @@ Env: `WAYSTONE_MAP_PROVIDER=protomaps` and `PROTOMAPS_KEY` (alias `WAYSTONE_PROT
 | MapTiler | `apiKey`, or an explicit style URL |
 | Mapbox | `accessToken`, or a per-map `accessToken` |
 | Protomaps | `apiKey`, `styleUrl`, or `pmtilesUrl` |
+| OpenFreeMap | None |
+| CARTO | None for public basemaps |
+| Stadia | `apiKey` or `styleUrl` |
+| Esri | `apiKey` or `styleUrl` |
+| HERE | `apiKey` and `styleUrl` |
+| TomTom | `apiKey` and `styleUrl` |
+| Azure Maps | `apiKey` and `styleUrl` |
+| OSM | None |
+
+## Global key color
+
+Map overlays and controls use the global `--ws-key-color` theme token. Its Waystone
+default is `#2f74da`, and applications can override it on `:root`, `ws-map`, or
+their own containing element:
+
+```css
+:root {
+  --ws-key-color: #2f74da;
+}
+```
 
 MapTiler and Mapbox stock style names do not activate without credentials.
 
@@ -51,6 +72,7 @@ MapTiler and Mapbox stock style names do not activate without credentials.
 | MapTiler | `src/ui/providers/maptiler-provider.ts` | — |
 | Mapbox GL | `src/ui/providers/mapbox-provider.ts` | `WaystoneUIMapbox/` |
 | Protomaps | `src/ui/providers/protomaps-provider.ts` | — |
+| MapLibre style providers | `src/ui/providers/maplibre-style-provider.ts` | — |
 | Apple Maps | — | `WaystoneUI/Providers/Apple/` |
 | Bootstrap | `ensureMapReady` (`@local-hosting/waystone/ui/bootstrap/ensure-map-ready`) | `WaystoneMapBootstrap.prepare()` |
 

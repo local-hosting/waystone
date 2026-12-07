@@ -17,6 +17,9 @@ import { requireAPIKey, fetchWithRetry } from '@local-hosting/waystone/service';
 import type { FeatureCollection } from 'geojson';
 import { normalizeMaptilerGeocodeCollection } from './normalize-maptiler-geocode';
 import { resolveMaptilerRequestReferer } from './maptiler-referer';
+import { waystoneNotify } from '@local-hosting/waystone/core';
+
+const maptilerLog = waystoneNotify('api-maptiler');
 
 const PROVIDER_NAME = 'MapTiler';
 
@@ -47,7 +50,7 @@ export class MapTilerService extends Service {
     if (config?.apiKey) {
       this.apiKey = config.apiKey;
     } else {
-      console.warn('[ws-api-maptiler]  No API key provided. API calls will not work.');
+      maptilerLog.warn('No API key provided. API calls will not work');
     }
   }
 

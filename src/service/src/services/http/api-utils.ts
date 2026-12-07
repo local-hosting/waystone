@@ -8,6 +8,9 @@
  */
 
 import { delay } from '@local-hosting/waystone/core/utils/retry';
+import { waystoneNotify } from '@local-hosting/waystone/core';
+
+const apiUtilsLog = waystoneNotify('api');
 
 // ---------------------------------------------------------------------------
 // API key validation
@@ -97,9 +100,11 @@ export async function retryOn429(
     }
 
     const retryDelay = baseDelayMs * Math.pow(2, attempt);
-    console.warn(
-      `[ws-api] ${providerName} rate limited, retrying in ${retryDelay}ms (attempt ${attempt + 1}/${maxRetries})`
-    );
+    apiUtilsLog.warn(`${providerName} rate limited, retrying`, {
+      retryDelayMs: retryDelay,
+      attempt: attempt + 1,
+      maxRetries,
+    });
     await delay(retryDelay);
   }
 

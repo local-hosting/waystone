@@ -2,4 +2,15 @@
 export type MapStaticProviderId = 'maptiler' | 'mapbox';
 
 /** Interactive map backend ids. */
-export type MapUiProviderId = MapStaticProviderId | 'protomaps';
+export type MapUiProviderId =
+  | MapStaticProviderId
+  | 'protomaps'
+  | 'openfreemap'
+  | 'open-maps'
+  | 'carto'
+  | 'stadia'
+  | 'esri'
+  | 'here'
+  | 'tomtom'
+  | 'azure'
+  | 'osm';
