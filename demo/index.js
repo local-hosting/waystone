@@ -12,7 +12,6 @@ const demoLog = waystoneNotify('demo');
 const demoConfig = await setupMapsDemo({ useFullUi: true });
 
 const mapElement = document.getElementById('ws-map-workspace-map');
-const statusElement = document.getElementById('ws-map-status');
 const messagesElement = document.getElementById('ws-chat-messages');
 const formElement = document.getElementById('ws-chat-form');
 const inputElement = document.getElementById('ws-chat-input');
@@ -699,8 +698,6 @@ async function applyProviderMode(providerName) {
     };
     const guard = credentialGuards[providerName];
     if (guard && !demoConfig[guard[0]]?.trim()) {
-      if (statusElement) statusElement.textContent =
-        `${providerName === 'azure' ? 'Azure Maps' : providerName[0].toUpperCase() + providerName.slice(1)} unavailable: set ${guard[1]} in .env`;
       return false;
     }
     if (typeof mapElement.setProvider === 'function') {
