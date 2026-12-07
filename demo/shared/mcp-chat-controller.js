@@ -25,6 +25,7 @@ export function createMcpChatController({
   messagesElement,
   formElement,
   inputElement,
+  onThemeChange,
 }) {
   const runtime = createMapRuntime({
     document: {
@@ -79,8 +80,12 @@ export function createMcpChatController({
         }
       }
 
-      if (patch?.type === 'theme.set' && typeof mapElement.setTheme === 'function') {
-        mapElement.setTheme(document.theme);
+      if (patch?.type === 'theme.set') {
+        if (typeof onThemeChange === 'function') {
+          onThemeChange(document.theme);
+        } else if (typeof mapElement.setTheme === 'function') {
+          mapElement.setTheme(document.theme);
+        }
       }
 
       if (change?.event.type === 'map.undo') {

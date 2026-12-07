@@ -453,6 +453,9 @@ const mcp = createMcpChatController({
   messagesElement,
   formElement,
   inputElement,
+  onThemeChange(themeName) {
+    themeController.setThemeName(themeName);
+  },
 });
 
 mcp.runtime.subscribe((change) => {
