@@ -22,6 +22,48 @@ Waystone separates the map state contract from the way a host renders or persist
 
 The result is one portable control surface across interactive maps and nonvisual interfaces. A UI or agent can ask for the same operation, receive the same runtime state, and work against a local or remote provider.
 
+## Map UI
+
+Waystone Web Components and framework adapters provide the visual side of the same runtime contract:
+
+- `@local-hosting/waystone/ui` — `<ws-map>` and map controls
+- `@local-hosting/waystone/ui/vue` — Vue lifecycle adapter
+- `@local-hosting/waystone/ui/react` — React lifecycle adapter
+- `@local-hosting/waystone/ui/svelte` — Svelte lifecycle adapter
+- `@local-hosting/waystone/ui/adapters/shared` — provider-neutral shared adapter helpers
+
+UI providers translate Waystone state into a specific map SDK. UI service providers and map UI providers remain separate concerns.
+
+## Core utilities
+
+Core utilities are the geometry and runtime foundation used by UI, chat, native, offline, and service integrations:
+
+- `@local-hosting/waystone/core` — coordinates, bounds, viewport, camera, runtime, cache, and containment utilities
+- `@local-hosting/waystone/h3` — H3 geometry, hierarchy, tessellation, and viewport coverage
+- `@local-hosting/waystone/crosswalk` — ZIP, DMA, H3, geohash, and identity crosswalks
+- `@local-hosting/waystone/service` — capability registry and service routing
+- `@local-hosting/waystone/env` — credential and service-key bootstrap
+
+## Chat and MCP
+
+Chat and MCP clients use the same provider-neutral runtime operations instead of learning a provider-specific API:
+
+- `@local-hosting/waystone/mcp` — MCP feature registry and Waystone geo tools
+- `@local-hosting/waystone/mcp/registry` — feature plugin registry
+- `@local-hosting/waystone/mcp/server` — JSON-RPC MCP server core
+
+The transport-neutral server boundary supports local spatial stores, chat hosts, automation, stdio, HTTP/SSE wrappers, and provider-neutral map responses.
+
+## Offline and CDN
+
+Offline support is built around explicit coverage, caching, and fallback contracts:
+
+- `@local-hosting/waystone/core/contract` — offline policy, prefetch, and runtime contracts
+- `@local-hosting/waystone/ui/storage` — web camera persistence and tile cache adapters
+- `@local-hosting/waystone-cdn` — reusable GeoJSON, H3, geohash, and crosswalk assets
+
+Offline hosts can prefetch tiles, serve local PMTiles or cached raster resources, persist map state, and return coverage or snapshot status through the same command and response model.
+
 ## Waystone Shape CDN
 
 Waystone now includes a companion project: the **Waystone Shape CDN** (`@local-hosting/waystone-cdn`). It brings together the pipeline and host for reusable GeoJSON shapes and shared spatial data, including US, Japan, Canada and UK crosswalks and H3 index assets. It lives in this repository as a separate workspace from the Waystone SDK.
