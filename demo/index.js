@@ -510,7 +510,6 @@ const demoModes = {
   popup: { title: 'Lazy popup', description: 'Popup and marker demo view.', center: [-122.3421, 47.6101], zoom: 12 },
   'h3-viewport': { title: 'H3 viewport', description: 'H3 cells for the current viewport.', center: [-99.21257, 37.19326], zoom: 4.39 },
   'h3-coverage': { title: 'H3 coverage', description: 'H3 coverage across the United States.', center: [-98.5795, 39.8283], zoom: 4 },
-  protomap: { title: 'Protomap', description: 'Florence PMTiles, a draggable marker, and H3 coverage.', center: [11.2558, 43.7696], zoom: 13 },
   static: { title: 'Static map', description: 'Non-interactive presentation mode.', center: [-74.006, 40.7128], zoom: 11 },
 };
 
@@ -571,26 +570,6 @@ function applyDemoMode(modeName) {
     isochrone.setAttribute('color', '#18181b');
     isochrone.setAttribute('opacity', '0.12');
     mapElement.append(isochrone);
-  }
-
-  if (modeName === 'protomap') {
-    const marker = document.createElement('ws-marker');
-    marker.setAttribute('lat', '43.7696');
-    marker.setAttribute('lng', '11.2558');
-    marker.setAttribute('title', 'Florence');
-    marker.setAttribute('color', '#18181b');
-    marker.setAttribute('draggable', 'true');
-
-    const h3 = document.createElement('ws-h3');
-    h3.setAttribute('lat', '43.7696');
-    h3.setAttribute('lng', '11.2558');
-    h3.setAttribute('resolution', '9');
-    h3.setAttribute('ring-k', '2');
-    h3.setAttribute('color', '#18181b');
-    h3.setAttribute('opacity', '0.18');
-    h3.setAttribute('ring-opacity', '0.35');
-
-    mapElement.append(marker, h3);
   }
 
   const liveMap = mcp.getLiveMap();

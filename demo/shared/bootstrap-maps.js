@@ -33,6 +33,7 @@ export async function setupMapsDemo(options = {}) {
   let tomtomKey = '';
   let azureKey = '';
   let esriKey = '';
+  let protomapsPmtilesUrl = '';
   try {
     const response = await fetch('/__waystone-env');
     if (response.ok) {
@@ -44,6 +45,10 @@ export async function setupMapsDemo(options = {}) {
       tomtomKey = typeof runtimeEnv.tomtomKey === 'string' ? runtimeEnv.tomtomKey : '';
       azureKey = typeof runtimeEnv.azureKey === 'string' ? runtimeEnv.azureKey : '';
       esriKey = typeof runtimeEnv.esriKey === 'string' ? runtimeEnv.esriKey : '';
+      protomapsPmtilesUrl =
+        typeof runtimeEnv.protomapsPmtilesUrl === 'string'
+          ? runtimeEnv.protomapsPmtilesUrl
+          : '';
     }
   } catch {
     // Fall back to build-time Vite values below.
@@ -81,7 +86,9 @@ export async function setupMapsDemo(options = {}) {
       },
     },
     protomaps: {
-      pmtilesUrl: 'https://pmtiles.io/protomaps(vector)ODbL_firenze.pmtiles',
+      pmtilesUrl:
+        protomapsPmtilesUrl ||
+        'http://127.0.0.1:3333/maps/protomaps-us.pmtiles',
     },
     stadia: { apiKey: stadiaKey },
     here: { apiKey: hereKey },

@@ -175,6 +175,7 @@ function contentType(filePath: string): string {
   const ext = path.extname(filePath);
   if (ext === '.html') return 'text/html; charset=utf-8';
   if (ext === '.json') return 'application/json; charset=utf-8';
+  if (ext === '.pmtiles') return 'application/vnd.pmtiles';
   if (ext === '.js' || ext === '.mjs') return 'text/javascript; charset=utf-8';
   if (ext === '.css') return 'text/css; charset=utf-8';
   if (ext === '.svg') return 'image/svg+xml';
@@ -187,16 +188,41 @@ function contentType(filePath: string): string {
   return 'application/octet-stream';
 }
 
-function sendFile(res: http.ServerResponse, filePath: string, extraHeaders: Record<string, string> = {}): void {
-  res.statusCode = 200;
+function sendFile(
+  req: http.IncomingMessage,
+  res: http.ServerResponse,
+  filePath: string,
+  extraHeaders: Record<string, string> = {},
+): void {
+  const stat = fs.statSync(filePath);
   res.setHeader('Content-Type', contentType(filePath));
   res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Accept-Ranges', 'bytes');
   if (filePath.includes(`${path.sep}_view${path.sep}`) || filePath.endsWith('.html')) {
     res.setHeader('Cache-Control', 'no-store');
   }
   for (const [key, value] of Object.entries(extraHeaders)) {
     res.setHeader(key, value);
   }
+
+  const range = req.headers.range;
+  if (range) {
+    const match = /^bytes=(\d*)-(\d*)$/.exec(range);
+    if (match) {
+      const start = match[1] ? Number(match[1]) : 0;
+      const end = match[2] ? Math.min(Number(match[2]), stat.size - 1) : stat.size - 1;
+      if (Number.isFinite(start) && start <= end && start >= 0) {
+        res.statusCode = 206;
+        res.setHeader('Content-Range', `bytes ${start}-${end}/${stat.size}`);
+        res.setHeader('Content-Length', String(end - start + 1));
+        fs.createReadStream(filePath, { start, end }).pipe(res);
+        return;
+      }
+    }
+  }
+
+  res.statusCode = 200;
+  res.setHeader('Content-Length', String(stat.size));
   fs.createReadStream(filePath).pipe(res);
 }
 
@@ -242,14 +268,14 @@ function serveShapeHtml(res: http.ServerResponse, shapePath: string): void {
   });
 }
 
-function serveShapeJson(res: http.ServerResponse, shapePath: string): void {
+function serveShapeJson(req: http.IncomingMessage, res: http.ServerResponse, shapePath: string): void {
   const storagePath = resolveShapesCdnShapeStoragePath(shapePath);
   const filePath = resolveDistFile(storagePath);
   if (!filePath) {
     sendText(res, 404, 'Not found', { 'Content-Type': 'text/plain; charset=utf-8' });
     return;
   }
-  sendFile(res, filePath, {
+  sendFile(req, res, filePath, {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400',
   });
@@ -277,7 +303,7 @@ async function handleRequest(
   if (url.pathname === '/' || url.pathname === '/index.json') {
     const filePath = resolveDistFile(url.pathname);
     if (filePath) {
-      sendFile(res, filePath);
+      sendFile(req, res, filePath);
       return;
     }
     sendText(res, 404, 'Root publish index not built', {
@@ -291,7 +317,7 @@ async function handleRequest(
   if (url.pathname === '/country/us/indexes/zip-state.json') {
     const filePath = resolveDistFile(url.pathname);
     if (filePath) {
-      sendFile(res, filePath);
+      sendFile(req, res, filePath);
       return;
     }
     sendText(res, 404, 'ZIP state index not built', {
@@ -314,7 +340,7 @@ async function handleRequest(
     }
     const filePath = resolveDistFile(url.pathname);
     if (filePath) {
-      sendFile(res, filePath);
+      sendFile(req, res, filePath);
       return;
     }
     sendText(res, 404, 'MapTiler config unavailable', {
@@ -374,14 +400,14 @@ async function handleRequest(
   }
 
   if (rewritePlan?.kind === 'json') {
-    serveShapeJson(res, rewritePlan.canonicalShapePath);
+    serveShapeJson(req, res, rewritePlan.canonicalShapePath);
     return;
   }
 
   if (rewritePlan?.kind === 'path') {
     const filePath = resolveDistFile(rewritePlan.targetPath);
     if (filePath) {
-      sendFile(res, filePath);
+      sendFile(req, res, filePath);
       return;
     }
   }
@@ -390,7 +416,7 @@ async function handleRequest(
   if (indexTarget && indexTarget !== pathname) {
     const filePath = resolveDistFile(indexTarget);
     if (filePath) {
-      sendFile(res, filePath);
+      sendFile(req, res, filePath);
       return;
     }
   }
@@ -400,7 +426,7 @@ async function handleRequest(
     sendText(res, 404, 'Not found', { 'Content-Type': 'text/plain; charset=utf-8' });
     return;
   }
-  sendFile(res, filePath);
+  sendFile(req, res, filePath);
 }
 
 Promise.resolve()
