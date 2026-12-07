@@ -26,6 +26,42 @@ const pitchInputElement = document.getElementById('ws-map-pitch');
 const bearingInputElement = document.getElementById('ws-map-bearing');
 const geohashInputElement = document.getElementById('ws-map-geohash');
 const h3InputElement = document.getElementById('ws-map-h3');
+const savedScopeH3Id = 'ws-map-saved-h3';
+
+function syncSavedScopeH3(h3Index) {
+  const existing = document.getElementById(savedScopeH3Id);
+  const enabled = mapElement.getAttribute('saved-scope-enabled') !== 'false';
+
+  if (!enabled) {
+    existing?.remove();
+    return;
+  }
+
+  const raw = typeof h3Index === 'string'
+    ? h3Index.trim()
+    : h3InputElement?.value?.trim() ?? '';
+  if (!raw) {
+    existing?.remove();
+    return;
+  }
+
+  try {
+    const normalized = raw.length < 15 ? raw.padEnd(15, 'f') : raw;
+    h3ToCoordinates(normalized);
+
+    const scopeH3 = existing ?? document.createElement('ws-h3');
+    scopeH3.id = savedScopeH3Id;
+    scopeH3.setAttribute('h3-index', normalized);
+    scopeH3.setAttribute('ring-k', '0');
+    scopeH3.setAttribute('color', '#18181b');
+    scopeH3.setAttribute('opacity', '0.12');
+    scopeH3.setAttribute('stroke-color', '#18181b');
+    scopeH3.setAttribute('stroke-width', '2');
+    if (!existing) mapElement.append(scopeH3);
+  } catch {
+    existing?.remove();
+  }
+}
 
 const themeController = createMapThemeController({
   initialThemeName:
@@ -211,6 +247,7 @@ function syncMapInspector(liveMap) {
   if (bearingInputElement) bearingInputElement.value = (Math.round(bearing * 10) / 10).toFixed(1);
   if (geohashInputElement) geohashInputElement.value = geohash;
   if (h3InputElement) h3InputElement.value = h3.replace(/f{3}$/, '');
+  syncSavedScopeH3(h3);
 }
 
 function applyMapInspector(liveMap) {
@@ -267,6 +304,7 @@ function attachMapInspectorInputs(liveMap) {
       const normalized = raw.length < 15 ? raw.padEnd(15, 'f') : raw;
       const point = h3ToCoordinates(normalized);
       activeLocationType = 'h3';
+      syncSavedScopeH3(normalized);
       void mcp.syncCamera({
         lat: point[0],
         lng: point[1],
@@ -357,6 +395,7 @@ function rehydrateDemoControls() {
 
   layerTogglesElement = document.createElement('ws-control-layer-toggles');
   layerTogglesElement.setAttribute('position', 'bottom-left');
+  layerTogglesElement.addEventListener('change', handleLayerToggleChange);
 
   actionsElement = document.createElement('ws-control-actions');
   actionsElement.setAttribute('position', 'bottom-right');
@@ -474,9 +513,14 @@ actionsElement?.addEventListener('action', (event) => {
   }
 });
 
-layerTogglesElement?.addEventListener('change', (event) => {
+function handleLayerToggleChange(event) {
   demoLog.log('Map layer toggle changed', event.detail);
-});
+  if (event.detail?.toggle === 'savedScope') {
+    syncSavedScopeH3(h3InputElement?.value);
+  }
+}
+
+layerTogglesElement?.addEventListener('change', handleLayerToggleChange);
 
 mapElement.addEventListener('ws-map-provider-change', (event) => {
   const detail = event.detail ?? {};
@@ -585,6 +629,7 @@ function applyDemoMode(modeName) {
   if (modeName === 'fit-bounds' && liveMap?.fitBounds) {
     liveMap.fitBounds([-125.0, 24.5, -66.5, 49.5], { padding: 48, duration: 800 });
   }
+  syncSavedScopeH3(h3InputElement?.value);
 
   const url = new URL(window.location.href);
   url.searchParams.set('demo', modeName);
