@@ -32,7 +32,10 @@ const WAYSTONE_TAG_PREFIX = /^\[(?:ws-[^\]]+|layer-styles)\]\s*/;
 
 const DEFAULT_MODULE = 'ws-core';
 
-const rootPb = createBrowserLogger('waystone', { theme: WAYSTONE_LOG_THEME });
+const rootPb = createBrowserLogger('waystone', {
+  theme: WAYSTONE_LOG_THEME,
+  layout: 'complex',
+});
 const pbByModule = new Map<string, PBLogger>();
 
 function moduleNameForScope(scope: string | undefined): string {
@@ -87,6 +90,39 @@ function isMetaObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+function sanitizeMetaValue(value: unknown, seen = new WeakSet<object>(), depth = 0): unknown {
+  if (value === null || typeof value !== 'object') return value;
+  if (value instanceof Error) {
+    return { name: value.name, message: value.message };
+  }
+  if (depth >= 4) return '[MaxDepth]';
+  if (seen.has(value)) return '[Circular]';
+  seen.add(value);
+
+  if (Array.isArray(value)) {
+    const items = value.slice(0, 100).map((item) => sanitizeMetaValue(item, seen, depth + 1));
+    seen.delete(value);
+    return items;
+  }
+
+  const tagName = (value as { tagName?: unknown }).tagName;
+  if (typeof tagName === 'string') {
+    const element = value as { id?: unknown; className?: unknown };
+    return {
+      tagName,
+      id: typeof element.id === 'string' ? element.id : undefined,
+      className: typeof element.className === 'string' ? element.className : undefined,
+    };
+  }
+
+  const result: Record<string, unknown> = {};
+  for (const [key, item] of Object.entries(value).slice(0, 50)) {
+    result[key] = sanitizeMetaValue(item, seen, depth + 1);
+  }
+  seen.delete(value);
+  return result;
+}
+
 function emitPb(
   pb: PBLogger,
   level: 'debug' | 'warn' | 'error',
@@ -98,10 +134,12 @@ function emitPb(
     return;
   }
   if (args.length === 1 && isMetaObject(args[0])) {
-    pb[level](message, args[0]);
+    pb[level](message, sanitizeMetaValue(args[0]) as Record<string, unknown>);
     return;
   }
-  pb[level](message, { detail: args.length === 1 ? args[0] : args });
+  pb[level](message, {
+    detail: sanitizeMetaValue(args.length === 1 ? args[0] : args),
+  });
 }
 
 /** Create a waystone-scoped logger using the standard `__WAYSTONE_DEBUG__` flag. */
