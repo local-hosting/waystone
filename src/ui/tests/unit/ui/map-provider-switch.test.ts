@@ -127,6 +127,11 @@ describe('provider switching symmetry', () => {
       expect(fake.initializeMap).toHaveBeenCalledOnce();
       expect(attributes.get('provider')).toBe(providerId);
       expect(attributes.get('style-url')).toBe(styleUrl);
+      expect(attributes.get('lat')).toBe('40.7128');
+      expect(attributes.get('lng')).toBe('-74.006');
+      expect(attributes.get('zoom')).toBe('11');
+      expect(attributes.get('pitch')).toBe('0');
+      expect(attributes.get('bearing')).toBe('0');
       expect(newMap.jumpTo).toHaveBeenCalledWith({
         center: [-74.006, 40.7128],
         zoom: 11,

@@ -252,6 +252,13 @@ export class MapPublicNav extends MapControlsState {
       } else {
         this.removeAttribute('style-url');
       }
+      if (previousCamera) {
+        this.setAttribute('lat', String(previousCamera.lat));
+        this.setAttribute('lng', String(previousCamera.lng));
+        this.setAttribute('zoom', String(previousCamera.zoom));
+        this.setAttribute('pitch', String(previousCamera.pitch));
+        this.setAttribute('bearing', String(previousCamera.bearing));
+      }
 
       await mapEl(this).initializeMap();
       if (!this.map) {
