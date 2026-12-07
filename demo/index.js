@@ -5,6 +5,7 @@ import { waystoneNotify } from '../src/core/utils/logger.ts';
 import { createMapThemeController } from '../src/ui/utils/map-surface/theme.ts';
 import { encodeGeohash, decodeGeohash, geohashBounds } from '../src/core/utils/geohash/index.ts';
 import { coordinatesToH3, h3ToCoordinates } from '../src/h3/src/geometry/core.ts';
+import { h3ToBoundary } from '../src/h3/src/geometry/boundary.ts';
 import { h3CellsForMapViewport } from '../src/h3/src/viewport/map-viewport-h3.ts';
 import { h3CoveragePolygonCollection } from '../src/h3/src/viewport/viewport-coverage.ts';
 import { mapCameraScopeH3Cells } from '../src/h3/src/viewport/map-camera-scope-cells.ts';
@@ -20,8 +21,6 @@ const messagesElement = document.getElementById('ws-chat-messages');
 const formElement = document.getElementById('ws-chat-form');
 const inputElement = document.getElementById('ws-chat-input');
 const selectElement = document.getElementById('ws-demo-select');
-const titleElement = document.getElementById('ws-demo-title');
-const descriptionElement = document.getElementById('ws-demo-description');
 const themeToggleElement = document.getElementById('ws-theme-toggle');
 const latInputElement = document.getElementById('ws-map-lat');
 const lngInputElement = document.getElementById('ws-map-lng');
@@ -190,38 +189,15 @@ function finiteOr(value, fallback) {
   return Number.isFinite(number) ? number : fallback;
 }
 
-function readLiveViewportBounds(liveMap) {
-  const bounds = liveMap?.getBounds?.();
-  if (!bounds) return null;
+function outerGeohashForH3Outer(h3Outer) {
+  const boundary = h3ToBoundary(h3Outer);
+  if (!boundary.length) return null;
 
-  if (typeof bounds.toArray === 'function') {
-    const array = bounds.toArray();
-    if (Array.isArray(array) && array.length === 2) {
-      const west = Number(array[0]?.[0]);
-      const south = Number(array[0]?.[1]);
-      const east = Number(array[1]?.[0]);
-      const north = Number(array[1]?.[1]);
-      if ([west, south, east, north].every(Number.isFinite)) {
-        return [west, south, east, north];
-      }
-    }
-  }
-
-  const west = bounds.getWest?.();
-  const south = bounds.getSouth?.();
-  const east = bounds.getEast?.();
-  const north = bounds.getNorth?.();
-  if ([west, south, east, north].every(Number.isFinite)) {
-    return [west, south, east, north];
-  }
-  return null;
-}
-
-function outerGeohashForLiveViewport(liveMap, lat, lng) {
-  const viewport = readLiveViewportBounds(liveMap);
-  if (!viewport) return null;
-  const [west, south, east, north] = viewport;
-
+  const [lat, lng] = h3ToCoordinates(h3Outer);
+  const west = Math.min(...boundary.map(([pointLat, pointLng]) => pointLng));
+  const south = Math.min(...boundary.map(([pointLat, pointLng]) => pointLat));
+  const east = Math.max(...boundary.map(([pointLat, pointLng]) => pointLng));
+  const north = Math.max(...boundary.map(([pointLat, pointLng]) => pointLat));
   let outer = null;
   for (let precision = 1; precision <= 12; precision += 1) {
     const hash = encodeGeohash(precision)([lat, lng]);
@@ -382,17 +358,17 @@ function syncMapInspector(liveMap) {
     viewportSize,
   );
   const innerH3 = scopeCells.inner;
-  const outerGeohash = outerGeohashForLiveViewport(liveMap, lat, lng);
+  const outerGeohash = outerGeohashForH3Outer(scopeCells.outer);
 
-  if (latInputElement) latInputElement.value = lat.toFixed(5);
-  if (lngInputElement) lngInputElement.value = lng.toFixed(5);
+  if (latInputElement) latInputElement.value = lat.toFixed(3);
+  if (lngInputElement) lngInputElement.value = lng.toFixed(3);
   if (zoomInputElement) zoomInputElement.value = (Math.round(zoom * 100) / 100).toFixed(2);
   if (pitchInputElement) pitchInputElement.value = (Math.round(pitch * 10) / 10).toFixed(1);
   if (bearingInputElement) bearingInputElement.value = (Math.round(bearing * 10) / 10).toFixed(1);
   if (geohashInputElement) geohashInputElement.value = innerGeohash;
-  if (h3InputElement) h3InputElement.value = innerH3.replace(/f{3}$/, '');
+  if (h3InputElement) h3InputElement.value = innerH3.replace(/f+$/, '');
   if (outerGeohashInputElement) outerGeohashInputElement.value = outerGeohash ?? '';
-  if (outerH3InputElement) outerH3InputElement.value = scopeCells.outer;
+  if (outerH3InputElement) outerH3InputElement.value = scopeCells.outer.replace(/f+$/, '');
   syncSavedScopeH3(liveMap);
 }
 
@@ -703,15 +679,15 @@ mapElement.addEventListener('ws-map-provider-change', (event) => {
 
 
 const demoModes = {
-  overview: { title: 'Map overview', description: 'General Waystone map surface.', center: [-74.006, 40.7128], zoom: 12 },
-  scrolling: { title: 'Scrolling', description: 'Scrolling collection view on the persistent map.', center: [-98.5795, 39.8283], zoom: 4 },
-  standalone: { title: 'Standalone kit', description: 'Web-component map mode.', center: [-98.5795, 39.8283], zoom: 4 },
-  'fit-bounds': { title: 'Fit bounds', description: 'Fit the contiguous United States.', center: [-98.5795, 39.8283], zoom: 3 },
-  selection: { title: 'Selection', description: 'Shared point selection on this map.', center: [-74.006, 40.7128], zoom: 12 },
-  layers: { title: 'Layers test', description: 'Layer and source control mode.', center: [-98.5795, 39.8283], zoom: 4 },
-  facets: { title: 'Facet filters', description: 'Facet-filter demo view.', center: [-74.006, 40.7128], zoom: 11 },
-  popup: { title: 'Lazy popup', description: 'Popup and marker demo view.', center: [-122.3421, 47.6101], zoom: 12 },
-  static: { title: 'Static map', description: 'Non-interactive presentation mode.', center: [-74.006, 40.7128], zoom: 11 },
+  overview: { center: [-74.006, 40.7128], zoom: 12 },
+  scrolling: { center: [-98.5795, 39.8283], zoom: 4 },
+  standalone: { center: [-98.5795, 39.8283], zoom: 4 },
+  'fit-bounds': { center: [-98.5795, 39.8283], zoom: 3 },
+  selection: { center: [-74.006, 40.7128], zoom: 12 },
+  layers: { center: [-98.5795, 39.8283], zoom: 4 },
+  facets: { center: [-74.006, 40.7128], zoom: 11 },
+  popup: { center: [-122.3421, 47.6101], zoom: 12 },
+  static: { center: [-74.006, 40.7128], zoom: 11 },
 };
 
 let pendingDemoCameraMode = null;
@@ -774,8 +750,6 @@ function repaintLiveMap(liveMap) {
 
 function applyDemoMode(modeName) {
   const mode = demoModes[modeName] ?? demoModes.overview;
-  titleElement.textContent = mode.title;
-  descriptionElement.textContent = mode.description;
   clearDemoChildren();
 
   if (modeName === 'static') {
