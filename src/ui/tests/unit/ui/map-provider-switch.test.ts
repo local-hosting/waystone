@@ -61,6 +61,38 @@ function createRuntime(providerId: string) {
 }
 
 describe('provider switching symmetry', () => {
+  it('switching Open Maps to Protomaps removes the OpenFreeMap style override', async () => {
+    const oldMap = createMapStub();
+    const newMap = createMapStub();
+    const attributes = new Map<string, string>([
+      ['provider', 'protomaps'],
+      ['style-url', 'https://tiles.openfreemap.org/styles/bright'],
+    ]);
+    const fake = {
+      map: oldMap as MapInstance | null,
+      getAttribute: vi.fn((name: string) => attributes.get(name) ?? null),
+      setAttribute: vi.fn((name: string, value: string) => attributes.set(name, value)),
+      removeAttribute: vi.fn((name: string) => attributes.delete(name)),
+      dispatchEvent: vi.fn(() => true),
+      teardownMapInstance: vi.fn(async () => {
+        fake.map = null;
+      }),
+      initializeMap: vi.fn(async () => {
+        fake.map = newMap;
+      }),
+    };
+
+    const switched = await MapPublicNav.prototype.setProvider.call(
+      fake as never,
+      'protomaps',
+      undefined,
+    );
+
+    expect(switched).toBe(true);
+    expect(attributes.get('provider')).toBe('protomaps');
+    expect(attributes.has('style-url')).toBe(false);
+  });
+
   it('MapElement.setProvider recreates for every provider and preserves camera', async () => {
     for (const providerId of PROVIDER_IDS) {
       const oldMap = createMapStub();
@@ -81,7 +113,7 @@ describe('provider switching symmetry', () => {
       };
 
       const styleUrl =
-        providerId === 'protomaps'
+        providerId === 'open-maps'
           ? 'https://tiles.openfreemap.org/styles/bright'
           : undefined;
       const switched = await MapPublicNav.prototype.setProvider.call(
