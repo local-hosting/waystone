@@ -6,7 +6,7 @@ describe('bindWsMapThemeRefresh', () => {
     const listeners = new Map<string, EventListener>();
     const el = {
       addEventListener: vi.fn((type: string, listener: EventListener) => listeners.set(type, listener)),
-      removeEventListener: vi.fn((type: string, listener: EventListener) => listeners.delete(type)),
+      removeEventListener: vi.fn((type: string, _listener: EventListener) => listeners.delete(type)),
       whenStyleReady: vi.fn(async () => undefined),
     } as unknown as HTMLElement;
     const refresh = vi.fn(async () => undefined);
