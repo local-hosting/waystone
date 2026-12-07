@@ -101,6 +101,10 @@ export class MapChildElement extends BaseElement {
   protected isMapStyleReady(): boolean {
     if (!this.map) return false;
 
+    const getStyle = (this.map as { getStyle?: () => unknown }).getStyle;
+    if (typeof getStyle === 'function' && getStyle.call(this.map) == null) {
+      return false;
+    }
     const isStyleLoaded = (this.map as { isStyleLoaded?: () => boolean }).isStyleLoaded;
     if (isStyleLoaded) {
       return isStyleLoaded.call(this.map);

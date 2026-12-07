@@ -121,8 +121,14 @@ export class BaseElement extends HTMLElement {
     }
 
     // Check if style is already loaded
+    const getStyle = (this.map as { getStyle?: () => unknown }).getStyle;
+    const hasStyle =
+      typeof getStyle !== 'function' || getStyle.call(this.map) != null;
     const isStyleLoaded = (this.map as { isStyleLoaded?: () => boolean }).isStyleLoaded;
-    const styleLoaded = isStyleLoaded && isStyleLoaded.call(this.map);
+    const styleLoaded =
+      hasStyle && typeof isStyleLoaded === 'function'
+        ? isStyleLoaded.call(this.map)
+        : false;
 
     if (styleLoaded) {
       // Defer by one frame to avoid MapTiler coalesceChanges during render
@@ -321,11 +327,33 @@ export class BaseElement extends HTMLElement {
     // Create control now that map is ready and provider is initialized
     if (this.shouldWaitForMap() && !this.control) {
       try {
-        this.control = await this.createControl();
+        const mapAtStart = this.map;
+        const providerAtStart =
+          this.mapElement?.getAttribute('provider') ?? null;
+        const nextControl = await this.createControl();
+
+        // A provider switch or teardown may complete while createControl awaits.
+        // Never attach or retain a control from the previous provider/map.
+        if (
+          this.map !== mapAtStart ||
+          providerAtStart !==
+            (this.mapElement?.getAttribute('provider') ?? null)
+        ) {
+          return;
+        }
+
+        this.control = nextControl;
         if (this.control) {
           this.setupEventForwarding();
           // For controls, wait for map to be fully loaded before adding
           await this.waitForMapLoad();
+          if (
+            this.map !== mapAtStart ||
+            providerAtStart !==
+              (this.mapElement?.getAttribute('provider') ?? null)
+          ) {
+            return;
+          }
           this.addControlToMap();
         }
       } catch (error) {
@@ -356,9 +384,13 @@ export class BaseElement extends HTMLElement {
 
       const mapLoaded = (this.map as { loaded?: () => boolean }).loaded;
       const isStyleLoaded = (this.map as { isStyleLoaded?: () => boolean }).isStyleLoaded;
+      const getStyle = (this.map as { getStyle?: () => unknown }).getStyle;
 
       const loadedResult = mapLoaded ? mapLoaded.call(this.map) : false;
-      const styleLoadedResult = isStyleLoaded ? isStyleLoaded.call(this.map) : false;
+      const hasStyle =
+        typeof getStyle !== 'function' || getStyle.call(this.map) != null;
+      const styleLoadedResult =
+        hasStyle && isStyleLoaded ? isStyleLoaded.call(this.map) : false;
 
       const mapAny = this.map as any;
 
