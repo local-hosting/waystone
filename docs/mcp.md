@@ -46,7 +46,7 @@ const server = new WaystoneMcpServer(registry);
 ```
 
 `McpFeatureRegistry` is transport-neutral. Private hosts such as `svc-mcp`
-can compose Waystone plugins with OAuth, Trustbase, locker, ledger, and
+can compose Waystone plugins with OAuth, identity, locker, ledger, and
 domain-specific plugins.
 
 ## Base tools
@@ -106,7 +106,7 @@ waystone/mcp  -> tool/resource registry and local query projections
 The MCP host may download and verify CDN artifacts, import them into a
 replaceable SQLite/SpatiaLite projection, and then answer local queries.
 
-## Migrating Fieldwise hosts
+## Migrating private hosts
 
 The vendor-neutral map and geo logic now belongs in this package:
 
@@ -120,19 +120,11 @@ The vendor-neutral map and geo logic now belongs in this package:
 Private hosts should retain only these concerns:
 
 - OAuth and tenant identity
-- Trustbase locker ACL and ledger operations
-- Rally or Bluetooth synchronization
-- Fieldwise-specific tool names and content
+- Host-specific authorization and ledger operations
+- Optional synchronization integrations
+- Host-specific tool names and content
 - Persistent map sharing and handoff
 
-For `fieldwisehq/svc-mcp`, register the public geo/map plugins beside existing
-`compose`, `feed`, and `org` plugins. Do not duplicate `map.zoom`,
-`map_show`, or locker-camera logic in public Waystone.
-
-For `fieldwisehq/agent`, register the public plugins only for generic
-map/runtime behavior. Keep persistent map locker, invite, and canvas behavior
-private to that host.
-
-There is no repository named `fieldwisehq/fwt-mcp` in the current organization.
-The `fieldwisehq/fw` monorepo's legacy `apps/mcp` surface is a composition host
-and should migrate through the same plugin boundary.
+Register the public geo/map plugins beside host-specific composition plugins.
+Do not duplicate `map.zoom`, `map_show`, or private camera logic in public
+Waystone packages.
