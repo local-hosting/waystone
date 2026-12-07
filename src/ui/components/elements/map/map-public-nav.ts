@@ -281,6 +281,63 @@ export class MapPublicNav extends MapControlsState {
         return false;
       }
 
+      try {
+        const map = this.map as {
+          getStyle?: () => unknown;
+          setStyle?: (style: unknown) => void;
+          resize?: () => void;
+          redraw?: () => void;
+          once?: (event: string, handler: () => void) => void;
+          off?: (event: string, handler: () => void) => void;
+        };
+        const hasStyle = (() => {
+          try {
+            const style = map.getStyle?.();
+            return Boolean(style);
+          } catch {
+            return false;
+          }
+        })();
+
+        if (!hasStyle) {
+          const provider = getUIProviderByName(providerName);
+          let replacementStyle: string | Record<string, unknown> | null = styleUrl ?? null;
+          if (!replacementStyle) {
+            if (typeof provider?.resolveStyleForTheme === 'function') {
+              replacementStyle = await provider.resolveStyleForTheme(
+                this.getAttribute('theme') ?? 'light'
+              );
+            } else if (typeof provider?.getStyleForTheme === 'function') {
+              replacementStyle = provider.getStyleForTheme(
+                this.getAttribute('theme') ?? 'light'
+              );
+            }
+          }
+          if (replacementStyle && typeof map.setStyle === 'function') {
+            map.setStyle(replacementStyle);
+          }
+        }
+        map.resize?.();
+        map.redraw?.();
+        await new Promise<void>((resolve) => {
+          let settled = false;
+          const finish = () => {
+            if (settled) return;
+            settled = true;
+            map.off?.('idle', finish);
+            resolve();
+          };
+          map.once?.('idle', finish);
+          window.setTimeout(finish, 3000);
+        });
+      } catch (error) {
+        debug.warn('Provider style guard failed', { providerName, error });
+      }
+
+      if (typeof (this as unknown as { whenStyleReady?: (timeout?: number) => Promise<void> }).whenStyleReady === 'function') {
+        await (this as unknown as { whenStyleReady: (timeout?: number) => Promise<void> }).whenStyleReady(15000);
+      }
+
       if (camera) {
         const map = this.map as {
           jumpTo?: (options: {
