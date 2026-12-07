@@ -14,8 +14,10 @@ Custom events use the `ws-*` prefix. Listed here so apps can integrate without r
 | `ws-map-failed` | Init or recovery failed | `{ element, error? }` |
 | `ws-map-stuck` | Stuck on placeholder past timeout | `{ element }` |
 | `ws-theme-change` | Theme changed | `{ theme, themeName }` |
+| `ws-map-provider-change` | Map provider switch completed or failed | `{ success, provider, previousProvider, styleUrl?, map?, error?, element }` |
 | `ws-map-moveend` | Camera finished moving | `{ map, element, bounds? }` |
 | `ws-map-click` | Background click | `{ lngLat?, map, element, originalEvent? }` — cancelable |
+| `ws-map-control-click` | Any MapLibre/Mapbox control button is clicked | `{ action?, button, map, element, originalEvent }` — cancelable |
 | `ws-shared-point-selected` | Shared point selection changed | `{ sourceId, featureId, previousFeatureId, lngLat, map, element }` |
 | `ws-feature-selection-changed` | Legacy selection via `__selected` on source | `{ sourceId, selectedId, previousSelectedId }` |
 | `ws-point-click` | Click on shared point layer | `{ lngLat, features, sourceId, featureId, map, element, originalEvent }` — cancelable |
@@ -81,6 +83,12 @@ Use `wsMap.on('moveend', handler)` / `wsMap.off(...)` or `addEventListener('ws-m
 |-------|-----------|--------|
 | `ws-clear-all-focus` | app → waystone | Clear all `ws-point` selection |
 | `ws-clear-all-popups` | both | Close popups across maps |
+
+## Demo performance logging
+
+The demo workspace logs lifecycle, camera, provider, draw, and resource events with elapsed timing.
+Open the browser console or read `window.__waystoneDemoPerformance.snapshot()` for an event summary.
+Use `window.__waystoneDemoPerformance.clear()` to reset the recorded counters.
 
 ## Shared point layers
 

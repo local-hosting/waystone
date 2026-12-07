@@ -719,6 +719,18 @@
       "require": "./src/ui/dist/cjs/utils/map-events.cjs",
       "default": "./src/ui/dist/esm/utils/map-events.js"
     },
+    "./ui/bind-ws-map-theme-refresh": {
+      "types": "./src/ui/dist/esm/utils/bind-ws-map-theme-refresh.d.ts",
+      "import": "./src/ui/dist/esm/utils/bind-ws-map-theme-refresh.js",
+      "require": "./src/ui/dist/cjs/utils/bind-ws-map-theme-refresh.cjs",
+      "default": "./src/ui/dist/esm/utils/bind-ws-map-theme-refresh.js"
+    },
+    "./ui/map-display": {
+      "types": "./src/ui/dist/esm/map-display.d.ts",
+      "import": "./src/ui/dist/esm/map-display.js",
+      "require": "./src/ui/dist/cjs/map-display.cjs",
+      "default": "./src/ui/dist/esm/map-display.js"
+    },
     "./ui/map-utils": {
       "types": "./src/ui/dist/esm/utils/map-utils.d.ts",
       "import": "./src/ui/dist/esm/utils/map-utils.js",
@@ -1049,7 +1061,7 @@
     "yauzl": "^3.2.0",
     "zod": "^4.6.7"
   },
-  "packageManager": "yarn@4.18.1",
+  "packageManager": "yarn@4.19.0",
   "files": [
     "CHANGELOG.md",
     "README.md",
