@@ -23,6 +23,6 @@ describe('MapTiler theme style resolution (light/dark toggle)', () => {
 
   it('theme setStyle preserves custom overlays instead of wiping venues', () => {
     expect(navSource).toMatch(/mapStyleSwapOptions/)
-    expect(navSource).toMatch(/setStyle\([^)]*mapStyleSwapOptions\(\)/)
+    expect(navSource).toMatch(/setMapStyleOnceReady/)
   })
 })

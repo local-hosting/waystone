@@ -5,8 +5,8 @@
  * Supports both smooth polygon rendering and H3 hexagon rendering
  *
  * Usage:
- * <gk-isochrone lat="40.7128" lng="-74.0060" time="15" mode="driving"></gk-isochrone>
- * <gk-isochrone lat="40.7128" lng="-74.0060" time="15" mode="driving" render="h3" h3-resolution="7"></gk-isochrone>
+ * <ws-isochrone lat="40.7128" lng="-74.0060" time="15" mode="driving"></ws-isochrone>
+ * <ws-isochrone lat="40.7128" lng="-74.0060" time="15" mode="driving" render="h3" h3-resolution="7"></ws-isochrone>
  */
 
 import { MapChildElement } from '../../map-child-element';
@@ -64,7 +64,7 @@ export class IsochroneFetchRender extends IsochroneBase {
     const mode = isochroneEl(this).mode;
 
     if (isNaN(lat) || isNaN(lng)) {
-      console.warn('[gk-isochrone] Invalid coordinates:', { lat, lng });
+      console.warn('[ws-isochrone] Invalid coordinates:', { lat, lng });
       return;
     }
 
@@ -115,7 +115,7 @@ export class IsochroneFetchRender extends IsochroneBase {
           mode,
         })) as GeoJSON.FeatureCollection | null;
       } catch (error) {
-        const errorMsg = `[gk-isochrone] ✗ Failed to fetch isochrone for ${lat.toFixed(6)},${lng.toFixed(6)}: ${error instanceof Error ? error.message : String(error)}`;
+        const errorMsg = `[ws-isochrone] ✗ Failed to fetch isochrone for ${lat.toFixed(6)},${lng.toFixed(6)}: ${error instanceof Error ? error.message : String(error)}`;
         console.error(errorMsg, error);
         isochroneEl(this).dispatchEvent(
           new CustomEvent('isochrone-error', {
@@ -139,7 +139,7 @@ export class IsochroneFetchRender extends IsochroneBase {
       (this as any)._originalIsochroneData = result;
 
       if (!result || !result.features || result.features.length === 0) {
-        debug.warn(`[gk-isochrone] No features returned for ${lat.toFixed(6)},${lng.toFixed(6)}`);
+        debug.warn(`[ws-isochrone] No features returned for ${lat.toFixed(6)},${lng.toFixed(6)}`);
         isochroneEl(this).dispatchEvent(
           new CustomEvent('isochrone-error', {
             detail: {
@@ -312,7 +312,7 @@ export class IsochroneFetchRender extends IsochroneBase {
         })
       );
     } catch (error) {
-      const errorMsg = `[gk-isochrone] ✗ Failed to fetch isochrone for ${lat.toFixed(6)},${lng.toFixed(6)}: ${error instanceof Error ? error.message : String(error)}`;
+      const errorMsg = `[ws-isochrone] ✗ Failed to fetch isochrone for ${lat.toFixed(6)},${lng.toFixed(6)}: ${error instanceof Error ? error.message : String(error)}`;
       console.error(errorMsg, error);
       isochroneEl(this).dispatchEvent(
         new CustomEvent('isochrone-error', {

@@ -1,14 +1,15 @@
 /**
- * Lifecycle-safe map listeners on gk-map — map.on ergonomics over gk-map-* DOM events.
+ * Lifecycle-safe map listeners on ws-map — map.on ergonomics over ws-map-* DOM events.
  */
-import type { GkMapClickDetail, GkMapMoveEndDetail } from './map-semantic-events';
-export type GkMapListenEvent = 'moveend' | 'click';
-export type GkMapEventDetailMap = {
-    moveend: GkMapMoveEndDetail;
-    click: GkMapClickDetail;
+import type { WsMapClickDetail, WsMapControlClickDetail, WsMapMoveEndDetail } from './map-semantic-events';
+export type WsMapListenEvent = 'moveend' | 'click' | 'controlclick';
+export type WsMapEventDetailMap = {
+    moveend: WsMapMoveEndDetail;
+    click: WsMapClickDetail;
+    controlclick: WsMapControlClickDetail;
 };
-export type GkMapEventHandler<E extends GkMapListenEvent> = (detail: GkMapEventDetailMap[E]) => void;
-/** Subscribe to a map event on gk-map (backed by gk-map-moveend / gk-map-click). */
-export declare function onGkMapEvent<E extends GkMapListenEvent>(element: HTMLElement, event: E, handler: GkMapEventHandler<E>): () => void;
-/** Unsubscribe a handler previously passed to onGkMapEvent or gk-map.on. */
-export declare function offGkMapEvent<E extends GkMapListenEvent>(element: HTMLElement, event: E, handler: GkMapEventHandler<E>): void;
+export type WsMapEventHandler<E extends WsMapListenEvent> = (detail: WsMapEventDetailMap[E]) => void;
+/** Subscribe to a map event on ws-map (backed by ws-map-moveend / ws-map-click). */
+export declare function onWsMapEvent<E extends WsMapListenEvent>(element: HTMLElement, event: E, handler: WsMapEventHandler<E>): () => void;
+/** Unsubscribe a handler previously passed to onWsMapEvent or ws-map.on. */
+export declare function offWsMapEvent<E extends WsMapListenEvent>(element: HTMLElement, event: E, handler: WsMapEventHandler<E>): void;

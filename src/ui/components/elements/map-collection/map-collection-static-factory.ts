@@ -6,7 +6,7 @@
  */
 
 import { getLiveMapCount } from '../map/lifecycle/map-freeze';
-import { registerGkMapViteHmrHandlers } from '../../../bootstrap/vite-gk-map-hmr';
+import { registerWsMapViteHmrHandlers } from '../../../bootstrap/vite-ws-map-hmr';
 import { MapCollectionObservers } from './map-collection-observers';
 
 export class MapCollectionElement extends MapCollectionObservers {
@@ -69,10 +69,10 @@ export class MapCollectionElement extends MapCollectionObservers {
   }
 }
 
-if (!customElements.get('gk-map-collection')) {
-  customElements.define('gk-map-collection', MapCollectionElement);
+if (!customElements.get('ws-map-collection')) {
+  customElements.define('ws-map-collection', MapCollectionElement);
 }
 
 
-registerGkMapViteHmrHandlers();
+registerWsMapViteHmrHandlers();
 

@@ -1,7 +1,7 @@
 /**
  * Theme system – style values live in CSS (theme.css).
  * Import theme.css in your app: import 'waystone/ui/theme.css'
- * Theme logic here: name + mapStyle only; CSS provides --gk-* variables via :root and gk-map.gk-theme-*.
+ * Theme logic here: name + mapStyle only; CSS provides --ws-* variables via :root and ws-map.ws-theme-*.
  */
 
 // ============================================================================
@@ -83,12 +83,68 @@ export function getSystemThemeMediaQuery(): MediaQueryList | null {
   return window.matchMedia('(prefers-color-scheme: dark)');
 }
 
+export type MapThemeController = {
+  getThemeName: () => ThemeName;
+  setThemeName: (name: ThemeName) => void;
+  toggleThemeName: () => ThemeName;
+  destroy: () => void;
+};
+
+export type MapThemeControllerOptions = {
+  initialThemeName?: ThemeName;
+  followSystem?: boolean;
+  onChange: (name: ThemeName, source: 'initial' | 'system' | 'user') => void;
+};
+
+/** Reusable light/dark state with system preference and explicit user override. */
+export function createMapThemeController(
+  options: MapThemeControllerOptions
+): MapThemeController {
+  let themeName = options.initialThemeName ?? getSystemTheme();
+  let followingSystem =
+    options.followSystem !== false && options.initialThemeName === undefined;
+  const mediaQuery = followingSystem ? getSystemThemeMediaQuery() : null;
+
+  const onSystemChange = (event: MediaQueryListEvent) => {
+    if (!followingSystem) return;
+    themeName = event.matches ? 'dark' : 'light';
+    setCurrentTheme(themeName);
+    options.onChange(themeName, 'system');
+  };
+
+  mediaQuery?.addEventListener?.('change', onSystemChange);
+  setCurrentTheme(themeName);
+  options.onChange(themeName, 'initial');
+
+  return {
+    getThemeName: () => themeName,
+    setThemeName: (name: ThemeName) => {
+      if (!isValidTheme(name)) return;
+      followingSystem = false;
+      themeName = name;
+      setCurrentTheme(name);
+      options.onChange(name, 'user');
+    },
+    toggleThemeName: () => {
+      const next: ThemeName = themeName === 'dark' ? 'light' : 'dark';
+      followingSystem = false;
+      themeName = next;
+      setCurrentTheme(next);
+      options.onChange(next, 'user');
+      return next;
+    },
+    destroy: () => {
+      mediaQuery?.removeEventListener?.('change', onSystemChange);
+    },
+  };
+}
+
 // ============================================================================
 // Class-based theming (styles from theme.css)
 // ============================================================================
 
-const THEME_CLASS_LIGHT = 'gk-theme-light';
-const THEME_CLASS_DARK = 'gk-theme-dark';
+const THEME_CLASS_LIGHT = 'ws-theme-light';
+const THEME_CLASS_DARK = 'ws-theme-dark';
 
 /**
  * No-op. Styles are in theme.css – ensure your app imports it:
@@ -99,7 +155,7 @@ export function injectThemeStyles(): void {
 }
 
 /**
- * Apply theme by class so CSS (theme.css) supplies --gk-* variables.
+ * Apply theme by class so CSS (theme.css) supplies --ws-* variables.
  */
 export function applyThemeToElement(element: HTMLElement, theme: Theme): void {
   element.classList.remove(THEME_CLASS_LIGHT, THEME_CLASS_DARK);

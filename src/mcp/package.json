@@ -1,0 +1,46 @@
+{
+  "name": "@local-hosting/waystone-mcp",
+  "version": "0.1.0",
+  "description": "Waystone MCP transport, plugin registry, and geo tool adapters",
+  "license": "MPL-2.0",
+  "type": "module",
+  "bin": {
+    "waystone-mcp": "./dist/esm/stdio.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/local-hosting/waystone.git"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org",
+    "access": "public"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/esm/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "default": "./dist/esm/index.js"
+    },
+    "./registry": {
+      "types": "./dist/esm/registry.d.ts",
+      "import": "./dist/esm/registry.js",
+      "default": "./dist/esm/registry.js"
+    },
+    "./server": {
+      "types": "./dist/esm/server.d.ts",
+      "import": "./dist/esm/server.js",
+      "default": "./dist/esm/server.js"
+    }
+  },
+  "scripts": {
+    "build": "tsup --config config/tsup.config.js && tsc -p config/tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --config vitest.config.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.18"
+  }
+}

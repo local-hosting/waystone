@@ -2,6 +2,8 @@
  * Map URL hash sync (Single Responsibility: parse and apply #map=zoom/lat/lng/pitch/bearing)
  */
 
+import { decodeGeohash } from '@local-hosting/waystone/core/geohash';
+
 export interface UrlHashState {
   zoom: number;
   lat: number;
@@ -10,7 +12,48 @@ export interface UrlHashState {
   bearing: number;
 }
 
-/** Clamp zoom to optional gk-map min-zoom / max-zoom navigation limits. */
+export function parseGeohashUrlHash(
+  hash: string,
+  defaultZoom: number = 12,
+): (UrlHashState & { geohash: string }) | null {
+  if (!hash.startsWith('#geohash=')) return null;
+  const parts = hash.slice('#geohash='.length).split('/');
+  if (parts.length < 1 || !parts[0]) return null;
+
+  let point: readonly [number, number];
+  try {
+    point = decodeGeohash(parts[0]);
+  } catch {
+    return null;
+  }
+  const zoom = parts.length > 1 ? parseFloat(parts[1]) : defaultZoom;
+  const pitch = parts.length > 2 ? parseFloat(parts[2]) : 0;
+  const bearing = parts.length > 3 ? parseFloat(parts[3]) : 0;
+  if (!Number.isFinite(zoom) || !Number.isFinite(pitch) || !Number.isFinite(bearing)) return null;
+
+  return {
+    geohash: parts[0],
+    zoom,
+    lat: point[0],
+    lng: point[1],
+    pitch,
+    bearing,
+  };
+}
+
+export function buildHashFromGeohash(
+  geohash: string,
+  state: Omit<UrlHashState, 'lat' | 'lng'>,
+): string {
+  const zoom = Math.round(state.zoom * 100) / 100;
+  const pitch = Math.round(state.pitch * 10) / 10;
+  const bearing = Math.round(state.bearing * 10) / 10;
+  let hash = `#geohash=${geohash}/${zoom}`;
+  if (pitch !== 0 || bearing !== 0) hash += `/${pitch}/${bearing}`;
+  return hash;
+}
+
+/** Clamp zoom to optional ws-map min-zoom / max-zoom navigation limits. */
 export function clampMapZoom(
   zoom: number,
   limits: { minZoom?: number; maxZoom?: number } = {},
@@ -32,6 +75,12 @@ export function clampMapZoom(
 export function parseUrlHashState(): UrlHashState | null {
   if (typeof window === 'undefined') return null;
   const hash = window.location.hash;
+  if (hash.startsWith('#geohash=')) {
+    const geohashState = parseGeohashUrlHash(hash);
+    if (geohashState) {
+      return geohashState;
+    }
+  }
   if (!hash || !hash.startsWith('#map=')) return null;
 
   try {
@@ -139,7 +188,7 @@ export type MapUrlSyncHandle = {
 };
 
 /**
- * Debounced moveend → #map= hash sync (app-side; complements gk-map sync-url).
+ * Debounced moveend → #map= hash sync (app-side; complements ws-map sync-url).
  */
 export function bindMapMoveendUrlSync(
   map: MapMoveendLike | null | undefined,

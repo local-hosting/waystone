@@ -1,56 +1,56 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
-import { bindGkMapSemanticEvents } from '../../../utils/map-semantic-events';
-import { offGkMapEvent, onGkMapEvent } from '../../../utils/map-element-on';
+import { bindWsMapSemanticEvents } from '../../../utils/map-semantic-events';
+import { offWsMapEvent, onWsMapEvent } from '../../../utils/map-element-on';
 
 describe('map-element-on', () => {
-  it('onGkMapEvent receives gk-map-moveend detail', () => {
-    const gkMap = document.createElement('gk-map');
+  it('onWsMapEvent receives ws-map-moveend detail', () => {
+    const wsMap = document.createElement('ws-map');
     const handler = vi.fn();
-    const unbind = onGkMapEvent(gkMap, 'moveend', handler);
+    const unbind = onWsMapEvent(wsMap, 'moveend', handler);
 
-    gkMap.dispatchEvent(
-      new CustomEvent('gk-map-moveend', {
-        detail: { map: {}, element: gkMap, bounds: { north: 1 } },
+    wsMap.dispatchEvent(
+      new CustomEvent('ws-map-moveend', {
+        detail: { map: {}, element: wsMap, bounds: { north: 1 } },
       })
     );
 
     expect(handler).toHaveBeenCalledWith(
-      expect.objectContaining({ element: gkMap, bounds: { north: 1 } })
+      expect.objectContaining({ element: wsMap, bounds: { north: 1 } })
     );
 
     unbind();
-    gkMap.dispatchEvent(
-      new CustomEvent('gk-map-moveend', {
-        detail: { map: {}, element: gkMap },
+    wsMap.dispatchEvent(
+      new CustomEvent('ws-map-moveend', {
+        detail: { map: {}, element: wsMap },
       })
     );
     expect(handler).toHaveBeenCalledTimes(1);
   });
 
-  it('offGkMapEvent removes listener', () => {
-    const gkMap = document.createElement('gk-map');
+  it('offWsMapEvent removes listener', () => {
+    const wsMap = document.createElement('ws-map');
     const handler = vi.fn();
-    onGkMapEvent(gkMap, 'click', handler);
-    offGkMapEvent(gkMap, 'click', handler);
+    onWsMapEvent(wsMap, 'click', handler);
+    offWsMapEvent(wsMap, 'click', handler);
 
-    gkMap.dispatchEvent(
-      new CustomEvent('gk-map-click', {
-        detail: { map: {}, element: gkMap },
+    wsMap.dispatchEvent(
+      new CustomEvent('ws-map-click', {
+        detail: { map: {}, element: wsMap },
       })
     );
     expect(handler).not.toHaveBeenCalled();
   });
 
-  it('gk-map.on integrates with bindGkMapSemanticEvents', () => {
-    const gkMap = document.createElement('gk-map') as HTMLElement & {
-      on: typeof onGkMapEvent extends (el: HTMLElement, e: infer E, h: infer H) => unknown
+  it('ws-map.on integrates with bindWsMapSemanticEvents', () => {
+    const wsMap = document.createElement('ws-map') as HTMLElement & {
+      on: typeof onWsMapEvent extends (el: HTMLElement, e: infer E, h: infer H) => unknown
         ? <Ev extends 'moveend' | 'click'>(event: Ev, handler: (detail: unknown) => void) => () => void
         : never;
     };
-    Object.assign(gkMap, {
+    Object.assign(wsMap, {
       on: (event: 'moveend' | 'click', handler: (detail: unknown) => void) =>
-        onGkMapEvent(gkMap, event, handler as never),
+        onWsMapEvent(wsMap, event, handler as never),
     });
 
     const handlers: Record<string, Array<(...args: unknown[]) => void>> = {};
@@ -64,9 +64,26 @@ describe('map-element-on', () => {
     };
 
     const moveend = vi.fn();
-    gkMap.on('moveend', moveend);
-    bindGkMapSemanticEvents(gkMap, map);
+    wsMap.on('moveend', moveend);
+    bindWsMapSemanticEvents(wsMap, map);
     handlers.moveend?.[0]?.();
     expect(moveend).toHaveBeenCalledTimes(1);
+  });
+
+  it('onWsMapEvent receives control click details', () => {
+    const wsMap = document.createElement('ws-map');
+    const handler = vi.fn();
+    onWsMapEvent(wsMap, 'controlclick', handler);
+    const button = document.createElement('button');
+
+    wsMap.dispatchEvent(
+      new CustomEvent('ws-map-control-click', {
+        detail: { action: 'save', button, element: wsMap, map: {} },
+      })
+    );
+
+    expect(handler).toHaveBeenCalledWith(
+      expect.objectContaining({ action: 'save', button, element: wsMap })
+    );
   });
 });

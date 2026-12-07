@@ -6,8 +6,8 @@
  * Visual states: hover (on mouseover), selected (ring + shadow; attribute `selected` or focus()/blur()).
  *
  * Usage:
- * <gk-point lat="40.7128" lng="-74.0060" color="#ff0000" size="8"></gk-point>
- * <gk-point lat="40.7128" lng="-74.0060" color="#ff0000" size="8" glow></gk-point>
+ * <ws-point lat="40.7128" lng="-74.0060" color="#ff0000" size="8"></ws-point>
+ * <ws-point lat="40.7128" lng="-74.0060" color="#ff0000" size="8" glow></ws-point>
  */
 
 import {
@@ -44,7 +44,7 @@ import { PointSelectRuntime } from './point-select-runtime';
 import {
   convert,
   ensureUsCrosswalkLoaded,
-  GKPoint,
+  WSPoint,
   GeoKind,
   isUsCrosswalkLoaded,
 } from '@local-hosting/waystone/crosswalk';
@@ -56,8 +56,8 @@ import {
 
 export class PointAccessorsApi extends PointSelectRuntime {
   /**
-   * Return this point as a GeoJSON Feature for parent gk-point-layer to aggregate.
-   * Used when this gk-point is a child of gk-point-layer (shared layers).
+   * Return this point as a GeoJSON Feature for parent ws-point-layer to aggregate.
+   * Used when this ws-point is a child of ws-point-layer (shared layers).
    */
   getFeatureData(): GeoJSON.Feature | null {
     const lat = pointEl(this)._propLat ?? parseFloat(pointEl(this).safeGetAttribute('lat') || '');
@@ -76,7 +76,7 @@ export class PointAccessorsApi extends PointSelectRuntime {
       ...(pointName && { 'point-name': pointName }),
     };
     if (isUsCrosswalkLoaded()) {
-      const dma = convert(GKPoint(normLat, normLng), GeoKind.DMA);
+      const dma = convert(WSPoint(normLat, normLng), GeoKind.DMA);
       if (dma) {
         properties = {
           ...properties,
@@ -98,7 +98,7 @@ export class PointAccessorsApi extends PointSelectRuntime {
     const lng = pointEl(this)._propLng ?? parseFloat(pointEl(this).safeGetAttribute('lng') || '');
     if (isNaN(lat) || isNaN(lng)) return null;
     await ensureUsCrosswalkLoaded();
-    return convert(GKPoint(lat, lng), GeoKind.DMA) ?? null;
+    return convert(WSPoint(lat, lng), GeoKind.DMA) ?? null;
   }
 
   updatePosition(lat: number, lng: number): void {

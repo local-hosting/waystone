@@ -5,7 +5,7 @@
  * Works with both MapTiler (MapLibre GL JS) and Mapbox GL JS providers.
  *
  * Usage:
- * <gk-popup lat="40.7128" lng="-74.0060" content="Hello World"></gk-popup>
+ * <ws-popup lat="40.7128" lng="-74.0060" content="Hello World"></ws-popup>
  *
  * Or use static methods for programmatic popup creation:
  * PopupElement.createPopup({ anchor: 'bottom' })
@@ -74,7 +74,7 @@ export class PopupElement extends MapChildElement {
     const lng = parseFloat(this.getAttribute('lng') || '');
 
     if (isNaN(lat) || isNaN(lng)) {
-      console.warn('[gk-popup] Invalid lat/lng coordinates');
+      console.warn('[ws-popup] Invalid lat/lng coordinates');
       return;
     }
 
@@ -117,7 +117,7 @@ export class PopupElement extends MapChildElement {
         );
       }
     } catch (error) {
-      console.error('[gk-popup] Failed to create popup:', error);
+      console.error('[ws-popup] Failed to create popup:', error);
     }
   }
 
@@ -239,7 +239,7 @@ export class PopupElement extends MapChildElement {
 // Cross-Map Popup Coordination
 // ============================================================================
 
-const CLEAR_POPUPS_EVENT = 'gk-clear-all-popups';
+const CLEAR_POPUPS_EVENT = 'ws-clear-all-popups';
 
 export function dispatchClearPopupsEvent(sourceId?: string): void {
   if (typeof document === 'undefined') return;
@@ -270,6 +270,6 @@ export function onClearPopupsEvent(sourceId: string, onClear: () => void): () =>
   };
 }
 
-if (!customElements.get('gk-popup')) {
-  customElements.define('gk-popup', PopupElement);
+if (!customElements.get('ws-popup')) {
+  customElements.define('ws-popup', PopupElement);
 }

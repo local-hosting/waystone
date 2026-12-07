@@ -17,9 +17,9 @@ export declare function getSelectionRingRadiusInterpolation(options?: CircleStyl
  */
 export declare function resolveSharedPointFeatureStateHoverPaint(useFeatureStateHover: boolean, glowRadius: unknown[], glowOpacity: number | unknown[], glowHoverOpacity: number | unknown[], circleOpacity: number | unknown[]): import("../../..").SharedPointFeatureStateHoverPaint | null;
 /**
- * Create GK point shared layers: one source, glow layer, and point layer for many features.
+ * Create WS point shared layers: one source, glow layer, and point layer for many features.
  * Layers use feature-state (hover/selected) so apps can wire hover via createHoverStateHandlers
- * or createSharedPointLayersWithHover. This is the GK point pattern for many points from one source.
+ * or createSharedPointLayersWithHover. This is the WS point pattern for many points from one source.
  */
 /** Same SE cast as resting — selection must not jump to a different offset. */
 export declare const DEFAULT_SELECTION_SHADOW_TRANSLATE: [number, number];

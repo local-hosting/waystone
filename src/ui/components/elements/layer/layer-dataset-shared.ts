@@ -2,7 +2,7 @@ import type { CellLayerId } from '@local-hosting/waystone/core/types/cell-layers
 import { bindDebouncedMapMoveend } from '@local-hosting/waystone/ui/geojson-loader';
 import { mapViewportBounds } from '@local-hosting/waystone/h3';
 import {
-  stackGkOutlineLayersAboveDatasetFill,
+  stackWsOutlineLayersAboveDatasetFill,
   findInsertBeforeLayer,
 } from '../../../utils/layer-stack';
 import type {
@@ -26,7 +26,7 @@ export type OutlineLayerConfig = {
   fillOpacity?: number;
 };
 
-const DATASET_ANCHOR_PREFIXES = ['gk-dataset-'] as const;
+const DATASET_ANCHOR_PREFIXES = ['ws-dataset-'] as const;
 
 export function isDatasetAnchorLayer(layerId: string): boolean {
   return DATASET_ANCHOR_PREFIXES.some((prefix) => layerId.startsWith(prefix));
@@ -86,7 +86,7 @@ export function dispatchLayerShardEvent(
   element: HTMLElement,
   detail: { cellId?: string; featureCount: number; layer: string }
 ): void {
-  element.dispatchEvent(new CustomEvent('gk-layer-shard', { detail, bubbles: true }));
+  element.dispatchEvent(new CustomEvent('ws-layer-shard', { detail, bubbles: true }));
 }
 
 export function buildOutlineLayerConfig(
@@ -159,7 +159,7 @@ export function attachOutlineLayers(
   ops.add(map, features, config, beforeLayerId);
   ops.applyPaint(map, config);
   if (config.fillLayerId) {
-    stackGkOutlineLayersAboveDatasetFill(map, config.fillLayerId);
+    stackWsOutlineLayersAboveDatasetFill(map, config.fillLayerId);
   }
 }
 

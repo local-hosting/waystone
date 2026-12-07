@@ -4,7 +4,7 @@
  * Displays polygon shapes on the map
  *
  * Usage:
- * <gk-polygon points="[[40.7,-74],[40.8,-74],[40.8,-73.9]]" fill-color="#ff0000"></gk-polygon>
+ * <ws-polygon points="[[40.7,-74],[40.8,-74],[40.8,-73.9]]" fill-color="#ff0000"></ws-polygon>
  */
 
 import { MapChildElement } from '../map-child-element';
@@ -121,7 +121,7 @@ export class PolygonElement extends MapChildElement {
     try {
       this.createPolygon();
     } catch (error) {
-      console.error(`[gk-polygon] layer ${this.layerId} Error creating polygon:`, error);
+      console.error(`[ws-polygon] layer ${this.layerId} Error creating polygon:`, error);
     }
   }
 
@@ -140,7 +140,7 @@ export class PolygonElement extends MapChildElement {
     try {
       this.createPolygon();
     } catch (error) {
-      console.error(`[gk-polygon] layer ${this.layerId} Error re-creating polygon after style load:`, error);
+      console.error(`[ws-polygon] layer ${this.layerId} Error re-creating polygon after style load:`, error);
     }
   }
 
@@ -269,7 +269,7 @@ export class PolygonElement extends MapChildElement {
       const fillColor =
         this._propFillColor ??
         this.safeGetAttribute('fill-color') ??
-        getCSSVariable(this.mapElement, '--gk-polygon-fill-color', '');
+        getCSSVariable(this.mapElement, '--ws-polygon-fill-color', '');
       const fillOpacity =
         this._propFillOpacity ?? parseFloat(this.safeGetAttribute('fill-opacity') || '0.5');
       const fillSpec = {
@@ -303,7 +303,7 @@ export class PolygonElement extends MapChildElement {
           this._propStrokeColor ??
           this.safeGetAttribute('stroke-color') ??
           fillColor ??
-          getCSSVariable(this.mapElement, '--gk-polygon-stroke-color', '');
+          getCSSVariable(this.mapElement, '--ws-polygon-stroke-color', '');
         const strokeOpacity =
           this._propStrokeOpacity ?? parseFloat(this.safeGetAttribute('stroke-opacity') || '1');
         const strokeSpec = {
@@ -331,7 +331,7 @@ export class PolygonElement extends MapChildElement {
         });
       }
     } catch (error) {
-      console.error(`[gk-polygon] Error creating polygon ${this.sourceId}:`, error);
+      console.error(`[ws-polygon] Error creating polygon ${this.sourceId}:`, error);
       throw error; // Re-throw to help with debugging
     }
 
@@ -395,7 +395,7 @@ export class PolygonElement extends MapChildElement {
       'fill-color':
         this._propFillColor ??
         this.safeGetAttribute('fill-color') ??
-        getCSSVariable(this.mapElement, '--gk-polygon-fill-color', ''),
+        getCSSVariable(this.mapElement, '--ws-polygon-fill-color', ''),
       'fill-opacity':
         this._propFillOpacity ?? parseFloat(this.safeGetAttribute('fill-opacity') || '0.5'),
     });
@@ -405,13 +405,13 @@ export class PolygonElement extends MapChildElement {
     const fillColor =
       this._propFillColor ??
       this.safeGetAttribute('fill-color') ??
-      getCSSVariable(this.mapElement, '--gk-polygon-fill-color', '');
+      getCSSVariable(this.mapElement, '--ws-polygon-fill-color', '');
     this.updatePaintProperties(this.strokeLayerId, {
       'line-color':
         this._propStrokeColor ??
         this.safeGetAttribute('stroke-color') ??
         fillColor ??
-        getCSSVariable(this.mapElement, '--gk-polygon-stroke-color', ''),
+        getCSSVariable(this.mapElement, '--ws-polygon-stroke-color', ''),
       'line-width':
         this._propStrokeWidth ?? parseFloat(this.safeGetAttribute('stroke-width') || '2'),
       'line-opacity':
@@ -486,7 +486,7 @@ export class PolygonElement extends MapChildElement {
    * @returns Configured polygon element
    */
   static create(options: PolygonOptions): PolygonElement {
-    const polygon = document.createElement('gk-polygon') as PolygonElement;
+    const polygon = document.createElement('ws-polygon') as PolygonElement;
 
     // Store options to set as attributes when element is connected to DOM
     // This avoids JSDOM/Happy-DOM limitations where attributes can't be set before connection
@@ -517,12 +517,12 @@ export class PolygonElement extends MapChildElement {
     // Read defaults from CSS variables (falls back to hardcoded if not set)
     const defaultFillColor = getCSSVariable(
       document.documentElement,
-      '--gk-polygon-fill-color',
+      '--ws-polygon-fill-color',
       ''
     );
     const defaultStrokeColor = getCSSVariable(
       document.documentElement,
-      '--gk-polygon-stroke-color',
+      '--ws-polygon-stroke-color',
       ''
     );
 
@@ -544,7 +544,7 @@ export class PolygonElement extends MapChildElement {
 
     const addPolygonRings = (coordinates: number[][][], opts: typeof options): void => {
       // Only process the first ring (outer boundary)
-      // Subsequent rings are holes, which gk-polygon doesn't support yet
+      // Subsequent rings are holes, which ws-polygon doesn't support yet
       const outerRing = coordinates[0];
       if (!outerRing) return;
 
@@ -560,7 +560,7 @@ export class PolygonElement extends MapChildElement {
       // Skip if too few points
       if (points.length < 3) return;
 
-      // Convert to array format for gk-polygon
+      // Convert to array format for ws-polygon
       const pointArray = points.map(([lat, lng]) => [lat, lng]);
 
       const polygon = PolygonElement.create({
@@ -589,6 +589,6 @@ export class PolygonElement extends MapChildElement {
 }
 
 // Register custom element
-if (!customElements.get('gk-polygon')) {
-  customElements.define('gk-polygon', PolygonElement);
+if (!customElements.get('ws-polygon')) {
+  customElements.define('ws-polygon', PolygonElement);
 }

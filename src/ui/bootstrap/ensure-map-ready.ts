@@ -4,12 +4,15 @@
 
 import type * as MapTilerSdkNamespace from '@maptiler/sdk';
 import type { MapTilerTransformRequest } from '../config/maptiler-dev-proxy';
+import { waystoneNotify } from '@local-hosting/waystone/core';
+
+const bootstrapLog = waystoneNotify('bootstrap');
 
 export type MapReadyPhaseHandler = (phase: string, elapsedMs?: number) => void;
 
 export type EnsureMapReadyOptions = {
   /** Interactive backend to initialize. Defaults to MapTiler. */
-  provider?: 'maptiler' | 'mapbox' | 'protomaps';
+  provider?: 'maptiler' | 'mapbox' | 'protomaps' | 'openfreemap' | 'open-maps' | 'carto' | 'stadia' | 'esri' | 'here' | 'tomtom' | 'azure' | 'osm';
   maptiler?: {
     apiKey?: string;
     transformRequest?: MapTilerTransformRequest | null;
@@ -30,11 +33,16 @@ export type EnsureMapReadyOptions = {
     pmtilesUrl?: string;
     labelLanguage?: string;
   };
+  maplibre?: {
+    apiKey?: string;
+    styleUrl?: string;
+    styleUrls?: { light?: string; dark?: string };
+  };
   /** Geocoding/isochrone API routers — false for map-only embeds (skips node-only env in browser). */
   apiRouters?: boolean | 'defer';
   importThemeCss?: boolean;
   onPhase?: MapReadyPhaseHandler;
-  /** Register `gk-map-collection` (home grids, pooled previews). Default false — `elements-lite` only. */
+  /** Register `ws-map-collection` (home grids, pooled previews). Default false — `elements-lite` only. */
   registerMapCollection?: boolean;
 };
 
@@ -92,7 +100,7 @@ async function initMapboxProvider(accessToken?: string, maptilerApiKey?: string)
       maptilerApiKey,
     });
   } catch (err) {
-    console.warn('[gk-bootstrap] Failed to initialize API capability routers:', err);
+    bootstrapLog.warn('Failed to initialize API capability routers', err);
   }
 }
 
@@ -171,7 +179,7 @@ async function initMapProvider(options: EnsureMapReadyOptions): Promise<void> {
     if (options.protomaps) {
       await registerProtomaps(options.protomaps, true);
     } else {
-      console.warn('[gk-bootstrap] Protomaps config not set — Protomaps features disabled.');
+      bootstrapLog.warn('Protomaps config not set — Protomaps features disabled');
     }
     phase(options.onPhase, 'protomaps provider', protomapsStep);
   } else if (maptilerConfig) {
@@ -195,13 +203,13 @@ async function initMapProvider(options: EnsureMapReadyOptions): Promise<void> {
       ...(mapboxOpts?.styleUrls ? { styleUrls: mapboxOpts.styleUrls } : {}),
     };
     if (!mapboxUiConfig.accessToken) {
-      console.warn('[gk-bootstrap] Mapbox accessToken not set — Mapbox basemap disabled.');
+      bootstrapLog.warn('Mapbox accessToken not set — Mapbox basemap disabled');
     } else {
       if (!getUIProviderByName('mapbox')) {
         registerUIProvider('mapbox', new MapboxUIProvider());
       }
       await setUIProvider('mapbox', mapboxUiConfig).catch((err) => {
-        console.warn('[gk-bootstrap] Failed to initialize Mapbox UI provider:', err);
+        bootstrapLog.warn('Failed to initialize Mapbox UI provider', err);
       });
     }
     phase(options.onPhase, 'mapbox provider', mapboxStep);
@@ -209,6 +217,27 @@ async function initMapProvider(options: EnsureMapReadyOptions): Promise<void> {
     if (options.protomaps) {
       await registerProtomaps(options.protomaps, false);
     }
+  } else if (
+    ['openfreemap', 'open-maps', 'carto', 'stadia', 'esri', 'here', 'tomtom', 'azure', 'osm'].includes(providerId)
+  ) {
+    const { ensureMaplibreGlCss } = await import('../utils/map-provider-css');
+    const { MapLibreStyleUIProvider } = await import('../providers/maplibre-style-provider');
+    const cssImports: Promise<unknown>[] = [];
+    if (options.importThemeCss !== false) {
+      cssImports.push(import('../theme.css'));
+      cssImports.push(ensureMaplibreGlCss());
+    }
+    await Promise.all(cssImports);
+    const config = {
+      ...(options.maplibre?.apiKey ? { apiKey: options.maplibre.apiKey } : {}),
+      ...(options.maplibre?.styleUrl ? { styleUrl: options.maplibre.styleUrl } : {}),
+      ...(options.maplibre?.styleUrls ? { styleUrls: options.maplibre.styleUrls } : {}),
+    };
+    configure({ [providerId]: config });
+    if (!getUIProviderByName(providerId)) {
+      registerUIProvider(providerId, new MapLibreStyleUIProvider(providerId));
+    }
+    await setUIProvider(providerId, config);
   } else if (providerId !== 'protomaps') {
     const { MapTilerUIProvider } = await import('../providers/maptiler-provider');
     const maptilerStep = performance.now();
@@ -237,12 +266,12 @@ async function initMapProvider(options: EnsureMapReadyOptions): Promise<void> {
       const timeoutMs = maptiler?.initTimeoutMs ?? 8000;
       await Promise.race([
         setUIProvider('maptiler', maptilerConfig).catch((err) => {
-          console.warn('[gk-bootstrap] Failed to initialize MapTiler UI provider:', err);
+          bootstrapLog.warn('Failed to initialize MapTiler UI provider', err);
         }),
         new Promise<void>((resolve) => setTimeout(resolve, timeoutMs)),
       ]);
     } else if (!apiKey) {
-      console.warn('[gk-bootstrap] MapTiler apiKey not set — MapTiler features disabled.');
+      bootstrapLog.warn('MapTiler apiKey not set — MapTiler features disabled');
     }
     phase(options.onPhase, 'maptiler provider', providerStep);
 

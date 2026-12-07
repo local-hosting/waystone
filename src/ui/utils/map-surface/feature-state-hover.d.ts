@@ -9,7 +9,7 @@
  */
 /**
  * Hover visual configuration - centralized settings for consistent hover behavior.
- * Used by both individual gk-point elements and shared point layers.
+ * Used by both individual ws-point elements and shared point layers.
  */
 export declare const HOVER_CONFIG: {
     /** Scale factor for hover glow radius vs base glow */

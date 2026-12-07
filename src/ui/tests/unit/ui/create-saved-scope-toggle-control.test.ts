@@ -11,7 +11,7 @@ describe('createSavedScopeToggleControl', () => {
     const root = control.onAdd({});
     expect(root.className).toMatch(/maplibregl-ctrl-group/);
     const button = root.querySelector('button') as HTMLButtonElement;
-    expect(button.classList.contains('gk-ctrl-saved-scope')).toBe(true);
+    expect(button.classList.contains('ws-ctrl-saved-scope')).toBe(true);
     expect(button.getAttribute('aria-label')).toBe('Saved location scope');
   });
 
@@ -24,7 +24,7 @@ describe('createSavedScopeToggleControl', () => {
 
     button.click();
     expect(mapEl.getAttribute('saved-scope-enabled')).toBe('true');
-    expect(button.classList.contains('gk-ctrl-saved-scope-enabled')).toBe(true);
+    expect(button.classList.contains('ws-ctrl-saved-scope-enabled')).toBe(true);
     expect(onChange).toHaveBeenCalledWith(true);
   });
 });

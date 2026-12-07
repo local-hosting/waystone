@@ -29,7 +29,7 @@ export interface SharedPointLayerMap {
   getStyle?(): { layers?: Array<{ id: string; source?: string }> } | null;
 }
 
-export interface SharedPointGkMap {
+export interface SharedPointWsMap {
   getMap?: () => SharedPointLayerMap | null;
   getAttribute?: (name: string) => string | null;
   whenStyleReady?: (timeoutMs: number) => Promise<void>;
@@ -37,7 +37,7 @@ export interface SharedPointGkMap {
 }
 
 export interface SharedPointLayerControllerOptions {
-  getGkMap: () => SharedPointGkMap | null;
+  getWsMap: () => SharedPointWsMap | null;
   ids: SharedPointLayerIds | (() => SharedPointLayerIds);
   promoteId?: string;
   getGeoJson: () => FeatureCollection;
@@ -100,7 +100,7 @@ export function createSharedPointLayerController(
   }
 
   async function ensureSharedPointLayerSetMounted(
-    gkMap: SharedPointGkMap,
+    wsMap: SharedPointWsMap,
     currentMap: SharedPointLayerMap,
     ids: SharedPointLayerIds,
     geojson: FeatureCollection,
@@ -112,7 +112,7 @@ export function createSharedPointLayerController(
       selectionShadowColor,
       selectionPointStrokeWidth,
     } = resolveSharedPointPaintOptions();
-    const mapProvider = gkMap.getAttribute?.('provider');
+    const mapProvider = wsMap.getAttribute?.('provider');
     const useMapTilerPointHelper = mapProvider === 'maptiler';
 
     const syncLayers = async (healIncompleteLayerSet: boolean) => {
@@ -176,11 +176,11 @@ export function createSharedPointLayerController(
 
   async function updateLayers(): Promise<void> {
     const generation = ++updateGeneration;
-    const gkMap = options.getGkMap();
-    if (!gkMap?.getMap?.()) return;
+    const wsMap = options.getWsMap();
+    if (!wsMap?.getMap?.()) return;
 
     const paintFingerprintEarly = options.getPaintFingerprint();
-    const currentMapEarly = gkMap.getMap?.();
+    const currentMapEarly = wsMap.getMap?.();
     const idsEarly =
       typeof options.ids === 'function' ? options.ids() : options.ids;
     if (
@@ -196,9 +196,9 @@ export function createSharedPointLayerController(
       return;
     }
 
-    if (typeof gkMap.whenStyleReady === 'function') {
+    if (typeof wsMap.whenStyleReady === 'function') {
       try {
-        await gkMap.whenStyleReady(options.styleReadyTimeoutMs ?? 3000);
+        await wsMap.whenStyleReady(options.styleReadyTimeoutMs ?? 3000);
       } catch {
         return;
       }
@@ -212,7 +212,7 @@ export function createSharedPointLayerController(
     const paintConfig = options.getPaintConfig();
     const ids = typeof options.ids === 'function' ? options.ids() : options.ids;
 
-    const currentMap = gkMap.getMap?.();
+    const currentMap = wsMap.getMap?.();
     if (!currentMap) return;
 
     try {
@@ -238,7 +238,7 @@ export function createSharedPointLayerController(
       if (currentMap.getSource(ids.sourceId)) {
         sourceToleranceVerified = true;
         const complete = await ensureSharedPointLayerSetMounted(
-          gkMap,
+          wsMap,
           currentMap,
           ids,
           geojson,
@@ -251,7 +251,7 @@ export function createSharedPointLayerController(
           attachHoverGlowSync(currentMap, ids);
           await options.onAfterCreate?.(currentMap);
           if (generation !== updateGeneration) return;
-          gkMap.setAttribute?.('data-before-isochrone-layer', ids.glowLayerId);
+          wsMap.setAttribute?.('data-before-isochrone-layer', ids.glowLayerId);
         }
         return;
       }
@@ -265,7 +265,7 @@ export function createSharedPointLayerController(
       sourceToleranceVerified = true;
 
       if (
-        gkMap.getAttribute?.('provider') === 'maptiler' &&
+        wsMap.getAttribute?.('provider') === 'maptiler' &&
         !isMapTilerPointHelperAvailable() &&
         options.ensureMapTilerReady
       ) {
@@ -290,13 +290,13 @@ export function createSharedPointLayerController(
         selectionShadowColor,
         selectionPointStrokeWidth,
         promoteId: options.promoteId,
-        mapProvider: gkMap.getAttribute?.('provider'),
-        useMapTilerPointHelper: gkMap.getAttribute?.('provider') === 'maptiler',
+        mapProvider: wsMap.getAttribute?.('provider'),
+        useMapTilerPointHelper: wsMap.getAttribute?.('provider') === 'maptiler',
       });
       if (generation !== updateGeneration) return;
 
       const complete = await ensureSharedPointLayerSetMounted(
-        gkMap,
+        wsMap,
         currentMap,
         ids,
         geojson,
@@ -310,7 +310,7 @@ export function createSharedPointLayerController(
         attachHoverGlowSync(currentMap, ids);
         await options.onAfterCreate?.(currentMap);
         if (generation !== updateGeneration) return;
-        gkMap.setAttribute?.('data-before-isochrone-layer', ids.glowLayerId);
+        wsMap.setAttribute?.('data-before-isochrone-layer', ids.glowLayerId);
       }
     } catch {
       // map torn down mid-update

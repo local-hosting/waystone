@@ -23,7 +23,7 @@ interface SlotInfo {
 import { MapCollectionBase } from './map-collection-base';
 export declare class MapCollectionPool extends MapCollectionBase {
     protected processVisibilityChanges(): Promise<void>;
-    /** Fill missing provider/credentials on pool-managed gk-map before unfreeze. */
+    /** Fill missing provider/credentials on pool-managed ws-map before unfreeze. */
     protected ensureSlotAttributes(slotInfo: SlotInfo): void;
     protected slotReadyForActivation(slotInfo: SlotInfo): boolean;
     /** Unfreeze the slot's map; returns true on success. Logs and handles missing unfreeze. */

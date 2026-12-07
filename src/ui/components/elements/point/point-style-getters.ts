@@ -4,7 +4,7 @@ import { PointBase } from './point-base';
 
 const DEFAULT_POINT_COLOR = '#38bdf8';
 
-/** Paint/style accessors shared by visual and crosswalk-backed gk-point. */
+/** Paint/style accessors shared by visual and crosswalk-backed ws-point. */
 export class PointStyleGetters extends PointBase {
   get color(): string {
     const fromPropOrAttr =
@@ -14,7 +14,7 @@ export class PointStyleGetters extends PointBase {
     if (fromPropOrAttr.trim()) return fromPropOrAttr.trim();
     const fromTheme = getCSSVariable(
       pointEl(this).mapElement,
-      '--gk-point-color',
+      '--ws-point-color',
       DEFAULT_POINT_COLOR,
     );
     return fromTheme.trim() || DEFAULT_POINT_COLOR;
@@ -39,7 +39,7 @@ export class PointStyleGetters extends PointBase {
     const value =
       pointEl(this)._propStrokeColor ??
       pointEl(this).safeGetAttribute('stroke-color') ??
-      getCSSVariable(pointEl(this).mapElement, '--gk-point-stroke-color', '#ffffff');
+      getCSSVariable(pointEl(this).mapElement, '--ws-point-stroke-color', '#ffffff');
     return value.trim() || '#ffffff';
   }
 
@@ -66,7 +66,7 @@ export class PointStyleGetters extends PointBase {
     const value =
       pointEl(this)._propShadowColor ??
       pointEl(this).safeGetAttribute('shadow-color') ??
-      getCSSVariable(pointEl(this).mapElement, '--gk-point-shadow-color', 'rgba(0,0,0,0.35)');
+      getCSSVariable(pointEl(this).mapElement, '--ws-point-shadow-color', 'rgba(0,0,0,0.35)');
     return value.trim() || 'rgba(0,0,0,0.35)';
   }
 
@@ -95,14 +95,14 @@ export class PointStyleGetters extends PointBase {
     if (pointEl(this)._propGlowOpacity !== undefined) return pointEl(this)._propGlowOpacity;
     const attrValue = pointEl(this).safeGetAttribute('glow-opacity');
     if (attrValue) return parseFloat(attrValue) || 0;
-    return getCSSVariableNumber(pointEl(this).mapElement, '--gk-point-glow-opacity', 0);
+    return getCSSVariableNumber(pointEl(this).mapElement, '--ws-point-glow-opacity', 0);
   }
 
   get glowBlur(): number {
     if (pointEl(this)._propGlowBlur !== undefined) return pointEl(this)._propGlowBlur;
     return (
       parseFloat(pointEl(this).safeGetAttribute('glow-blur') || '') ||
-      getCSSVariableNumber(pointEl(this).mapElement, '--gk-glow-blur', 0)
+      getCSSVariableNumber(pointEl(this).mapElement, '--ws-glow-blur', 0)
     );
   }
 }

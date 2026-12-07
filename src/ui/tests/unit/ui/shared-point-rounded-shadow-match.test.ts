@@ -4,7 +4,7 @@ import {
   ensureSharedPointRoundedRectChromeLayers,
   ensureSharedPointSelectionRoundedRectChromeLayers,
 } from '../../../utils/paint/shared-point-rounded-body';
-import { GK_ROUNDED_RECT_SHADOW_IMAGE_ID } from '../../../utils/paint/shared-point-rounded-shadow';
+import { WS_ROUNDED_RECT_SHADOW_IMAGE_ID } from '../../../utils/paint/shared-point-rounded-shadow';
 import {
   sharedPointCircleBodyFilter,
   sharedPointCombineLayerFilters,
@@ -41,7 +41,7 @@ describe('rounded-rect uses soft circle glow — no hard square sprite shadow', 
       fallbackColor: '#908ac7',
     });
     expect(added.find((spec) => spec.id === `${pointLayerId}-selection-rounded-shadow`)).toBeUndefined();
-    expect(added.some((spec) => spec.layout?.['icon-image'] === GK_ROUNDED_RECT_SHADOW_IMAGE_ID)).toBe(
+    expect(added.some((spec) => spec.layout?.['icon-image'] === WS_ROUNDED_RECT_SHADOW_IMAGE_ID)).toBe(
       false
     );
   });

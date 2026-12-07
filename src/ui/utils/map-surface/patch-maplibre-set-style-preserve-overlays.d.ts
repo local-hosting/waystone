@@ -2,7 +2,7 @@ import { type StyleOverlaySpec } from '../../components/elements/map/style/prese
 type MapWithSetStyle = {
     getStyle?: () => StyleOverlaySpec | null | undefined;
     setStyle: (style: unknown, options?: unknown) => void;
-    __gkPreserveOverlays?: boolean;
+    __wsPreserveOverlays?: boolean;
 };
 /** Wrap `map.setStyle` once so object theme swaps keep app-owned overlays mounted. */
 export declare function patchMapLibreSetStyleToPreserveOverlays(map: MapWithSetStyle | null | undefined): void;

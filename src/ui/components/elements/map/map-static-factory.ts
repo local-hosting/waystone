@@ -4,7 +4,7 @@
  * Main map container component
  *
  * Usage:
- * <gk-map lat="40.7128" lng="-74.006" zoom="10" style="streets"></gk-map>
+ * <ws-map lat="40.7128" lng="-74.006" zoom="10" style="streets"></ws-map>
  */
 
 import { resolveSharedPointLayerIdForSource } from '../../../utils/shared-point-heal';
@@ -45,12 +45,12 @@ import {
   buildHashFromState,
   applyStateToMap,
 } from './surface/map-url-sync';
-import { bindGkMapSemanticEvents } from '../../../utils/map-semantic-events';
+import { bindWsMapSemanticEvents } from '../../../utils/map-semantic-events';
 import {
-  offGkMapEvent,
-  onGkMapEvent,
-  type GkMapEventHandler,
-  type GkMapListenEvent,
+  offWsMapEvent,
+  onWsMapEvent,
+  type WsMapEventHandler,
+  type WsMapListenEvent,
 } from '../../../utils/map-element-on';
 import {
   createTerrainZoomHandler,
@@ -88,7 +88,7 @@ import {
 } from '../../../utils/layer-styles';
 
 import { MapControlsApi } from './map-controls-api';
-import { registerGkMapViteHmrHandlers } from '../../../bootstrap/vite-gk-map-hmr';
+import { registerWsMapViteHmrHandlers } from '../../../bootstrap/vite-ws-map-hmr';
 
 export class MapElement extends MapControlsApi {
   public static create(
@@ -116,13 +116,13 @@ export class MapElement extends MapControlsApi {
     // Use exactly one argument: some environments throw NotSupportedError if a second argument (e.g. options) is passed.
     let map: MapElement;
     try {
-      map = document.createElement('gk-map') as MapElement;
+      map = document.createElement('ws-map') as MapElement;
     } catch {
-      // Fallback when createElement('gk-map') throws (e.g. cached bundle passing options, or strict UA)
+      // Fallback when createElement('ws-map') throws (e.g. cached bundle passing options, or strict UA)
       const wrap = document.createElement('div');
-      wrap.innerHTML = '<gk-map></gk-map>';
+      wrap.innerHTML = '<ws-map></ws-map>';
       const el = wrap.firstElementChild;
-      if (!el) throw new Error('Failed to create gk-map');
+      if (!el) throw new Error('Failed to create ws-map');
       map = el as MapElement;
     }
 
@@ -292,7 +292,7 @@ export class MapElement extends MapControlsApi {
           polylineFeatures.push(feature);
           break;
         default:
-          console.warn(`[gk-map] Unsupported geometry type: ${feature.geometry.type}`);
+          console.warn(`[ws-map] Unsupported geometry type: ${feature.geometry.type}`);
       }
     }
 
@@ -316,7 +316,7 @@ export class MapElement extends MapControlsApi {
     // Polylines not yet implemented in waystone, but structure is ready
     if (polylineFeatures.length > 0) {
       console.warn(
-        `[gk-map] Polylines not yet supported, ${polylineFeatures.length} features skipped`
+        `[ws-map] Polylines not yet supported, ${polylineFeatures.length} features skipped`
       );
     }
 
@@ -325,9 +325,9 @@ export class MapElement extends MapControlsApi {
 }
 
 // Register custom element
-if (!customElements.get('gk-map')) {
-  customElements.define('gk-map', MapElement);
+if (!customElements.get('ws-map')) {
+  customElements.define('ws-map', MapElement);
 }
 
-registerGkMapViteHmrHandlers();
+registerWsMapViteHmrHandlers();
 

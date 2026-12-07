@@ -36,7 +36,7 @@ export interface BoundaryOutlineControllerDeps {
     onCountyDrawn?: (detail: Record<string, unknown>) => void;
 }
 export declare function createBoundaryOutlineController(deps: BoundaryOutlineControllerDeps): {
-    loadBoundaryOutlines: (gkMap: {
+    loadBoundaryOutlines: (wsMap: {
         getMap?: () => BoundaryOutlineMap | null;
     }) => Promise<void>;
     cleanup: () => void;

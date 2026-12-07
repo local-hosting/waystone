@@ -1,6 +1,6 @@
 import { coordinatesToH3 } from '../geometry/core';
 import { h3PanLockResolutionFromMapZoom } from '../geometry/resolution-from-zoom';
-import { approximateViewportBoundsFromCenterZoom } from './map-viewport';
+import { approximateViewportBoundsFromCenterZoom, mapViewportBounds } from './map-viewport';
 import type { MapCameraScopeViewport } from './map-camera-scope-cells';
 import { h3CellsForViewportBounds } from './viewport';
 
@@ -43,4 +43,38 @@ export function h3CellsFillingMapViewport(
     centerLat: lat,
     centerLng: lng,
   });
+}
+
+export type MapWithH3ViewportBounds = {
+  getBounds?: () => {
+    getWest: () => number;
+    getSouth: () => number;
+    getEast: () => number;
+    getNorth: () => number;
+  };
+  getCenter?: () => { lat: number; lng: number };
+  getZoom?: () => number;
+};
+
+/** H3 cells filling the exact live map viewport, for reusable host controls. */
+export function h3CellsForMapViewport(
+  map: MapWithH3ViewportBounds,
+  options: { resolution?: number; maxCells?: number } = {},
+): string[] {
+  const viewport = mapViewportBounds(map);
+  const zoom = map.getZoom?.();
+  if (!viewport || !Number.isFinite(zoom)) return [];
+
+  const resolution =
+    options.resolution ?? h3PanLockResolutionFromMapZoom(zoom as number);
+  const cells = h3CellsForViewportBounds(viewport.bounds, {
+    resolution,
+    centerLat: viewport.centerLat,
+    centerLng: viewport.centerLng,
+    fallbackDiskK: 2,
+  });
+
+  return options.maxCells === undefined
+    ? cells
+    : cells.slice(0, options.maxCells);
 }

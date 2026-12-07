@@ -4,7 +4,7 @@
  * Main map container component
  *
  * Usage:
- * <gk-map lat="40.7128" lng="-74.006" zoom="10" style="streets"></gk-map>
+ * <ws-map lat="40.7128" lng="-74.006" zoom="10" style="streets"></ws-map>
  */
 
 import { resolveSharedPointLayerIdForSource } from '../../../utils/shared-point-heal';
@@ -45,12 +45,12 @@ import {
   buildHashFromState,
   applyStateToMap,
 } from './surface/map-url-sync';
-import { bindGkMapSemanticEvents } from '../../../utils/map-semantic-events';
+import { bindWsMapSemanticEvents } from '../../../utils/map-semantic-events';
 import {
-  offGkMapEvent,
-  onGkMapEvent,
-  type GkMapEventHandler,
-  type GkMapListenEvent,
+  offWsMapEvent,
+  onWsMapEvent,
+  type WsMapEventHandler,
+  type WsMapListenEvent,
 } from '../../../utils/map-element-on';
 import {
   createTerrainZoomHandler,
@@ -175,7 +175,7 @@ export class MapBase extends BaseElement {
   /** Bearing clamp: moveend handler to keep map mostly upright; removed in removeAllMapListeners */
   protected _bearingClampHandler: (() => void) | null = null;
 
-  /** One-shot timeout: when placeholder shows Loading/Restoring, fire gk-map-stuck if still not ready after this ms */
+  /** One-shot timeout: when placeholder shows Loading/Restoring, fire ws-map-stuck if still not ready after this ms */
   protected _stuckCheckTimer: ReturnType<typeof setTimeout> | null = null;
   protected static readonly STUCK_PLACEHOLDER_MS = STUCK_MS;
 

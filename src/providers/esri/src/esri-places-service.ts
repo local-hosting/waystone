@@ -89,7 +89,7 @@ export class EsriPlacesService extends CachedService<PlaceSearchResult[]> {
   }
 
   async initialize(config: ServiceConfig): Promise<void> {
-    this.initCredentials(config, 'gk-esri-places');
+    this.initCredentials(config, 'ws-esri-places');
   }
 
   async placeSearch(options: PlaceSearchOptions): Promise<PlaceSearchResult[]> {

@@ -97,7 +97,7 @@ export declare function ensureSharedPointSelectionRingLayer(map: MapInstance, so
  */
 export declare function ensureSharedPointHoverLayers(map: MapInstance, sourceId: string, glowLayerId: string, pointLayerId: string, options?: HoverLayerOptions): void;
 /**
- * Create GK point shared layers and return hover handlers that use a dedicated hover source+layer
+ * Create WS point shared layers and return hover handlers that use a dedicated hover source+layer
  * (setData) instead of feature-state, avoiding MapTiler SDK "unknown feature value" errors on
  * vector tile sources. Attach the returned onMouseEnter/onMouseLeave to your glow and point
  * layer IDs (e.g. map.on('mouseenter', layerId, hover.onMouseEnter)).

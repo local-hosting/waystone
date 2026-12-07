@@ -6,6 +6,7 @@ import {
   createBuildingsZoomHandler,
   createTerrainZoomHandler,
   ensureGeoJsonOverlaysAbove3dBuildings,
+  findStyleRasterDemSourceId,
   findBuildingsInsertBeforeLayer,
   isBasemapTerrainChromeLayer,
   setBasemapTerrainChromeVisible,
@@ -37,6 +38,16 @@ describe('map-terrain-buildings', () => {
     configure({ maptiler: { transformRequest: undefined } });
   });
 
+  it('does not call getStyle while Mapbox is still loading the style', () => {
+    const map = {
+      getStyle: vi.fn(() => {
+        throw new Error('Style is not done loading');
+      }),
+    };
+
+    expect(findStyleRasterDemSourceId(map)).toBeNull();
+  });
+
   it('createTerrainZoomHandler enables terrain without terrain-min-zoom', () => {
     configure({
       maptiler: {
@@ -58,7 +69,7 @@ describe('map-terrain-buildings', () => {
     expect(handler).not.toBeNull();
     expect(map.addSource).toHaveBeenCalled();
     expect(map.setTerrain).toHaveBeenCalledWith(
-      expect.objectContaining({ source: 'gk-terrain-dem' })
+      expect.objectContaining({ source: 'ws-terrain-dem' })
     );
   });
 
@@ -130,11 +141,11 @@ describe('map-terrain-buildings', () => {
     handler!();
 
     expect(map.addSource).toHaveBeenCalledWith(
-      'gk-terrain-dem',
+      'ws-terrain-dem',
       expect.objectContaining({ type: 'raster-dem' })
     );
     expect(map.setTerrain).toHaveBeenCalledWith(
-      expect.objectContaining({ source: 'gk-terrain-dem' })
+      expect.objectContaining({ source: 'ws-terrain-dem' })
     );
   });
 
@@ -204,7 +215,7 @@ describe('map-terrain-buildings', () => {
     expect(isBasemapTerrainChromeLayer({ id: 'hillshade', 'source-layer': 'hillshade' })).toBe(
       true
     );
-    expect(isBasemapTerrainChromeLayer({ id: 'gk-hillshade-layer' })).toBe(false);
+    expect(isBasemapTerrainChromeLayer({ id: 'ws-hillshade-layer' })).toBe(false);
     expect(isBasemapTerrainChromeLayer({ id: 'road-primary', 'source-layer': 'road' })).toBe(false);
   });
 
@@ -229,6 +240,27 @@ describe('map-terrain-buildings', () => {
     expect(map.setTerrain).toHaveBeenCalledWith(
       expect.objectContaining({ source: 'mapbox-dem' })
     );
+  });
+
+  it('generic MapLibre providers without a style DEM remain flat', () => {
+    const map = createMapStub([]);
+    map.getStyle = vi.fn(() => ({
+      layers: [],
+      sources: {},
+    }));
+    const attrs = new Map<string, string>([
+      ['terrain-enabled', 'true'],
+      ['provider', 'osm'],
+    ]);
+
+    const handler = createTerrainZoomHandler({
+      getAttribute: (name) => attrs.get(name) ?? null,
+      map: map as never,
+    });
+
+    expect(handler).toBeNull();
+    expect(map.addSource).not.toHaveBeenCalled();
+    expect(map.setTerrain).not.toHaveBeenCalled();
   });
 
   it('hides basemap contour lines when terrain is toggled off', () => {
@@ -278,6 +310,10 @@ describe('map-terrain-buildings', () => {
     expect(map.setLayoutProperty).toHaveBeenCalledWith('contour-line', 'visibility', 'none');
   });
 
+  it('cleanupTerrain is a no-op after provider teardown leaves no map', () => {
+    expect(() => cleanupTerrain(null, null)).not.toThrow();
+  });
+
   it('setBasemapTerrainChromeVisible is a no-op without style APIs', () => {
     expect(() => setBasemapTerrainChromeVisible(null, false)).not.toThrow();
     expect(() => setBasemapTerrainChromeVisible({} as never, true)).not.toThrow();
@@ -303,7 +339,7 @@ describe('map-terrain-buildings', () => {
     const moveLayer = vi.fn();
     const addLayer = vi.fn(() => {
       layers.push({
-        id: 'gk-3d-buildings',
+        id: 'ws-3d-buildings',
         type: 'fill-extrusion',
         source: 'composite',
       });
@@ -345,7 +381,7 @@ describe('map-terrain-buildings', () => {
     const setPaintProperty = vi.fn();
     const map = {
       getLayer: vi.fn((id: string) =>
-        id === 'gk-3d-buildings' || id === 'mesh' ? { id, type: id === 'mesh' ? 'line' : undefined } : null,
+        id === 'ws-3d-buildings' || id === 'mesh' ? { id, type: id === 'mesh' ? 'line' : undefined } : null,
       ),
       getTerrain: vi.fn(() => null),
       getStyle: vi.fn(() => ({
@@ -366,7 +402,7 @@ describe('map-terrain-buildings', () => {
     const setSlot = vi.fn();
     const map = {
       getLayer: vi.fn((id: string) => {
-        if (id === 'gk-3d-buildings') return { id };
+        if (id === 'ws-3d-buildings') return { id };
         return id === 'places-point' ? { id, type: 'circle' } : null;
       }),
       getTerrain: vi.fn(() => null),

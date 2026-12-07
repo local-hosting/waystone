@@ -3,7 +3,7 @@ import { styleImageLayoutPixels } from '../map-surface/map-style-images';
 import { scaleInterpolateRadiusStops } from './shared-point-paint';
 
 /** Pre-blurred black rounded rect (non-SDF) — legacy sprite id; no longer painted. */
-export const GK_ROUNDED_RECT_SHADOW_IMAGE_ID = 'gk-marker-rounded-rect-shadow';
+export const WS_ROUNDED_RECT_SHADOW_IMAGE_ID = 'ws-marker-rounded-rect-shadow';
 
 export function sharedPointRoundedShadowLayerId(pointLayerId: string): string {
   return `${pointLayerId}-rounded-shadow`;

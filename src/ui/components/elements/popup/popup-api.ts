@@ -152,7 +152,7 @@ export function showPointPopup(
 
   const activeProvider = provider ?? MapChildElement.getProviderFromMapInstance(map);
   if (!activeProvider?.createPopup) {
-    console.error('[gk-popup] No provider available for creating popup');
+    console.error('[ws-popup] No provider available for creating popup');
     return popup;
   }
 
@@ -170,14 +170,14 @@ export function showPointPopup(
   const newPopup = createPopupWithProvider(activeProvider, { anchor, offset, closeButton });
 
   if (!newPopup) {
-    console.error('[gk-popup] Failed to create popup instance');
+    console.error('[ws-popup] Failed to create popup instance');
     return null;
   }
 
   const lng = typeof lngLat.lng === 'number' ? lngLat.lng : parseFloat(String(lngLat.lng));
   const lat = typeof lngLat.lat === 'number' ? lngLat.lat : parseFloat(String(lngLat.lat));
   if (isNaN(lng) || isNaN(lat)) {
-    console.error('[gk-popup] Invalid coordinates:', lngLat);
+    console.error('[ws-popup] Invalid coordinates:', lngLat);
     return null;
   }
 
@@ -191,10 +191,10 @@ export function showPointPopup(
     if (typeof newPopup.on === 'function') {
       newPopup.on('close', () => {
         const container = map?.getContainer?.();
-        const gkMap = container?.closest?.('gk-map');
-        const target = (gkMap as HTMLElement) || document;
+        const wsMap = container?.closest?.('ws-map');
+        const target = (wsMap as HTMLElement) || document;
         target.dispatchEvent(
-          new CustomEvent('gk-popup-closed', {
+          new CustomEvent('ws-popup-closed', {
             detail: {
               popup: newPopup,
               map,
@@ -221,7 +221,7 @@ export function showPointPopup(
 
     return newPopup;
   } catch (error) {
-    console.error('[gk-popup] Failed to add popup to map:', error);
+    console.error('[ws-popup] Failed to add popup to map:', error);
     return null;
   }
 }
@@ -239,7 +239,7 @@ export function showPopupGeneric(
 
   const activeProvider = MapChildElement.getProviderFromMapInstance(map);
   if (!activeProvider?.createPopup) {
-    console.error('[gk-popup] No provider available for creating popup');
+    console.error('[ws-popup] No provider available for creating popup');
     return null;
   }
 
@@ -249,14 +249,14 @@ export function showPopupGeneric(
   const newPopup = createPopupWithProvider(activeProvider, { anchor, offset, closeButton });
 
   if (!newPopup) {
-    console.error('[gk-popup] Failed to create popup instance');
+    console.error('[ws-popup] Failed to create popup instance');
     return null;
   }
 
   const lng = typeof lngLat.lng === 'number' ? lngLat.lng : parseFloat(String(lngLat.lng));
   const lat = typeof lngLat.lat === 'number' ? lngLat.lat : parseFloat(String(lngLat.lat));
   if (isNaN(lng) || isNaN(lat)) {
-    console.error('[gk-popup] Invalid coordinates:', lngLat);
+    console.error('[ws-popup] Invalid coordinates:', lngLat);
     return null;
   }
 
@@ -282,7 +282,7 @@ export function showPopupGeneric(
 
     return newPopup;
   } catch (error) {
-    console.error('[gk-popup] Failed to add popup to map:', error);
+    console.error('[ws-popup] Failed to add popup to map:', error);
     return null;
   }
 }

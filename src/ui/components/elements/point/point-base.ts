@@ -6,8 +6,8 @@
  * Visual states: hover (on mouseover), selected (ring + shadow; attribute `selected` or focus()/blur()).
  *
  * Usage:
- * <gk-point lat="40.7128" lng="-74.0060" color="#ff0000" size="8"></gk-point>
- * <gk-point lat="40.7128" lng="-74.0060" color="#ff0000" size="8" glow></gk-point>
+ * <ws-point lat="40.7128" lng="-74.0060" color="#ff0000" size="8"></ws-point>
+ * <ws-point lat="40.7128" lng="-74.0060" color="#ff0000" size="8" glow></ws-point>
  */
 
 import { MapChildElement } from '../../map-child-element';
@@ -197,7 +197,7 @@ export class PointBase extends MapChildElement {
       // Setup event listeners (idempotent)
       pointEl(this).setupEventListeners();
     } catch (error) {
-      console.error(`[gk-point] Error in connectedCallback:`, error);
+      console.error(`[ws-point] Error in connectedCallback:`, error);
       throw error;
     }
   }
@@ -311,12 +311,12 @@ export class PointBase extends MapChildElement {
       }
     };
 
-    document.addEventListener('gk-clear-all-focus', pointEl(this).clearHandler); // clears selected state
-    document.addEventListener('gk-clear-all-popups', pointEl(this).clearPopupHandler);
+    document.addEventListener('ws-clear-all-focus', pointEl(this).clearHandler); // clears selected state
+    document.addEventListener('ws-clear-all-popups', pointEl(this).clearPopupHandler);
   }
 
   /**
-   * When inside a gk-point-layer, the parent owns the shared layers; this point only contributes data.
+   * When inside a ws-point-layer, the parent owns the shared layers; this point only contributes data.
    */
   protected listingPopupProperties(): Record<string, unknown> {
     const extra = (this as { _dataProperties?: Record<string, unknown> })._dataProperties;
@@ -329,7 +329,7 @@ export class PointBase extends MapChildElement {
   }
 
   protected get isInsidePointLayer(): boolean {
-    return pointEl(this).parentElement?.tagName?.toLowerCase() === 'gk-point-layer';
+    return pointEl(this).parentElement?.tagName?.toLowerCase() === 'ws-point-layer';
   }
 
 }

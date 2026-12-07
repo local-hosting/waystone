@@ -4,7 +4,7 @@
  * Displays markers on the map with optional popups
  *
  * Usage:
- * <gk-marker lat="40.7128" lng="-74.006" popup="true" title="New York"></gk-marker>
+ * <ws-marker lat="40.7128" lng="-74.006" popup="true" title="New York"></ws-marker>
  */
 
 import { MapChildElement } from '../map-child-element';
@@ -38,14 +38,14 @@ export class MarkerElement extends MapChildElement {
     const lng = parseFloat(this.getAttribute('lng') || '0');
 
     if (!lat || !lng) {
-      console.warn('[gk-marker] lat and lng attributes are required');
+      console.warn('[ws-marker] lat and lng attributes are required');
       return;
     }
 
     // Create marker
     const provider = this.getUIProvider();
     const options = {
-      color: this.getAttribute('color') || getCSSVariable(this.mapElement, '--gk-marker-color', ''),
+      color: this.getAttribute('color') || getCSSVariable(this.mapElement, '--ws-marker-color', ''),
       draggable: this.getAttribute('draggable') === 'true',
     };
 
@@ -219,6 +219,6 @@ export class MarkerElement extends MapChildElement {
 }
 
 // Register custom element
-if (!customElements.get('gk-marker')) {
-  customElements.define('gk-marker', MarkerElement);
+if (!customElements.get('ws-marker')) {
+  customElements.define('ws-marker', MarkerElement);
 }

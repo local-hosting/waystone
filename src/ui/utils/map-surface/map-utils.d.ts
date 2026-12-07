@@ -23,42 +23,42 @@ import { type MapGpuPauseTarget } from './map-gpu-budget';
 export { DEFAULT_MAP_MAX_TILE_CACHE_SIZE, MAX_MAP_PIXEL_RATIO, bindMapDocumentVisibilityGpu, mapGpuCreateOptions, resolveMapPixelRatio, setMapGpuPaused, } from './map-gpu-budget';
 export type { MapGpuCreateOptions, MapGpuPauseTarget } from './map-gpu-budget';
 /**
- * Get map instance from a gk-map element
- * @param element The gk-map element
+ * Get map instance from a ws-map element
+ * @param element The ws-map element
  * @returns The map instance or null if not available
  */
 export declare function getMapInstance(element: HTMLElement | null): MapInstance | null;
 /**
- * Find gk-map element in DOM tree starting from given element
- * Traverses up the DOM tree to find the nearest parent gk-map element.
+ * Find ws-map element in DOM tree starting from given element
+ * Traverses up the DOM tree to find the nearest parent ws-map element.
  *
  * @param element Starting element to search from
- * @returns The gk-map element or null if not found
+ * @returns The ws-map element or null if not found
  */
 export declare function findMapElement(element: HTMLElement | null): HTMLElement | null;
 /**
- * Find gk-map element from a MapInstance
- * Uses the map container to locate the parent gk-map element.
+ * Find ws-map element from a MapInstance
+ * Uses the map container to locate the parent ws-map element.
  *
  * @param map MapInstance to find element for
- * @returns The gk-map element or null if not found
+ * @returns The ws-map element or null if not found
  */
 export declare function findMapElementFromInstance(map: MapInstance | null): HTMLElement | null;
 /**
  * Get map instance from element or find parent map element first
  * Convenience function that combines findMapElement() and getMapInstance()
  *
- * @param element Element to start from (can be any element, not just gk-map)
+ * @param element Element to start from (can be any element, not just ws-map)
  * @returns The map instance or null if not available
  */
 export declare function getMapInstanceFromElement(element: HTMLElement | null): MapInstance | null;
-/** gk-map-ready detail shape (element = gk-map, map = MapLibre instance) */
-export interface GkMapReadyDetail {
+/** ws-map-ready detail shape (element = ws-map, map = MapLibre instance) */
+export interface WsMapReadyDetail {
     map?: MapInstance;
     element?: HTMLElement;
 }
 /**
- * Run a handler when gk-map-ready fires and the event target is inside the given container.
+ * Run a handler when ws-map-ready fires and the event target is inside the given container.
  * Use when you have multiple maps (e.g. in a collection) and only want to react to maps in your subtree.
  *
  * @param container - Parent element (e.g. grid or hero node)
@@ -75,7 +75,7 @@ export declare function onMapReadyInContainer(container: HTMLElement | null, han
  */
 export declare function onMapUnloadInContainer(container: HTMLElement | null, handler: (mapElement: HTMLElement, mapInstance: MapInstance | null) => void): () => void;
 /**
- * Run a handler when gk-map-unfreeze fires and the event target is inside the given container.
+ * Run a handler when ws-map-unfreeze fires and the event target is inside the given container.
  *
  * @param container - Parent element
  * @param handler - Called with (mapElement, mapInstance) when a map in container unfreezes
@@ -162,7 +162,7 @@ export declare function wrapMapResize(map: WrapMapResizeTarget | null | undefine
  * Safely update GeoJSON source data on a raw MapInstance.
  *
  * This is the standalone equivalent of `MapElement.updateSourceData()`.
- * Use it when you only have a MapInstance reference (not a gk-map element).
+ * Use it when you only have a MapInstance reference (not a ws-map element).
  *
  * Guards against:
  * - Missing source (returns false)

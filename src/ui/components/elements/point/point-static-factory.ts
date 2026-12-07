@@ -1,5 +1,5 @@
 /**
- * gk-point with crosswalk-backed accessors (DMA, shared point-layer features).
+ * ws-point with crosswalk-backed accessors (DMA, shared point-layer features).
  */
 
 import { PointAccessorsApi } from './point-accessors-api';
@@ -11,6 +11,6 @@ export class PointElement extends PointAccessorsApi {}
 
 installPointFactoryStatics(PointElement);
 
-if (!customElements.get('gk-point')) {
-  customElements.define('gk-point', PointElement);
+if (!customElements.get('ws-point')) {
+  customElements.define('ws-point', PointElement);
 }

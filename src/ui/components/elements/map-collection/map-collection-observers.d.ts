@@ -34,11 +34,11 @@ export declare class MapCollectionObservers extends MapCollectionPool {
     protected startHealthCheck(): void;
     /**
      * Check for maps stuck in loading state and reset them.
-     * Uses isCollectionHidden(). Stuck placeholder detection is handled by each map (gk-map-stuck / gk-map-failed).
+     * Uses isCollectionHidden(). Stuck placeholder detection is handled by each map (ws-map-stuck / ws-map-failed).
      * Here we only handle "stuck activating" (collection started activation but map never responded).
      */
     protected checkStuckMaps(): void;
-    /** Visible slots frozen mid-restore (e.g. HMR) can miss gk-map-stuck — nudge activation. */
+    /** Visible slots frozen mid-restore (e.g. HMR) can miss ws-map-stuck — nudge activation. */
     protected checkStuckRestoringPlaceholder(slot: SlotInfo, now: number): void;
     /** If slot has been activating longer than STUCK_ACTIVATING_MS, reset and schedule retry with backoff. */
     protected checkStuckActivating(slot: SlotInfo, now: number): void;

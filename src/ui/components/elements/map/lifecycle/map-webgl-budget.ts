@@ -9,7 +9,7 @@ export const WEBGL_CONTEXTS_PER_MAP = 2;
 /** Conservative per-page budget (Safari/WebKit is often ~8). */
 export const WEBGL_CONTEXT_BUDGET = 8;
 
-/** Live map instances on the page (one per gk-map with an active MapTiler/MapLibre map). */
+/** Live map instances on the page (one per ws-map with an active MapTiler/MapLibre map). */
 let liveMapCount = 0;
 
 /** Max map instances allowed before the browser drops older WebGL contexts. */
@@ -30,13 +30,13 @@ export function unregisterLiveMap(): void {
 }
 
 /**
- * Re-sync the module counter with connected gk-map instances that still hold a map.
+ * Re-sync the module counter with connected ws-map instances that still hold a map.
  * HMR / failed teardowns can leave liveMapCount high while the DOM has zero live maps,
  * which permanently blocks createMap behind "Loading map...".
  */
 export function reconcileLiveMapCountFromDom(root: ParentNode = document): number {
   let actual = 0;
-  for (const el of root.querySelectorAll('gk-map')) {
+  for (const el of root.querySelectorAll('ws-map')) {
     const mapHost = el as {
       map?: unknown;
       _registeredForWebGLBudget?: boolean;

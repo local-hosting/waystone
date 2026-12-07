@@ -20,7 +20,7 @@ describe('selection ring radius', () => {
     expect((ring[4] as number) > (point[4] as number)).toBe(true);
   });
 
-  it('gk-point ring radius bakes stroke offset into interpolate stops', () => {
+  it('ws-point ring radius bakes stroke offset into interpolate stops', () => {
     const size = 6;
     const ring = getSelectionRingRadiusExpression(size);
     const point = getZoomRadiusExpression(size);
@@ -36,7 +36,7 @@ describe('selection ring radius', () => {
     expect((ringWithStroke[4] as number) > (point[4] as number)).toBe(true);
   });
 
-  it('gk-point ring radius clears point outline stroke', () => {
+  it('ws-point ring radius clears point outline stroke', () => {
     const size = 6;
     const ringNoStroke = getSelectionRingRadiusExpression(size);
     const ringWithStroke = getSelectionRingRadiusExpression(size, 2);
@@ -58,7 +58,7 @@ describe('glow radius', () => {
     expect((hover[10] as number) >= (glow[10] as number)).toBe(true);
   });
 
-  it('gk-point glow bakes padding into interpolate stops', () => {
+  it('ws-point glow bakes padding into interpolate stops', () => {
     const size = 6;
     const glow = getGlowRadiusExpression(size);
     expect(glow[0]).toBe('interpolate');

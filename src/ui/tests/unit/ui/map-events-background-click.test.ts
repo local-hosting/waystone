@@ -1,24 +1,24 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { bindGkPointLayerEvents } from '../../../utils/map-events';
+import { bindWsPointLayerEvents } from '../../../utils/map-events';
 
-function mapClick(gkMap: HTMLElement, originalEvent: Event): void {
-  gkMap.dispatchEvent(
-    new CustomEvent('gk-map-click', {
-      detail: { element: gkMap, map: {}, lngLat: { lng: 1, lat: 2 }, originalEvent },
+function mapClick(wsMap: HTMLElement, originalEvent: Event): void {
+  wsMap.dispatchEvent(
+    new CustomEvent('ws-map-click', {
+      detail: { element: wsMap, map: {}, lngLat: { lng: 1, lat: 2 }, originalEvent },
     })
   );
 }
 
-function pointClick(gkMap: HTMLElement, originalEvent: Event): void {
-  gkMap.dispatchEvent(
-    new CustomEvent('gk-point-click', {
-      detail: { element: gkMap, map: {}, features: [{ id: 'a' }], originalEvent },
+function pointClick(wsMap: HTMLElement, originalEvent: Event): void {
+  wsMap.dispatchEvent(
+    new CustomEvent('ws-point-click', {
+      detail: { element: wsMap, map: {}, features: [{ id: 'a' }], originalEvent },
     })
   );
 }
 
-describe('bindGkPointLayerEvents onBackgroundClick', () => {
+describe('bindWsPointLayerEvents onBackgroundClick', () => {
   beforeEach(() => {
     vi.useFakeTimers();
   });
@@ -27,11 +27,11 @@ describe('bindGkPointLayerEvents onBackgroundClick', () => {
   });
 
   it('fires when the map is clicked off every marker', () => {
-    const gkMap = document.createElement('gk-map');
+    const wsMap = document.createElement('ws-map');
     const onBackgroundClick = vi.fn();
-    const unbind = bindGkPointLayerEvents(gkMap, { onBackgroundClick }, { targetGkMap: gkMap });
+    const unbind = bindWsPointLayerEvents(wsMap, { onBackgroundClick }, { targetWsMap: wsMap });
 
-    mapClick(gkMap, new MouseEvent('click'));
+    mapClick(wsMap, new MouseEvent('click'));
     vi.runAllTimers();
 
     expect(onBackgroundClick).toHaveBeenCalledTimes(1);
@@ -40,16 +40,16 @@ describe('bindGkPointLayerEvents onBackgroundClick', () => {
   });
 
   it('does not fire when the same click hit a marker (either dispatch order)', () => {
-    const gkMap = document.createElement('gk-map');
+    const wsMap = document.createElement('ws-map');
     const onBackgroundClick = vi.fn();
-    const unbind = bindGkPointLayerEvents(gkMap, { onBackgroundClick }, { targetGkMap: gkMap });
+    const unbind = bindWsPointLayerEvents(wsMap, { onBackgroundClick }, { targetWsMap: wsMap });
 
     const first = new MouseEvent('click');
-    mapClick(gkMap, first);
-    pointClick(gkMap, first);
+    mapClick(wsMap, first);
+    pointClick(wsMap, first);
     const second = new MouseEvent('click');
-    pointClick(gkMap, second);
-    mapClick(gkMap, second);
+    pointClick(wsMap, second);
+    mapClick(wsMap, second);
     vi.runAllTimers();
 
     expect(onBackgroundClick).not.toHaveBeenCalled();
@@ -57,11 +57,11 @@ describe('bindGkPointLayerEvents onBackgroundClick', () => {
   });
 
   it('stops listening after teardown', () => {
-    const gkMap = document.createElement('gk-map');
+    const wsMap = document.createElement('ws-map');
     const onBackgroundClick = vi.fn();
-    const unbind = bindGkPointLayerEvents(gkMap, { onBackgroundClick }, { targetGkMap: gkMap });
+    const unbind = bindWsPointLayerEvents(wsMap, { onBackgroundClick }, { targetWsMap: wsMap });
 
-    mapClick(gkMap, new MouseEvent('click'));
+    mapClick(wsMap, new MouseEvent('click'));
     unbind();
     vi.runAllTimers();
 

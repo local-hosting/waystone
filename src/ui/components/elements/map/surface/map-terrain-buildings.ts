@@ -15,12 +15,12 @@ export interface MapTerrainContext {
   map: MapInstance | null;
   /** Fired after each terrain enable/disable application (setTerrain). */
   afterTerrainUpdate?: () => void;
-  /** Fired after `gk-3d-buildings` is added or removed. */
+  /** Fired after `ws-3d-buildings` is added or removed. */
   afterBuildingsUpdate?: () => void;
 }
 
-const TERRAIN_SOURCE_ID = 'gk-terrain-dem';
-const BUILDINGS_LAYER_ID = 'gk-3d-buildings';
+const TERRAIN_SOURCE_ID = 'ws-terrain-dem';
+const BUILDINGS_LAYER_ID = 'ws-3d-buildings';
 
 export const MAP_3D_BUILDINGS_LAYER_ID = BUILDINGS_LAYER_ID;
 
@@ -47,7 +47,7 @@ export function findBuildingsInsertBeforeLayer(
 
 /**
  * After 3D terrain or buildings mount, keep GeoJSON venue layers on top and
- * disable depth occlusion (terrain alone does not add `gk-3d-buildings`).
+ * disable depth occlusion (terrain alone does not add `ws-3d-buildings`).
  */
 export function ensureGeoJsonOverlaysAbove3dBuildings(map: MapInstance | null | undefined): void {
   const m = map as {
@@ -63,7 +63,15 @@ export function ensureGeoJsonOverlaysAbove3dBuildings(map: MapInstance | null | 
   const buildingsActive = Boolean(m.getLayer?.(BUILDINGS_LAYER_ID));
   if (!terrainActive && !buildingsActive) return;
 
-  const style = m.getStyle();
+  let style: {
+    sources?: Record<string, { type?: string } | undefined>;
+    layers?: Array<{ id: string; source?: string; type?: string }>;
+  } | null = null;
+  try {
+    style = m.getStyle?.() ?? null;
+  } catch {
+    return;
+  }
   const sources = style?.sources ?? {};
   const layers = style?.layers ?? [];
   for (const layer of layers) {
@@ -82,8 +90,8 @@ export function ensureGeoJsonOverlaysAbove3dBuildings(map: MapInstance | null | 
     }
   }
 }
-const HILLSHADE_SOURCE_ID = 'gk-hillshade';
-const HILLSHADE_LAYER_ID = 'gk-hillshade-layer';
+const HILLSHADE_SOURCE_ID = 'ws-hillshade';
+const HILLSHADE_LAYER_ID = 'ws-hillshade-layer';
 /** Many vector-tile buildings omit `height`; `interpolate` rejects null input. */
 const BUILDING_HEIGHT_EXPRESSION = [
   'to-number',
@@ -115,7 +123,7 @@ export const MAPTILER_HAND_DRAWN_HILLSHADE_MAX_ZOOM = 9;
 /** MapTiler terrain-rgb-v2 tiles.json maxzoom. */
 export const MAPTILER_TERRAIN_RGB_MAX_ZOOM = 14;
 
-/** Basemap vector layers painted for relief (Corio/Mapbox outdoors) — not `gk-hillshade-layer`. */
+/** Basemap vector layers painted for relief (Corio/Mapbox outdoors) — not `ws-hillshade-layer`. */
 const BASEMAP_TERRAIN_CHROME_SOURCE_LAYERS = new Set(['contour', 'hillshade']);
 
 /** True for style contour / hillshade layers the terrain toggle should show/hide. */
@@ -124,7 +132,7 @@ export function isBasemapTerrainChromeLayer(layer: {
   'source-layer'?: string;
 }): boolean {
   const id = layer.id ?? '';
-  if (id.startsWith('gk-')) return false;
+  if (id.startsWith('ws-')) return false;
   const sourceLayer = layer['source-layer'];
   if (sourceLayer && BASEMAP_TERRAIN_CHROME_SOURCE_LAYERS.has(sourceLayer)) return true;
   return id === 'hillshade' || /^contour([-_]|$)/i.test(id);
@@ -146,7 +154,12 @@ export function setBasemapTerrainChromeVisible(
   if (!m?.getStyle || !m.setLayoutProperty) return;
 
   const visibility = visible ? 'visible' : 'none';
-  const layers = m.getStyle()?.layers ?? [];
+  let layers: Array<{ id: string; 'source-layer'?: string }> = [];
+  try {
+    layers = m.getStyle()?.layers ?? [];
+  } catch {
+    return;
+  }
   for (const layer of layers) {
     if (!isBasemapTerrainChromeLayer(layer)) continue;
     try {
@@ -177,7 +190,12 @@ function mapTilerTileTemplate(
 export function findStyleRasterDemSourceId(map: {
   getStyle?: () => { sources?: Record<string, { type?: string } | undefined> };
 }): string | null {
-  const sources = map.getStyle?.()?.sources;
+  let sources: Record<string, { type?: string } | undefined> | undefined;
+  try {
+    sources = map.getStyle?.()?.sources;
+  } catch {
+    return null;
+  }
   if (!sources) return null;
   for (const [id, source] of Object.entries(sources)) {
     if (source?.type === 'raster-dem') return id;
@@ -223,7 +241,8 @@ export function buildTerrainDemSource(options: {
 function clearMapTerrain(map: {
   getTerrain?: () => unknown;
   setTerrain?: (terrain: null) => void;
-}): void {
+} | null): void {
+  if (!map) return;
   if (!map.setTerrain) return;
   try {
     if (typeof map.getTerrain === 'function' && !map.getTerrain()) return;
@@ -292,20 +311,10 @@ export function createTerrainZoomHandler(ctx: MapTerrainContext): (() => void) |
     const styleDemId = findStyleRasterDemSourceId(map);
     if (styleDemId) return styleDemId;
 
-    if (provider === 'mapbox') {
-      // Corio/outdoors embeds mapbox-dem; do not fall back to MapLibre demotiles.
-      return null;
-    }
-
-    if (map.getSource?.(TERRAIN_SOURCE_ID)) return TERRAIN_SOURCE_ID;
-    if (!map.addSource) return null;
-    try {
-      map.addSource(TERRAIN_SOURCE_ID, buildTerrainDemSource({ provider, apiKey, explicitUrl }));
-      return TERRAIN_SOURCE_ID;
-    } catch (err) {
-      debug.warn('Failed to add terrain source', err);
-      return null;
-    }
+    // Generic MapLibre styles do not reliably provide a DEM source, and the historical
+    // MapLibre demotiles fallback is not consistently available. Flat providers should
+    // remain flat instead of emitting a burst of missing-terrain tile 404s.
+    return null;
   };
 
   // Style swaps / full rebuilds drop DEM; zoom/move still call updateTerrain.

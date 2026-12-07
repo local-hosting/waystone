@@ -1,21 +1,21 @@
-import type { GkMapElement, GkMapLifecycleDetail, GkMapLifecycleHandlers } from './types';
+import type { WsMapElement, WsMapLifecycleDetail, WsMapLifecycleHandlers } from './types';
 
 const LIFECYCLE_EVENTS = {
-  ready: 'gk-map-ready',
-  unload: 'gk-map-unload',
-  freeze: 'gk-map-freeze',
-  unfreeze: 'gk-map-unfreeze',
-  failed: 'gk-map-failed',
-  stuck: 'gk-map-stuck',
+  ready: 'ws-map-ready',
+  unload: 'ws-map-unload',
+  freeze: 'ws-map-freeze',
+  unfreeze: 'ws-map-unfreeze',
+  failed: 'ws-map-failed',
+  stuck: 'ws-map-stuck',
 } as const;
 
-function detailFromEvent(event: Event): GkMapLifecycleDetail & { error?: unknown } {
+function detailFromEvent(event: Event): WsMapLifecycleDetail & { error?: unknown } {
   const custom = event as CustomEvent<{
-    element?: GkMapElement;
+    element?: WsMapElement;
     map?: unknown;
     error?: unknown;
   }>;
-  const element = (custom.detail?.element ?? event.currentTarget ?? event.target) as GkMapElement;
+  const element = (custom.detail?.element ?? event.currentTarget ?? event.target) as WsMapElement;
   const map =
     custom.detail?.map ??
     (typeof element?.getMap === 'function' ? element.getMap() : null);
@@ -25,7 +25,7 @@ function detailFromEvent(event: Event): GkMapLifecycleDetail & { error?: unknown
 function bindLifecycleEvent(
   target: EventTarget,
   type: string,
-  handler: ((detail: GkMapLifecycleDetail & { error?: unknown }) => void | Promise<void>) | undefined
+  handler: ((detail: WsMapLifecycleDetail & { error?: unknown }) => void | Promise<void>) | undefined
 ): (() => void) | undefined {
   if (!handler) return undefined;
 
@@ -38,12 +38,12 @@ function bindLifecycleEvent(
 }
 
 /**
- * Subscribe to gk-map lifecycle events on a single map element.
+ * Subscribe to ws-map lifecycle events on a single map element.
  * Returns teardown — call on unmount or before rebinding a new element.
  */
-export function bindGkMapLifecycle(
+export function bindWsMapLifecycle(
   element: HTMLElement | null,
-  handlers: GkMapLifecycleHandlers
+  handlers: WsMapLifecycleHandlers
 ): () => void {
   if (!element) return () => {};
 

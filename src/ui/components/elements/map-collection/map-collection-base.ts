@@ -209,7 +209,7 @@ export class MapCollectionBase extends BaseElement {
     // Setup MutationObserver first to catch any dynamic additions
     mapCollectionEl(this).setupMutationObserver();
 
-    const mapElements = Array.from(mapCollectionEl(this).querySelectorAll('gk-map')) as MapElement[];
+    const mapElements = Array.from(mapCollectionEl(this).querySelectorAll('ws-map')) as MapElement[];
 
     if (mapElements.length === 0) {
       // Setup IntersectionObserver even with no slots (MutationObserver will add them)
@@ -253,7 +253,7 @@ export class MapCollectionBase extends BaseElement {
         setTimeout(() => mapCollectionEl(this).processVisibilityChanges(), 0);
       }
     };
-    mapCollectionEl(this).addEventListener('gk-map-unfreeze', mapCollectionEl(this)._unfreezeHandler);
+    mapCollectionEl(this).addEventListener('ws-map-unfreeze', mapCollectionEl(this)._unfreezeHandler);
 
     mapCollectionEl(this)._stuckOrFailedHandler = (e: Event) => {
       const mapEl = e.target as HTMLElement | null;
@@ -267,8 +267,8 @@ export class MapCollectionBase extends BaseElement {
       }
       mapCollectionEl(this).resetSlotAndRetry(slot, 1500);
     };
-    mapCollectionEl(this).addEventListener('gk-map-stuck', mapCollectionEl(this)._stuckOrFailedHandler);
-    mapCollectionEl(this).addEventListener('gk-map-failed', mapCollectionEl(this)._stuckOrFailedHandler);
+    mapCollectionEl(this).addEventListener('ws-map-stuck', mapCollectionEl(this)._stuckOrFailedHandler);
+    mapCollectionEl(this).addEventListener('ws-map-failed', mapCollectionEl(this)._stuckOrFailedHandler);
 
     mapCollectionEl(this).initialized = true;
     mapCollectionEl(this).dispatchEvent(new CustomEvent('map-collection-ready', { bubbles: true }));

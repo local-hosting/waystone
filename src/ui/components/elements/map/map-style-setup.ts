@@ -4,7 +4,7 @@
  * Main map container component
  *
  * Usage:
- * <gk-map lat="40.7128" lng="-74.006" zoom="10" style="streets"></gk-map>
+ * <ws-map lat="40.7128" lng="-74.006" zoom="10" style="streets"></ws-map>
  */
 
 import { resolveSharedPointLayerIdForSource } from '../../../utils/shared-point-heal';
@@ -45,12 +45,12 @@ import {
   buildHashFromState,
   applyStateToMap,
 } from './surface/map-url-sync';
-import { bindGkMapSemanticEvents } from '../../../utils/map-semantic-events';
+import { bindWsMapSemanticEvents } from '../../../utils/map-semantic-events';
 import {
-  offGkMapEvent,
-  onGkMapEvent,
-  type GkMapEventHandler,
-  type GkMapListenEvent,
+  offWsMapEvent,
+  onWsMapEvent,
+  type WsMapEventHandler,
+  type WsMapListenEvent,
 } from '../../../utils/map-element-on';
 import {
   createTerrainZoomHandler,
@@ -145,7 +145,7 @@ export class MapStyleSetup extends MapConnectedInit {
 
   /**
    * Show placeholder if map is not initialized
-   * The placeholder is a child of the gk-map element itself
+   * The placeholder is a child of the ws-map element itself
    */
   protected showPlaceholderIfNeeded(): void {
     // Don't show placeholder if map is already initialized
@@ -199,7 +199,7 @@ export class MapStyleSetup extends MapConnectedInit {
       this.isInitialized = false;
       this.showPlaceholder('Loading map...');
       this.dispatchEvent(
-        new CustomEvent('gk-map-stuck', { detail: { element: this }, bubbles: true })
+        new CustomEvent('ws-map-stuck', { detail: { element: this }, bubbles: true })
       );
     }, STUCK_MS);
   }
@@ -242,7 +242,7 @@ export class MapStyleSetup extends MapConnectedInit {
   protected setupHideAttribution(): void {
     if (this.hasAttribute('show-attribution')) return;
     injectHideAttributionStylesFn();
-    this.classList.add('gk-hide-attribution');
+    this.classList.add('ws-hide-attribution');
   }
 
   /**
@@ -265,18 +265,18 @@ export class MapStyleSetup extends MapConnectedInit {
   }
 
   /**
-   * Sync theme class to element: gk-theme-light or gk-theme-dark.
+   * Sync theme class to element: ws-theme-light or ws-theme-dark.
    * Explicit `theme` attr wins; otherwise browser preference (or active system theme).
    */
   protected syncThemeClass(): void {
-    this.classList.remove('gk-theme-light', 'gk-theme-dark');
+    this.classList.remove('ws-theme-light', 'ws-theme-dark');
     const themeAttr = this.getAttribute('theme');
     if (themeAttr && isValidTheme(themeAttr)) {
-      this.classList.add('gk-theme-' + themeAttr);
+      this.classList.add('ws-theme-' + themeAttr);
       return;
     }
     const name = this._usingSystemTheme ? this._currentTheme.name : getSystemTheme();
-    this.classList.add('gk-theme-' + name);
+    this.classList.add('ws-theme-' + name);
   }
 
   /**
@@ -330,7 +330,7 @@ export class MapStyleSetup extends MapConnectedInit {
   /**
    * Inject CSS for theme-aware controls (once per document).
    * Injected stylesheet includes :root + @media (prefers-color-scheme: dark) and
-   * gk-map.gk-theme-light / gk-map.gk-theme-dark; theme class syncs to element when theme attr set.
+   * ws-map.ws-theme-light / ws-map.ws-theme-dark; theme class syncs to element when theme attr set.
    */
   protected injectControlThemeStyles(): void {
     injectThemeStyles();
@@ -351,7 +351,7 @@ export class MapStyleSetup extends MapConnectedInit {
     injectAutoHideStylesFn();
 
     // Initially hide controls via class
-    this.classList.add('gk-controls-hidden');
+    this.classList.add('ws-controls-hidden');
     this._controlsVisible = false;
 
     // Show controls on mouse enter
@@ -494,7 +494,7 @@ export class MapStyleSetup extends MapConnectedInit {
   protected setupSemanticMapEvents(): void {
     this.cleanupSemanticMapEvents();
     if (!this.map) return;
-    this._semanticEventsCleanup = bindGkMapSemanticEvents(this, this.map as any);
+    this._semanticEventsCleanup = bindWsMapSemanticEvents(this, this.map as any);
   }
 
   protected cleanupSemanticMapEvents(): void {

@@ -16,6 +16,9 @@ import { ProviderCache, coordinateCacheKey } from '@local-hosting/waystone/servi
 import { RequestQueue } from '@local-hosting/waystone/service';
 import { fetchWithRetry } from '@local-hosting/waystone/service';
 import type { FeatureCollection } from 'geojson';
+import { waystoneNotify } from '@local-hosting/waystone/core';
+
+const mapboxLog = waystoneNotify('api-mapbox');
 
 const PROVIDER_NAME = 'Mapbox';
 
@@ -46,7 +49,7 @@ export class MapboxService extends Service {
     if (config?.accessToken) {
       this.accessToken = config.accessToken;
     } else {
-      console.warn('[gk-api-mapbox]  No access token provided. API calls will not work.');
+      mapboxLog.warn('No access token provided. API calls will not work');
     }
   }
 

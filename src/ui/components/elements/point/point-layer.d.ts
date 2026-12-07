@@ -2,12 +2,12 @@
  * Waystone Point Layer Component
  *
  * Shared point layer with optional glow behind. One source, one point layer, one optional glow layer.
- * Use with explicit setData(geojson) or with child gk-point elements (call syncFromChildren() to build data from them).
+ * Use with explicit setData(geojson) or with child ws-point elements (call syncFromChildren() to build data from them).
  *
  * Layer order: glow behind, point on top (managed inside this element).
  *
- * Events (when interactive): gk-layer-click, gk-layer-mouseenter, gk-layer-mouseleave
- * (same detail shape as gk-layer; layerId/sourceId refer to the point layer/source).
+ * Events (when interactive): ws-layer-click, ws-layer-mouseenter, ws-layer-mouseleave
+ * (same detail shape as ws-layer; layerId/sourceId refer to the point layer/source).
  */
 import { MapChildElement } from '../../map-child-element';
 export interface PointLayerOptions {
@@ -66,8 +66,8 @@ export declare class PointLayerElement extends MapChildElement {
     setPointPaintProperty(name: string, value: unknown): void;
     setGlowPaintProperty(name: string, value: unknown): void;
     /**
-     * Build GeoJSON from child gk-point elements and set as source data.
-     * Call after adding/removing/updating gk-point children.
+     * Build GeoJSON from child ws-point elements and set as source data.
+     * Call after adding/removing/updating ws-point children.
      */
     syncFromChildren(): void;
     static create(options: PointLayerOptions): PointLayerElement;

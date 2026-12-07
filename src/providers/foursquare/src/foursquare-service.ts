@@ -16,6 +16,9 @@ import { type ServiceConfig, type ServiceCapability, type PlaceSearchOptions, ty
 import { ProviderCache, buildPlaceSearchCacheKey } from '@local-hosting/waystone/service';
 import { RequestQueue } from '@local-hosting/waystone/service';
 import { requireAPIKey, fetchWithRetry } from '@local-hosting/waystone/service';
+import { waystoneNotify } from '@local-hosting/waystone/core';
+
+const foursquareLog = waystoneNotify('api-foursquare');
 import {
   buildFoursquarePlacesSearchUrl,
   foursquarePlacesHeaders,
@@ -52,7 +55,7 @@ export class FoursquareService extends Service {
     if (config?.apiKey) {
       this.apiKey = config.apiKey;
     } else {
-      console.warn('[gk-api-foursquare]  No API key provided. API calls will not work.');
+      foursquareLog.warn('No API key provided. API calls will not work');
     }
   }
 

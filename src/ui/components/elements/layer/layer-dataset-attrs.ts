@@ -1,10 +1,10 @@
 /**
- * Passthrough dataset attributes from gk-layer markup to mount functions.
+ * Passthrough dataset attributes from ws-layer markup to mount functions.
  * Waystone forwards app-specific attrs without hardcoding product geography names.
  */
 
-/** Standard gk-layer attributes — not forwarded to dataset mounts. */
-export const CORE_GK_LAYER_ATTRS = new Set([
+/** Standard ws-layer attributes — not forwarded to dataset mounts. */
+export const CORE_WS_LAYER_ATTRS = new Set([
   'source-id',
   'layer-id',
   'type',
@@ -34,7 +34,7 @@ export const CORE_GK_LAYER_ATTRS = new Set([
 export function collectPassthroughDatasetAttrs(element: HTMLElement): Record<string, string> {
   const attrs: Record<string, string> = {};
   for (const { name, value } of Array.from(element.attributes)) {
-    if (CORE_GK_LAYER_ATTRS.has(name)) continue;
+    if (CORE_WS_LAYER_ATTRS.has(name)) continue;
     if (!value) {
       // Vue boolean attrs (e.g. show-outlines) render as empty string — treat as true.
       if (element.hasAttribute(name)) attrs[name] = 'true';
@@ -49,5 +49,5 @@ export function collectPassthroughDatasetAttrs(element: HTMLElement): Record<str
 }
 
 export function isPassthroughDatasetAttr(name: string): boolean {
-  return !CORE_GK_LAYER_ATTRS.has(name);
+  return !CORE_WS_LAYER_ATTRS.has(name);
 }

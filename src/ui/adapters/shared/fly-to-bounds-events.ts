@@ -1,18 +1,18 @@
 import type { Bounds } from '@local-hosting/waystone/core/types';
 
-export const GK_FLY_TO_BOUNDS_EVENT = 'gk-fly-to-bounds';
+export const WS_FLY_TO_BOUNDS_EVENT = 'ws-fly-to-bounds';
 
-export type GkFlyToBoundsDetail = {
+export type WsFlyToBoundsDetail = {
   /** Target map/card id (e.g. market slug). Omit to broadcast. */
   sourceId?: string;
   bounds: Bounds;
   market?: string;
 };
 
-export function dispatchGkFlyToBounds(detail: GkFlyToBoundsDetail): void {
+export function dispatchWsFlyToBounds(detail: WsFlyToBoundsDetail): void {
   if (typeof document === 'undefined') return;
   document.dispatchEvent(
-    new CustomEvent(GK_FLY_TO_BOUNDS_EVENT, {
+    new CustomEvent(WS_FLY_TO_BOUNDS_EVENT, {
       detail,
       bubbles: true,
     })
@@ -20,19 +20,19 @@ export function dispatchGkFlyToBounds(detail: GkFlyToBoundsDetail): void {
 }
 
 /** Listen for fly-to requests scoped to a map container source id. */
-export function bindGkFlyToBounds(
+export function bindWsFlyToBounds(
   sourceId: string | undefined,
-  onFly: (detail: GkFlyToBoundsDetail) => void
+  onFly: (detail: WsFlyToBoundsDetail) => void
 ): () => void {
   if (typeof document === 'undefined') return () => {};
 
   const handler = (event: Event): void => {
-    const detail = (event as CustomEvent<GkFlyToBoundsDetail>).detail;
+    const detail = (event as CustomEvent<WsFlyToBoundsDetail>).detail;
     if (!detail?.bounds) return;
     if (sourceId && detail.sourceId && detail.sourceId !== sourceId) return;
     onFly(detail);
   };
 
-  document.addEventListener(GK_FLY_TO_BOUNDS_EVENT, handler as EventListener);
-  return () => document.removeEventListener(GK_FLY_TO_BOUNDS_EVENT, handler as EventListener);
+  document.addEventListener(WS_FLY_TO_BOUNDS_EVENT, handler as EventListener);
+  return () => document.removeEventListener(WS_FLY_TO_BOUNDS_EVENT, handler as EventListener);
 }

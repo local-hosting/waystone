@@ -9,8 +9,8 @@ export type StyleOverlaySpec = {
   [key: string]: unknown
 }
 
-/** `gk-h3` scope previews — not durable app overlays across `setStyle`. */
-export function isEphemeralGkH3StyleOverlayId(id: string): boolean {
+/** `ws-h3` scope previews — not durable app overlays across `setStyle`. */
+export function isEphemeralWsH3StyleOverlayId(id: string): boolean {
   return /^h3-cell(?:-|$)/.test(id)
 }
 
@@ -27,16 +27,16 @@ export function preserveCustomStyleOverlays(
   const nextSources = { ...(nextStyle.sources ?? {}) }
   const nextSourceIds = new Set(Object.keys(nextSources))
   for (const [id, source] of Object.entries(previousStyle.sources ?? {})) {
-    if (isEphemeralGkH3StyleOverlayId(id)) continue
+    if (isEphemeralWsH3StyleOverlayId(id)) continue
     if (!nextSourceIds.has(id)) nextSources[id] = source
   }
 
   const nextLayers = [...(nextStyle.layers ?? [])]
   const nextLayerIds = new Set(nextLayers.map((layer) => layer.id))
   for (const layer of previousStyle.layers ?? []) {
-    if (isEphemeralGkH3StyleOverlayId(layer.id)) continue
+    if (isEphemeralWsH3StyleOverlayId(layer.id)) continue
     const source = typeof layer.source === 'string' ? layer.source : ''
-    if (source && isEphemeralGkH3StyleOverlayId(source)) continue
+    if (source && isEphemeralWsH3StyleOverlayId(source)) continue
     if (!nextLayerIds.has(layer.id)) nextLayers.push(layer)
   }
 
@@ -61,6 +61,57 @@ export function mapStyleSwapOptions(): {
     diff: false,
     transformStyle: (previous, next) => preserveCustomStyleOverlays(previous, next),
   }
+}
+
+export type MapStyleSettable = {
+  getStyle?: () => StyleOverlaySpec | null | undefined
+  isStyleLoaded?: () => boolean
+  once?: (event: string, handler: () => void) => unknown
+  setStyle?: (style: unknown, options?: object) => void
+}
+
+/**
+ * MapLibre rejects incremental setStyle calls while the initial style is still
+ * loading. Wait for style.load, then commit a full, overlay-preserving swap.
+ */
+export function setMapStyleOnceReady(
+  map: MapStyleSettable | null | undefined,
+  nextStyle: string | StyleOverlaySpec,
+  beforeSet?: () => void,
+): void {
+  if (!map?.setStyle) return
+
+  const commit = () => {
+    beforeSet?.()
+    let previous: StyleOverlaySpec | null = null
+    if (typeof map.getStyle === 'function') {
+      try {
+        previous = map.getStyle() ?? null
+      } catch {
+        previous = null
+      }
+    }
+    const merged = styleWithPreservedOverlays(previous, nextStyle)
+    map.setStyle!(merged, mapStyleSwapOptions())
+  }
+
+  let loaded = true
+  try {
+    loaded = typeof map.isStyleLoaded !== 'function' || map.isStyleLoaded()
+  } catch {
+    loaded = false
+  }
+
+  if (!loaded) {
+    if (typeof map.once === 'function') {
+      map.once('style.load', commit)
+      return
+    }
+    setTimeout(commit, 0)
+    return
+  }
+
+  commit()
 }
 
 /**

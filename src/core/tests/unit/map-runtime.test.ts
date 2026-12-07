@@ -85,6 +85,8 @@ describe('map runtime', () => {
       provider: 'provider-a',
       providers: [providerA, providerB],
     });
+    const listener = vi.fn();
+    runtime.subscribe(listener);
 
     await runtime.execute({
       type: 'selection.set',
@@ -95,6 +97,15 @@ describe('map runtime', () => {
     const snapshot = runtime.getSnapshot();
     expect(snapshot.provider).toBe('provider-b');
     expect(snapshot.selection?.id).toBe('place-1');
+    expect(listener).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'provider.set',
+        source: 'headless',
+        patch: { provider: 'provider-b' },
+        before: expect.objectContaining({ provider: 'provider-a' }),
+        after: expect.objectContaining({ provider: 'provider-b' }),
+      }),
+    );
   });
 
   it('throws an explicit capability error', async () => {

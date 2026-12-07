@@ -4,9 +4,9 @@
  * Displays H3 hexagon cells on the map
  *
  * Usage:
- * <gk-h3 lat="40.7128" lng="-74.0060" resolution="8"></gk-h3>
- * <gk-h3 h3-index="8828308281fffff"></gk-h3>
- * <gk-h3 lat="40.7128" lng="-74.0060" ring-k="2"></gk-h3>
+ * <ws-h3 lat="40.7128" lng="-74.0060" resolution="8"></ws-h3>
+ * <ws-h3 h3-index="8828308281fffff"></ws-h3>
+ * <ws-h3 lat="40.7128" lng="-74.0060" ring-k="2"></ws-h3>
  */
 
 import { MapChildElement } from '../map-child-element';
@@ -147,14 +147,14 @@ export class H3Element extends MapChildElement {
         try {
           h3Index = coordinatesToH3(resolution)([lat, lng]);
         } catch (error) {
-          console.warn('[gk-h3] Failed to create H3 index from coordinates:', error);
+          console.warn('[ws-h3] Failed to create H3 index from coordinates:', error);
           return;
         }
       }
     }
 
     if (!h3Index) {
-      console.warn('[gk-h3] No valid coordinates or H3 index provided');
+      console.warn('[ws-h3] No valid coordinates or H3 index provided');
       return;
     }
 
@@ -179,7 +179,7 @@ export class H3Element extends MapChildElement {
     });
 
     if (geojson.features.length === 0) {
-      console.warn('[gk-h3] to feature collection returned no features');
+      console.warn('[ws-h3] to feature collection returned no features');
       return;
     }
 
@@ -267,7 +267,7 @@ export class H3Element extends MapChildElement {
         void this.waitForMapStyleReady().then(() => this.scheduleRenderH3());
         return;
       }
-      console.warn('[gk-h3] Failed to add H3 layers:', error);
+      console.warn('[ws-h3] Failed to add H3 layers:', error);
     }
   }
 
@@ -378,7 +378,7 @@ export class H3Element extends MapChildElement {
   }
 
   get color(): string {
-    return this.getAttribute('color') || getCSSVariable(this.mapElement, '--gk-h3-color', '');
+    return this.getAttribute('color') || getCSSVariable(this.mapElement, '--ws-h3-color', '');
   }
 
   get opacity(): number {
@@ -393,7 +393,7 @@ export class H3Element extends MapChildElement {
   get strokeColor(): string {
     return (
       this.getAttribute('stroke-color') ||
-      getCSSVariable(this.mapElement, '--gk-h3-stroke-color', '')
+      getCSSVariable(this.mapElement, '--ws-h3-stroke-color', '')
     );
   }
 
@@ -455,6 +455,6 @@ export class H3Element extends MapChildElement {
 }
 
 // Register the custom element
-if (!customElements.get('gk-h3')) {
-  customElements.define('gk-h3', H3Element);
+if (!customElements.get('ws-h3')) {
+  customElements.define('ws-h3', H3Element);
 }

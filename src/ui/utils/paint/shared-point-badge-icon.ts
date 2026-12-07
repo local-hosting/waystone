@@ -120,7 +120,7 @@ const badgeIconFilter: unknown[] = [
  */
 const MAPBOX_SYMBOL_FEATURE_STATE_PROBE: unknown[] = [
   'case',
-  ['boolean', ['feature-state', '__gkProbe'], false],
+  ['boolean', ['feature-state', '__wsProbe'], false],
   0,
   0,
 ];

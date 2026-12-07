@@ -15,10 +15,10 @@ const connectedInit = readFileSync(
 )
 const styleSetup = readFileSync(join(uiSrc, 'components/elements/map/map-style-setup.ts'), 'utf8')
 
-describe('gk-map placeholder theme (no dark FOUC)', () => {
+describe('ws-map placeholder theme (no dark FOUC)', () => {
   it('inline placeholder fallbacks match theme.css light defaults', () => {
-    expect(MAP_PLACEHOLDER_STYLE).toContain('--gk-placeholder-background, #f5f5f5')
-    expect(MAP_PLACEHOLDER_STYLE).toContain('--gk-placeholder-text, #6b7280')
+    expect(MAP_PLACEHOLDER_STYLE).toContain('--ws-placeholder-background, #f5f5f5')
+    expect(MAP_PLACEHOLDER_STYLE).toContain('--ws-placeholder-text, #6b7280')
     expect(MAP_PLACEHOLDER_STYLE).not.toContain('#141414')
     expect(createPlaceholderContent('Loading map...', true)).toContain('#6b7280')
   })
@@ -30,9 +30,9 @@ describe('gk-map placeholder theme (no dark FOUC)', () => {
     expect(placeholderIdx).toBeGreaterThan(applyIdx)
   })
 
-  it('syncThemeClass always sets gk-theme-light or gk-theme-dark (browser when no theme attr)', () => {
+  it('syncThemeClass always sets ws-theme-light or ws-theme-dark (browser when no theme attr)', () => {
     expect(styleSetup).toMatch(/applyThemeChromeBeforePaint/)
     expect(styleSetup).toMatch(/getSystemTheme\(\)/)
-    expect(styleSetup).toMatch(/this\.classList\.add\('gk-theme-' \+ name\)/)
+    expect(styleSetup).toMatch(/this\.classList\.add\('ws-theme-' \+ name\)/)
   })
 })

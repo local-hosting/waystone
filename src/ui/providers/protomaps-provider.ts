@@ -131,7 +131,7 @@ export function buildPmtilesStyle(
   lang: string
 ): Record<string, unknown> {
   const resolved = archiveFlavor(basemaps, flavor);
-  return {
+  return sanitizeProtomapsStyleObject({
     version: 8,
     glyphs: GLYPHS_URL,
     sprite: `${SPRITE_BASE}/${resolved.name}`,
@@ -143,7 +143,68 @@ export function buildPmtilesStyle(
       },
     },
     layers: basemaps.layers('protomaps', resolved.flavor, { lang: protomapsLabelLanguage(lang) }),
-  };
+  });
+}
+
+export function sanitizeProtomapsStyleObject(style: unknown): Record<string, unknown> {
+  if (!style || typeof style !== 'object' || Array.isArray(style)) return {};
+
+  function sanitizeExpression(value: unknown): unknown {
+    if (Array.isArray(value)) {
+      if (
+        value.length === 2 &&
+        value[0] === 'get' &&
+        value[1] === 'ref_length'
+      ) {
+        return ['coalesce', ['get', 'ref_length'], 0];
+      }
+      return value.map(sanitizeExpression);
+    }
+    if (value && typeof value === 'object') {
+      const result: Record<string, unknown> = {};
+      for (const [key, nested] of Object.entries(value)) {
+        result[key] = sanitizeExpression(nested);
+      }
+      return result;
+    }
+    return value;
+  }
+
+  const result = sanitizeExpression(style) as Record<string, unknown>;
+  if (Array.isArray(result.layers)) {
+    result.layers = result.layers.filter((layer) => {
+      if (!layer || typeof layer !== 'object' || Array.isArray(layer)) return true;
+      const id = (layer as Record<string, unknown>).id;
+      return typeof id !== 'string' || !id.toLowerCase().includes('shield');
+    }).map((layer) => {
+      if (!layer || typeof layer !== 'object' || Array.isArray(layer)) return layer;
+      const layerRecord = layer as Record<string, unknown>;
+      const layout =
+        layerRecord.layout && typeof layerRecord.layout === 'object' && !Array.isArray(layerRecord.layout)
+          ? layerRecord.layout as Record<string, unknown>
+          : null;
+      if (!layout) return layer;
+      const sortKey = layout['symbol-sort-key'];
+      if (
+        Array.isArray(sortKey) &&
+        !(sortKey[0] === 'coalesce')
+      ) {
+        layout['symbol-sort-key'] = ['coalesce', sortKey, 0];
+      }
+      return layerRecord;
+    });
+  }
+  return result;
+}
+
+async function fetchSanitizedStyleUrl(url: string): Promise<Record<string, unknown> | null> {
+  try {
+    const response = await fetch(url);
+    if (!response.ok) return null;
+    return sanitizeProtomapsStyleObject(await response.json());
+  } catch {
+    return null;
+  }
 }
 
 function mapLibreFromModule(mod: unknown): MapLibreModule {
@@ -199,7 +260,7 @@ export class ProtomapsUIProvider extends BaseUIProvider {
   private sdkLoadPromise: Promise<MapLibreModule> | null = null;
   private maplibre: MapLibreModule | null = null;
 
-  getName(): string {
+  getName(): 'protomaps' {
     return 'protomaps';
   }
 
@@ -248,6 +309,12 @@ export class ProtomapsUIProvider extends BaseUIProvider {
 
     if (pinned) {
       style = pinned;
+      if (pinned.startsWith('http://') || pinned.startsWith('https://')) {
+        const sanitized = await fetchSanitizedStyleUrl(pinned);
+        if (sanitized && Object.keys(sanitized).length > 0) {
+          style = sanitized;
+        }
+      }
       if (pinned.startsWith('pmtiles://') || (config.pmtilesUrl && config.pmtilesUrl.trim())) {
         await ensurePmtilesProtocol(sdk);
       }
@@ -329,6 +396,9 @@ export class ProtomapsUIProvider extends BaseUIProvider {
 
   getStyleForTheme(styleName: string): string | Record<string, unknown> | null {
     const config = this.resolvedConfig();
+    const dark = styleName.trim().toLowerCase().includes('dark');
+    const themeUrl = dark ? config.styleUrls?.dark : config.styleUrls?.light;
+    if (themeUrl?.trim()) return themeUrl.trim();
     if (config.styleUrl?.trim()) return config.styleUrl.trim();
     const flavor = protomapsFlavorForStyle(styleName);
     const lang = protomapsLabelLanguage(config.labelLanguage);
@@ -337,6 +407,18 @@ export class ProtomapsUIProvider extends BaseUIProvider {
     }
     if (!config.apiKey?.trim()) return null;
     return buildProtomapsHostedStyleUrl(flavor, lang, config.apiKey.trim());
+  }
+
+  async resolveStyleForTheme(
+    styleName: string,
+  ): Promise<string | Record<string, unknown> | null> {
+    const style = this.getStyleForTheme(styleName);
+    if (typeof style !== 'string') return style;
+    if (!style.startsWith('http://') && !style.startsWith('https://')) {
+      return style;
+    }
+    const sanitized = await fetchSanitizedStyleUrl(style);
+    return sanitized ?? style;
   }
 }
 

@@ -2,7 +2,7 @@
  * Saved scope control — toggles host-rendered pack H3 hex overlays via `saved-scope-enabled`.
  *
  * Usage:
- * <gk-control-saved-scope position="bottom-left"></gk-control-saved-scope>
+ * <ws-control-saved-scope position="bottom-left"></ws-control-saved-scope>
  *
  * Dispatches bubbling `change` with `detail: { enabled: boolean }` after toggle.
  */

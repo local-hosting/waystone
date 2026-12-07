@@ -5,7 +5,7 @@
  * Supports all layer types (circle, fill, line, symbol, etc.) with
  * data-driven styling via paint/layout expressions.
  *
- * Multiple gk-layer elements can share the same source-id for efficiency.
+ * Multiple ws-layer elements can share the same source-id for efficiency.
  *
  * Interactive features:
  * - Set `interactive` to enable click/hover events
@@ -13,12 +13,12 @@
  * - Set `cursor` to change cursor on hover (default: 'pointer' when interactive)
  *
  * Events emitted when interactive:
- * - `gk-layer-click`: { feature, lngLat, layerId, sourceId, originalEvent }
- * - `gk-layer-mouseenter`: { feature, lngLat, layerId, sourceId }
- * - `gk-layer-mouseleave`: { layerId, sourceId }
+ * - `ws-layer-click`: { feature, lngLat, layerId, sourceId, originalEvent }
+ * - `ws-layer-mouseenter`: { feature, lngLat, layerId, sourceId }
+ * - `ws-layer-mouseleave`: { layerId, sourceId }
  *
  * Usage:
- * <gk-layer
+ * <ws-layer
  *   source-id="points"
  *   layer-id="site-points"
  *   type="circle"
@@ -29,10 +29,10 @@
  * />
  *
  * Dataset mode (app registers mounts at bootstrap):
- * <gk-layer dataset="my-layer" mode="viewport" interactive />
+ * <ws-layer dataset="my-layer" mode="viewport" interactive />
  *
  * Vue / `:dataset` bindings conflict with HTMLElement.dataset — use layer-dataset instead:
- * <gk-layer layer-dataset="my-layer" mode="viewport" interactive />
+ * <ws-layer layer-dataset="my-layer" mode="viewport" interactive />
  *
  * Auth headers: set getRequestInit on the element in JS (not in markup).
  */
@@ -63,7 +63,7 @@ export interface LayerOptions {
     minzoom?: number;
     /** Maximum zoom level */
     maxzoom?: number;
-    /** Enable click/hover events (emits gk-layer-click, gk-layer-mouseenter, gk-layer-mouseleave) */
+    /** Enable click/hover events (emits ws-layer-click, ws-layer-mouseenter, ws-layer-mouseleave) */
     interactive?: boolean;
     /** Auto-manage feature-state for hover effects (requires promoteId to work) */
     hoverState?: boolean;
@@ -72,7 +72,7 @@ export interface LayerOptions {
     /** Additional layers to include when querying features on click (for hit areas) */
     hitLayers?: string[];
 }
-/** Event detail for gk-layer-ready (dataset mode) */
+/** Event detail for ws-layer-ready (dataset mode) */
 export type LayerReadyEventDetail = LayerDatasetReadyDetail;
 export declare class LayerElement extends MapChildElement {
     static observedAttributes: string[];

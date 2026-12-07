@@ -1,6 +1,6 @@
 import { type MapWithFeatureState } from '../map-surface/feature-state-hover';
-export declare const POLYGON_HOVER_PROMOTE_ID = "gkHoverId";
-export declare const POLYGON_HOVER_LABEL_KEY = "gkHoverLabel";
+export declare const POLYGON_HOVER_PROMOTE_ID = "wsHoverId";
+export declare const POLYGON_HOVER_LABEL_KEY = "wsHoverLabel";
 export type PolygonOutlineHoverOptions = {
     sourceId: string;
     lineColor?: string;

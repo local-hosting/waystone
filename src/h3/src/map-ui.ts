@@ -1,5 +1,5 @@
 /**
- * H3 helpers for map UI (gk-h3): projection + disk rings only — no crosswalk rollups.
+ * H3 helpers for map UI (ws-h3): projection + disk rings only — no crosswalk rollups.
  */
 
 export {

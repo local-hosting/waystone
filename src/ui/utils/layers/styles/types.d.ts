@@ -40,8 +40,8 @@ export interface GlowPointLayerConfig {
     strokeWidth?: number;
 }
 /**
- * GK point shared layer: one source + glow + point layers for many features.
- * Uses feature-state for hover/selected so the same layer behaves like many GK points.
+ * WS point shared layer: one source + glow + point layers for many features.
+ * Uses feature-state for hover/selected so the same layer behaves like many WS points.
  * Wire hover via createHoverStateHandlers (feature-state-hover) or createSharedPointLayersWithHover.
  */
 export interface SharedPointLayersConfig {
@@ -61,7 +61,7 @@ export interface SharedPointLayersConfig {
     circleStrokeColor: string | unknown[];
     /** Circle stroke width (number or data-driven expression) */
     circleStrokeWidth: number | unknown[];
-    /** Glow color (defaults to circleColor, then --gk-point-color) */
+    /** Glow color (defaults to circleColor, then --ws-point-color) */
     glowColor?: string | unknown[];
     /** Glow opacity (number or data-driven expression) */
     glowOpacity: number | unknown[];
@@ -160,7 +160,7 @@ export declare function resolveGlowBlur(element?: Element | null): number;
 export declare function resolveDefaultLayerColor(element?: Element | null): string;
 /**
  * MapTiler helpers.addPoint only accepts a single string color.
- * Prefer a plain string or `['literal', '#hex']`; otherwise theme `--gk-point-color`.
+ * Prefer a plain string or `['literal', '#hex']`; otherwise theme `--ws-point-color`.
  */
 export declare function resolveMapTilerHelperPointColor(circleColor: string | unknown[] | undefined, element?: Element | null): string;
 /** Resolve glow paint color: explicit glow → point fill → theme default */

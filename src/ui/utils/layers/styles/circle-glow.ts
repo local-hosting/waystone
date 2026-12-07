@@ -256,7 +256,7 @@ export function createGlowPointLayers(config: GlowPointLayerConfig): {
   } = config;
   const container = (map as any).getContainer?.();
   const themeElement =
-    container && typeof container.closest === 'function' ? container.closest('gk-map') : null;
+    container && typeof container.closest === 'function' ? container.closest('ws-map') : null;
   const element = themeElement ?? document.documentElement;
   const resolvedGlowOpacity = glowOpacity ?? resolveGlowOpacity(element);
   const resolvedGlowBlur = glowBlur ?? resolveGlowBlur(element);
@@ -284,7 +284,7 @@ export function createGlowPointLayers(config: GlowPointLayerConfig): {
         map.addLayer(glowSpec as any);
       }
     } catch (error) {
-      console.error(`[gk-layer-styles] Failed to add glow layer ${glowLayerId}:`, error);
+      console.error(`[ws-layer-styles] Failed to add glow layer ${glowLayerId}:`, error);
     }
   }
 
@@ -308,7 +308,7 @@ export function createGlowPointLayers(config: GlowPointLayerConfig): {
         map.addLayer(pointSpec as any);
       }
     } catch (error) {
-      console.error(`[gk-layer-styles] Failed to add point layer ${pointLayerId}:`, error);
+      console.error(`[ws-layer-styles] Failed to add point layer ${pointLayerId}:`, error);
     }
   }
 

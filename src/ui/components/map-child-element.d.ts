@@ -1,19 +1,19 @@
 /**
  * Map Child Element
  *
- * Base class for elements that are children of a gk-map element
+ * Base class for elements that are children of a ws-map element
  * (points, polygons, markers, polylines, popups, isochrones, h3)
  *
  * Handles finding parent map and listening for map ready events
  */
 import { BaseElement } from './base-element';
 /**
- * Base class for elements that need a parent gk-map
+ * Base class for elements that need a parent ws-map
  */
 export declare class MapChildElement extends BaseElement {
     /**
-     * Find the gk-map element from a map instance (static utility)
-     * Traverses up from the map's container to find the parent gk-map element
+     * Find the ws-map element from a map instance (static utility)
+     * Traverses up from the map's container to find the parent ws-map element
      * Useful for static methods that need to find the map element from a map instance
      */
     static findMapElementFromInstance(map: any): HTMLElement | null;
@@ -45,8 +45,8 @@ export declare class MapChildElement extends BaseElement {
      */
     protected onMapReady(): Promise<void>;
     /**
-     * Find parent gk-map element and initialize component
-     * Handles map reinitialization by re-listening for gk-map-ready events
+     * Find parent ws-map element and initialize component
+     * Handles map reinitialization by re-listening for ws-map-ready events
      */
     protected addToParentMap(): void;
     /**
@@ -55,7 +55,7 @@ export declare class MapChildElement extends BaseElement {
     private _cleanupMapListeners;
     disconnectedCallback(): void;
     /**
-     * Called after `gk-map-style-load` (fallback when overlays were not preserved).
+     * Called after `ws-map-style-load` (fallback when overlays were not preserved).
      * Override in subclasses; prefer no-op when source/layer still exist.
      */
     protected onStyleLoad(): void;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadUsCrosswalk, loadUsCrosswalkSync } from '../src/load/load';
-import { convert, GKZip } from '../src/index.ts';
+import { convert, WSZip } from '../src/index.ts';
 import { canonicalDmaSlug } from '@local-hosting/waystone/core';
 import { GeoKind } from '../src/geo-kind.js';
 import {
@@ -59,7 +59,7 @@ describe('crosswalk guard (generated tables)', () => {
 
   it('runtime convert(indianapolis zip) resolves DMA from bundled tables', async () => {
     await loadUsCrosswalk({ tables: ['zipToH3R5', 'h3R5ToZips', 'h3ToDma', 'geohashP8ToZips', 'geohashToDma', 'zipToGeohashP8'], spine: 'geohash', projectH3: false });
-    const dma = convert(GKZip('46204'), GeoKind.DMA);
+    const dma = convert(WSZip('46204'), GeoKind.DMA);
     expect(dma?.slug).toBe('indianapolis');
   });
 });

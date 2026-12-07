@@ -4,7 +4,7 @@
  * Main map container component
  *
  * Usage:
- * <gk-map lat="40.7128" lng="-74.006" zoom="10" style="streets"></gk-map>
+ * <ws-map lat="40.7128" lng="-74.006" zoom="10" style="streets"></ws-map>
  */
 
 import { resolveSharedPointLayerIdForSource } from '../../../utils/shared-point-heal';
@@ -45,12 +45,12 @@ import {
   buildHashFromState,
   applyStateToMap,
 } from './surface/map-url-sync';
-import { bindGkMapSemanticEvents } from '../../../utils/map-semantic-events';
+import { bindWsMapSemanticEvents } from '../../../utils/map-semantic-events';
 import {
-  offGkMapEvent,
-  onGkMapEvent,
-  type GkMapEventHandler,
-  type GkMapListenEvent,
+  offWsMapEvent,
+  onWsMapEvent,
+  type WsMapEventHandler,
+  type WsMapListenEvent,
 } from '../../../utils/map-element-on';
 import {
   createTerrainZoomHandler,
@@ -98,9 +98,9 @@ export class MapControlsApi extends MapSourceLayers {
     /** Additional attributes to set on the control */
     attributes?: Record<string, string>;
   }): HTMLElement | null {
-    const ControlClass = customElements.get(`gk-control-${config.type}`);
+    const ControlClass = customElements.get(`ws-control-${config.type}`);
     if (!ControlClass) {
-      console.warn(`[gk-map] Control type not found: gk-control-${config.type}`);
+      console.warn(`[ws-map] Control type not found: ws-control-${config.type}`);
       return null;
     }
 

@@ -48,6 +48,6 @@ export type PopupClosedDetail = {
     reason?: PopupCloseReason;
 };
 /**
- * Listen for gk-popup-closed (dispatched by waystone popup-api on close).
+ * Listen for ws-popup-closed (dispatched by waystone popup-api on close).
  */
 export declare function onPopupClosedEvent(handler: (detail: PopupClosedDetail) => void, target?: EventTarget): () => void;

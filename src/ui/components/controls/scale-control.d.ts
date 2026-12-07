@@ -4,7 +4,7 @@
  * Displays a distance scale on the map
  *
  * Usage:
- * <gk-control-scale position="bottom-left" unit="metric"></gk-control-scale>
+ * <ws-control-scale position="bottom-left" unit="metric"></ws-control-scale>
  */
 import { BaseControl } from '../base-control';
 export declare class ScaleControlElement extends BaseControl {

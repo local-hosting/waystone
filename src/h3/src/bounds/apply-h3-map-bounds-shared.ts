@@ -2,11 +2,11 @@ import type { LngLatBounds as MapMaxBounds } from './map-max-bounds-core';
 
 export type { LngLatBounds as MapMaxBounds } from './map-max-bounds-core';
 
-/** Default `<gk-map min-zoom>` — regional context, not full-globe “outer space”. */
-export const GK_MAP_DEFAULT_MIN_ZOOM = 4;
+/** Default `<ws-map min-zoom>` — regional context, not full-globe “outer space”. */
+export const WS_MAP_DEFAULT_MIN_ZOOM = 4;
 
-/** Default `<gk-map max-zoom>` — street detail without over-zooming raster tiles. */
-export const GK_MAP_DEFAULT_MAX_ZOOM = 16;
+/** Default `<ws-map max-zoom>` — street detail without over-zooming raster tiles. */
+export const WS_MAP_DEFAULT_MAX_ZOOM = 16;
 
 export type MapMaxBoundsZoomCapable = {
   cameraForBounds?: (
@@ -19,7 +19,7 @@ export type MapMaxBoundsZoomCapable = {
 export function minZoomForMapMaxBounds(
   map: MapMaxBoundsZoomCapable | null | undefined,
   bounds: MapMaxBounds,
-  floor = GK_MAP_DEFAULT_MIN_ZOOM,
+  floor = WS_MAP_DEFAULT_MIN_ZOOM,
 ): number | null {
   const camera = map?.cameraForBounds?.(bounds, { padding: 0 });
   const zoom = camera?.zoom;

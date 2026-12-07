@@ -1,5 +1,5 @@
 import { PointBase } from './point-base';
-/** Paint/style accessors shared by visual and crosswalk-backed gk-point. */
+/** Paint/style accessors shared by visual and crosswalk-backed ws-point. */
 export declare class PointStyleGetters extends PointBase {
     get color(): string;
     get size(): number;

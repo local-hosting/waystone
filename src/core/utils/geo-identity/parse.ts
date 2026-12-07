@@ -1,13 +1,13 @@
 import type { GeoRef, GeoRefInput } from '../../types/geo-identity';
 import {
-  GKCounty,
-  GKDMA,
-  GKGeohash,
-  GKH3,
-  GKPlace,
-  GKPoint,
-  GKTract,
-  GKZip,
+  WSCounty,
+  WSDMA,
+  WSGeohash,
+  WSH3,
+  WSPlace,
+  WSPoint,
+  WSTract,
+  WSZip,
 } from './refs';
 import { placeKeyFromStateAndSlug } from './normalize';
 
@@ -56,33 +56,33 @@ export function parseGeoRef(input: GeoRefInput): GeoRef {
   if (isGeoRef(input)) return input;
 
   if (isLatLonInput(input)) {
-    return GKPoint(input.lat, input.lon);
+    return WSPoint(input.lat, input.lon);
   }
   if (isH3Input(input)) {
-    return GKH3(String(input.h3Cell));
+    return WSH3(String(input.h3Cell));
   }
   if (isGeohashInput(input)) {
-    return GKGeohash(String(input.geohash));
+    return WSGeohash(String(input.geohash));
   }
   if (isZipInput(input)) {
-    return GKZip(input.zip);
+    return WSZip(input.zip);
   }
   if (isDmaSlugInput(input)) {
-    return GKDMA(input.dmaSlug);
+    return WSDMA(input.dmaSlug);
   }
   if (isCountyInput(input)) {
-    return GKCounty(input.countyFips);
+    return WSCounty(input.countyFips);
   }
   if (isTractGeoidInput(input)) {
-    return GKTract(input.tractGeoid);
+    return WSTract(input.tractGeoid);
   }
   if (isPlaceKeyInput(input)) {
-    return GKPlace(input.placeKey);
+    return WSPlace(input.placeKey);
   }
   if (isStatePlaceInput(input)) {
     const key = placeKeyFromStateAndSlug(input.state, input.placeSlug);
     if (!key) throw new Error(`Invalid place input: ${input.state}/${input.placeSlug}`);
-    return GKPlace(key);
+    return WSPlace(key);
   }
 
   throw new Error('Unsupported GeoRefInput');

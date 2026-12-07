@@ -6,6 +6,11 @@ import {
   resolveMapboxKeyFromEnv,
   resolveProtomapsKeyFromEnv,
   resolveMaptilerKeyFromEnv,
+  resolveStadiaKeyFromEnv,
+  resolveHereKeyFromEnv,
+  resolveEsriKeyFromEnv,
+  resolveTomTomKeyFromEnv,
+  resolveAzureMapsKeyFromEnv,
 } from '../../src/map-credentials';
 
 describe('map-credentials', () => {
@@ -14,6 +19,11 @@ describe('map-credentials', () => {
     expect(resolveMapboxKeyFromEnv({ MAPBOX_TOKEN: 'mb-key' })).toBe('mb-key');
     expect(resolveProtomapsKeyFromEnv({ PROTOMAPS_KEY: 'pm-key' })).toBe('pm-key');
     expect(resolveProtomapsKeyFromEnv({ WAYSTONE_PROTOMAPS_KEY: 'pm-alias' })).toBe('pm-alias');
+    expect(resolveStadiaKeyFromEnv({ STADIA_API_KEY: 'stadia-key' })).toBe('stadia-key');
+    expect(resolveHereKeyFromEnv({ HERE_API_KEY: 'here-key' })).toBe('here-key');
+    expect(resolveEsriKeyFromEnv({ ESRI_API_KEY: 'esri-key' })).toBe('esri-key');
+    expect(resolveTomTomKeyFromEnv({ TOMTOM_API_KEY: 'tomtom-key' })).toBe('tomtom-key');
+    expect(resolveAzureMapsKeyFromEnv({ AZURE_MAPS_KEY: 'azure-key' })).toBe('azure-key');
   });
 
   it('chooses provider from hint and env keys', () => {
@@ -25,6 +35,8 @@ describe('map-credentials', () => {
     expect(
       resolveMapProviderIdFromEnv({ MAPTILER_KEY: 'mt', PROTOMAPS_KEY: 'pm' })
     ).toBe('maptiler');
+    expect(resolveMapProviderIdFromEnv({}, { providerHint: 'carto' })).toBe('carto');
+    expect(resolveMapProviderIdFromEnv({}, { providerHint: 'here' })).toBe('here');
   });
 
   it('throws for unknown provider values', () => {

@@ -1,18 +1,18 @@
 import {
   datasetFillLayerId,
-  stackGkOutlineLayersAboveDatasetFill,
+  stackWsOutlineLayersAboveDatasetFill,
   stackLayersAboveAnchor,
   type MapWithStyle,
 } from './layer-stack';
 import type { SharedPointLayerIds } from '../paint/shared-point-paint';
 
 function dmaLineLayerId(dataset: string): string {
-  return `gk-dataset-${dataset}-line`;
+  return `ws-dataset-${dataset}-line`;
 }
 
-type GkMapLike = HTMLElement & { getMap?: () => MapWithStyle };
+type WsMapLike = HTMLElement & { getMap?: () => MapWithStyle };
 
-export type BindGkVenueLayerStackingOptions = {
+export type BindWsVenueLayerStackingOptions = {
   venueMarketSlug?: string;
   dmaDataset?: string;
 };
@@ -24,7 +24,7 @@ export function restackVenueLayersAboveDmaFill(
 ): void {
   const fillLayerId = datasetFillLayerId(dataset);
   const lineLayerId = dmaLineLayerId(dataset);
-  stackGkOutlineLayersAboveDatasetFill(map, fillLayerId);
+  stackWsOutlineLayersAboveDatasetFill(map, fillLayerId);
   if (map.getLayer?.(lineLayerId)) {
     stackLayersAboveAnchor(map, [lineLayerId], fillLayerId);
   }
@@ -48,22 +48,22 @@ export function restackVenueLayersForMarket(
   );
 }
 
-/** Keep venue points above DMA fill; re-run on gk-layer-ready. */
-export function bindGkVenueLayerStacking(
-  gkMap: GkMapLike,
-  options: BindGkVenueLayerStackingOptions = {}
+/** Keep venue points above DMA fill; re-run on ws-layer-ready. */
+export function bindWsVenueLayerStacking(
+  wsMap: WsMapLike,
+  options: BindWsVenueLayerStackingOptions = {}
 ): () => void {
   const marketSlug = options.venueMarketSlug ?? 'hero';
   const dmaDataset = options.dmaDataset ?? 'dma';
 
   const restack = (): void => {
-    const map = gkMap.getMap?.();
+    const map = wsMap.getMap?.();
     if (!map) return;
     restackVenueLayersForMarket(map, marketSlug, dmaDataset);
   };
 
-  gkMap.addEventListener('gk-layer-ready', restack);
+  wsMap.addEventListener('ws-layer-ready', restack);
   restack();
 
-  return () => gkMap.removeEventListener('gk-layer-ready', restack);
+  return () => wsMap.removeEventListener('ws-layer-ready', restack);
 }

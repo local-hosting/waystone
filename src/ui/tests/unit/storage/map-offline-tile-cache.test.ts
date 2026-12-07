@@ -17,7 +17,7 @@ function installMemoryCacheMock() {
       const store = stores.get(name)!;
       return {
         match: async (request: RequestInfo) => {
-          const url = String(request);
+          const url = request instanceof Request ? request.url : String(request);
           return store.get(url);
         },
         put: async (request: RequestInfo, response: Response) => {
@@ -91,6 +91,35 @@ describe('storage/map-offline-tile-cache', () => {
     );
     expect(coverage.tilesRequired).toBeGreaterThan(0);
     expect(coverage.tilesCached).toBeGreaterThanOrEqual(1);
+  });
+
+  it('serves prefetched tiles to renderer requests and falls back to the network', async () => {
+    const fetchMock = vi.fn(async () => new Response('tile'));
+    vi.stubGlobal('fetch', fetchMock);
+    const template = 'https://tiles.example/{z}/{x}/{y}.pbf';
+    const tileCache = MapOfflineTileCache.getInstance();
+    await tileCache.prefetch({ mapId: 'trip', bounds, zoomRange }, { urlTemplate: template });
+    const [tile] = enumerateOfflineTileCoordinates(bounds, zoomRange);
+    fetchMock.mockClear();
+
+    const cached = await tileCache.fetchTile(new Request(buildOfflineTileUrl(template, tile)));
+    expect(await cached.text()).toBe('tile');
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    await tileCache.fetchTile(new Request('https://tiles.example/missing'));
+    expect(fetchMock).toHaveBeenCalledOnce();
+    await expect(tileCache.fetchTile(new Request('https://tiles.example/missing'), true))
+      .rejects.toThrow('Offline tile is not cached');
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
+  it('rejects non-GET requests and surfaces network errors on cache misses', async () => {
+    const tileCache = MapOfflineTileCache.getInstance();
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('network unavailable')));
+    await expect(tileCache.fetchTile(new Request('https://tiles.example/tile', { method: 'POST' })))
+      .rejects.toThrow('must use GET');
+    await expect(tileCache.fetchTile(new Request('https://tiles.example/missing')))
+      .rejects.toThrow('network unavailable');
   });
 });
 

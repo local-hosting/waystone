@@ -17,13 +17,13 @@ export declare const SHARED_POINT_ZOOMED_OUT_MAX_ZOOM = 9;
 /** Selected dot is slightly larger than resting dots when zoomed out. */
 /** Keep selected dot the same size as resting when zoomed out — no click grow/jump. */
 export declare const SHARED_POINT_ZOOMED_OUT_SELECTED_RADIUS_SCALE = 1;
-/** Zoomed-out dot core color (key lightened by `--gk-badge-dot-lighten`). */
+/** Zoomed-out dot core color (key lightened by `--ws-badge-dot-lighten`). */
 export declare const SHARED_POINT_DOT_COLOR_PROPERTY = "_colorDot";
 /** Zoomed-out core: annotated bright dot color, else the key ring color. */
 export declare function sharedPointDotColorExpression(keyColor: unknown): unknown[];
 /** Default glow opacity for shared point layers. */
 export declare const SHARED_POINT_UNIFORM_GLOW_OPACITY = 0.24;
-/** Prod-visible hero glow opacity (matches --gk-point-glow-opacity). */
+/** Prod-visible hero glow opacity (matches --ws-point-glow-opacity). */
 export declare const SHARED_POINT_DEFAULT_GLOW_OPACITY = 0.4;
 /** Prod-visible hero glow blur. */
 export declare const SHARED_POINT_DEFAULT_GLOW_BLUR = 1.5;
@@ -104,7 +104,7 @@ export declare const SHARED_POINT_FLOATING_BADGE_COLORED_RING_WIDTH = 9;
 /** Outer band peeks from under core+ring — resting uses darker key; selected gets white. */
 export declare const SHARED_POINT_FLOATING_BADGE_OUTER_STROKE_WIDTH = 2.5;
 export declare const SHARED_POINT_FLOATING_BADGE_SELECTED_OUTER_STROKE_WIDTH = 3;
-/** Unselected light outer (and CSS `--gk-badge-outer-stroke` default). */
+/** Unselected light outer (and CSS `--ws-badge-outer-stroke` default). */
 export declare const SHARED_POINT_FLOATING_BADGE_OUTER_STROKE_COLOR = "#ffffff";
 /** Mix key toward black for the selected outer rim (0–1). */
 export declare const SHARED_POINT_FLOATING_BADGE_OUTER_DARKEN = 0.28;
@@ -128,7 +128,7 @@ export declare const SHARED_POINT_FLOATING_BADGE_SHADOW_TRANSLATE: [number, numb
 /** Resting viewport lift — unselected badges stay grounded (deep zoom max). */
 export declare const SHARED_POINT_FLOATING_BADGE_FLOAT_TRANSLATE: [number, number];
 /** Active/selected badge — lifts above the map; shadow stays put (deep zoom max). */
-/** Defaults match float height — apps that want settle override `--gk-badge-selected-y`. */
+/** Defaults match float height — apps that want settle override `--ws-badge-selected-y`. */
 export declare const SHARED_POINT_FLOATING_BADGE_SELECTED_TRANSLATE: [number, number];
 export declare const SHARED_POINT_FLOATING_BADGE_SELECT_ANIMATION_MS = 180;
 /** Hover ring color lerp duration (linear — instant start/stop, fluid mid). */
@@ -310,9 +310,9 @@ export type AnnotateFloatingBadgeHoverOptions = {
     selectedAmount?: number;
     outerProperty?: string;
     outerAmount?: number;
-    /** Defaults to `--gk-badge-resting-brighten`. */
+    /** Defaults to `--ws-badge-resting-brighten`. */
     restingBrighten?: number;
-    /** Defaults to `--gk-badge-resting-saturate`. */
+    /** Defaults to `--ws-badge-resting-saturate`. */
     restingSaturate?: number;
     /**
      * When true, every feature uses `fallbackColor` as the key (locker identity).
@@ -349,7 +349,7 @@ export declare function sharedPointFloatingBadgeSelectionFillExpression(fallback
 export declare function resolveFloatingBadgeAnnotateKeyColor(properties: Record<string, unknown>, fallbackColor: string, colorProperty?: string): string;
 /** Adds `_colorHover` + `_colorSoft` for floating-badge hover / unselected fill paint. */
 export declare function annotatePointFeaturesFloatingBadgeHover(collection: FeatureCollection<Point>, options: AnnotateFloatingBadgeHoverOptions): FeatureCollection<Point>;
-/** Design-token values for floating-badge look (from `--gk-badge-*`). */
+/** Design-token values for floating-badge look (from `--ws-badge-*`). */
 export type SharedPointFloatingBadgeTokens = {
     fill: string;
     outerStrokeColor: string;
@@ -401,15 +401,15 @@ export type SharedPointFloatingBadgeTokens = {
     /** Marker key when a feature has no color and the app passes none. */
     fallbackColor: string;
 };
-/** Badge radius by zoom, scaled by `--gk-badge-size-scale`. */
+/** Badge radius by zoom, scaled by `--ws-badge-size-scale`. */
 export declare function sharedPointFloatingBadgeRadiusExpression(scale?: number): unknown[];
-/** Read `--gk-badge-*` design tokens (fallback to shared-point constants). */
+/** Read `--ws-badge-*` design tokens (fallback to shared-point constants). */
 export declare function resolveSharedPointFloatingBadgeTokens(element?: Element | null): SharedPointFloatingBadgeTokens;
 export type SharedPointFloatingBadgePaintOptions = {
     /** Fallback ring color when feature `_color` (or `colorProperty`) is missing. */
     fallbackColor: string;
     colorProperty?: string;
-    /** Element that carries `--gk-badge-*` tokens (defaults to `document.documentElement`). */
+    /** Element that carries `--ws-badge-*` tokens (defaults to `document.documentElement`). */
     themeElement?: Element | null;
     /**
      * When true, GeoJSON annotate re-keys every feature from `fallbackColor`
@@ -424,7 +424,7 @@ export type SharedPointFloatingBadgePaintOptions = {
 };
 /**
  * Reusable floating-badge paint (ground shadow respects map pitch/perspective).
- * Look knobs come from `--gk-badge-*` design tokens; selection uses JS lift animation.
+ * Look knobs come from `--ws-badge-*` design tokens; selection uses JS lift animation.
  * Pass into `createSharedPointLayersFromPaint` / orchestrator `getPaintConfig`.
  */
 export declare function sharedPointFloatingBadgePaintExpressions(options: SharedPointFloatingBadgePaintOptions): {
@@ -564,7 +564,7 @@ export interface ApplySharedPointPaintOptions {
     selectedRingColor?: string;
     /** Selected badge fill (darkened key-color core). */
     selectionFillExpression?: string | unknown[];
-    /** Mix toward black for annotated `_colorSelected` (see `--gk-badge-selected-darken`). */
+    /** Mix toward black for annotated `_colorSelected` (see `--ws-badge-selected-darken`). */
     selectedDarken?: number;
     /** Selected badge ring stroke (white chrome). */
     selectionStrokeColorExpression?: string | unknown[];

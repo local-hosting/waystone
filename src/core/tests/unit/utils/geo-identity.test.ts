@@ -5,8 +5,8 @@ import {
   asDmaSlugOrUndefined,
   asZipCode,
   asMacroRegion,
-  GKPoint,
-  GKZip,
+  WSPoint,
+  WSZip,
 } from '../../../utils/geo-identity';
 
 describe('geo-identity', () => {
@@ -26,8 +26,8 @@ describe('geo-identity', () => {
     expect(dma.region).toBe('midwest');
   });
 
-  it('GK* GeoRef factories build tagged refs', () => {
-    expect(GKPoint(39.76, -86.15)).toEqual({ kind: 'point', value: [39.76, -86.15] });
-    expect(GKZip('46204').value).toBe('46204');
+  it('WS* GeoRef factories build tagged refs', () => {
+    expect(WSPoint(39.76, -86.15)).toEqual({ kind: 'point', value: [39.76, -86.15] });
+    expect(WSZip('46204').value).toBe('46204');
   });
 });

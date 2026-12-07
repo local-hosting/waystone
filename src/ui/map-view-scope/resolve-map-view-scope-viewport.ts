@@ -31,7 +31,7 @@ export function hasMeasuredMapViewport(size: MapViewportSizePx | null | undefine
   );
 }
 
-/** Blue `gk-h3` overlays: locker-saved scope (always visible when a baseline exists). */
+/** Blue `ws-h3` overlays: locker-saved scope (always visible when a baseline exists). */
 export function resolveShowCommittedMapViewScopeOverlays(
   options: ResolveShowCommittedMapViewScopeOverlaysOptions,
 ): boolean {

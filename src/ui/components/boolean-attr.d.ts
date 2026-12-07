@@ -1,5 +1,5 @@
 /**
- * Parse HTML boolean-ish attributes used by gk-control-* elements.
+ * Parse HTML boolean-ish attributes used by ws-control-* elements.
  *
  * - Absent → `defaultWhenAbsent`
  * - default-true attrs: anything except explicit `"false"` is true

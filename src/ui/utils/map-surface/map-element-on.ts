@@ -1,60 +1,66 @@
 /**
- * Lifecycle-safe map listeners on gk-map — map.on ergonomics over gk-map-* DOM events.
+ * Lifecycle-safe map listeners on ws-map — map.on ergonomics over ws-map-* DOM events.
  */
 
-import type { GkMapClickDetail, GkMapMoveEndDetail } from './map-semantic-events';
+import type {
+  WsMapClickDetail,
+  WsMapControlClickDetail,
+  WsMapMoveEndDetail,
+} from './map-semantic-events';
 
-export type GkMapListenEvent = 'moveend' | 'click';
+export type WsMapListenEvent = 'moveend' | 'click' | 'controlclick';
 
-export type GkMapEventDetailMap = {
-  moveend: GkMapMoveEndDetail;
-  click: GkMapClickDetail;
+export type WsMapEventDetailMap = {
+  moveend: WsMapMoveEndDetail;
+  click: WsMapClickDetail;
+  controlclick: WsMapControlClickDetail;
 };
 
-export type GkMapEventHandler<E extends GkMapListenEvent> = (
-  detail: GkMapEventDetailMap[E]
+export type WsMapEventHandler<E extends WsMapListenEvent> = (
+  detail: WsMapEventDetailMap[E]
 ) => void;
 
-const DOM_EVENT_BY_MAP_EVENT: Record<GkMapListenEvent, string> = {
-  moveend: 'gk-map-moveend',
-  click: 'gk-map-click',
+const DOM_EVENT_BY_MAP_EVENT: Record<WsMapListenEvent, string> = {
+  moveend: 'ws-map-moveend',
+  click: 'ws-map-click',
+  controlclick: 'ws-map-control-click',
 };
 
 const handlerWrappers = new WeakMap<object, EventListener>();
 
-function domEventFor(event: GkMapListenEvent): string {
+function domEventFor(event: WsMapListenEvent): string {
   return DOM_EVENT_BY_MAP_EVENT[event];
 }
 
-function listenerFor<E extends GkMapListenEvent>(
-  handler: GkMapEventHandler<E>
+function listenerFor<E extends WsMapListenEvent>(
+  handler: WsMapEventHandler<E>
 ): EventListener {
   const existing = handlerWrappers.get(handler as object);
   if (existing) return existing;
 
   const wrapper: EventListener = (event: Event) => {
-    handler((event as CustomEvent<GkMapEventDetailMap[E]>).detail);
+    handler((event as CustomEvent<WsMapEventDetailMap[E]>).detail);
   };
   handlerWrappers.set(handler as object, wrapper);
   return wrapper;
 }
 
-/** Subscribe to a map event on gk-map (backed by gk-map-moveend / gk-map-click). */
-export function onGkMapEvent<E extends GkMapListenEvent>(
+/** Subscribe to a map event on ws-map (backed by ws-map-moveend / ws-map-click). */
+export function onWsMapEvent<E extends WsMapListenEvent>(
   element: HTMLElement,
   event: E,
-  handler: GkMapEventHandler<E>
+  handler: WsMapEventHandler<E>
 ): () => void {
   const listener = listenerFor(handler);
   element.addEventListener(domEventFor(event), listener);
-  return () => offGkMapEvent(element, event, handler);
+  return () => offWsMapEvent(element, event, handler);
 }
 
-/** Unsubscribe a handler previously passed to onGkMapEvent or gk-map.on. */
-export function offGkMapEvent<E extends GkMapListenEvent>(
+/** Unsubscribe a handler previously passed to onWsMapEvent or ws-map.on. */
+export function offWsMapEvent<E extends WsMapListenEvent>(
   element: HTMLElement,
   event: E,
-  handler: GkMapEventHandler<E>
+  handler: WsMapEventHandler<E>
 ): void {
   const listener = handlerWrappers.get(handler as object);
   if (!listener) return;

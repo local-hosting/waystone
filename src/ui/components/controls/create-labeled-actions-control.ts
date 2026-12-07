@@ -1,7 +1,7 @@
 export type LabeledAction = {
   id: string;
   label: string;
-  /** Built-in slug — renders icon chrome like terrain (`gk-ctrl-action-icon--{slug}`). */
+  /** Built-in slug — renders icon chrome like terrain (`ws-ctrl-action-icon--{slug}`). */
   icon?: string;
 };
 
@@ -34,7 +34,7 @@ function iconClassSlug(icon: string): string | null {
   return slug;
 }
 
-/** Parse JSON `actions` attribute value for `gk-control-actions`. */
+/** Parse JSON `actions` attribute value for `ws-control-actions`. */
 export function parseLabeledActionsAttribute(value: string | null): LabeledAction[] {
   if (!value?.trim()) return [];
   try {
@@ -76,14 +76,14 @@ export function createLabeledActionsControl(
       button.setAttribute('data-action-id', action.id);
       const iconSlug = action.icon ? iconClassSlug(action.icon) : null;
       if (iconSlug) {
-        button.className = `gk-ctrl-action-icon gk-ctrl-action-icon--${iconSlug}`;
+        button.className = `ws-ctrl-action-icon ws-ctrl-action-icon--${iconSlug}`;
         button.title = action.label;
         const icon = document.createElement('span');
         icon.className = 'maplibregl-ctrl-icon mapboxgl-ctrl-icon';
         icon.setAttribute('aria-hidden', 'true');
         button.appendChild(icon);
       } else {
-        button.className = 'gk-ctrl-action maplibregl-ctrl-text';
+        button.className = 'ws-ctrl-action maplibregl-ctrl-text';
         button.textContent = action.label;
       }
       const onClick = (event: Event) => {

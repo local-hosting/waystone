@@ -79,7 +79,7 @@ function resolveMapCameraScopeOuterResolution(
   }
 }
 
-/** Pan-lock outer H3 cell for `gk-h3` / maxBounds (viewport zoom → resolution). */
+/** Pan-lock outer H3 cell for `ws-h3` / maxBounds (viewport zoom → resolution). */
 export function panLockH3CellFromMapCamera(
   viewport: MapCameraScopeViewport,
   viewportSizePx?: MapViewportSizePx | null,

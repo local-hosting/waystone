@@ -2,17 +2,17 @@
  * Waystone Point Layer Component
  *
  * Shared point layer with optional glow behind. One source, one point layer, one optional glow layer.
- * Use with explicit setData(geojson) or with child gk-point elements (call syncFromChildren() to build data from them).
+ * Use with explicit setData(geojson) or with child ws-point elements (call syncFromChildren() to build data from them).
  *
  * Layer order: glow behind, point on top (managed inside this element).
  *
- * Events (when interactive): gk-layer-click, gk-layer-mouseenter, gk-layer-mouseleave
- * (same detail shape as gk-layer; layerId/sourceId refer to the point layer/source).
+ * Events (when interactive): ws-layer-click, ws-layer-mouseenter, ws-layer-mouseleave
+ * (same detail shape as ws-layer; layerId/sourceId refer to the point layer/source).
  */
 
 import { MapChildElement } from '../../map-child-element';
 import { debug } from '../../../utils/logger';
-import { convert, GKPoint, GeoKind, isUsCrosswalkLoaded } from '@local-hosting/waystone/crosswalk';
+import { convert, WSPoint, GeoKind, isUsCrosswalkLoaded } from '@local-hosting/waystone/crosswalk';
 import { POINT_DMA_PROPERTY, POINT_DMA_REGION_PROPERTY } from '../../../utils/shared-points/point-dma';
 import type { MapEvent } from '../../../providers/types';
 import {
@@ -81,7 +81,7 @@ function sanitizePaint(o: Record<string, unknown>): Record<string, unknown> {
 
 export class PointLayerElement extends MapChildElement {
   static get tagName(): string {
-    return 'gk-point-layer';
+    return 'ws-point-layer';
   }
 
   private _sourceId?: string;
@@ -134,14 +134,14 @@ export class PointLayerElement extends MapChildElement {
       (this as any)._createOptions = undefined;
     }
     this.addToParentMap();
-    this.addEventListener('gk-point-data-changed', this._childrenSyncHandler);
+    this.addEventListener('ws-point-data-changed', this._childrenSyncHandler);
     if (!this.isInitialized) {
       await super.connectedCallback();
     }
   }
 
   override disconnectedCallback(): void {
-    this.removeEventListener('gk-point-data-changed', this._childrenSyncHandler);
+    this.removeEventListener('ws-point-data-changed', this._childrenSyncHandler);
     this.removeLayers();
     super.disconnectedCallback();
   }
@@ -235,7 +235,7 @@ export class PointLayerElement extends MapChildElement {
     }
 
     const resolvedGlowLayerId = glowLayerId || `${pointLayerId}-glow`;
-    const mapProvider = this.closest('gk-map')?.getAttribute?.('provider') ?? null;
+    const mapProvider = this.closest('ws-map')?.getAttribute?.('provider') ?? null;
 
     await createSharedPointLayersFromPaint({
       map,
@@ -275,7 +275,7 @@ export class PointLayerElement extends MapChildElement {
         'features' in this._data &&
         (this._data as GeoJSON.FeatureCollection).features?.length === 0)
     ) {
-      const points = this.querySelectorAll?.('gk-point');
+      const points = this.querySelectorAll?.('ws-point');
       if (points?.length) this.syncFromChildren();
     }
   }
@@ -331,7 +331,7 @@ export class PointLayerElement extends MapChildElement {
         originalEvent: e.originalEvent as MouseEvent | TouchEvent,
       };
       this.dispatchEvent(
-        new CustomEvent('gk-layer-click', { detail, bubbles: true, cancelable: true })
+        new CustomEvent('ws-layer-click', { detail, bubbles: true, cancelable: true })
       );
     };
 
@@ -354,7 +354,7 @@ export class PointLayerElement extends MapChildElement {
           this._hoveredFeatureId = null;
         }
         this.dispatchEvent(
-          new CustomEvent('gk-layer-mouseleave', {
+          new CustomEvent('ws-layer-mouseleave', {
             detail: { layerId, sourceId } as LayerMouseLeaveEventDetail,
             bubbles: true,
           })
@@ -380,7 +380,7 @@ export class PointLayerElement extends MapChildElement {
           ...(featureId !== undefined && { id: featureId }),
         };
         this.dispatchEvent(
-          new CustomEvent('gk-layer-mouseenter', {
+          new CustomEvent('ws-layer-mouseenter', {
             detail: {
               feature: geoJsonFeature,
               lngLat: { lng: lngLat.lng, lat: lngLat.lat },
@@ -407,7 +407,7 @@ export class PointLayerElement extends MapChildElement {
         this._hoveredFeatureId = null;
       }
       this.dispatchEvent(
-        new CustomEvent('gk-layer-mouseleave', {
+        new CustomEvent('ws-layer-mouseleave', {
           detail: { layerId, sourceId } as LayerMouseLeaveEventDetail,
           bubbles: true,
         })
@@ -419,12 +419,12 @@ export class PointLayerElement extends MapChildElement {
     map.on('mousemove', this._mouseMoveHandler);
     map.on('mouseleave', this._mouseLeaveHandler);
     this._unloadHandler = () => this.removeInteractions();
-    this.addEventListener('gk-map-unload', this._unloadHandler);
+    this.addEventListener('ws-map-unload', this._unloadHandler);
   }
 
   private removeInteractions(): void {
     if (this._unloadHandler) {
-      this.removeEventListener('gk-map-unload', this._unloadHandler);
+      this.removeEventListener('ws-map-unload', this._unloadHandler);
       this._unloadHandler = null;
     }
     const map = this.map as any;
@@ -490,7 +490,7 @@ export class PointLayerElement extends MapChildElement {
       try {
         map.setPaintProperty(this.pointLayerId, name, value);
       } catch (error) {
-        console.warn(`[gk-point-layer] Failed to set point paint ${name}:`, error);
+        console.warn(`[ws-point-layer] Failed to set point paint ${name}:`, error);
       }
     }
   }
@@ -503,17 +503,17 @@ export class PointLayerElement extends MapChildElement {
       try {
         map.setPaintProperty(this.glowLayerId, name, value);
       } catch (error) {
-        console.warn(`[gk-point-layer] Failed to set glow paint ${name}:`, error);
+        console.warn(`[ws-point-layer] Failed to set glow paint ${name}:`, error);
       }
     }
   }
 
   /**
-   * Build GeoJSON from child gk-point elements and set as source data.
-   * Call after adding/removing/updating gk-point children.
+   * Build GeoJSON from child ws-point elements and set as source data.
+   * Call after adding/removing/updating ws-point children.
    */
   syncFromChildren(): void {
-    const points = Array.from(this.querySelectorAll?.('gk-point') ?? []) as any[];
+    const points = Array.from(this.querySelectorAll?.('ws-point') ?? []) as any[];
     const features: GeoJSON.Feature[] = [];
     const enrichDma = this.hasAttribute('enrich-dma');
     for (const el of points) {
@@ -528,7 +528,7 @@ export class PointLayerElement extends MapChildElement {
             if (!Number.isNaN(lng) && !Number.isNaN(lat)) {
               let properties = f.properties ?? {};
               if (isUsCrosswalkLoaded()) {
-                const dma = convert(GKPoint(lat, lng), GeoKind.DMA);
+                const dma = convert(WSPoint(lat, lng), GeoKind.DMA);
                 if (dma) {
                   properties = {
                     ...properties,
@@ -552,12 +552,12 @@ export class PointLayerElement extends MapChildElement {
   }
 
   static create(options: PointLayerOptions): PointLayerElement {
-    const el = document.createElement('gk-point-layer') as PointLayerElement;
+    const el = document.createElement('ws-point-layer') as PointLayerElement;
     (el as any)._createOptions = options;
     return el;
   }
 }
 
-if (!customElements.get('gk-point-layer')) {
-  customElements.define('gk-point-layer', PointLayerElement);
+if (!customElements.get('ws-point-layer')) {
+  customElements.define('ws-point-layer', PointLayerElement);
 }

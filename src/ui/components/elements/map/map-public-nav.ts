@@ -4,7 +4,7 @@
  * Main map container component
  *
  * Usage:
- * <gk-map lat="40.7128" lng="-74.006" zoom="10" style="streets"></gk-map>
+ * <ws-map lat="40.7128" lng="-74.006" zoom="10" style="streets"></ws-map>
  */
 
 import { resolveSharedPointLayerIdForSource } from '../../../utils/shared-point-heal';
@@ -36,7 +36,7 @@ import {
   getPlaceholderSelector,
 } from './style/map-placeholder';
 import {
-  mapStyleSwapOptions,
+  setMapStyleOnceReady,
   styleWithPreservedOverlays,
   type StyleOverlaySpec,
 } from './style/preserve-custom-style-overlays';
@@ -50,12 +50,12 @@ import {
   buildHashFromState,
   applyStateToMap,
 } from './surface/map-url-sync';
-import { bindGkMapSemanticEvents } from '../../../utils/map-semantic-events';
+import { bindWsMapSemanticEvents } from '../../../utils/map-semantic-events';
 import {
-  offGkMapEvent,
-  onGkMapEvent,
-  type GkMapEventHandler,
-  type GkMapListenEvent,
+  offWsMapEvent,
+  onWsMapEvent,
+  type WsMapEventHandler,
+  type WsMapListenEvent,
 } from '../../../utils/map-element-on';
 import {
   createTerrainZoomHandler,
@@ -134,18 +134,18 @@ export class MapPublicNav extends MapControlsState {
   }
 
 
-  public on<E extends GkMapListenEvent>(
+  public on<E extends WsMapListenEvent>(
     event: E,
-    handler: GkMapEventHandler<E>
+    handler: WsMapEventHandler<E>
   ): () => void {
-    return onGkMapEvent(this, event, handler);
+    return onWsMapEvent(this, event, handler);
   }
 
-  public off<E extends GkMapListenEvent>(
+  public off<E extends WsMapListenEvent>(
     event: E,
-    handler: GkMapEventHandler<E>
+    handler: WsMapEventHandler<E>
   ): void {
-    offGkMapEvent(this, event, handler);
+    offWsMapEvent(this, event, handler);
   }
 
   public getBounds(): unknown {
@@ -209,6 +209,229 @@ export class MapPublicNav extends MapControlsState {
   }
 
   /**
+   * Switch providers by recreating the map with the selected backend.
+   */
+  public async setProvider(providerName: string, styleUrl?: string): Promise<boolean> {
+    const previousProviderName =
+      this.getAttribute('provider') ?? 'protomaps';
+    const previousStyleUrl = this.getAttribute('style-url');
+    let previousCamera: {
+      lat: number;
+      lng: number;
+      zoom: number;
+      pitch: number;
+      bearing: number;
+    } | null = null;
+
+    try {
+      const camera = (() => {
+        const map = this.map as {
+          getCenter?: () => { lat: number; lng: number };
+          getZoom?: () => number;
+          getPitch?: () => number;
+          getBearing?: () => number;
+        } | null;
+        if (!map?.getCenter) return null;
+        const center = map.getCenter();
+        const zoom = map.getZoom?.();
+        if (!center || zoom === undefined) return null;
+        return {
+          lat: center.lat,
+          lng: center.lng,
+          zoom,
+          pitch: map.getPitch?.() ?? 0,
+          bearing: map.getBearing?.() ?? 0,
+        };
+      })();
+      previousCamera = camera;
+
+      await mapEl(this).teardownMapInstance({ markFrozen: false });
+      this.setAttribute('provider', providerName);
+      if (styleUrl) {
+        this.setAttribute('style-url', styleUrl);
+      } else {
+        this.removeAttribute('style-url');
+      }
+      if (previousCamera) {
+        this.setAttribute('lat', String(previousCamera.lat));
+        this.setAttribute('lng', String(previousCamera.lng));
+        this.setAttribute('zoom', String(previousCamera.zoom));
+        this.setAttribute('pitch', String(previousCamera.pitch));
+        this.setAttribute('bearing', String(previousCamera.bearing));
+      }
+
+      await mapEl(this).initializeMap();
+      if (!this.map) {
+        if (previousProviderName) {
+          this.setAttribute('provider', previousProviderName);
+        }
+        if (previousStyleUrl) {
+          this.setAttribute('style-url', previousStyleUrl);
+        } else {
+          this.removeAttribute('style-url');
+        }
+        await mapEl(this).initializeMap().catch(() => undefined);
+        const error = new Error(`Could not initialize ${providerName} provider`);
+        this.dispatchEvent(
+          new CustomEvent('ws-map-provider-change', {
+            detail: {
+              success: false,
+              provider: providerName,
+              previousProvider: previousProviderName,
+              error,
+              map: this.map,
+              element: this,
+            },
+            bubbles: true,
+          }),
+        );
+        return false;
+      }
+
+      try {
+        const map = this.map as {
+          getStyle?: () => unknown;
+          setStyle?: (style: unknown) => void;
+          resize?: () => void;
+          redraw?: () => void;
+          once?: (event: string, handler: () => void) => void;
+          off?: (event: string, handler: () => void) => void;
+        };
+        const hasStyle = (() => {
+          try {
+            const style = map.getStyle?.();
+            return Boolean(style);
+          } catch {
+            return false;
+          }
+        })();
+
+        if (!hasStyle) {
+          const provider = getUIProviderByName(providerName);
+          let replacementStyle: string | Record<string, unknown> | null = styleUrl ?? null;
+          if (!replacementStyle) {
+            if (typeof provider?.resolveStyleForTheme === 'function') {
+              replacementStyle = await provider.resolveStyleForTheme(
+                this.getAttribute('theme') ?? 'light'
+              );
+            } else if (typeof provider?.getStyleForTheme === 'function') {
+              replacementStyle = provider.getStyleForTheme(
+                this.getAttribute('theme') ?? 'light'
+              );
+            }
+          }
+          if (replacementStyle && typeof map.setStyle === 'function') {
+            setMapStyleOnceReady(map as any, replacementStyle);
+          }
+        }
+        map.resize?.();
+        map.redraw?.();
+        await new Promise<void>((resolve) => {
+          let settled = false;
+          const finish = () => {
+            if (settled) return;
+            settled = true;
+            map.off?.('idle', finish);
+            resolve();
+          };
+          map.once?.('idle', finish);
+          window.setTimeout(finish, 3000);
+        });
+      } catch (error) {
+        debug.warn('Provider style guard failed', { providerName, error });
+      }
+
+      if (typeof (this as unknown as { whenStyleReady?: (timeout?: number) => Promise<void> }).whenStyleReady === 'function') {
+        await (this as unknown as { whenStyleReady: (timeout?: number) => Promise<void> }).whenStyleReady(15000);
+      }
+
+      if (camera) {
+        const map = this.map as {
+          jumpTo?: (options: {
+            center: [number, number];
+            zoom: number;
+            pitch?: number;
+            bearing?: number;
+          }) => void;
+        };
+        map.jumpTo?.({
+          center: [camera.lng, camera.lat],
+          zoom: camera.zoom,
+          pitch: camera.pitch,
+          bearing: camera.bearing,
+        });
+      }
+      const repaintedMap = this.map as {
+        resize?: () => void;
+        redraw?: () => void;
+        triggerRepaint?: () => void;
+      };
+      repaintedMap.resize?.();
+      repaintedMap.redraw?.();
+      repaintedMap.triggerRepaint?.();
+      window.requestAnimationFrame(() => {
+        repaintedMap.resize?.();
+        repaintedMap.redraw?.();
+        repaintedMap.triggerRepaint?.();
+      });
+      this.dispatchEvent(
+        new CustomEvent('ws-map-provider-change', {
+          detail: {
+            success: true,
+            provider: providerName,
+            previousProvider: previousProviderName,
+            styleUrl: styleUrl ?? null,
+            map: this.map,
+            element: this,
+          },
+          bubbles: true,
+        }),
+      );
+      return true;
+    } catch (error) {
+      if (previousProviderName) {
+        this.setAttribute('provider', previousProviderName);
+      }
+      if (previousStyleUrl) {
+        this.setAttribute('style-url', previousStyleUrl);
+      } else {
+        this.removeAttribute('style-url');
+      }
+      await mapEl(this).initializeMap().catch(() => undefined);
+      if (previousCamera && this.map) {
+        const map = this.map as {
+          jumpTo?: (options: {
+            center: [number, number];
+            zoom: number;
+            pitch?: number;
+            bearing?: number;
+          }) => void;
+        };
+        map.jumpTo?.({
+          center: [previousCamera.lng, previousCamera.lat],
+          zoom: previousCamera.zoom,
+          pitch: previousCamera.pitch,
+          bearing: previousCamera.bearing,
+        });
+      }
+      this.dispatchEvent(
+        new CustomEvent('ws-map-provider-change', {
+          detail: {
+            success: false,
+            provider: providerName,
+            previousProvider: previousProviderName,
+            error,
+            element: this,
+          },
+          bubbles: true,
+        }),
+      );
+      debug.log('setProvider failed', { providerName, error });
+      return false;
+    }
+  }
+
+  /**
    * Toggle between light and dark themes
    */
   public toggleTheme(): ThemeName {
@@ -237,7 +460,7 @@ export class MapPublicNav extends MapControlsState {
     }
 
     this.dispatchEvent(
-      new CustomEvent('gk-theme-change', {
+      new CustomEvent('ws-theme-change', {
         detail: { theme, themeName },
         bubbles: true,
       })
@@ -312,7 +535,7 @@ export class MapPublicNav extends MapControlsState {
    *
    * If the style URL fails to load (e.g. invalid/missing API key, network error), the SDK logs
    * "The distant style could not be loaded. Leaving the style as is." and the map keeps the
-   * previous style. Ensure MapTiler API key is set (e.g. gk-map api-key or provider config).
+   * previous style. Ensure MapTiler API key is set (e.g. ws-map api-key or provider config).
    */
   protected updateMapStyle(styleName: string): void {
     void this._updateMapStyleAsync(styleName);
@@ -332,14 +555,23 @@ export class MapPublicNav extends MapControlsState {
 
     // MapTiler often ignores transformStyle — pre-merge overlays into object styles before commit.
     const commitStyle = (next: string | StyleOverlaySpec | object): void => {
-      const previous =
-        typeof map.getStyle === 'function' ? (map.getStyle() as StyleOverlaySpec) : null;
+      let previous: StyleOverlaySpec | null = null;
+      if (typeof map.getStyle === 'function') {
+        try {
+          previous = map.getStyle() as StyleOverlaySpec;
+        } catch {
+          previous = null;
+        }
+      }
       const merged = styleWithPreservedOverlays(
         previous,
         next as string | StyleOverlaySpec
       );
-      mapEl(this)._onStyleLoadReaddLayers();
-      map.setStyle(merged, mapStyleSwapOptions());
+      setMapStyleOnceReady(
+        map as any,
+        merged,
+        () => mapEl(this)._onStyleLoadReaddLayers(),
+      );
     };
 
     const providerName = this.getAttribute('provider') || 'maptiler';
@@ -372,7 +604,7 @@ export class MapPublicNav extends MapControlsState {
           commitStyle(styleForTheme);
           return;
         } catch (error) {
-          console.warn('[gk-map] Failed to update map style:', error);
+          console.warn('[ws-map] Failed to update map style:', error);
           return;
         }
       }
@@ -391,7 +623,7 @@ export class MapPublicNav extends MapControlsState {
         commitStyle(styleUrl);
         return;
       } catch (error) {
-        console.warn('[gk-map] Failed to update map style:', error);
+        console.warn('[ws-map] Failed to update map style:', error);
         return;
       }
     }
@@ -411,7 +643,7 @@ export class MapPublicNav extends MapControlsState {
           commitStyle(sdkStyle as StyleOverlaySpec | string);
           return;
         } catch (error) {
-          console.warn('[gk-map] Failed to update map style via SDK:', error);
+          console.warn('[ws-map] Failed to update map style via SDK:', error);
         }
       }
     }
@@ -421,13 +653,13 @@ export class MapPublicNav extends MapControlsState {
         const styleUrl = `https://api.maptiler.com/maps/${normalized}/style.json?key=${apiKey}`;
         commitStyle(styleUrl);
       } catch (error) {
-        console.warn('[gk-map] Failed to update map style:', error);
+        console.warn('[ws-map] Failed to update map style:', error);
       }
     }
   }
 
   /**
    * Theme swaps use `mapStyleSwapOptions()` so app overlays survive `setStyle`.
-   * `gk-map-style-load` remains a safety net when overlays cannot be preserved.
+   * `ws-map-style-load` remains a safety net when overlays cannot be preserved.
    */
 }

@@ -9,7 +9,7 @@ const source = readFileSync(
 );
 
 describe('map unfreeze without map instance', () => {
-  it('defers gk-map-failed when init scheduled a recoverable retry', () => {
+  it('defers ws-map-failed when init scheduled a recoverable retry', () => {
     expect(source).toMatch(/isRecoverableMapInitSkipReason/);
     expect(source).toMatch(/failUnfreezeWithoutMap\('deferred-layout'\)/);
   });

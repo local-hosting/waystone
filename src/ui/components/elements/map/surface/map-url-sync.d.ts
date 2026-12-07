@@ -8,7 +8,11 @@ export interface UrlHashState {
     pitch: number;
     bearing: number;
 }
-/** Clamp zoom to optional gk-map min-zoom / max-zoom navigation limits. */
+export declare function parseGeohashUrlHash(hash: string, defaultZoom?: number): (UrlHashState & {
+    geohash: string;
+}) | null;
+export declare function buildHashFromGeohash(geohash: string, state: Omit<UrlHashState, "lat" | "lng">): string;
+/** Clamp zoom to optional ws-map min-zoom / max-zoom navigation limits. */
 export declare function clampMapZoom(zoom: number, limits?: {
     minZoom?: number;
     maxZoom?: number;
@@ -57,7 +61,7 @@ export type MapUrlSyncHandle = {
     unbind: () => void;
 };
 /**
- * Debounced moveend → #map= hash sync (app-side; complements gk-map sync-url).
+ * Debounced moveend → #map= hash sync (app-side; complements ws-map sync-url).
  */
 export declare function bindMapMoveendUrlSync(map: MapMoveendLike | null | undefined, options?: {
     debounceMs?: number;

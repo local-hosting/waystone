@@ -277,7 +277,7 @@ export function initializeConfig(source?: 'env' | 'localStorage' | WaystoneConfi
         configManager.set(config);
       }
     } catch (error) {
-      console.warn('[gk-config] Failed to load config from localStorage:', error);
+      console.warn('[ws-config] Failed to load config from localStorage:', error);
     }
   }
 }
@@ -290,7 +290,7 @@ export function saveConfigToLocalStorage(): void {
     try {
       localStorage.setItem('waystone-config', JSON.stringify(configManager.getAll()));
     } catch (error) {
-      console.warn('[gk-config] Failed to save config to localStorage:', error);
+      console.warn('[ws-config] Failed to save config to localStorage:', error);
     }
   }
 }

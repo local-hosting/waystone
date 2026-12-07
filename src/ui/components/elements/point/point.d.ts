@@ -6,8 +6,8 @@
  * Visual states: hover (on mouseover), selected (ring + shadow; attribute `selected` or focus()/blur()).
  *
  * Usage:
- * <gk-point lat="40.7128" lng="-74.0060" color="#ff0000" size="8"></gk-point>
- * <gk-point lat="40.7128" lng="-74.0060" color="#ff0000" size="8" glow></gk-point>
+ * <ws-point lat="40.7128" lng="-74.0060" color="#ff0000" size="8"></ws-point>
+ * <ws-point lat="40.7128" lng="-74.0060" color="#ff0000" size="8" glow></ws-point>
  */
 export interface PointOptions {
     lat: number;

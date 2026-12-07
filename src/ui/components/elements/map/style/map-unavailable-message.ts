@@ -43,7 +43,7 @@ export function mapUnavailableLogDetail(kind: MapUnavailableKind, detail?: strin
   const base = (() => {
     switch (kind) {
       case 'missing-provider':
-        return 'No UI provider or api-key (set MAPTILER_KEY / provider on gk-map)'
+        return 'No UI provider or api-key (set MAPTILER_KEY / provider on ws-map)'
       case 'style-timeout':
         return 'Style never loaded after 15s (check map credentials, network, or WebGL limits)'
       case 'webgl':

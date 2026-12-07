@@ -1,6 +1,6 @@
 import '../../src/ui/theme.css';
-import { mountDemoNavFromDocument } from './nav.js';
 import { configure } from '../../src/ui/providers/registry.ts';
+import { createMapTilerDevTransformRequest } from '../../src/ui/config/maptiler-dev-proxy.ts';
 
 const ELEMENT_LOADERS = {
   point: () => import('../../src/ui/components/elements/point/point'),
@@ -13,18 +13,88 @@ const ELEMENT_LOADERS = {
   marker: () => import('../../src/ui/components/elements/marker.ts'),
 };
 
-/** @param {{ mountNav?: boolean, elements?: string[], useFullUi?: boolean }} [options] */
+export const PROVIDER_CREDENTIAL_INPUTS = [
+  { provider: 'maptiler', envName: 'MAPTILER_KEY', value: '' },
+  { provider: 'mapbox', envName: 'MAPBOX_TOKEN', value: '' },
+  { provider: 'stadia', envName: 'STADIA_API_KEY', value: '' },
+  { provider: 'here', envName: 'HERE_API_KEY', value: '' },
+  { provider: 'tomtom', envName: 'TOMTOM_API_KEY', value: '' },
+  { provider: 'azure', envName: 'AZURE_MAPS_KEY', value: '' },
+];
+
+/** @param {{ elements?: string[], useFullUi?: boolean }} [options] */
 export async function setupMapsDemo(options = {}) {
-  const { mountNav = true, elements = [], useFullUi = false } = options;
+  const { elements = [], useFullUi = false } = options;
 
-  if (mountNav) mountDemoNavFromDocument();
+  let maptilerKey = '';
+  let mapboxToken = '';
+  let stadiaKey = '';
+  let hereKey = '';
+  let tomtomKey = '';
+  let azureKey = '';
+  let esriKey = '';
+  let protomapsPmtilesUrl = '';
+  try {
+    const response = await fetch('/__waystone-env');
+    if (response.ok) {
+      const runtimeEnv = await response.json();
+      maptilerKey = typeof runtimeEnv.maptilerKey === 'string' ? runtimeEnv.maptilerKey : '';
+      mapboxToken = typeof runtimeEnv.mapboxToken === 'string' ? runtimeEnv.mapboxToken : '';
+      stadiaKey = typeof runtimeEnv.stadiaKey === 'string' ? runtimeEnv.stadiaKey : '';
+      hereKey = typeof runtimeEnv.hereKey === 'string' ? runtimeEnv.hereKey : '';
+      tomtomKey = typeof runtimeEnv.tomtomKey === 'string' ? runtimeEnv.tomtomKey : '';
+      azureKey = typeof runtimeEnv.azureKey === 'string' ? runtimeEnv.azureKey : '';
+      esriKey = typeof runtimeEnv.esriKey === 'string' ? runtimeEnv.esriKey : '';
+      protomapsPmtilesUrl =
+        typeof runtimeEnv.protomapsPmtilesUrl === 'string'
+          ? runtimeEnv.protomapsPmtilesUrl
+          : '';
+    }
+  } catch {
+    // Fall back to build-time Vite values below.
+  }
 
-  const maptilerKey = import.meta.env.MAPTILER_KEY;
-  const mapboxToken = import.meta.env.MAPBOX_TOKEN;
+  maptilerKey ||= import.meta.env.MAPTILER_KEY || '';
+  mapboxToken ||= import.meta.env.MAPBOX_TOKEN || '';
+
+  const credentialValues = {
+    maptiler: maptilerKey,
+    mapbox: mapboxToken,
+    stadia: stadiaKey,
+    here: hereKey,
+    tomtom: tomtomKey,
+    azure: azureKey,
+  };
+  for (const input of PROVIDER_CREDENTIAL_INPUTS) {
+    input.value = credentialValues[input.provider] ?? '';
+  }
 
   configure({
-    maptiler: { apiKey: maptilerKey },
-    mapbox: { accessToken: mapboxToken },
+    maptiler: {
+      apiKey: maptilerKey,
+      transformRequest: createMapTilerDevTransformRequest({ enabled: true }),
+      styleUrls: {
+        light: 'dataviz',
+        dark: 'dataviz-dark',
+      },
+    },
+    mapbox: {
+      accessToken: mapboxToken,
+      styleUrls: {
+        light: 'mapbox://styles/mapbox/light-v11',
+        dark: 'mapbox://styles/mapbox/dark-v11',
+      },
+    },
+    protomaps: {
+      pmtilesUrl:
+        protomapsPmtilesUrl ||
+        'http://127.0.0.1:3333/maps/protomaps-us.pmtiles',
+    },
+    stadia: { apiKey: stadiaKey },
+    here: { apiKey: hereKey },
+    tomtom: { apiKey: tomtomKey },
+    azure: { apiKey: azureKey },
+    esri: { apiKey: esriKey },
   });
 
   if (useFullUi) {
@@ -42,28 +112,14 @@ export async function setupMapsDemo(options = {}) {
     }
   }
 
-  return { maptilerKey, mapboxToken };
-}
-
-/** @param {string | undefined} mapboxToken */
-export function scheduleMapboxApiInit(mapboxToken) {
-  if (!mapboxToken) {
-    console.warn('[gk-demo] No Mapbox token found. Isochrones will not work. Set MAPBOX_TOKEN environment variable.');
-    return;
-  }
-  const initMapbox = async () => {
-    try {
-      const { registerService, initService } = await import('@local-hosting/waystone/service/registry');
-      const { MapboxService } = await import('@local-hosting/waystone/mapbox');
-      registerService('mapbox', new MapboxService());
-      await initService('mapbox', { accessToken: mapboxToken });
-    } catch (error) {
-      console.warn('[gk-demo] Failed to register Mapbox API provider:', error);
-    }
+  return {
+    maptilerKey,
+    mapboxToken,
+    stadiaKey,
+    hereKey,
+    tomtomKey,
+    azureKey,
+    esriKey,
+    credentials: PROVIDER_CREDENTIAL_INPUTS.map((input) => ({ ...input })),
   };
-  if (typeof requestIdleCallback !== 'undefined') {
-    requestIdleCallback(() => void initMapbox(), { timeout: 2000 });
-  } else {
-    setTimeout(() => void initMapbox(), 2000);
-  }
 }

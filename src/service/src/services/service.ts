@@ -14,6 +14,9 @@ import type {
   ServiceCapability,
   ServiceConfig,
 } from './types';
+import { waystoneNotify } from '@local-hosting/waystone/core';
+
+const serviceLog = waystoneNotify('api');
 
 /** Base class for outbound geospatial HTTP integrations. */
 export abstract class Service {
@@ -64,7 +67,7 @@ export abstract class CachedService<TCached> extends Service {
     this.apiKey = config.apiKey ?? null;
     this.accessToken = config.accessToken ?? null;
     if (!this.apiKey && !this.accessToken) {
-      console.warn(`[${logPrefix}] No credentials provided. API calls will not work.`);
+      serviceLog.warn(`${logPrefix}: No credentials provided. API calls will not work`);
     }
   }
 

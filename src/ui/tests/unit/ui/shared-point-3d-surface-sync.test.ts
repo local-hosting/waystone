@@ -13,7 +13,7 @@ describe('shared point 3D surface sync', () => {
   const glowLayerId = 'canvas-places-glow';
   const ids = { pointLayerId, glowLayerId };
 
-  it('isSharedPoint3dSurfaceActive is true with terrain or gk-3d-buildings', () => {
+  it('isSharedPoint3dSurfaceActive is true with terrain or ws-3d-buildings', () => {
     expect(
       isSharedPoint3dSurfaceActive({
         getTerrain: () => ({ source: 'dem' }),
@@ -23,7 +23,7 @@ describe('shared point 3D surface sync', () => {
     expect(
       isSharedPoint3dSurfaceActive({
         getTerrain: () => null,
-        getLayer: (id: string) => (id === 'gk-3d-buildings' ? { id } : null),
+        getLayer: (id: string) => (id === 'ws-3d-buildings' ? { id } : null),
       } as never),
     ).toBe(true);
     expect(
@@ -84,14 +84,14 @@ describe('shared point 3D surface sync', () => {
     );
   });
 
-  it('syncSharedPointLayersFor3dSurface keeps badges in basemap slot when only gk-3d-buildings are active', () => {
+  it('syncSharedPointLayersFor3dSurface keeps badges in basemap slot when only ws-3d-buildings are active', () => {
     const layers = new Set([glowLayerId, pointLayerId]);
     const setPaintProperty = vi.fn();
     const setSlot = vi.fn();
     const map = {
       getTerrain: () => null,
       getLayer: (id: string) => {
-        if (id === 'gk-3d-buildings') return { id };
+        if (id === 'ws-3d-buildings') return { id };
         return layers.has(id) ? { id, type: 'circle' } : null;
       },
       setPaintProperty,

@@ -1,7 +1,7 @@
 export type LabeledAction = {
     id: string;
     label: string;
-    /** Built-in slug — renders icon chrome like terrain (`gk-ctrl-action-icon--{slug}`). */
+    /** Built-in slug — renders icon chrome like terrain (`ws-ctrl-action-icon--{slug}`). */
     icon?: string;
 };
 export type LabeledActionsControlOptions = {
@@ -15,7 +15,7 @@ export type LabeledActionsControl = {
     onRemove: () => void;
     rebuild: () => void;
 };
-/** Parse JSON `actions` attribute value for `gk-control-actions`. */
+/** Parse JSON `actions` attribute value for `ws-control-actions`. */
 export declare function parseLabeledActionsAttribute(value: string | null): LabeledAction[];
 /**
  * Fallback IControl (Mapbox / MapLibre) — labeled buttons in a ctrl-group.

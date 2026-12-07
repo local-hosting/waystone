@@ -122,21 +122,37 @@ export function getSelectionRingRadiusFromPointRadius(
     if (Array.isArray(pointRadius) && pointRadius[0] === 'interpolate') {
       return offsetRadiusInterpolation(pointRadius, offset);
     }
-    if (Array.isArray(pointRadius)) return ['+', pointRadius, offset];
+    if (
+      Array.isArray(pointRadius) &&
+      pointRadius[0] === 'literal' &&
+      typeof pointRadius[1] === 'number'
+    ) {
+      return pointRadius[1] + offset;
+    }
+    if (Array.isArray(pointRadius)) {
+      return offsetRadiusInterpolation(getPointRadiusInterpolation(), offset);
+    }
     return offsetRadiusInterpolation(getPointRadiusInterpolation(), offset);
   }
 
   // Data-driven outline: gap+ring in stops; add per-feature stroke on the ring layer.
   if (typeof pointRadius === 'number') {
-    return ['+', pointRadius + gapAndRing, stroke];
+    return pointRadius + gapAndRing;
   }
   if (Array.isArray(pointRadius) && pointRadius[0] === 'interpolate') {
-    return ['+', offsetRadiusInterpolation(pointRadius, gapAndRing), stroke];
+    return offsetRadiusInterpolation(pointRadius, gapAndRing);
+  }
+  if (
+    Array.isArray(pointRadius) &&
+    pointRadius[0] === 'literal' &&
+    typeof pointRadius[1] === 'number'
+  ) {
+    return pointRadius[1] + gapAndRing;
   }
   if (Array.isArray(pointRadius)) {
-    return ['+', ['+', pointRadius, gapAndRing], stroke];
+    return offsetRadiusInterpolation(getPointRadiusInterpolation(), gapAndRing);
   }
-  return ['+', offsetRadiusInterpolation(getPointRadiusInterpolation(), gapAndRing), stroke];
+  return offsetRadiusInterpolation(getPointRadiusInterpolation(), gapAndRing);
 }
 
 
@@ -182,9 +198,9 @@ export function resolveSharedPointFeatureStateHoverPaint(
 }
 
 /**
- * Create GK point shared layers: one source, glow layer, and point layer for many features.
+ * Create WS point shared layers: one source, glow layer, and point layer for many features.
  * Layers use feature-state (hover/selected) so apps can wire hover via createHoverStateHandlers
- * or createSharedPointLayersWithHover. This is the GK point pattern for many points from one source.
+ * or createSharedPointLayersWithHover. This is the WS point pattern for many points from one source.
  */
 /** Same SE cast as resting — selection must not jump to a different offset. */
 export const DEFAULT_SELECTION_SHADOW_TRANSLATE: [number, number] = [3, 5];

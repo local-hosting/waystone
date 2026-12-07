@@ -46,6 +46,6 @@ Prefer **behavior-oriented** test file names when the source module name is ambi
 
 - `dma-shape-resolve.test.ts` — DMA slug parsing and shape loading
 - `provider-registry-integration.test.ts` — UI + API registry wiring
-- `web-component-dom-api.test.ts` — DOM/custom-element primitives (not gk-\* components)
+- `web-component-dom-api.test.ts` — DOM/custom-element primitives (not ws-\* components)
 
 Keep 1:1 names when the test clearly maps to one module (`mapbox-provider.test.ts`, `resolve-map-input.test.ts`).

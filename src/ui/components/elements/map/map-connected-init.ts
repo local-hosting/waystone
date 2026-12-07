@@ -4,7 +4,7 @@
  * Main map container component
  *
  * Usage:
- * <gk-map lat="40.7128" lng="-74.006" zoom="10" style="streets"></gk-map>
+ * <ws-map lat="40.7128" lng="-74.006" zoom="10" style="streets"></ws-map>
  */
 
 import {
@@ -57,7 +57,7 @@ import { applyMapHostLayoutFromAncestors, measureMapHostLayout } from './map-hos
 import { mapEl } from './map-el';
 import { clampMapZoom } from './map-url-sync';
 
-/** How long a detached gk-map keeps its map before releasing WebGL. */
+/** How long a detached ws-map keeps its map before releasing WebGL. */
 const DETACHED_FREEZE_GRACE_MS = 300;
 
 const detachedMaps = new Set<MapConnectedInit>();
@@ -84,7 +84,7 @@ export class MapConnectedInit extends MapBase {
     // Initialize child element tracking
     mapEl(this)._initializeChildTracking();
 
-    // Defer only to an *upgraded* gk-map-collection. An unregistered tag still matches
+    // Defer only to an *upgraded* ws-map-collection. An unregistered tag still matches
     // closest(), and would leave maps blank forever (elements-lite does not define it).
     if (isUpgradedMapCollectionAncestor(this)) {
       this.setAttribute('data-pool-managed', 'true');
@@ -273,6 +273,12 @@ export class MapConnectedInit extends MapBase {
           if (!isMaplibreLayoutCssLoaded()) {
             await ensureMaplibreGlCss();
           }
+        } else if (
+          ['openfreemap', 'open-maps', 'carto', 'stadia', 'esri', 'here', 'tomtom', 'azure', 'osm'].includes(providerName)
+        ) {
+          if (!isMaplibreLayoutCssLoaded()) {
+            await ensureMaplibreGlCss();
+          }
         }
 
         if (!existingProvider) {
@@ -303,9 +309,25 @@ export class MapConnectedInit extends MapBase {
             const { ProtomapsUIProvider } = await import('../../../providers/protomaps-provider');
             registerUIProvider('protomaps', new ProtomapsUIProvider());
             provider = await getProviderByName('protomaps', this.protomapsConfigFromAttributes());
+          } else if (
+            ['openfreemap', 'open-maps', 'carto', 'stadia', 'esri', 'here', 'tomtom', 'azure', 'osm'].includes(providerName)
+          ) {
+            const { MapLibreStyleUIProvider } = await import('../../../providers/maplibre-style-provider');
+            const providerInstance = new MapLibreStyleUIProvider(providerName);
+            registerUIProvider(providerName, providerInstance);
+            const styleUrl = this.getAttribute('style-url') || undefined;
+            provider = await getProviderByName(
+              providerName,
+              apiKey || styleUrl
+                ? {
+                    ...(apiKey ? { apiKey } : {}),
+                    ...(styleUrl ? { styleUrl } : {}),
+                  }
+                : undefined
+            );
           } else {
             throw new Error(
-              `Unknown provider: ${providerName}. Supported: maptiler, mapbox, protomaps`
+              `Unknown provider: ${providerName}. Supported: maptiler, mapbox, protomaps, openfreemap, carto, stadia, esri, here, tomtom, azure, osm`
             );
           }
         } else {
@@ -328,6 +350,16 @@ export class MapConnectedInit extends MapBase {
             }
           } else if (providerName === 'protomaps') {
             config = this.protomapsConfigFromAttributes();
+          } else if (
+            ['openfreemap', 'open-maps', 'carto', 'stadia', 'esri', 'here', 'tomtom', 'azure', 'osm'].includes(providerName)
+          ) {
+            const styleUrl = this.getAttribute('style-url') || undefined;
+            if (apiKey || styleUrl) {
+              config = {
+                ...(apiKey ? { apiKey } : {}),
+                ...(styleUrl ? { styleUrl } : {}),
+              };
+            }
           } else if (apiKey) {
             config = { apiKey };
           }
@@ -633,7 +665,7 @@ export class MapConnectedInit extends MapBase {
 
         // Dispatch map-ready immediately so layers can be added
         this.dispatchEvent(
-          new CustomEvent('gk-map-ready', {
+          new CustomEvent('ws-map-ready', {
             detail: { map: this.map, element: this },
             bubbles: true,
           })
@@ -665,7 +697,11 @@ export class MapConnectedInit extends MapBase {
           mapEl(this).setupUrlSync();
         };
 
-        requestIdleCallback(deferredSetup, { timeout: 200 });
+        if (typeof requestIdleCallback === 'function') {
+          requestIdleCallback(deferredSetup, { timeout: 200 });
+        } else {
+          setTimeout(deferredSetup, 0);
+        }
       };
 
       // MapTiler SDK (MapLibre) events: 'load' = style loaded; 'idle' = no pending renders (tiles painted)
@@ -685,14 +721,14 @@ export class MapConnectedInit extends MapBase {
             }
             const kind = 'style-timeout' as const;
             console.error(
-              '[gk-map]',
+              '[ws-map]',
               mapUnavailableLogDetail(kind),
               { _isFrozen: this._isFrozen, timeoutMs: 15000 },
             );
             mapEl(this).showPlaceholder(mapUnavailableMessage(kind));
             this.isInitialized = false;
             this.dispatchEvent(
-              new CustomEvent('gk-map-failed', {
+              new CustomEvent('ws-map-failed', {
                 detail: { element: this, reason: kind },
                 bubbles: true,
               }),
@@ -706,12 +742,12 @@ export class MapConnectedInit extends MapBase {
       if (kind === 'webgl') {
         debug.warn(mapUnavailableLogDetail(kind, message));
       } else {
-        console.error('[gk-map]', mapUnavailableLogDetail(kind, message), error);
+        console.error('[ws-map]', mapUnavailableLogDetail(kind, message), error);
       }
       mapEl(this).showPlaceholder(mapUnavailableMessage(kind));
       this.isInitialized = false;
       this.dispatchEvent(
-        new CustomEvent('gk-map-failed', {
+        new CustomEvent('ws-map-failed', {
           detail: { element: this, error, reason: kind },
           bubbles: true,
         })

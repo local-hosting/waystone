@@ -5,6 +5,9 @@
 import { Service } from '@local-hosting/waystone/service';
 import { type ServiceConfig, type ServiceCapability, type PlaceSearchOptions, type PlaceSearchResult } from '@local-hosting/waystone/service/types';
 import { ProviderCache, buildPlaceSearchCacheKey, RequestQueue, requireAPIKey, fetchWithRetry } from '@local-hosting/waystone/service';
+import { waystoneNotify } from '@local-hosting/waystone/core';
+
+const hereLog = waystoneNotify('api-here');
 const PROVIDER_NAME = 'HERE Places';
 const DISCOVER_BASE = 'https://discover.search.hereapi.com/v1/discover';
 
@@ -94,7 +97,7 @@ export class HerePlacesService extends Service {
       this.apiKey = config.apiKey;
       return;
     }
-    console.warn('[gk-api-here-places] No API key provided. API calls will not work.');
+    hereLog.warn('No API key provided. API calls will not work');
   }
 
   async placeSearch(options: PlaceSearchOptions): Promise<PlaceSearchResult[]> {

@@ -1,7 +1,7 @@
 /**
  * Map Child Element
  *
- * Base class for elements that are children of a gk-map element
+ * Base class for elements that are children of a ws-map element
  * (points, polygons, markers, polylines, popups, isochrones, h3)
  *
  * Handles finding parent map and listening for map ready events
@@ -15,12 +15,12 @@ import type { MapInstance } from '../providers/types';
 const { debug } = createWaystoneLogger('map-child');
 
 /**
- * Base class for elements that need a parent gk-map
+ * Base class for elements that need a parent ws-map
  */
 export class MapChildElement extends BaseElement {
   /**
-   * Find the gk-map element from a map instance (static utility)
-   * Traverses up from the map's container to find the parent gk-map element
+   * Find the ws-map element from a map instance (static utility)
+   * Traverses up from the map's container to find the parent ws-map element
    * Useful for static methods that need to find the map element from a map instance
    */
   public static findMapElementFromInstance(map: any): HTMLElement | null {
@@ -30,10 +30,10 @@ export class MapChildElement extends BaseElement {
     const container = map.getContainer?.();
     if (!container) return null;
 
-    // Traverse up the DOM tree to find gk-map element
+    // Traverse up the DOM tree to find ws-map element
     let element: HTMLElement | null = container as HTMLElement;
     while (element) {
-      if (element.tagName?.toLowerCase() === 'gk-map') {
+      if (element.tagName?.toLowerCase() === 'ws-map') {
         return element;
       }
       element = element.parentElement;
@@ -47,7 +47,7 @@ export class MapChildElement extends BaseElement {
    * Useful for static methods that need to get the provider from a map instance
    */
   public static getProviderFromMapInstance(map: any): any {
-    // Find the gk-map element from the map instance
+    // Find the ws-map element from the map instance
     const mapElement = MapChildElement.findMapElementFromInstance(map);
 
     if (mapElement) {
@@ -75,7 +75,7 @@ export class MapChildElement extends BaseElement {
     try {
       return getGlobalUIProvider();
     } catch (error) {
-      console.error('[gk-map-child] Failed to get global provider:', error);
+      console.error('[ws-map-child] Failed to get global provider:', error);
       return null;
     }
   }
@@ -101,14 +101,30 @@ export class MapChildElement extends BaseElement {
   protected isMapStyleReady(): boolean {
     if (!this.map) return false;
 
+    const getStyle = (this.map as { getStyle?: () => unknown }).getStyle;
+    if (typeof getStyle === 'function') {
+      try {
+        if (getStyle.call(this.map) == null) return false;
+      } catch {
+        return false;
+      }
+    }
     const isStyleLoaded = (this.map as { isStyleLoaded?: () => boolean }).isStyleLoaded;
     if (isStyleLoaded) {
-      return isStyleLoaded.call(this.map);
+      try {
+        return isStyleLoaded.call(this.map);
+      } catch {
+        return false;
+      }
     }
 
     const loaded = (this.map as { loaded?: () => boolean }).loaded;
     if (loaded) {
-      return loaded.call(this.map);
+      try {
+        return loaded.call(this.map);
+      } catch {
+        return false;
+      }
     }
 
     return false;
@@ -194,8 +210,8 @@ export class MapChildElement extends BaseElement {
   }
 
   /**
-   * Find parent gk-map element and initialize component
-   * Handles map reinitialization by re-listening for gk-map-ready events
+   * Find parent ws-map element and initialize component
+   * Handles map reinitialization by re-listening for ws-map-ready events
    */
   protected addToParentMap(): void {
     // Clean up any existing event listeners
@@ -204,13 +220,13 @@ export class MapChildElement extends BaseElement {
     let parent = this.parentElement;
 
     while (parent) {
-      if (parent.tagName.toLowerCase() === 'gk-map') {
+      if (parent.tagName.toLowerCase() === 'ws-map') {
         this.mapElement = parent;
         // Type guard: check if parent has getMap method
         const mapElement = parent as HTMLElement & { getMap?: () => MapInstance | null };
         const map = mapElement.getMap?.();
 
-        // Always set up event listener for gk-map-ready to handle freeze/unfreeze
+        // Always set up event listener for ws-map-ready to handle freeze/unfreeze
         // This ensures child elements re-initialize when map unfreezes
         const handleMapReady = async () => {
           const currentMap = mapElement.getMap?.();
@@ -230,7 +246,7 @@ export class MapChildElement extends BaseElement {
 
         this._mapReadyHandler = handleMapReady;
         this._mapReadyParent = parent;
-        parent.addEventListener('gk-map-ready', handleMapReady);
+        parent.addEventListener('ws-map-ready', handleMapReady);
 
         // If map already exists, check if style is ready and initialize immediately
         // The event listener above will handle re-initialization on unfreeze
@@ -255,13 +271,13 @@ export class MapChildElement extends BaseElement {
         };
 
         this._mapUnloadHandler = handleMapUnload;
-        parent.addEventListener('gk-map-unload', handleMapUnload);
+        parent.addEventListener('ws-map-unload', handleMapUnload);
 
         // Safety net: theme swaps usually preserve overlays via transformStyle; children
         // no-op onStyleLoad when their source/layer still exist. Defer one frame to avoid
         // MapTiler coalesceChanges during the same render as the event.
         const handleStyleLoad = () => {
-          debug.log('gk-map-style-load received', { tagName: this.tagName });
+          debug.log('ws-map-style-load received', { tagName: this.tagName });
           requestAnimationFrame(() => {
             debug.log('onStyleLoad running', { tagName: this.tagName });
             this.onStyleLoad();
@@ -269,7 +285,7 @@ export class MapChildElement extends BaseElement {
         };
 
         this._styleLoadHandler = handleStyleLoad;
-        parent.addEventListener('gk-map-style-load', handleStyleLoad);
+        parent.addEventListener('ws-map-style-load', handleStyleLoad);
 
         // Listen for WebGL context loss
         const handleContextLost = () => {
@@ -277,7 +293,7 @@ export class MapChildElement extends BaseElement {
         };
 
         this._contextLostHandler = handleContextLost;
-        parent.addEventListener('gk-map-context-lost', handleContextLost);
+        parent.addEventListener('ws-map-context-lost', handleContextLost);
 
         return;
       }
@@ -285,7 +301,7 @@ export class MapChildElement extends BaseElement {
       parent = parent.parentElement;
     }
 
-    debug.warn(`No parent gk-map element found for ${this.constructor.name}`);
+    debug.warn(`No parent ws-map element found for ${this.constructor.name}`);
   }
 
   /**
@@ -293,22 +309,22 @@ export class MapChildElement extends BaseElement {
    */
   private _cleanupMapListeners(): void {
     if (this._mapReadyHandler && this._mapReadyParent) {
-      this._mapReadyParent.removeEventListener('gk-map-ready', this._mapReadyHandler);
+      this._mapReadyParent.removeEventListener('ws-map-ready', this._mapReadyHandler);
       this._mapReadyHandler = null;
     }
 
     if (this._mapUnloadHandler && this._mapReadyParent) {
-      this._mapReadyParent.removeEventListener('gk-map-unload', this._mapUnloadHandler);
+      this._mapReadyParent.removeEventListener('ws-map-unload', this._mapUnloadHandler);
       this._mapUnloadHandler = null;
     }
 
     if (this._styleLoadHandler && this._mapReadyParent) {
-      this._mapReadyParent.removeEventListener('gk-map-style-load', this._styleLoadHandler);
+      this._mapReadyParent.removeEventListener('ws-map-style-load', this._styleLoadHandler);
       this._styleLoadHandler = null;
     }
 
     if (this._contextLostHandler && this._mapReadyParent) {
-      this._mapReadyParent.removeEventListener('gk-map-context-lost', this._contextLostHandler);
+      this._mapReadyParent.removeEventListener('ws-map-context-lost', this._contextLostHandler);
       this._contextLostHandler = null;
     }
 
@@ -325,7 +341,7 @@ export class MapChildElement extends BaseElement {
   }
 
   /**
-   * Called after `gk-map-style-load` (fallback when overlays were not preserved).
+   * Called after `ws-map-style-load` (fallback when overlays were not preserved).
    * Override in subclasses; prefer no-op when source/layer still exist.
    */
   protected onStyleLoad(): void {

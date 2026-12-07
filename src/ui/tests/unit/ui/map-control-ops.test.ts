@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   addControlToMapInstance,
+  controlIsCompatibleWithMap,
   mapSupportsAddControl,
   removeControlFromMap,
 } from '../../../components/map-control-ops';
@@ -45,6 +46,16 @@ describe('map-control-ops', () => {
 
     expect(() => addControlToMapInstance(map, control, 'top-right')).not.toThrow();
     expect(map._controls).toEqual([control]);
+  });
+
+  it('rejects MapLibre navigation controls on Mapbox-style maps', () => {
+    class MapLibreNavigationControl {
+      _rotateCompassArrow() {}
+    }
+    const map = { addControl: () => undefined };
+    const control = new MapLibreNavigationControl();
+
+    expect(controlIsCompatibleWithMap(map, control)).toBe(false);
   });
 
   it('unbound removeControl reproduces the NavigationControl crash', () => {

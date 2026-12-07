@@ -43,6 +43,25 @@ export const HERE_KEY_KEYS = [
   'WAYSTONE_HERE_API_KEY',
 ] as const;
 
+export const STADIA_KEY_KEYS = [
+  'STADIA_API_KEY',
+  'STADIA_KEY',
+  'WAYSTONE_STADIA_KEY',
+] as const;
+
+export const TOMTOM_KEY_KEYS = [
+  'TOMTOM_API_KEY',
+  'TOMTOM_KEY',
+  'WAYSTONE_TOMTOM_KEY',
+] as const;
+
+export const AZURE_MAPS_KEY_KEYS = [
+  'AZURE_MAPS_KEY',
+  'AZURE_MAPS_API_KEY',
+  'AZURE_SUBSCRIPTION_KEY',
+  'WAYSTONE_AZURE_MAPS_KEY',
+] as const;
+
 export const ESRI_KEY_KEYS = [
   'ESRI_API_KEY',
   'ARCGIS_API_KEY',

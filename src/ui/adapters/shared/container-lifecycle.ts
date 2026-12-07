@@ -3,22 +3,22 @@ import {
   onMapUnloadInContainer,
   onMapUnfreezeInContainer,
 } from '../../utils/map-utils';
-import type { GkMapLifecycleDetail } from './types';
+import type { WsMapLifecycleDetail } from './types';
 
-export type GkMapContainerHandlers = {
-  onReady?: (detail: GkMapLifecycleDetail) => void | Promise<void>;
-  onUnload?: (detail: GkMapLifecycleDetail) => void;
-  onUnfreeze?: (detail: GkMapLifecycleDetail) => void | Promise<void>;
+export type WsMapContainerHandlers = {
+  onReady?: (detail: WsMapLifecycleDetail) => void | Promise<void>;
+  onUnload?: (detail: WsMapLifecycleDetail) => void;
+  onUnfreeze?: (detail: WsMapLifecycleDetail) => void | Promise<void>;
 };
 
-function toDetail(mapElement: HTMLElement, mapInstance: unknown): GkMapLifecycleDetail {
-  return { element: mapElement as GkMapLifecycleDetail['element'], map: mapInstance };
+function toDetail(mapElement: HTMLElement, mapInstance: unknown): WsMapLifecycleDetail {
+  return { element: mapElement as WsMapLifecycleDetail['element'], map: mapInstance };
 }
 
-/** Subscribe to gk-map lifecycle for maps inside a container (map pool). */
-export function bindGkMapContainerLifecycle(
+/** Subscribe to ws-map lifecycle for maps inside a container (map pool). */
+export function bindWsMapContainerLifecycle(
   container: HTMLElement | null,
-  handlers: GkMapContainerHandlers
+  handlers: WsMapContainerHandlers
 ): () => void {
   if (!container) return () => {};
 

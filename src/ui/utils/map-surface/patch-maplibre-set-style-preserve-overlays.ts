@@ -6,14 +6,14 @@ import {
 type MapWithSetStyle = {
   getStyle?: () => StyleOverlaySpec | null | undefined;
   setStyle: (style: unknown, options?: unknown) => void;
-  __gkPreserveOverlays?: boolean;
+  __wsPreserveOverlays?: boolean;
 };
 
 /** Wrap `map.setStyle` once so object theme swaps keep app-owned overlays mounted. */
 export function patchMapLibreSetStyleToPreserveOverlays(
   map: MapWithSetStyle | null | undefined,
 ): void {
-  if (!map?.setStyle || map.__gkPreserveOverlays) return;
+  if (!map?.setStyle || map.__wsPreserveOverlays) return;
   const original = map.setStyle.bind(map);
   map.setStyle = (style: unknown, options?: unknown) => {
     const previous = typeof map.getStyle === 'function' ? map.getStyle() : null;
@@ -23,5 +23,5 @@ export function patchMapLibreSetStyleToPreserveOverlays(
         : style;
     return original(merged, options);
   };
-  map.__gkPreserveOverlays = true;
+  map.__wsPreserveOverlays = true;
 }

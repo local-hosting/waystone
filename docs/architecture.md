@@ -77,10 +77,10 @@ await ensurePlaceSearchRouterReady();
 
 | Concern | Import | Example |
 |---------|--------|---------|
-| Draw map | `@local-hosting/waystone/ui` | `MapboxUIProvider`, `<gk-map provider="mapbox">` |
+| Draw map | `@local-hosting/waystone/ui` | `MapboxUIProvider`, `<ws-map provider="mapbox">` |
 | HTTP APIs | `@local-hosting/waystone/mapbox` | `MapboxService` (geocode, isochrone, directions) |
 
-`<gk-isochrone>` uses the **service** registry (`getServiceForCapability('isochrone')`), not the UI provider registry.
+`<ws-isochrone>` uses the **service** registry (`getServiceForCapability('isochrone')`), not the UI provider registry.
 
 ## Authoring a service plugin
 

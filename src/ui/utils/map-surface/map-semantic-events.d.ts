@@ -1,17 +1,18 @@
 /**
- * Semantic gk-map events from MapLibre (moveend, background click).
+ * Semantic ws-map events from MapLibre (moveend, background click).
  */
 type MapLike = {
     on?: (event: string, layerOrHandler?: unknown, handler?: unknown) => void;
     off?: (event: string, layerOrHandler?: unknown, handler?: unknown) => void;
     getBounds?: () => unknown;
+    getContainer?: () => HTMLElement;
 };
-export type GkMapMoveEndDetail = {
+export type WsMapMoveEndDetail = {
     map: unknown;
     element: HTMLElement;
     bounds?: unknown;
 };
-export type GkMapClickDetail = {
+export type WsMapClickDetail = {
     lngLat?: {
         lng: number;
         lat: number;
@@ -20,6 +21,13 @@ export type GkMapClickDetail = {
     element: HTMLElement;
     originalEvent?: Event;
 };
-/** Dispatch gk-map-moveend and gk-map-click from a MapLibre map instance. */
-export declare function bindGkMapSemanticEvents(mapElement: HTMLElement, map: MapLike): () => void;
+export type WsMapControlClickDetail = {
+    action?: string;
+    button: HTMLButtonElement;
+    map: unknown;
+    element: HTMLElement;
+    originalEvent: Event;
+};
+/** Dispatch map camera, background click, and control button click semantic events. */
+export declare function bindWsMapSemanticEvents(mapElement: HTMLElement, map: MapLike): () => void;
 export {};

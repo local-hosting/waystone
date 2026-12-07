@@ -78,7 +78,7 @@ function lngLatFromEvent(e: MapEvent): { lng: number; lat: number } {
 }
 
 /**
- * Register click, mousemove, mouseleave on map and gk-map-unload on element.
+ * Register click, mousemove, mouseleave on map and ws-map-unload on element.
  * Returns a teardown function that unregisters listeners and clears hover state.
  */
 export function setupLayerInteractions(ctx: LayerInteractionsContext): () => void {
@@ -166,7 +166,7 @@ export function setupLayerInteractions(ctx: LayerInteractionsContext): () => voi
   };
 
   const teardown = () => {
-    element.removeEventListener('gk-map-unload', teardown);
+    element.removeEventListener('ws-map-unload', teardown);
     if (!map.off) return;
     try {
       map.off('click', clickHandler);
@@ -189,7 +189,7 @@ export function setupLayerInteractions(ctx: LayerInteractionsContext): () => voi
   map.on('click', clickHandler);
   map.on('mousemove', mouseMoveHandler);
   map.on('mouseleave', mouseLeaveHandler);
-  element.addEventListener('gk-map-unload', teardown);
+  element.addEventListener('ws-map-unload', teardown);
 
   return teardown;
 }

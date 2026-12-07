@@ -4,7 +4,7 @@
  * Main map container component
  *
  * Usage:
- * <gk-map lat="40.7128" lng="-74.006" zoom="10" style="streets"></gk-map>
+ * <ws-map lat="40.7128" lng="-74.006" zoom="10" style="streets"></ws-map>
  */
 
 import { resolveSharedPointLayerIdForSource } from '../../../utils/shared-point-heal';
@@ -44,12 +44,12 @@ import {
   buildHashFromState,
   applyStateToMap,
 } from './surface/map-url-sync';
-import { bindGkMapSemanticEvents } from '../../../utils/map-semantic-events';
+import { bindWsMapSemanticEvents } from '../../../utils/map-semantic-events';
 import {
-  offGkMapEvent,
-  onGkMapEvent,
-  type GkMapEventHandler,
-  type GkMapListenEvent,
+  offWsMapEvent,
+  onWsMapEvent,
+  type WsMapEventHandler,
+  type WsMapListenEvent,
 } from '../../../utils/map-element-on';
 import {
   createTerrainZoomHandler,
@@ -95,9 +95,9 @@ export class MapControlsState extends MapStyleSetup {
     this._controlsVisible = visible;
 
     if (visible) {
-      this.classList.remove('gk-controls-hidden');
+      this.classList.remove('ws-controls-hidden');
     } else {
-      this.classList.add('gk-controls-hidden');
+      this.classList.add('ws-controls-hidden');
     }
 
     this.dispatchEvent(
@@ -188,7 +188,7 @@ export class MapControlsState extends MapStyleSetup {
           mapEl(this).updateMapStyle(this._currentTheme.mapStyle);
         }
         this.dispatchEvent(
-          new CustomEvent('gk-theme-change', {
+          new CustomEvent('ws-theme-change', {
             detail: { theme: this._currentTheme, themeName: newValue },
             bubbles: true,
           })

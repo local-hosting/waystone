@@ -5,8 +5,8 @@
  * Supports both smooth polygon rendering and H3 hexagon rendering
  *
  * Usage:
- * <gk-isochrone lat="40.7128" lng="-74.0060" time="15" mode="driving"></gk-isochrone>
- * <gk-isochrone lat="40.7128" lng="-74.0060" time="15" mode="driving" render="h3" h3-resolution="7"></gk-isochrone>
+ * <ws-isochrone lat="40.7128" lng="-74.0060" time="15" mode="driving"></ws-isochrone>
+ * <ws-isochrone lat="40.7128" lng="-74.0060" time="15" mode="driving" render="h3" h3-resolution="7"></ws-isochrone>
  */
 import { MapChildElement } from '../../map-child-element';
 export interface IsochroneOptions {
@@ -43,7 +43,7 @@ export declare class IsochroneBase extends MapChildElement {
     protected hoverCleanup: (() => void) | null;
     /**
      * Setup hover handlers on the fill layer so consumers receive
-     * `gk-isochrone-hover` / `gk-isochrone-hover-end` events.
+     * `ws-isochrone-hover` / `ws-isochrone-hover-end` events.
      */
     protected setupHoverHandlers(): void;
     protected cleanupHoverHandlers(): void;

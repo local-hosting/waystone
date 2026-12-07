@@ -6,7 +6,7 @@ type InitMapElement = HTMLElement & {
   initializeMap: () => Promise<void>;
 };
 
-describe('gk-map initializeMap coalescing', () => {
+describe('ws-map initializeMap coalescing', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     document.body.innerHTML = '';
@@ -24,7 +24,7 @@ describe('gk-map initializeMap coalescing', () => {
     });
     vi.spyOn(mapFreeze, 'delayForWebGLRelease').mockResolvedValue(undefined);
 
-    const el = document.createElement('gk-map') as InitMapElement;
+    const el = document.createElement('ws-map') as InitMapElement;
     el.setAttribute('provider', 'maptiler');
     el.setAttribute('api-key', 'test-key');
     el.setAttribute('lat', '40');

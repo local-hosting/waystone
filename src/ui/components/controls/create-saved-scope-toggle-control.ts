@@ -16,7 +16,7 @@ export type SavedScopeToggleControl = MapAttributeToggleControl;
 
 /**
  * IControl toggling `saved-scope-enabled` on the parent map. Hosts style the icon via
- * `button.gk-ctrl-saved-scope` / `button.gk-ctrl-saved-scope-enabled`.
+ * `button.ws-ctrl-saved-scope` / `button.ws-ctrl-saved-scope-enabled`.
  */
 export function createSavedScopeToggleControl(
   options: SavedScopeToggleControlOptions
@@ -25,7 +25,7 @@ export function createSavedScopeToggleControl(
     ...options,
     label: options.label ?? 'Saved location scope',
     attributes: ['saved-scope-enabled'],
-    offClass: 'gk-ctrl-saved-scope',
-    onClass: 'gk-ctrl-saved-scope-enabled',
+    offClass: 'ws-ctrl-saved-scope',
+    onClass: 'ws-ctrl-saved-scope-enabled',
   });
 }

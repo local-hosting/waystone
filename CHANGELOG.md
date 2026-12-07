@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Allow applications to route prefetched web tiles through their own service worker for cache-first map requests.
+
 ## 0.5.4
 
 - Add README badges and the Waystone map banner to the repository and npm package so npm renders the images.

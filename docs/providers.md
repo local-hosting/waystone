@@ -10,10 +10,11 @@ Swift mirror: [`waystone-swift/docs/providers.md`](../../waystone-swift/docs/pro
 |---|---------------------------|-------------------------|
 | Primary GL backend | MapTiler (`@maptiler/sdk`) | Mapbox (`MapboxMaps`) |
 | Alternate backend | Mapbox GL JS, Protomaps (`maplibre-gl`) | Apple MapKit |
+| MapLibre style backends | OpenFreeMap, CARTO, Stadia, Esri, HERE, TomTom, Azure Maps, OSM | — |
 | Static snapshot ids | `maptiler` \| `mapbox` | `mapbox` \| `apple` |
 | Registry | `configure()`, `src/ui/providers/registry.ts` | `WaystoneMapProviderRegistry` |
 | Env default | `WAYSTONE_MAP_PROVIDER`, `MAP_PROVIDER` (`@local-hosting/waystone/env`) | same + `Info.plist` |
-| Per-map override | `<gk-map provider="…">` | `MapContentRequest.mapProviderId` |
+| Per-map override | `<ws-map provider="…">` | `MapContentRequest.mapProviderId` |
 
 Default on web: **maptiler** (`resolveMapProviderIdFromEnv` in `@local-hosting/waystone/env`). Default on Swift: **mapbox**.
 
@@ -22,7 +23,7 @@ Default on web: **maptiler** (`resolveMapProviderIdFromEnv` in `@local-hosting/w
 Interactive basemap on web. Static snapshots stay `maptiler` or `mapbox`.
 
 ```html
-<gk-map provider="protomaps" api-key="YOUR_KEY" lat="40.71" lng="-74.01" zoom="11"></gk-map>
+<ws-map provider="protomaps" api-key="YOUR_KEY" lat="40.71" lng="-74.01" zoom="11"></ws-map>
 ```
 
 ```typescript
@@ -34,6 +35,36 @@ Hosted styles come from `https://api.protomaps.com/styles/v5/{flavor}/{lang}.jso
 
 Env: `WAYSTONE_MAP_PROVIDER=protomaps` and `PROTOMAPS_KEY` (alias `WAYSTONE_PROTOMAPS_KEY`). When that key is the only map key present, provider resolution selects `protomaps`.
 
+## Credential requirements
+
+| Provider | Required configuration |
+|---|---|
+| MapTiler | `apiKey`, or an explicit style URL |
+| Mapbox | `accessToken`, or a per-map `accessToken` |
+| Protomaps | `apiKey`, `styleUrl`, or `pmtilesUrl` |
+| OpenFreeMap | None |
+| CARTO | None for public basemaps |
+| Stadia | `apiKey` or `styleUrl` |
+| Esri | `apiKey` or `styleUrl` |
+| HERE | `apiKey` and `styleUrl` |
+| TomTom | `apiKey` and `styleUrl` |
+| Azure Maps | `apiKey` and `styleUrl` |
+| OSM | None |
+
+## Global key color
+
+Map overlays and controls use the global `--ws-key-color` theme token. Its Waystone
+default is `#2f74da`, and applications can override it on `:root`, `ws-map`, or
+their own containing element:
+
+```css
+:root {
+  --ws-key-color: #2f74da;
+}
+```
+
+MapTiler and Mapbox stock style names do not activate without credentials.
+
 ## Runtime surfaces
 
 | Backend | TypeScript path | Swift |
@@ -41,6 +72,7 @@ Env: `WAYSTONE_MAP_PROVIDER=protomaps` and `PROTOMAPS_KEY` (alias `WAYSTONE_PROT
 | MapTiler | `src/ui/providers/maptiler-provider.ts` | — |
 | Mapbox GL | `src/ui/providers/mapbox-provider.ts` | `WaystoneUIMapbox/` |
 | Protomaps | `src/ui/providers/protomaps-provider.ts` | — |
+| MapLibre style providers | `src/ui/providers/maplibre-style-provider.ts` | — |
 | Apple Maps | — | `WaystoneUI/Providers/Apple/` |
 | Bootstrap | `ensureMapReady` (`@local-hosting/waystone/ui/bootstrap/ensure-map-ready`) | `WaystoneMapBootstrap.prepare()` |
 

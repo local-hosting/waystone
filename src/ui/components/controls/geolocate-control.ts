@@ -4,7 +4,7 @@
  * Provides user location tracking and display
  *
  * Usage:
- * <gk-control-geolocate position="top-left" track-user-location="false"></gk-control-geolocate>
+ * <ws-control-geolocate position="top-left" track-user-location="false"></ws-control-geolocate>
  */
 
 import { BaseControl } from '../base-control';
@@ -94,6 +94,6 @@ export class GeolocateControlElement extends BaseControl {
 }
 
 // Register custom element
-if (!customElements.get('gk-control-geolocate')) {
-  customElements.define('gk-control-geolocate', GeolocateControlElement);
+if (!customElements.get('ws-control-geolocate')) {
+  customElements.define('ws-control-geolocate', GeolocateControlElement);
 }

@@ -4,7 +4,7 @@
  * Main map container component
  *
  * Usage:
- * <gk-map lat="40.7128" lng="-74.006" zoom="10" style="streets"></gk-map>
+ * <ws-map lat="40.7128" lng="-74.006" zoom="10" style="streets"></ws-map>
  */
 
 import { resolveSharedPointLayerIdForSource } from '../../../utils/shared-point-heal';
@@ -45,12 +45,12 @@ import {
   buildHashFromState,
   applyStateToMap,
 } from './surface/map-url-sync';
-import { bindGkMapSemanticEvents } from '../../../utils/map-semantic-events';
+import { bindWsMapSemanticEvents } from '../../../utils/map-semantic-events';
 import {
-  offGkMapEvent,
-  onGkMapEvent,
-  type GkMapEventHandler,
-  type GkMapListenEvent,
+  offWsMapEvent,
+  onWsMapEvent,
+  type WsMapEventHandler,
+  type WsMapListenEvent,
 } from '../../../utils/map-element-on';
 import {
   createTerrainZoomHandler,
@@ -130,7 +130,7 @@ export class MapSourceLayers extends MapGeojsonBatch {
           }
           return true;
         } catch (error) {
-          console.error(`[gk-map] Failed to add layer ${layerId}:`, error);
+          console.error(`[ws-map] Failed to add layer ${layerId}:`, error);
           return false;
         }
       }
@@ -149,7 +149,7 @@ export class MapSourceLayers extends MapGeojsonBatch {
         }
         return true;
       } catch (error) {
-        console.error(`[gk-map] Failed to create source/layer ${sourceId}/${layerId}:`, error);
+        console.error(`[ws-map] Failed to create source/layer ${sourceId}/${layerId}:`, error);
         return false;
       }
     }
@@ -186,7 +186,7 @@ export class MapSourceLayers extends MapGeojsonBatch {
       map.removeSource(sourceId);
       return true;
     } catch (error) {
-      console.error(`[gk-map] Failed to remove source ${sourceId}:`, error);
+      console.error(`[ws-map] Failed to remove source ${sourceId}:`, error);
       return false;
     }
   }
@@ -211,7 +211,7 @@ export class MapSourceLayers extends MapGeojsonBatch {
       map.setLayoutProperty?.(layerId, 'visibility', visible ? 'visible' : 'none');
       return true;
     } catch (error) {
-      console.error(`[gk-map] Failed to set layer visibility:`, error);
+      console.error(`[ws-map] Failed to set layer visibility:`, error);
       return false;
     }
   }
@@ -478,7 +478,7 @@ export class MapSourceLayers extends MapGeojsonBatch {
       });
 
       if (selectedId && !foundSelected) {
-        console.warn(`[gk-map] Feature ${selectedId} not found in source ${sourceId}`);
+        console.warn(`[ws-map] Feature ${selectedId} not found in source ${sourceId}`);
       }
 
       // Update source data
@@ -496,7 +496,7 @@ export class MapSourceLayers extends MapGeojsonBatch {
           (map as any).repaint();
         }
         this.dispatchEvent(
-          new CustomEvent('gk-feature-selection-changed', {
+          new CustomEvent('ws-feature-selection-changed', {
             detail: { sourceId, selectedId, previousSelectedId },
             bubbles: true,
           })
@@ -505,7 +505,7 @@ export class MapSourceLayers extends MapGeojsonBatch {
 
       return success;
     } catch (error) {
-      console.error(`[gk-map] Failed to update selection for source: ${sourceId}`, error);
+      console.error(`[ws-map] Failed to update selection for source: ${sourceId}`, error);
       return false;
     }
   }
@@ -527,7 +527,7 @@ export class MapSourceLayers extends MapGeojsonBatch {
         return true;
       }
     } catch (error) {
-      console.warn(`[gk-map] Failed to set filter for layer: ${layerId}`, error);
+      console.warn(`[ws-map] Failed to set filter for layer: ${layerId}`, error);
     }
 
     return false;
@@ -539,7 +539,7 @@ export class MapSourceLayers extends MapGeojsonBatch {
 
   /**
    * Add a control to the map element
-   * Creates a gk-control-{type} element and appends it to this map
+   * Creates a ws-control-{type} element and appends it to this map
    * @param config - Control configuration
    * @returns The created control element or null if control type not found
    */

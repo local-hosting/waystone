@@ -18,10 +18,10 @@ export {
   crosswalk,
   ensureUsCrosswalkLoaded,
   isUsCrosswalkLoaded,
-  GKPoint,
-  GKZip,
-  GKH3,
-  GKDMA,
+  WSPoint,
+  WSZip,
+  WSH3,
+  WSDMA,
   GeoKind,
 } from '@local-hosting/waystone/crosswalk';
 
@@ -203,7 +203,7 @@ export {
   createSharedPointLayerController,
   type SharedPointLayerController,
   type SharedPointLayerControllerOptions,
-  type SharedPointGkMap,
+  type SharedPointWsMap,
   type SharedPointLayerMap,
 } from './utils/shared-point-layer-controller';
 
@@ -221,7 +221,7 @@ export {
   type SharedPointMapOrchestratorOptions,
 } from './utils/shared-point-map-orchestrator';
 
-export { bindGkVenueLayerStacking, restackVenueLayersForMarket } from './utils/venue-layer-stack-bind';
+export { bindWsVenueLayerStacking, restackVenueLayersForMarket } from './utils/venue-layer-stack-bind';
 
 export {
   badgePreset,
@@ -275,7 +275,7 @@ export {
 } from './utils/markers/marker-shape';
 
 export {
-  GK_ROUNDED_RECT_MARKER_IMAGE_ID,
+  WS_ROUNDED_RECT_MARKER_IMAGE_ID,
   ensureSharedPointRoundedBodyLayers,
   ensureSharedPointRoundedRectChromeLayers,
   ensureSharedPointSelectionRoundedRectChromeLayers,

@@ -4,9 +4,9 @@
  * Displays H3 hexagon cells on the map
  *
  * Usage:
- * <gk-h3 lat="40.7128" lng="-74.0060" resolution="8"></gk-h3>
- * <gk-h3 h3-index="8828308281fffff"></gk-h3>
- * <gk-h3 lat="40.7128" lng="-74.0060" ring-k="2"></gk-h3>
+ * <ws-h3 lat="40.7128" lng="-74.0060" resolution="8"></ws-h3>
+ * <ws-h3 h3-index="8828308281fffff"></ws-h3>
+ * <ws-h3 lat="40.7128" lng="-74.0060" ring-k="2"></ws-h3>
  */
 import { MapChildElement } from '../map-child-element';
 export interface H3Options {

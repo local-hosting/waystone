@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadUsCrosswalkSync } from '../src/load/load';
-import { convert, geohashForZip, h3ForZip, crosswalk, zipsInDma, GKPoint, GKZip, GKDMA, GKH3, GKGeohash, GKPlace } from '../src/index.ts';
+import { convert, geohashForZip, h3ForZip, crosswalk, zipsInDma, WSPoint, WSZip, WSDMA, WSH3, WSGeohash, WSPlace } from '../src/index.ts';
 import { GeoKind, type DMA } from '@local-hosting/waystone/core';
 import { ensureH3Projection } from '../src/h3/project';
 import { loadUsCrosswalk, resetCrosswalkForTest } from '../src/load/load';
@@ -24,7 +24,7 @@ describe('@local-hosting/waystone/crosswalk', () => {
     const h3 = h3ForZip('46204');
     expect(h3).toBeTruthy();
 
-    const result = crosswalk(GKPoint(39.7684, -86.1581));
+    const result = crosswalk(WSPoint(39.7684, -86.1581));
     expect(result.country[0]).toBe('us');
     expect(result.h3?.[0]).toBeTruthy();
     expect(result.geohash?.[0]).toBeTruthy();
@@ -36,7 +36,7 @@ describe('@local-hosting/waystone/crosswalk', () => {
   it('convert uses GeoKind for typed DMA output', () => {
     loadUsCrosswalkSync();
     const kind = GeoKind.DMA;
-    const dma = convert(GKZip('46204'), kind);
+    const dma = convert(WSZip('46204'), kind);
     const _typed: DMA | undefined = dma;
     expect(_typed?.slug).toBe('indianapolis');
   });
@@ -45,7 +45,7 @@ describe('@local-hosting/waystone/crosswalk', () => {
     loadUsCrosswalkSync();
     const indyZips = zipsInDma('indianapolis');
     expect(indyZips.length).toBeGreaterThan(0);
-    const result = crosswalk(GKDMA('indianapolis'), { to: [GeoKind.Zip, GeoKind.DMA] });
+    const result = crosswalk(WSDMA('indianapolis'), { to: [GeoKind.Zip, GeoKind.DMA] });
     expect(result.dma).toEqual([{ slug: 'indianapolis', region: expect.any(String) }]);
     expect(result.zip?.length).toBeGreaterThan(0);
   });
@@ -58,7 +58,7 @@ describe('@local-hosting/waystone/crosswalk', () => {
     const geohash = geohashForZip('46204');
     expect(geohash).toBeTruthy();
 
-    const result = crosswalk(GKGeohash(geohash!), { to: [GeoKind.Geohash, GeoKind.Zip, GeoKind.DMA, GeoKind.State] });
+    const result = crosswalk(WSGeohash(geohash!), { to: [GeoKind.Geohash, GeoKind.Zip, GeoKind.DMA, GeoKind.State] });
     expect(result.geohash?.[0]).toBe(geohash);
     expect(result.zip?.length).toBeGreaterThan(0);
     expect(result.state?.[0]).toBe('in');
@@ -72,7 +72,7 @@ describe('@local-hosting/waystone/crosswalk', () => {
     expect(geohash).toBeTruthy();
 
     const result = crosswalk(
-      GKZip('46204'),
+      WSZip('46204'),
       { spine: 'geohash', to: [GeoKind.Geohash, GeoKind.Zip, GeoKind.DMA, GeoKind.State] }
     );
     expect(result.geohash?.[0]).toBe(geohash);
@@ -85,13 +85,13 @@ describe('@local-hosting/waystone/crosswalk', () => {
     loadUsCrosswalkSync();
     const geohash = geohashForZip('46204');
     expect(geohash).toBeTruthy();
-    const dma = convert(GKGeohash(geohash!), GeoKind.DMA);
+    const dma = convert(WSGeohash(geohash!), GeoKind.DMA);
     expect(dma?.slug).toBe('indianapolis');
   });
 
   it('convert from zip returns DMA when h3-to-dma has coverage', () => {
     loadUsCrosswalkSync();
-    const dma = convert(GKZip('46204'), GeoKind.DMA);
+    const dma = convert(WSZip('46204'), GeoKind.DMA);
     if (dma) expect(dma.slug).toBeTruthy();
   });
 
@@ -103,7 +103,7 @@ describe('@local-hosting/waystone/crosswalk', () => {
     expect(isCrosswalkTableLoaded('h3R5ToZips')).toBe(false);
     expect(getLoadedCrosswalkTableNames()).toEqual(['h3ToDma']);
 
-    const dma = convert(GKH3('8526690fffffffff'), GeoKind.DMA);
+    const dma = convert(WSH3('8526690fffffffff'), GeoKind.DMA);
     expect(dma?.slug).toBe('bowling-green');
   });
 
@@ -121,7 +121,7 @@ describe('@local-hosting/waystone/crosswalk', () => {
     resetCrosswalkForTest();
     await loadUsCrosswalk({ tables: US_CROSSWALK_PRESETS.place, projectH3: false });
 
-    const result = crosswalk(GKPlace('ak/dillingham'), { to: [GeoKind.DMA] });
+    const result = crosswalk(WSPlace('ak/dillingham'), { to: [GeoKind.DMA] });
     expect(result.dma).toEqual([{ slug: 'anchorage', region: 'unknown' }]);
   });
 

@@ -1,7 +1,7 @@
 /**
  * Combined bottom-left map toggles: 3D terrain (top) + saved scope hex (bottom).
  *
- * <gk-control-layer-toggles position="bottom-left"></gk-control-layer-toggles>
+ * <ws-control-layer-toggles position="bottom-left"></ws-control-layer-toggles>
  *
  * `change` → `detail: { toggle: 'terrain' | 'savedScope', enabled: boolean }`
  */
@@ -32,6 +32,6 @@ export class LayerTogglesControlElement extends BaseControl {
   }
 }
 
-if (!customElements.get('gk-control-layer-toggles')) {
-  customElements.define('gk-control-layer-toggles', LayerTogglesControlElement);
+if (!customElements.get('ws-control-layer-toggles')) {
+  customElements.define('ws-control-layer-toggles', LayerTogglesControlElement);
 }

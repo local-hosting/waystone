@@ -7,21 +7,38 @@ import {
   MAP_REFERER_KEYS,
   MAPTILER_KEY_KEYS,
   PROTOMAPS_KEY_KEYS,
+  STADIA_KEY_KEYS,
+  TOMTOM_KEY_KEYS,
+  AZURE_MAPS_KEY_KEYS,
+  HERE_KEY_KEYS,
+  ESRI_KEY_KEYS,
 } from './types/env';
 import { firstEnv, readRuntimeEnv } from './primitives';
 
 export type MapProviderEnv = WaystoneEnv;
 
-const MAP_UI_PROVIDER_IDS: readonly MapUiProviderId[] = ['maptiler', 'mapbox', 'protomaps'];
+const MAP_UI_PROVIDER_IDS: readonly MapUiProviderId[] = [
+  'maptiler',
+  'mapbox',
+  'protomaps',
+  'openfreemap',
+  'open-maps',
+  'carto',
+  'stadia',
+  'esri',
+  'here',
+  'tomtom',
+  'azure',
+  'osm',
+];
 
 function normalizeProviderHint(hint: string | undefined): MapUiProviderId | undefined {
   const trimmed = hint?.trim();
-  if (trimmed === 'maptiler' || trimmed === 'mapbox' || trimmed === 'protomaps') return trimmed;
-  return undefined;
+  return isMapUiProviderId(trimmed) ? trimmed : undefined;
 }
 
-function isMapUiProviderId(value: string): value is MapUiProviderId {
-  return (MAP_UI_PROVIDER_IDS as readonly string[]).includes(value);
+function isMapUiProviderId(value: string | undefined): value is MapUiProviderId {
+  return typeof value === 'string' && (MAP_UI_PROVIDER_IDS as readonly string[]).includes(value);
 }
 
 export function resolveMaptilerKeyFromEnv(env: WaystoneEnv = readRuntimeEnv()): string | undefined {
@@ -34,6 +51,26 @@ export function resolveMapboxKeyFromEnv(env: WaystoneEnv = readRuntimeEnv()): st
 
 export function resolveProtomapsKeyFromEnv(env: WaystoneEnv = readRuntimeEnv()): string | undefined {
   return firstEnv(env, PROTOMAPS_KEY_KEYS);
+}
+
+export function resolveStadiaKeyFromEnv(env: WaystoneEnv = readRuntimeEnv()): string | undefined {
+  return firstEnv(env, STADIA_KEY_KEYS);
+}
+
+export function resolveHereKeyFromEnv(env: WaystoneEnv = readRuntimeEnv()): string | undefined {
+  return firstEnv(env, HERE_KEY_KEYS);
+}
+
+export function resolveEsriKeyFromEnv(env: WaystoneEnv = readRuntimeEnv()): string | undefined {
+  return firstEnv(env, ESRI_KEY_KEYS);
+}
+
+export function resolveTomTomKeyFromEnv(env: WaystoneEnv = readRuntimeEnv()): string | undefined {
+  return firstEnv(env, TOMTOM_KEY_KEYS);
+}
+
+export function resolveAzureMapsKeyFromEnv(env: WaystoneEnv = readRuntimeEnv()): string | undefined {
+  return firstEnv(env, AZURE_MAPS_KEY_KEYS);
 }
 
 export function resolveMapGenericApiKeyFromEnv(
@@ -83,6 +120,21 @@ export function resolveMapApiKeyFromEnv(
       return resolveMapboxKeyFromEnv(env) ?? generic ?? '';
     case 'protomaps':
       return resolveProtomapsKeyFromEnv(env) ?? generic ?? '';
+    case 'stadia':
+      return resolveStadiaKeyFromEnv(env) ?? generic ?? '';
+    case 'here':
+      return resolveHereKeyFromEnv(env) ?? generic ?? '';
+    case 'esri':
+      return resolveEsriKeyFromEnv(env) ?? generic ?? '';
+    case 'tomtom':
+      return resolveTomTomKeyFromEnv(env) ?? generic ?? '';
+    case 'azure':
+      return resolveAzureMapsKeyFromEnv(env) ?? generic ?? '';
+    case 'openfreemap':
+    case 'open-maps':
+    case 'carto':
+    case 'osm':
+      return generic ?? '';
     default: {
       const exhaustive: never = providerId;
       return exhaustive;

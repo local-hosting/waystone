@@ -1,40 +1,40 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
-import { bindGkMapPointEventsLifecycle } from '../../../../adapters/shared/point-events-lifecycle';
+import { bindWsMapPointEventsLifecycle } from '../../../../adapters/shared/point-events-lifecycle';
 
-describe('bindGkMapPointEventsLifecycle', () => {
-  it('wires on gk-map-ready and re-wires on gk-map-unfreeze', () => {
+describe('bindWsMapPointEventsLifecycle', () => {
+  it('wires on ws-map-ready and re-wires on ws-map-unfreeze', () => {
     const container = document.createElement('div');
-    const gkMap = document.createElement('gk-map');
-    container.appendChild(gkMap);
+    const wsMap = document.createElement('ws-map');
+    container.appendChild(wsMap);
     const onClick = vi.fn();
-    const unbind = bindGkMapPointEventsLifecycle(container, { onClick });
+    const unbind = bindWsMapPointEventsLifecycle(container, { onClick });
 
     const map = {};
     document.dispatchEvent(
-      new CustomEvent('gk-map-ready', {
-        detail: { map, element: gkMap },
+      new CustomEvent('ws-map-ready', {
+        detail: { map, element: wsMap },
         bubbles: true,
       })
     );
 
-    gkMap.dispatchEvent(
-      new CustomEvent('gk-point-click', {
-        detail: { map, element: gkMap, features: [{ properties: { slug: 'a' } }] },
+    wsMap.dispatchEvent(
+      new CustomEvent('ws-point-click', {
+        detail: { map, element: wsMap, features: [{ properties: { slug: 'a' } }] },
       })
     );
     expect(onClick).toHaveBeenCalledTimes(1);
 
     document.dispatchEvent(
-      new CustomEvent('gk-map-unfreeze', {
-        detail: { map, element: gkMap },
+      new CustomEvent('ws-map-unfreeze', {
+        detail: { map, element: wsMap },
         bubbles: true,
       })
     );
 
-    gkMap.dispatchEvent(
-      new CustomEvent('gk-point-click', {
-        detail: { map, element: gkMap, features: [{ properties: { slug: 'b' } }] },
+    wsMap.dispatchEvent(
+      new CustomEvent('ws-point-click', {
+        detail: { map, element: wsMap, features: [{ properties: { slug: 'b' } }] },
       })
     );
     expect(onClick).toHaveBeenCalledTimes(2);

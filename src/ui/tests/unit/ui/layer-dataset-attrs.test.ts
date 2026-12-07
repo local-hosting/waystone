@@ -5,7 +5,7 @@ import { describe, it, expect } from 'vitest';
 import {
   collectPassthroughDatasetAttrs,
   isPassthroughDatasetAttr,
-  CORE_GK_LAYER_ATTRS,
+  CORE_WS_LAYER_ATTRS,
 } from '../../../components/elements/layer/layer-dataset-attrs';
 
 describe('layer-dataset-attrs', () => {
@@ -29,9 +29,9 @@ describe('layer-dataset-attrs', () => {
     expect(collectPassthroughDatasetAttrs(el)['show-outlines']).toBe('true');
   });
 
-  it('treats core gk-layer attrs as non-passthrough', () => {
+  it('treats core ws-layer attrs as non-passthrough', () => {
     expect(isPassthroughDatasetAttr('fill-opacity')).toBe(false);
     expect(isPassthroughDatasetAttr('region')).toBe(true);
-    expect(CORE_GK_LAYER_ATTRS.has('layer-dataset')).toBe(true);
+    expect(CORE_WS_LAYER_ATTRS.has('layer-dataset')).toBe(true);
   });
 });

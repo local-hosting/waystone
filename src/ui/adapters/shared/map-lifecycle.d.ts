@@ -1,6 +1,6 @@
-import type { GkMapLifecycleHandlers } from './types';
+import type { WsMapLifecycleHandlers } from './types';
 /**
- * Subscribe to gk-map lifecycle events on a single map element.
+ * Subscribe to ws-map lifecycle events on a single map element.
  * Returns teardown — call on unmount or before rebinding a new element.
  */
-export declare function bindGkMapLifecycle(element: HTMLElement | null, handlers: GkMapLifecycleHandlers): () => void;
+export declare function bindWsMapLifecycle(element: HTMLElement | null, handlers: WsMapLifecycleHandlers): () => void;

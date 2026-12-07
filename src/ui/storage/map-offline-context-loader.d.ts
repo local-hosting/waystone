@@ -19,7 +19,7 @@ export declare class MapOfflineContextLoader {
     static resetForTesting(): void;
     /** Host-facing Tier D API — prefetch tiles for one map instance. */
     static prefetchRegion(context: MapOfflineHostContext): Promise<MapOfflineCoverage | null>;
-    /** Called when a map surface becomes ready (`gk-map-ready`). */
+    /** Called when a map surface becomes ready (`ws-map-ready`). */
     static onMapContextLoad(mapId: string, hints?: {
         zoom?: number;
         bounds?: MapOfflineHostContext['bounds'];

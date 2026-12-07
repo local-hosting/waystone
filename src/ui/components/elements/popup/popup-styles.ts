@@ -7,7 +7,7 @@ const STYLE_ID = 'waystone-popup-styles';
 export function getPopupStylesCss(): string {
   return `
   /* Waystone Popup Styles - Theme-aware via CSS variables */
-  /* Variables are set by gk-map theme system, with dark theme defaults */
+  /* Variables are set by ws-map theme system, with dark theme defaults */
   
   /* CRITICAL: Fix canvas container position (MapLibre sometimes offsets it) */
   .maplibregl-canvas-container {
@@ -33,13 +33,13 @@ export function getPopupStylesCss(): string {
   /* Popup background and text - uses CSS variables with dark theme defaults */
   .maplibregl-popup-content,
   .mapboxgl-popup-content {
-    background: var(--gk-popup-background, rgb(22, 27, 34)) !important;
-    color: var(--gk-popup-text, #c9d1d9) !important;
-    border: var(--gk-popup-border, none);
-    box-shadow: var(--gk-popup-shadow, none);
+    background: var(--ws-popup-background, rgb(22, 27, 34)) !important;
+    color: var(--ws-popup-text, #c9d1d9) !important;
+    border: var(--ws-popup-border, none);
+    box-shadow: var(--ws-popup-shadow, none);
     position: relative;
     padding: 12px 14px;
-    border-radius: var(--gk-popup-border-radius, 6px);
+    border-radius: var(--ws-popup-border-radius, 6px);
     min-width: 280px;
     max-width: 400px;
     overflow-wrap: break-word;
@@ -49,36 +49,36 @@ export function getPopupStylesCss(): string {
   /* Popup tip color - match background for all anchor positions */
   .maplibregl-popup-anchor-bottom .maplibregl-popup-tip,
   .mapboxgl-popup-anchor-bottom .mapboxgl-popup-tip {
-    border-top-color: var(--gk-popup-background, rgb(22, 27, 34)) !important;
+    border-top-color: var(--ws-popup-background, rgb(22, 27, 34)) !important;
   }
 
   .maplibregl-popup-anchor-top .maplibregl-popup-tip,
   .mapboxgl-popup-anchor-top .mapboxgl-popup-tip {
-    border-bottom-color: var(--gk-popup-background, rgb(22, 27, 34)) !important;
+    border-bottom-color: var(--ws-popup-background, rgb(22, 27, 34)) !important;
   }
 
   .maplibregl-popup-anchor-left .maplibregl-popup-tip,
   .mapboxgl-popup-anchor-left .mapboxgl-popup-tip {
-    border-right-color: var(--gk-popup-background, rgb(22, 27, 34)) !important;
+    border-right-color: var(--ws-popup-background, rgb(22, 27, 34)) !important;
   }
 
   .maplibregl-popup-anchor-right .maplibregl-popup-tip,
   .mapboxgl-popup-anchor-right .mapboxgl-popup-tip {
-    border-left-color: var(--gk-popup-background, rgb(22, 27, 34)) !important;
+    border-left-color: var(--ws-popup-background, rgb(22, 27, 34)) !important;
   }
 
   .maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
   .maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip,
   .mapboxgl-popup-anchor-bottom-left .mapboxgl-popup-tip,
   .mapboxgl-popup-anchor-bottom-right .mapboxgl-popup-tip {
-    border-top-color: var(--gk-popup-background, rgb(22, 27, 34)) !important;
+    border-top-color: var(--ws-popup-background, rgb(22, 27, 34)) !important;
   }
 
   .maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
   .maplibregl-popup-anchor-top-right .maplibregl-popup-tip,
   .mapboxgl-popup-anchor-top-left .mapboxgl-popup-tip,
   .mapboxgl-popup-anchor-top-right .mapboxgl-popup-tip {
-    border-bottom-color: var(--gk-popup-background, rgb(22, 27, 34)) !important;
+    border-bottom-color: var(--ws-popup-background, rgb(22, 27, 34)) !important;
   }
 
   /* Close button styling */
@@ -90,7 +90,7 @@ export function getPopupStylesCss(): string {
     padding: 4px 8px;
     font-size: 18px;
     line-height: 1;
-    color: var(--gk-popup-close-button, #8b949e);
+    color: var(--ws-popup-close-button, #8b949e);
     background: transparent;
     border: none;
     cursor: pointer;
@@ -99,8 +99,8 @@ export function getPopupStylesCss(): string {
 
   .maplibregl-popup-close-button:hover,
   .mapboxgl-popup-close-button:hover {
-    color: var(--gk-popup-text, #c9d1d9);
-    background: var(--gk-popup-tag-background, rgba(139, 148, 158, 0.15));
+    color: var(--ws-popup-text, #c9d1d9);
+    background: var(--ws-popup-tag-background, rgba(139, 148, 158, 0.15));
     border-radius: 4px;
   }
 
@@ -120,7 +120,7 @@ export function getPopupStylesCss(): string {
     margin: 0 0 2px 0;
     padding-right: 24px;
     font-weight: 700;
-    color: var(--gk-popup-text, #c9d1d9);
+    color: var(--ws-popup-text, #c9d1d9);
     font-size: 12px;
     line-height: 1.4;
     display: flex;
@@ -130,7 +130,7 @@ export function getPopupStylesCss(): string {
   }
 
   a.waystone-popup-title-link {
-    color: var(--gk-popup-link-color, #58a6ff);
+    color: var(--ws-popup-link-color, #58a6ff);
     text-decoration: underline;
     font: inherit;
   }
@@ -162,7 +162,7 @@ export function getPopupStylesCss(): string {
   .waystone-popup-badge {
     display: inline;
     margin-left: 6px;
-    background: var(--gk-popup-link-color, #58a6ff);
+    background: var(--ws-popup-link-color, #58a6ff);
     color: #fff;
     font-size: 10px;
     font-weight: 600;
@@ -175,7 +175,7 @@ export function getPopupStylesCss(): string {
     margin: 0 0 8px 0;
     font-size: 10px;
     font-weight: 400;
-    color: var(--gk-popup-text-muted, #8b949e) !important;
+    color: var(--ws-popup-text-muted, #8b949e) !important;
     line-height: 1.4;
     display: block;
   }
@@ -191,8 +191,8 @@ export function getPopupStylesCss(): string {
   .waystone-popup-tag {
     display: inline-flex;
     align-items: center;
-    background: var(--gk-popup-tag-background, rgba(139, 148, 158, 0.15));
-    color: var(--gk-popup-tag-text, #c9d1d9);
+    background: var(--ws-popup-tag-background, rgba(139, 148, 158, 0.15));
+    color: var(--ws-popup-tag-text, #c9d1d9);
     font-size: 13px;
     border-radius: 5px;
     padding: 5px 12px;
@@ -207,15 +207,15 @@ export function getPopupStylesCss(): string {
   }
 
   .waystone-popup-tag-label {
-    color: var(--gk-popup-text-muted, #6e7681);
+    color: var(--ws-popup-text-muted, #6e7681);
     font-weight: 500;
-    background: var(--gk-popup-tag-label-background, rgba(139, 148, 158, 0.08));
+    background: var(--ws-popup-tag-label-background, rgba(139, 148, 158, 0.08));
     padding: 5px 10px;
     border-radius: 5px 0 0 5px;
   }
 
   .waystone-popup-tag-value {
-    background: var(--gk-popup-tag-background, rgba(139, 148, 158, 0.15));
+    background: var(--ws-popup-tag-background, rgba(139, 148, 158, 0.15));
     padding: 5px 10px;
     border-radius: 0 5px 5px 0;
   }
@@ -223,7 +223,7 @@ export function getPopupStylesCss(): string {
   .waystone-popup-actions {
     margin-top: 10px;
     padding-top: 10px;
-    border-top: 1px solid var(--gk-popup-divider, rgba(139, 148, 158, 0.2));
+    border-top: 1px solid var(--ws-popup-divider, rgba(139, 148, 158, 0.2));
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -241,7 +241,7 @@ export function getPopupStylesCss(): string {
     border-radius: 6px;
     text-decoration: none;
     transition: all 0.15s ease;
-    color: var(--gk-popup-text-muted, #8b949e);
+    color: var(--ws-popup-text-muted, #8b949e);
   }
 
   /* Icon button style (when SVG is provided) */
@@ -252,7 +252,7 @@ export function getPopupStylesCss(): string {
   }
 
   .waystone-popup-action--icon:hover {
-    background-color: var(--gk-popup-tag-background, rgba(139, 148, 158, 0.15));
+    background-color: var(--ws-popup-tag-background, rgba(139, 148, 158, 0.15));
   }
 
   .waystone-popup-action svg {
@@ -262,7 +262,7 @@ export function getPopupStylesCss(): string {
 
   /* Text link style (fallback when no SVG) */
   .waystone-popup-action--text {
-    color: var(--gk-popup-link-color, #58a6ff);
+    color: var(--ws-popup-link-color, #58a6ff);
     font-size: 12px;
     padding: 4px 8px;
   }
@@ -284,7 +284,7 @@ export function getPopupStylesCss(): string {
     font-size: 13px;
     font-weight: 500;
     padding: 0;
-    color: var(--gk-popup-link-color, #58a6ff);
+    color: var(--ws-popup-link-color, #58a6ff);
   }
 
   .waystone-popup-action--listing svg {
@@ -296,7 +296,7 @@ export function getPopupStylesCss(): string {
   .waystone-popup-footer-label {
     font-size: 10px;
     font-weight: 600;
-    color: var(--gk-popup-text-muted, #6e7681);
+    color: var(--ws-popup-text-muted, #6e7681);
     text-transform: uppercase;
     letter-spacing: 0.5px;
     display: inline-flex;

@@ -56,6 +56,7 @@ function srcEntries(ignore = new Set()) {
     'lazy-popup.ts',
     'lifecycle.ts',
     'map-facet-filters.ts',
+    'map-display.ts',
     'runtime.ts',
     'shared-points.ts',
     'adapters',

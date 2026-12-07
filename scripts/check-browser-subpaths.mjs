@@ -27,6 +27,7 @@ for (const [subpath, conditions] of Object.entries(pkg.exports ?? {})) {
       !subpath.startsWith('./h3') &&
       !subpath.startsWith('./env') &&
       !subpath.startsWith('./formats') &&
+      !subpath.startsWith('./mcp') &&
       !subpath.startsWith('./crosswalk') &&
       !subpath.startsWith('./foursquare') &&
       !subpath.startsWith('./google') &&
@@ -41,6 +42,7 @@ for (const [subpath, conditions] of Object.entries(pkg.exports ?? {})) {
       subpath !== './h3' &&
       subpath !== './env' &&
       subpath !== './formats' &&
+      subpath !== './mcp' &&
       subpath !== './crosswalk' &&
       subpath !== './foursquare' &&
       subpath !== './google' &&

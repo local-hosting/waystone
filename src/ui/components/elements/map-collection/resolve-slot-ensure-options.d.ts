@@ -18,7 +18,7 @@ export type SlotEnsureOptions = {
     minZoom?: number | null;
     maxZoom?: number | null;
 };
-/** Provider + credentials for pool-managed gk-map children (fills only missing attrs). */
+/** Provider + credentials for pool-managed ws-map children (fills only missing attrs). */
 export declare function resolveSlotEnsureOptions(input: SlotEnsureInput): SlotEnsureOptions;
 export type SlotCredentialInput = {
     slotProvider: string | null;

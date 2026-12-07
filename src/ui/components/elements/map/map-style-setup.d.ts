@@ -4,7 +4,7 @@
  * Main map container component
  *
  * Usage:
- * <gk-map lat="40.7128" lng="-74.006" zoom="10" style="streets"></gk-map>
+ * <ws-map lat="40.7128" lng="-74.006" zoom="10" style="streets"></ws-map>
  */
 import { parseUrlHashState as parseUrlHashStateFn } from './surface/map-url-sync';
 import { MapConnectedInit } from './map-connected-init';
@@ -17,7 +17,7 @@ export declare class MapStyleSetup extends MapConnectedInit {
     protected scheduleOfflinePrefetchOnContextLoad(): Promise<void>;
     /**
      * Show placeholder if map is not initialized
-     * The placeholder is a child of the gk-map element itself
+     * The placeholder is a child of the ws-map element itself
      */
     protected showPlaceholderIfNeeded(): void;
     /**
@@ -51,7 +51,7 @@ export declare class MapStyleSetup extends MapConnectedInit {
      */
     protected applyThemeChromeBeforePaint(): void;
     /**
-     * Sync theme class to element: gk-theme-light or gk-theme-dark.
+     * Sync theme class to element: ws-theme-light or ws-theme-dark.
      * Explicit `theme` attr wins; otherwise browser preference (or active system theme).
      */
     protected syncThemeClass(): void;
@@ -67,7 +67,7 @@ export declare class MapStyleSetup extends MapConnectedInit {
     /**
      * Inject CSS for theme-aware controls (once per document).
      * Injected stylesheet includes :root + @media (prefers-color-scheme: dark) and
-     * gk-map.gk-theme-light / gk-map.gk-theme-dark; theme class syncs to element when theme attr set.
+     * ws-map.ws-theme-light / ws-map.ws-theme-dark; theme class syncs to element when theme attr set.
      */
     protected injectControlThemeStyles(): void;
     /**

@@ -1,7 +1,7 @@
 /**
  * Theme system – style values live in CSS (theme.css).
  * Import theme.css in your app: import 'waystone/ui/theme.css'
- * Theme logic here: name + mapStyle only; CSS provides --gk-* variables via :root and gk-map.gk-theme-*.
+ * Theme logic here: name + mapStyle only; CSS provides --ws-* variables via :root and ws-map.ws-theme-*.
  */
 export type ThemeName = 'light' | 'dark';
 export interface Theme {
@@ -26,13 +26,25 @@ export declare function getSystemTheme(): ThemeName;
  * Useful for listening to system theme changes.
  */
 export declare function getSystemThemeMediaQuery(): MediaQueryList | null;
+export declare type MapThemeController = {
+    getThemeName: () => ThemeName;
+    setThemeName: (name: ThemeName) => void;
+    toggleThemeName: () => ThemeName;
+    destroy: () => void;
+};
+export declare type MapThemeControllerOptions = {
+    initialThemeName?: ThemeName;
+    followSystem?: boolean;
+    onChange: (name: ThemeName, source: "initial" | "system" | "user") => void;
+};
+export declare function createMapThemeController(options: MapThemeControllerOptions): MapThemeController;
 /**
  * No-op. Styles are in theme.css – ensure your app imports it:
  * import 'waystone/ui/theme.css'
  */
 export declare function injectThemeStyles(): void;
 /**
- * Apply theme by class so CSS (theme.css) supplies --gk-* variables.
+ * Apply theme by class so CSS (theme.css) supplies --ws-* variables.
  */
 export declare function applyThemeToElement(element: HTMLElement, theme: Theme): void;
 /**

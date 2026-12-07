@@ -11,7 +11,7 @@ export type ResolveShowCommittedMapViewScopeOverlaysOptions = {
     viewportSizePx?: MapViewportSizePx | null;
 };
 export declare function hasMeasuredMapViewport(size: MapViewportSizePx | null | undefined): boolean;
-/** Blue `gk-h3` overlays: locker-saved scope (always visible when a baseline exists). */
+/** Blue `ws-h3` overlays: locker-saved scope (always visible when a baseline exists). */
 export declare function resolveShowCommittedMapViewScopeOverlays(options: ResolveShowCommittedMapViewScopeOverlaysOptions): boolean;
 export type ResolveTentativeMapViewScopeViewportOptions = {
     savePreviewHover: boolean;

@@ -4,7 +4,7 @@ import {
   joinCellMapToPolygon,
   type JoinCellMapToPolygonOptions,
 } from '@local-hosting/waystone/h3';
-import { GKH3, GKPoint } from '@local-hosting/waystone/core';
+import { WSH3, WSPoint } from '@local-hosting/waystone/core';
 import { GeoKind } from '../geo-kind.js';
 import { getUsCrosswalkTables, requireUsCrosswalkLookups } from '../load/registry';
 import { crosswalk } from './crosswalk';
@@ -98,7 +98,7 @@ export function stateForZip(zip: string): string | undefined {
  * USPS state abbreviation (lowercase) for a lat/lon point via crosswalk.
  */
 export function stateForPoint(lat: number, lon: number): string | undefined {
-  const result = crosswalk(GKPoint(lat, lon), { to: [GeoKind.State] });
+  const result = crosswalk(WSPoint(lat, lon), { to: [GeoKind.State] });
   return result.state?.[0];
 }
 
@@ -106,7 +106,7 @@ export function stateForPoint(lat: number, lon: number): string | undefined {
  * USPS state abbreviation (lowercase) for an H3 cell via crosswalk.
  */
 export function stateForH3Cell(h3Cell: string): string | undefined {
-  const result = crosswalk(GKH3(h3Cell), { to: [GeoKind.State] });
+  const result = crosswalk(WSH3(h3Cell), { to: [GeoKind.State] });
   return result.state?.[0];
 }
 

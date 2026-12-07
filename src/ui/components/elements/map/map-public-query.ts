@@ -4,7 +4,7 @@
  * Main map container component
  *
  * Usage:
- * <gk-map lat="40.7128" lng="-74.006" zoom="10" style="streets"></gk-map>
+ * <ws-map lat="40.7128" lng="-74.006" zoom="10" style="streets"></ws-map>
  */
 
 import { resolveSharedPointLayerIdForSource } from '../../../utils/shared-point-heal';
@@ -45,12 +45,12 @@ import {
   buildHashFromState,
   applyStateToMap,
 } from './surface/map-url-sync';
-import { bindGkMapSemanticEvents } from '../../../utils/map-semantic-events';
+import { bindWsMapSemanticEvents } from '../../../utils/map-semantic-events';
 import {
-  offGkMapEvent,
-  onGkMapEvent,
-  type GkMapEventHandler,
-  type GkMapListenEvent,
+  offWsMapEvent,
+  onWsMapEvent,
+  type WsMapEventHandler,
+  type WsMapListenEvent,
 } from '../../../utils/map-element-on';
 import {
   createTerrainZoomHandler,
@@ -128,7 +128,7 @@ export class MapPublicQuery extends MapPublicNav {
               : '') || String(e ?? '');
       if (/style|could not be loaded|distant/i.test(msg)) {
         styleLoadFailed = true;
-        debug.log('style load failed, will not dispatch gk-map-style-load', {
+        debug.log('style load failed, will not dispatch ws-map-style-load', {
           message: msg,
         });
         cleanup();
@@ -181,9 +181,9 @@ export class MapPublicQuery extends MapPublicNav {
           }
           dispatched = true;
           cleanup();
-          debug.log('dispatching gk-map-style-load', { fromTimeout, styleReady: ready });
+          debug.log('dispatching ws-map-style-load', { fromTimeout, styleReady: ready });
           this.dispatchEvent(
-            new CustomEvent('gk-map-style-load', {
+            new CustomEvent('ws-map-style-load', {
               detail: { map: this.map, element: this },
               bubbles: true,
             })
@@ -247,7 +247,7 @@ export class MapPublicQuery extends MapPublicNav {
         try {
           (child as HTMLElement & { disconnectedCallback: () => void }).disconnectedCallback();
         } catch (error) {
-          console.warn(`[gk-map] Error in disconnectedCallback for ${child.tagName}:`, error);
+          console.warn(`[ws-map] Error in disconnectedCallback for ${child.tagName}:`, error);
         }
       }
       // Remove the element from DOM
@@ -304,7 +304,7 @@ export class MapPublicQuery extends MapPublicNav {
           });
         }
       } catch (error) {
-        console.warn('[gk-map] Error cleaning up dangling layers/sources:', error);
+        console.warn('[ws-map] Error cleaning up dangling layers/sources:', error);
       }
     }
   }

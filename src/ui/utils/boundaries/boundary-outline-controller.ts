@@ -95,8 +95,8 @@ export function createBoundaryOutlineController(deps: BoundaryOutlineControllerD
     deps.onCountyDrawn?.({ features: counties.features.length, zoom });
   }
 
-  async function loadBoundaryOutlines(gkMap: { getMap?: () => BoundaryOutlineMap | null }) {
-    const map = gkMap.getMap?.();
+  async function loadBoundaryOutlines(wsMap: { getMap?: () => BoundaryOutlineMap | null }) {
+    const map = wsMap.getMap?.();
     if (!map) return;
     boundaryMap = map;
 

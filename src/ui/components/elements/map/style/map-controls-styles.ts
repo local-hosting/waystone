@@ -2,8 +2,8 @@
  * Map control CSS injection (Single Responsibility: hide attribution, auto-hide controls)
  */
 
-const HIDE_ATTRIBUTION_STYLE_ID = 'gk-hide-attribution-style';
-const AUTO_HIDE_STYLE_ID = 'gk-auto-hide-controls-style';
+const HIDE_ATTRIBUTION_STYLE_ID = 'ws-hide-attribution-style';
+const AUTO_HIDE_STYLE_ID = 'ws-auto-hide-controls-style';
 
 /** True when MapLibre corner control layout rules are present (Vite-injected CSS has no href). */
 export function isMaplibreLayoutCssLoaded(): boolean {
@@ -27,24 +27,24 @@ export function injectHideAttributionStyles(): void {
   const style = document.createElement('style');
   style.id = HIDE_ATTRIBUTION_STYLE_ID;
   style.textContent = `
-    .gk-hide-attribution .maplibregl-ctrl-attrib,
-    .gk-hide-attribution .mapboxgl-ctrl-attrib,
-    .gk-hide-attribution .maplibregl-ctrl-attrib-button,
-    .gk-hide-attribution .mapboxgl-ctrl-attrib-button,
-    .gk-hide-attribution .maplibregl-ctrl-attrib-inner,
-    .gk-hide-attribution .mapboxgl-ctrl-attrib-inner,
-    .gk-hide-attribution .maplibregl-ctrl-logo,
-    .gk-hide-attribution .mapboxgl-ctrl-logo,
-    .gk-hide-attribution .maptiler-ctrl-logo,
-    .gk-hide-attribution .maplibregl-compact,
-    .gk-hide-attribution .mapboxgl-compact,
-    .gk-hide-attribution .maplibregl-compact-show,
-    .gk-hide-attribution .mapboxgl-compact-show,
-    .gk-hide-attribution a[href*="maptiler"],
-    .gk-hide-attribution a[href*="mapbox"],
-    .gk-hide-attribution a[href*="protomaps"],
-    .gk-hide-attribution a[href*="maplibre"],
-    .gk-hide-attribution a[href*="openstreetmap"] {
+    .ws-hide-attribution .maplibregl-ctrl-attrib,
+    .ws-hide-attribution .mapboxgl-ctrl-attrib,
+    .ws-hide-attribution .maplibregl-ctrl-attrib-button,
+    .ws-hide-attribution .mapboxgl-ctrl-attrib-button,
+    .ws-hide-attribution .maplibregl-ctrl-attrib-inner,
+    .ws-hide-attribution .mapboxgl-ctrl-attrib-inner,
+    .ws-hide-attribution .maplibregl-ctrl-logo,
+    .ws-hide-attribution .mapboxgl-ctrl-logo,
+    .ws-hide-attribution .maptiler-ctrl-logo,
+    .ws-hide-attribution .maplibregl-compact,
+    .ws-hide-attribution .mapboxgl-compact,
+    .ws-hide-attribution .maplibregl-compact-show,
+    .ws-hide-attribution .mapboxgl-compact-show,
+    .ws-hide-attribution a[href*="maptiler"],
+    .ws-hide-attribution a[href*="mapbox"],
+    .ws-hide-attribution a[href*="protomaps"],
+    .ws-hide-attribution a[href*="maplibre"],
+    .ws-hide-attribution a[href*="openstreetmap"] {
       display: none !important;
       visibility: hidden !important;
       opacity: 0 !important;
@@ -60,26 +60,26 @@ export function injectAutoHideStyles(): void {
   const style = document.createElement('style');
   style.id = AUTO_HIDE_STYLE_ID;
   style.textContent = `
-    gk-map.gk-controls-hidden .maplibregl-ctrl-group,
-    gk-map.gk-controls-hidden .mapboxgl-ctrl-group,
-    gk-map.gk-controls-hidden .maplibregl-ctrl,
-    gk-map.gk-controls-hidden .mapboxgl-ctrl,
-    gk-map.gk-controls-hidden [class*="maplibregl-ctrl"],
-    gk-map.gk-controls-hidden [class*="mapboxgl-ctrl"],
-    .gk-controls-hidden .maplibregl-ctrl-group,
-    .gk-controls-hidden .mapboxgl-ctrl-group,
-    .gk-controls-hidden .maplibregl-ctrl,
-    .gk-controls-hidden .mapboxgl-ctrl {
+    ws-map.ws-controls-hidden .maplibregl-ctrl-group,
+    ws-map.ws-controls-hidden .mapboxgl-ctrl-group,
+    ws-map.ws-controls-hidden .maplibregl-ctrl,
+    ws-map.ws-controls-hidden .mapboxgl-ctrl,
+    ws-map.ws-controls-hidden [class*="maplibregl-ctrl"],
+    ws-map.ws-controls-hidden [class*="mapboxgl-ctrl"],
+    .ws-controls-hidden .maplibregl-ctrl-group,
+    .ws-controls-hidden .mapboxgl-ctrl-group,
+    .ws-controls-hidden .maplibregl-ctrl,
+    .ws-controls-hidden .mapboxgl-ctrl {
       opacity: 0 !important;
       pointer-events: none !important;
       transition: opacity 0.2s ease-in-out !important;
     }
-    gk-map:not(.gk-controls-hidden) .maplibregl-ctrl-group,
-    gk-map:not(.gk-controls-hidden) .mapboxgl-ctrl-group,
-    gk-map:not(.gk-controls-hidden) .maplibregl-ctrl,
-    gk-map:not(.gk-controls-hidden) .mapboxgl-ctrl,
-    gk-map:not(.gk-controls-hidden) [class*="maplibregl-ctrl"],
-    gk-map:not(.gk-controls-hidden) [class*="mapboxgl-ctrl"] {
+    ws-map:not(.ws-controls-hidden) .maplibregl-ctrl-group,
+    ws-map:not(.ws-controls-hidden) .mapboxgl-ctrl-group,
+    ws-map:not(.ws-controls-hidden) .maplibregl-ctrl,
+    ws-map:not(.ws-controls-hidden) .mapboxgl-ctrl,
+    ws-map:not(.ws-controls-hidden) [class*="maplibregl-ctrl"],
+    ws-map:not(.ws-controls-hidden) [class*="mapboxgl-ctrl"] {
       opacity: 1 !important;
       pointer-events: auto !important;
       transition: opacity 0.2s ease-in-out;

@@ -11,8 +11,8 @@ export type StyleOverlaySpec = {
     }>;
     [key: string]: unknown;
 };
-/** `gk-h3` scope previews — not durable app overlays across `setStyle`. */
-export declare function isEphemeralGkH3StyleOverlayId(id: string): boolean;
+/** `ws-h3` scope previews — not durable app overlays across `setStyle`. */
+export declare function isEphemeralWsH3StyleOverlayId(id: string): boolean;
 /**
  * Merge previous custom overlays into the next basemap style.
  * Anything whose id is not already in `nextStyle` is treated as app-owned.
@@ -29,6 +29,12 @@ export declare function mapStyleSwapOptions(): {
  * URL/string styles still rely on `transformStyle` + remount safety nets.
  */
 export declare function styleWithPreservedOverlays(previousStyle: StyleOverlaySpec | null | undefined, nextStyle: string | StyleOverlaySpec): string | StyleOverlaySpec;
+export declare function setMapStyleOnceReady(map: {
+    getStyle?: () => StyleOverlaySpec | null | undefined;
+    isStyleLoaded?: () => boolean;
+    once?: (event: string, handler: () => void) => unknown;
+    setStyle?: (style: unknown, options?: object) => void;
+} | null | undefined, nextStyle: string | StyleOverlaySpec, beforeSet?: () => void): void;
 /** True when an app overlay source+layer survived a basemap style swap. */
 export declare function mapHasOverlay(map: {
     getSource?: (id: string) => unknown;

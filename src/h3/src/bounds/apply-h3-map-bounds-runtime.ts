@@ -1,6 +1,6 @@
 import type { MapMaxBounds } from './map-max-bounds-core';
 import {
-  GK_MAP_DEFAULT_MIN_ZOOM,
+  WS_MAP_DEFAULT_MIN_ZOOM,
   minZoomForMapMaxBounds,
   type ApplyH3GeoScopeMaxBoundsOptions,
   type H3MaxBoundsMap,
@@ -12,7 +12,7 @@ export function applyH3MapMaxBoundsToMap(
   boundsForCell: (trimmedCell: string) => MapMaxBounds,
   options: ApplyH3GeoScopeMaxBoundsOptions = {},
 ): void {
-  const defaultMinZoom = options.defaultMinZoom ?? GK_MAP_DEFAULT_MIN_ZOOM;
+  const defaultMinZoom = options.defaultMinZoom ?? WS_MAP_DEFAULT_MIN_ZOOM;
   if (!map || typeof map.setMaxBounds !== 'function') return;
   const trimmed = cell?.trim();
   if (!trimmed) {

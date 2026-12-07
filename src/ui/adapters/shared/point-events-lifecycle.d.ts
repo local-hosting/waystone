@@ -1,6 +1,6 @@
-import { type GkPointEventHandlers } from '../../utils/map-events';
+import { type WsPointEventHandlers } from '../../utils/map-events';
 /**
- * Bind gk-point-* handlers for every gk-map inside a container.
+ * Bind ws-point-* handlers for every ws-map inside a container.
  * Rewires on ready + unfreeze; unbinds on unload.
  */
-export declare function bindGkMapPointEventsLifecycle(container: HTMLElement | null, handlers: GkPointEventHandlers): () => void;
+export declare function bindWsMapPointEventsLifecycle(container: HTMLElement | null, handlers: WsPointEventHandlers): () => void;

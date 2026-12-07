@@ -141,8 +141,8 @@ export function createSharedPointMapOrchestrator(
     meta?: SharedPointSelectionUpdateMeta
   ): void {
     options.onSelectionCoordsChange?.(coords);
-    const gkMap = options.getGkMap();
-    const map = gkMap?.getMap?.();
+    const wsMap = options.getWsMap();
+    const map = wsMap?.getMap?.();
     if (!map) return;
 
     const ids = typeof options.ids === 'function' ? options.ids() : options.ids;

@@ -5,7 +5,7 @@
   "license": "MPL-2.0",
   "type": "module",
   "workspaces": [
-    "shapes"
+    "cdn"
   ],
   "repository": {
     "type": "git",
@@ -47,7 +47,8 @@
     "build:publish": "node scripts/build-publish-dist.mjs",
     "prepare:publish": "node scripts/prepare-publish.mjs",
     "test": "node scripts/run-tests-with-badges.mjs",
-    "test:suites": "yarn test:core && yarn test:crosswalk && yarn test:ui && yarn test:service && yarn test:h3 && yarn test:env && yarn test:providers && yarn validate:exports",
+    "test:suites": "yarn test:core && yarn test:crosswalk && yarn test:ui && yarn test:service && yarn test:h3 && yarn test:env && yarn test:mcp && yarn test:providers && yarn test:demo-browser && yarn validate:exports",
+    "test:demo-browser": "node --test scripts/tests/demo-select.browser.test.mjs",
     "badges": "node scripts/update-readme-badges.mjs",
     "check": "yarn verify:toolchain && node scripts/check-folder-layout.mjs && node scripts/check-browser-subpaths.mjs && node scripts/check-turf-deps.mjs && node scripts/check-map-provider-deps.mjs && node scripts/check-vendor-neutral.mjs && node scripts/check-logger-install.mjs && node scripts/check-no-retired-scopes-in-dist.mjs && node scripts/check-publish-pack.mjs && yarn generate:tsconfig-paths && yarn typecheck && yarn lint && yarn test",
     "pretest": "yarn generate:dev-config",
@@ -57,6 +58,7 @@
     "test:h3": "node src/h3/scripts/check-no-src-declarations.mjs && node scripts/run-in-slice.mjs src/h3 vitest run --config vitest.config.ts",
     "test:env": "node scripts/run-in-slice.mjs src/env vitest run --config vitest.config.ts",
     "test:providers": "node scripts/run-in-slice.mjs src/providers/foursquare vitest run --config ../../config/vitest.plugin.config.ts && node scripts/run-in-slice.mjs src/providers/mapbox vitest run --config ../../config/vitest.plugin.config.ts && node scripts/run-in-slice.mjs src/providers/maptiler vitest run --config ../../config/vitest.plugin.config.ts && node scripts/run-in-slice.mjs src/providers/google vitest run --config ../../config/vitest.plugin.config.ts && node scripts/run-in-slice.mjs src/providers/esri vitest run --config ../../config/vitest.plugin.config.ts && node scripts/run-in-slice.mjs src/providers/here vitest run --config ../../config/vitest.plugin.config.ts && node scripts/run-in-slice.mjs src/providers/osm vitest run --config ../../config/vitest.plugin.config.ts",
+    "test:mcp": "cd src/mcp && vitest run --config vitest.config.ts",
     "verify:parity": "bash src/core/scripts/verify-parity.sh",
     "check:parity-fixtures": "node scripts/link-self-for-dev.mjs && node src/core/scripts/check-parity-fixtures.mjs",
     "check:folder-layout": "node scripts/check-folder-layout.mjs",
@@ -64,7 +66,7 @@
     "link-self": "node scripts/link-self-for-dev.mjs",
     "prepare": "node scripts/link-self-for-dev.mjs",
     "test:crosswalk": "vitest run --config config/vitest.crosswalk.config.ts",
-    "typecheck": "yarn typecheck:core && yarn typecheck:crosswalk && yarn typecheck:ui && yarn typecheck:service && yarn typecheck:h3 && yarn typecheck:env && yarn typecheck:formats && yarn typecheck:providers",
+    "typecheck": "yarn typecheck:core && yarn typecheck:crosswalk && yarn typecheck:ui && yarn typecheck:service && yarn typecheck:h3 && yarn typecheck:env && yarn typecheck:formats && yarn typecheck:mcp && yarn typecheck:providers",
     "typecheck:core": "yarn run -T tsc -p src/core/config/tsconfig.json --noEmit",
     "typecheck:crosswalk": "yarn run -T tsc -p src/crosswalk/tsconfig.json --noEmit",
     "typecheck:ui": "yarn run -T tsc -p src/ui/config/tsconfig.json --noEmit",
@@ -72,6 +74,7 @@
     "typecheck:h3": "node src/h3/scripts/check-no-src-declarations.mjs && yarn run -T tsc -p src/h3/tsconfig.json --noEmit",
     "typecheck:env": "yarn run -T tsc -p src/env/tsconfig.json --noEmit",
     "typecheck:formats": "node src/h3/scripts/check-no-src-declarations.mjs && yarn run -T tsc -p src/formats/tsconfig.json --noEmit",
+    "typecheck:mcp": "yarn run -T tsc -p src/mcp/tsconfig.json --noEmit",
     "typecheck:providers": "yarn run -T tsc -p src/providers/foursquare/tsconfig.json --noEmit && yarn run -T tsc -p src/providers/mapbox/tsconfig.json --noEmit && yarn run -T tsc -p src/providers/maptiler/tsconfig.json --noEmit && yarn run -T tsc -p src/providers/google/tsconfig.json --noEmit && yarn run -T tsc -p src/providers/esri/tsconfig.json --noEmit && yarn run -T tsc -p src/providers/here/tsconfig.json --noEmit && yarn run -T tsc -p src/providers/osm/tsconfig.json --noEmit",
     "lint": "yarn lint:core && yarn lint:ui",
     "lint:core": "node scripts/run-in-slice.mjs src/core eslint --config config/eslint.config.mjs . tests --max-warnings 0",
@@ -84,6 +87,7 @@
     "build:service": "cd src/service && tsup --config config/tsup.config.js && tsc -p config/tsconfig.build.json",
     "build:h3": "cd src/h3 && tsup --config config/tsup.config.js && tsc -p config/tsconfig.build.json",
     "build:formats": "cd src/formats && tsup --config config/tsup.config.js && tsc -p config/tsconfig.build.json",
+    "build:mcp": "cd src/mcp && tsup --config config/tsup.config.js && tsc -p config/tsconfig.build.json",
     "build:foursquare": "cd src/providers/foursquare && tsup --config config/tsup.config.js && tsc -p config/tsconfig.build.json",
     "normalize:exports": "node scripts/normalize-package-exports.mjs",
     "validate:exports": "node scripts/validate-package-exports.mjs && node scripts/tests/consumer-export-surface.smoke.mjs && node scripts/tests/parity-swift-fixture-path.smoke.mjs && node scripts/tests/browser-subpath-smoke.mjs",
@@ -471,6 +475,21 @@
       "import": "./src/formats/dist/esm/index.js",
       "default": "./src/formats/dist/esm/index.js"
     },
+    "./mcp": {
+      "types": "./src/mcp/dist/esm/index.d.ts",
+      "import": "./src/mcp/dist/esm/index.js",
+      "default": "./src/mcp/dist/esm/index.js"
+    },
+    "./mcp/registry": {
+      "types": "./src/mcp/dist/esm/registry.d.ts",
+      "import": "./src/mcp/dist/esm/registry.js",
+      "default": "./src/mcp/dist/esm/registry.js"
+    },
+    "./mcp/server": {
+      "types": "./src/mcp/dist/esm/server.d.ts",
+      "import": "./src/mcp/dist/esm/server.js",
+      "default": "./src/mcp/dist/esm/server.js"
+    },
     "./foursquare": {
       "types": "./src/providers/foursquare/dist/esm/index.d.ts",
       "import": "./src/providers/foursquare/dist/esm/index.js",
@@ -572,11 +591,11 @@
       "require": "./src/ui/dist/cjs/bootstrap/ensure-map-ready.cjs",
       "default": "./src/ui/dist/esm/bootstrap/ensure-map-ready.js"
     },
-    "./ui/bootstrap/vite-gk-map-hmr": {
-      "types": "./src/ui/dist/esm/bootstrap/vite-gk-map-hmr.d.ts",
-      "import": "./src/ui/dist/esm/bootstrap/vite-gk-map-hmr.js",
-      "require": "./src/ui/dist/cjs/bootstrap/vite-gk-map-hmr.cjs",
-      "default": "./src/ui/dist/esm/bootstrap/vite-gk-map-hmr.js"
+    "./ui/bootstrap/vite-ws-map-hmr": {
+      "types": "./src/ui/dist/esm/bootstrap/vite-ws-map-hmr.d.ts",
+      "import": "./src/ui/dist/esm/bootstrap/vite-ws-map-hmr.js",
+      "require": "./src/ui/dist/cjs/bootstrap/vite-ws-map-hmr.cjs",
+      "default": "./src/ui/dist/esm/bootstrap/vite-ws-map-hmr.js"
     },
     "./ui/bootstrap/vite-consumer-resolve": {
       "types": "./src/ui/dist/esm/bootstrap/vite-consumer-resolve.d.ts",
@@ -701,6 +720,18 @@
       "require": "./src/ui/dist/cjs/utils/map-events.cjs",
       "default": "./src/ui/dist/esm/utils/map-events.js"
     },
+    "./ui/bind-ws-map-theme-refresh": {
+      "types": "./src/ui/dist/esm/utils/bind-ws-map-theme-refresh.d.ts",
+      "import": "./src/ui/dist/esm/utils/bind-ws-map-theme-refresh.js",
+      "require": "./src/ui/dist/cjs/utils/bind-ws-map-theme-refresh.cjs",
+      "default": "./src/ui/dist/esm/utils/bind-ws-map-theme-refresh.js"
+    },
+    "./ui/map-display": {
+      "types": "./src/ui/dist/esm/map-display.d.ts",
+      "import": "./src/ui/dist/esm/map-display.js",
+      "require": "./src/ui/dist/cjs/map-display.cjs",
+      "default": "./src/ui/dist/esm/map-display.js"
+    },
     "./ui/map-utils": {
       "types": "./src/ui/dist/esm/utils/map-utils.d.ts",
       "import": "./src/ui/dist/esm/utils/map-utils.js",
@@ -713,17 +744,17 @@
       "require": "./src/ui/dist/cjs/utils/preserve-custom-style-overlays.cjs",
       "default": "./src/ui/dist/esm/utils/preserve-custom-style-overlays.js"
     },
-    "./ui/sync-gk-map-child-attributes": {
-      "types": "./src/ui/dist/esm/utils/sync-gk-map-child-attributes.d.ts",
-      "import": "./src/ui/dist/esm/utils/sync-gk-map-child-attributes.js",
-      "require": "./src/ui/dist/cjs/utils/sync-gk-map-child-attributes.cjs",
-      "default": "./src/ui/dist/esm/utils/sync-gk-map-child-attributes.js"
+    "./ui/sync-ws-map-child-attributes": {
+      "types": "./src/ui/dist/esm/utils/sync-ws-map-child-attributes.d.ts",
+      "import": "./src/ui/dist/esm/utils/sync-ws-map-child-attributes.js",
+      "require": "./src/ui/dist/cjs/utils/sync-ws-map-child-attributes.cjs",
+      "default": "./src/ui/dist/esm/utils/sync-ws-map-child-attributes.js"
     },
-    "./ui/gk-h3-scope-paint": {
-      "types": "./src/ui/dist/esm/utils/gk-h3-scope-paint.d.ts",
-      "import": "./src/ui/dist/esm/utils/gk-h3-scope-paint.js",
-      "require": "./src/ui/dist/cjs/utils/gk-h3-scope-paint.cjs",
-      "default": "./src/ui/dist/esm/utils/gk-h3-scope-paint.js"
+    "./ui/ws-h3-scope-paint": {
+      "types": "./src/ui/dist/esm/utils/ws-h3-scope-paint.d.ts",
+      "import": "./src/ui/dist/esm/utils/ws-h3-scope-paint.js",
+      "require": "./src/ui/dist/cjs/utils/ws-h3-scope-paint.cjs",
+      "default": "./src/ui/dist/esm/utils/ws-h3-scope-paint.js"
     },
     "./ui/map-view-scope": {
       "types": "./src/ui/dist/esm/map-view-scope/index.d.ts",
@@ -731,11 +762,11 @@
       "require": "./src/ui/dist/cjs/map-view-scope/index.cjs",
       "default": "./src/ui/dist/esm/map-view-scope/index.js"
     },
-    "./ui/gk-h3-map-camera-scope": {
-      "types": "./src/ui/dist/esm/utils/gk-h3-map-camera-scope.d.ts",
-      "import": "./src/ui/dist/esm/utils/gk-h3-map-camera-scope.js",
-      "require": "./src/ui/dist/cjs/utils/gk-h3-map-camera-scope.cjs",
-      "default": "./src/ui/dist/esm/utils/gk-h3-map-camera-scope.js"
+    "./ui/ws-h3-map-camera-scope": {
+      "types": "./src/ui/dist/esm/utils/ws-h3-map-camera-scope.d.ts",
+      "import": "./src/ui/dist/esm/utils/ws-h3-map-camera-scope.js",
+      "require": "./src/ui/dist/cjs/utils/ws-h3-map-camera-scope.cjs",
+      "default": "./src/ui/dist/esm/utils/ws-h3-map-camera-scope.js"
     },
     "./ui/map-navigation-limit-logging": {
       "types": "./src/ui/dist/esm/utils/map-navigation-limit-logging.d.ts",
@@ -767,11 +798,11 @@
       "require": "./src/ui/dist/cjs/utils/shared-point-layer-controller.cjs",
       "default": "./src/ui/dist/esm/utils/shared-point-layer-controller.js"
     },
-    "./ui/gk-dma-layer-bind": {
-      "types": "./src/ui/dist/esm/utils/gk-dma-layer-bind.d.ts",
-      "import": "./src/ui/dist/esm/utils/gk-dma-layer-bind.js",
-      "require": "./src/ui/dist/cjs/utils/gk-dma-layer-bind.cjs",
-      "default": "./src/ui/dist/esm/utils/gk-dma-layer-bind.js"
+    "./ui/ws-dma-layer-bind": {
+      "types": "./src/ui/dist/esm/utils/ws-dma-layer-bind.d.ts",
+      "import": "./src/ui/dist/esm/utils/ws-dma-layer-bind.js",
+      "require": "./src/ui/dist/cjs/utils/ws-dma-layer-bind.cjs",
+      "default": "./src/ui/dist/esm/utils/ws-dma-layer-bind.js"
     },
     "./ui/feature-state-hover": {
       "types": "./src/ui/dist/esm/utils/feature-state-hover.d.ts",

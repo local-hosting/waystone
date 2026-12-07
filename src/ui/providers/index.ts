@@ -11,5 +11,18 @@ export * from './registry';
 // Export provider implementations
 export { MapTilerUIProvider } from './maptiler-provider';
 export { MapboxUIProvider } from './mapbox-provider';
-export { ProtomapsUIProvider } from './protomaps-provider';
+export {
+  ProtomapsUIProvider,
+  sanitizeProtomapsStyleObject,
+  buildPmtilesStyle,
+  buildProtomapsHostedStyleUrl,
+  protomapsFlavorForStyle,
+  protomapsLabelLanguage,
+} from './protomaps-provider';
+export { MapLibreStyleUIProvider } from './maplibre-style-provider';
+export {
+  MAPLIBRE_PROVIDER_PRESETS,
+  presetForProvider,
+  resolvePresetStyle,
+} from './provider-presets';
 

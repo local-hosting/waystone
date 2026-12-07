@@ -4,7 +4,7 @@
  * Main map container component
  *
  * Usage:
- * <gk-map lat="40.7128" lng="-74.006" zoom="10" style="streets"></gk-map>
+ * <ws-map lat="40.7128" lng="-74.006" zoom="10" style="streets"></ws-map>
  */
 
 import { resolveSharedPointLayerIdForSource } from '../../../utils/shared-point-heal';
@@ -45,12 +45,12 @@ import {
   buildHashFromState,
   applyStateToMap,
 } from './surface/map-url-sync';
-import { bindGkMapSemanticEvents } from '../../../utils/map-semantic-events';
+import { bindWsMapSemanticEvents } from '../../../utils/map-semantic-events';
 import {
-  offGkMapEvent,
-  onGkMapEvent,
-  type GkMapEventHandler,
-  type GkMapListenEvent,
+  offWsMapEvent,
+  onWsMapEvent,
+  type WsMapEventHandler,
+  type WsMapListenEvent,
 } from '../../../utils/map-element-on';
 import {
   createTerrainZoomHandler,
@@ -115,9 +115,9 @@ export class MapGeojsonBatch extends MapBoundsFlyto {
     } = {}
   ): number {
     // Lazy-resolve PointElement to avoid statically importing point.js (~292 KB)
-    const PointCls = customElements.get('gk-point') as any;
+    const PointCls = customElements.get('ws-point') as any;
     if (!PointCls?.createFromGeoJSON) {
-      console.warn('[gk-map] gk-point not registered. Import point element first.');
+      console.warn('[ws-map] ws-point not registered. Import point element first.');
       return 0;
     }
     const points = PointCls.createFromGeoJSON(geojson, options) as PointElement[];
@@ -147,9 +147,9 @@ export class MapGeojsonBatch extends MapBoundsFlyto {
     } = {}
   ): number {
     // Lazy-resolve PolygonElement to avoid static import of @turf/simplify
-    const PolygonCls = customElements.get('gk-polygon') as any;
+    const PolygonCls = customElements.get('ws-polygon') as any;
     if (!PolygonCls?.createFromGeoJSON) {
-      console.warn('[gk-map] gk-polygon not registered. Import polygon element first.');
+      console.warn('[ws-map] ws-polygon not registered. Import polygon element first.');
       return 0;
     }
     const polygons = PolygonCls.createFromGeoJSON(geojson, options) as PolygonElement[];
@@ -173,9 +173,9 @@ export class MapGeojsonBatch extends MapBoundsFlyto {
     }>
   ): number {
     // Lazy-resolve PolygonElement to avoid static import of @turf/simplify
-    const PolygonCls = customElements.get('gk-polygon') as any;
+    const PolygonCls = customElements.get('ws-polygon') as any;
     if (!PolygonCls?.createFromGeoJSON) {
-      console.warn('[gk-map] gk-polygon not registered. Import polygon element first.');
+      console.warn('[ws-map] ws-polygon not registered. Import polygon element first.');
       return 0;
     }
     const fragment = document.createDocumentFragment();
@@ -211,7 +211,7 @@ export class MapGeojsonBatch extends MapBoundsFlyto {
 
     const source = map.getSource?.(sourceId);
     if (!source) {
-      console.warn(`[gk-map] Source not found: ${sourceId}`);
+      console.warn(`[ws-map] Source not found: ${sourceId}`);
       return false;
     }
 
@@ -221,12 +221,12 @@ export class MapGeojsonBatch extends MapBoundsFlyto {
         (source as any).setData(data);
         return true;
       } catch (error) {
-        console.error(`[gk-map] Failed to update source data:`, error);
+        console.error(`[ws-map] Failed to update source data:`, error);
         return false;
       }
     }
 
-    console.warn(`[gk-map] Source ${sourceId} does not support setData() method`);
+    console.warn(`[ws-map] Source ${sourceId} does not support setData() method`);
     return false;
   }
 

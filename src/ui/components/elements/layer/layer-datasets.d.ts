@@ -1,5 +1,5 @@
 /**
- * gk-layer dataset registry — host app registers mounts via registerLayerDatasetMount() at boot.
+ * ws-layer dataset registry — host app registers mounts via registerLayerDatasetMount() at boot.
  */
 import type { LayerDatasetContext, LayerDatasetHandle, LayerDatasetId, LayerDatasetMode, LayerDatasetOptions, LayerDatasetReadyDetail } from '@local-hosting/waystone/core/types/layer-datasets';
 export type { LayerDatasetContext, LayerDatasetHandle, LayerDatasetId, LayerDatasetMode, LayerDatasetOptions, LayerDatasetReadyDetail, };

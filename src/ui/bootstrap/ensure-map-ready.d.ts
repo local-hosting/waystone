@@ -6,7 +6,7 @@ import type { MapTilerTransformRequest } from '../config/maptiler-dev-proxy';
 export type MapReadyPhaseHandler = (phase: string, elapsedMs?: number) => void;
 export type EnsureMapReadyOptions = {
     /** Interactive backend to initialize. Defaults to MapTiler. */
-    provider?: 'maptiler' | 'mapbox' | 'protomaps';
+    provider?: 'maptiler' | 'mapbox' | 'protomaps' | 'openfreemap' | 'open-maps' | 'carto' | 'stadia' | 'esri' | 'here' | 'tomtom' | 'azure' | 'osm';
     maptiler?: {
         apiKey?: string;
         transformRequest?: MapTilerTransformRequest | null;
@@ -30,11 +30,19 @@ export type EnsureMapReadyOptions = {
         pmtilesUrl?: string;
         labelLanguage?: string;
     };
+    maplibre?: {
+        apiKey?: string;
+        styleUrl?: string;
+        styleUrls?: {
+            light?: string;
+            dark?: string;
+        };
+    };
     /** Geocoding/isochrone API routers — false for map-only embeds (skips node-only env in browser). */
     apiRouters?: boolean | 'defer';
     importThemeCss?: boolean;
     onPhase?: MapReadyPhaseHandler;
-    /** Register `gk-map-collection` (home grids, pooled previews). Default false — `elements-lite` only. */
+    /** Register `ws-map-collection` (home grids, pooled previews). Default false — `elements-lite` only. */
     registerMapCollection?: boolean;
 };
 type MapTilerSdkModule = typeof MapTilerSdkNamespace;
