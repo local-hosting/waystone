@@ -24,6 +24,7 @@
 
     body.ws-map-workspace[data-theme="dark"] .ws-map-panel,
     body.ws-map-workspace[data-theme="dark"] .ws-map-brand,
+    body.ws-map-workspace[data-theme="dark"] .ws-map-properties-header,
     body.ws-map-workspace[data-theme="dark"] .ws-map-heading,
     body.ws-map-workspace[data-theme="dark"] .ws-chat-heading,
     body.ws-map-workspace[data-theme="dark"] .ws-chat-messages,
@@ -58,7 +59,8 @@
       box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.18);
     }
 
-    body.ws-map-workspace[data-theme="dark"] .ws-map-inspector-section {
+    body.ws-map-workspace[data-theme="dark"] .ws-map-inspector-section,
+    body.ws-map-workspace[data-theme="dark"] .ws-map-inspector h2 {
       border-color: var(--canvas-line);
     }
 
@@ -158,7 +160,7 @@
     }
 
     .ws-map-panel {
-      grid-column: 1;
+      grid-column: 3;
       grid-row: 1 / span 2;
       display: grid;
       grid-template-rows: auto auto minmax(0, 1fr);
@@ -170,10 +172,10 @@
     }
 
     .ws-chat-panel {
-      grid-column: 3;
+      grid-column: 1;
       grid-row: 1 / span 2;
       display: grid;
-      grid-template-rows: auto minmax(0, 1fr) auto auto;
+      grid-template-rows: auto auto minmax(0, 1fr) auto auto;
       min-height: 0;
       overflow: hidden;
       border: 1px solid var(--canvas-line);
@@ -207,6 +209,21 @@
       padding: 0 14px;
       border-bottom: 1px solid #e4e4e7;
       border-radius: var(--canvas-radius) var(--canvas-radius) 0 0;
+    }
+
+    .ws-map-properties-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 58px;
+      padding: 0 14px;
+      border-bottom: 1px solid #e4e4e7;
+      border-radius: var(--canvas-radius) var(--canvas-radius) 0 0;
+    }
+
+    .ws-map-properties-header h1 {
+      margin: 0;
+      font-size: 14px;
     }
 
     .ws-map-brand-copy {
@@ -257,7 +274,6 @@
 
     .ws-map-heading {
       padding: 14px;
-      border-bottom: 1px solid #e4e4e7;
     }
 
     .ws-map-heading h1 {
@@ -279,21 +295,22 @@
     }
 
     .ws-map-inspector h2 {
-      margin: 0 0 8px;
+      margin: 12px -12px 8px;
+      padding: 7px 12px;
       font-size: 11px;
       letter-spacing: 0.04em;
       text-transform: uppercase;
       color: var(--canvas-muted);
+      border-top: 1px solid #e4e4e7;
     }
 
     .ws-map-inspector-section {
-    padding: 7px 0;
-    border-bottom: 1px solid #e4e4e7;
+      padding: 0 0 7px;
+      border-bottom: 0;
     }
 
     .ws-map-inspector-section:last-child {
-    border-bottom: 0;
-    padding-bottom: 0;
+      padding-bottom: 0;
     }
 
     .ws-map-inspector-section h3 {
@@ -500,7 +517,7 @@
       }
       .ws-map-panel {
         grid-column: 1;
-        grid-row: 3;
+        grid-row: 4;
         border-right: 0;
         border-left: 0;
         border-bottom: 1px solid var(--canvas-line);
@@ -508,7 +525,7 @@
       }
       .ws-chat-panel {
         grid-column: 1;
-        grid-row: 4;
+        grid-row: 3;
         border: 0;
         border-radius: 0;
       }
@@ -524,6 +541,49 @@
 <body class="ws-map-workspace">
   <main class="ws-map-layout">
     <aside class="ws-map-panel" aria-label="Map controls">
+      <header class="ws-map-properties-header">
+        <h1>Map Properties</h1>
+        <button id="ws-theme-toggle" class="ws-theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch theme">☾</button>
+      </header>
+      <header class="ws-map-heading">
+        <label class="ws-demo-select" for="ws-demo-select">
+          <span>Demo</span>
+          <select id="ws-demo-select" aria-label="Choose a demo">
+            <option value="overview" selected>Map overview</option>
+            <option value="scrolling">Scrolling</option>
+            <option value="standalone">Standalone kit</option>
+            <option value="fit-bounds">Fit bounds</option>
+            <option value="selection">Selection</option>
+            <option value="layers">Layers test</option>
+            <option value="facets">Facet filters</option>
+            <option value="popup">Lazy popup</option>
+            <option value="static">Static map</option>
+          </select>
+        </label>
+      </header>
+      <section class="ws-map-inspector" aria-label="Map camera attributes">
+        <div class="ws-map-inspector-section">
+          <h2>Map Center</h2>
+          <div class="ws-map-inspector-grid">
+            <label class="ws-map-field"><span>LT</span><input id="ws-map-lat" inputmode="decimal" /></label>
+            <label class="ws-map-field"><span>LN</span><input id="ws-map-lng" inputmode="decimal" /></label>
+            <label class="ws-map-field"><span>H3 IN</span><input id="ws-map-h3" /></label>
+            <label class="ws-map-field"><span>GH IN</span><input id="ws-map-geohash" /></label>
+          </div>
+        </div>
+        <div class="ws-map-inspector-section">
+          <h2>Map Camera</h2>
+          <div class="ws-map-inspector-grid">
+            <label class="ws-map-field"><span>ZO</span><input id="ws-map-zoom" inputmode="decimal" /></label>
+            <label class="ws-map-field"><span>PI</span><input id="ws-map-pitch" inputmode="decimal" /></label>
+            <label class="ws-map-field"><span>BE</span><input id="ws-map-bearing" inputmode="decimal" /></label>
+            <label class="ws-map-field"><span>H3 OUT</span><input id="ws-map-h3-outer" readonly /></label>
+            <label class="ws-map-field"><span>GH OUT</span><input id="ws-map-geohash-outer" readonly /></label>
+          </div>
+        </div>
+      </section>
+    </aside>
+    <aside class="ws-chat-panel" aria-label="MCP chat">
       <header class="ws-map-brand">
         <div class="ws-map-brand-copy">
           <div class="ws-map-brand-mark">W</div>
@@ -532,59 +592,7 @@
             <div class="ws-map-brand-meta">Map workspace</div>
           </div>
         </div>
-        <button id="ws-theme-toggle" class="ws-theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch theme">☾</button>
       </header>
-      <header class="ws-map-heading">
-        <label class="ws-demo-select" for="ws-demo-select">
-          <span>Demo</span>
-          <select id="ws-demo-select" aria-label="Choose a demo">
-            <option value="mcp-chat" selected>MCP chat</option>
-            <option value="overview">Map overview</option>
-            <option value="scrolling">Scrolling</option>
-            <option value="standalone">Standalone kit</option>
-            <option value="fit-bounds">Fit bounds</option>
-            <option value="selection">Selection</option>
-            <option value="layers">Layers test</option>
-            <option value="facets">Facet filters</option>
-            <option value="popup">Lazy popup</option>
-            <option value="h3-viewport">H3 viewport</option>
-            <option value="h3-coverage">H3 coverage</option>
-            <option value="static">Static map</option>
-          </select>
-        </label>
-      </header>
-      <section class="ws-map-inspector" aria-label="Map camera attributes">
-        <h2>Map</h2>
-        <div class="ws-map-inspector-section">
-          <h3>Position</h3>
-          <div class="ws-map-inspector-grid">
-            <label class="ws-map-field"><span>LT</span><input id="ws-map-lat" inputmode="decimal" /></label>
-            <label class="ws-map-field"><span>LN</span><input id="ws-map-lng" inputmode="decimal" /></label>
-          </div>
-        </div>
-        <div class="ws-map-inspector-section">
-          <h3>Angle</h3>
-          <div class="ws-map-inspector-grid">
-            <label class="ws-map-field"><span>PI</span><input id="ws-map-pitch" inputmode="decimal" /></label>
-            <label class="ws-map-field"><span>BE</span><input id="ws-map-bearing" inputmode="decimal" /></label>
-          </div>
-        </div>
-        <div class="ws-map-inspector-section">
-          <h3>Spatial Index</h3>
-          <div class="ws-map-inspector-grid">
-            <label class="ws-map-field"><span>H3</span><input id="ws-map-h3" /></label>
-            <label class="ws-map-field"><span>GH</span><input id="ws-map-geohash" /></label>
-          </div>
-        </div>
-        <div class="ws-map-inspector-section">
-          <h3>Zoom</h3>
-          <div class="ws-map-inspector-grid">
-            <label class="ws-map-field" style="grid-column: 1 / -1"><span>ZO</span><input id="ws-map-zoom" inputmode="decimal" /></label>
-          </div>
-        </div>
-      </section>
-    </aside>
-    <aside class="ws-chat-panel" aria-label="MCP chat">
       <header class="ws-chat-heading">
         <h1 id="ws-demo-title">MCP chat</h1>
         <p id="ws-demo-description">Chat commands control this map in place.</p>
@@ -627,6 +635,8 @@
       terrain-enabled="true"
       hillshade-enabled="true"
       saved-scope-enabled="true"
+      h3-inner-enabled="true"
+      h3-outer-enabled="true"
       interactive
       aria-label="Interactive demo map">
       <ws-control-navigation position="top-right" show-compass show-zoom></ws-control-navigation>

@@ -361,6 +361,19 @@ export class MapPublicNav extends MapControlsState {
           bearing: camera.bearing,
         });
       }
+      const repaintedMap = this.map as {
+        resize?: () => void;
+        redraw?: () => void;
+        triggerRepaint?: () => void;
+      };
+      repaintedMap.resize?.();
+      repaintedMap.redraw?.();
+      repaintedMap.triggerRepaint?.();
+      window.requestAnimationFrame(() => {
+        repaintedMap.resize?.();
+        repaintedMap.redraw?.();
+        repaintedMap.triggerRepaint?.();
+      });
       this.dispatchEvent(
         new CustomEvent('ws-map-provider-change', {
           detail: {

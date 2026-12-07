@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
 
 const port = 4177;
 const baseUrl = `http://127.0.0.1:${port}/`;
-const initialUrl = `${baseUrl}?provider=open-maps&demo=mcp-chat`;
+const initialUrl = `${baseUrl}?provider=open-maps&demo=overview`;
 
 async function waitForServer(process, url, timeoutMs = 30_000) {
   const deadline = Date.now() + timeoutMs;
@@ -45,7 +45,6 @@ test('demo menu switches abstract demo modes independently of provider selection
       options.map((option) => option.value),
     );
     assert.deepEqual(modes, [
-      'mcp-chat',
       'overview',
       'scrolling',
       'standalone',
@@ -54,8 +53,6 @@ test('demo menu switches abstract demo modes independently of provider selection
       'layers',
       'facets',
       'popup',
-      'h3-viewport',
-      'h3-coverage',
       'static',
     ]);
 
@@ -83,20 +80,18 @@ test('demo menu switches abstract demo modes independently of provider selection
         assert.ok(state.specialChildren.includes('ws-point'));
       } else if (value === 'popup') {
         assert.ok(state.specialChildren.includes('ws-popup'));
-      } else if (value === 'h3-viewport' || value === 'h3-coverage') {
-        assert.ok(state.specialChildren.includes('ws-isochrone'));
       } else if (value === 'static') {
         assert.equal(state.interactive, false);
       }
     }
 
-    await page.goto(`${baseUrl}?provider=protomaps&demo=h3-coverage`);
+    await page.goto(`${baseUrl}?provider=protomaps&demo=overview`);
     await page.waitForSelector('#ws-demo-select');
     await page.waitForFunction(() =>
       Boolean(document.querySelector('#ws-map-workspace-map')?.getMap?.()),
     );
     await page.waitForTimeout(100);
-    assert.equal(await page.inputValue('#ws-demo-select'), 'h3-coverage');
+    assert.equal(await page.inputValue('#ws-demo-select'), 'overview');
     assert.equal(
       await page.locator('#ws-provider-tabs [data-provider="protomaps"]').getAttribute('class'),
       'active',

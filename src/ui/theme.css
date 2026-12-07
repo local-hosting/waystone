@@ -328,6 +328,34 @@ ws-map button.ws-ctrl-saved-scope-enabled .mapboxgl-ctrl-icon {
   background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='%23d4d4d4' stroke='%23333' stroke-width='2.25'%3E%3Cpath d='M12 3 20 7.5v9L12 21 4 16.5v-9L12 3z'/%3E%3C/svg%3E");
 }
 
+ws-map button.ws-ctrl-inner-h3 .maplibregl-ctrl-icon,
+ws-map button.ws-ctrl-inner-h3 .mapboxgl-ctrl-icon,
+ws-map button.ws-ctrl-inner-h3-enabled .maplibregl-ctrl-icon,
+ws-map button.ws-ctrl-inner-h3-enabled .mapboxgl-ctrl-icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 15px 15px;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='%232563eb' fill-opacity='.18' stroke='%232563eb' stroke-width='2.25'%3E%3Cpath d='M12 3 20 7.5v9L12 21 4 16.5v-9L12 3z'/%3E%3C/svg%3E");
+}
+
+ws-map button.ws-ctrl-outer-h3 .maplibregl-ctrl-icon,
+ws-map button.ws-ctrl-outer-h3 .mapboxgl-ctrl-icon,
+ws-map button.ws-ctrl-outer-h3-enabled .maplibregl-ctrl-icon,
+ws-map button.ws-ctrl-outer-h3-enabled .mapboxgl-ctrl-icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 15px 15px;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='%23ea580c' fill-opacity='.12' stroke='%23ea580c' stroke-width='2.25'%3E%3Cpath d='M12 3 20 7.5v9L12 21 4 16.5v-9L12 3z'/%3E%3C/svg%3E");
+}
+
 /* Terrain mountain — MapTiler SDK twin-peak glyph, #333 on/off (pressed via aria; no cyan).
    Size without maplibre-gl.css — otherwise the span is inline/auto and invisible. */
 ws-map button.maplibregl-ctrl-terrain .maplibregl-ctrl-icon,
@@ -404,4 +432,29 @@ ws-map .mapboxgl-map,
 ws-map .maplibregl-canvas-container,
 ws-map .mapboxgl-canvas-container {
   background: var(--ws-placeholder-background) !important;
+}
+
+/* Map provider CSS can be absent or replaced during provider switching.
+   Keep the SDK canvas container and canvas full-size independently. */
+ws-map .maplibregl-map,
+ws-map .mapboxgl-map {
+  position: relative !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+ws-map .maplibregl-canvas-container,
+ws-map .mapboxgl-canvas-container {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: hidden;
+}
+
+ws-map canvas.maplibregl-canvas,
+ws-map canvas.mapboxgl-canvas {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
 }
