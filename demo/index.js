@@ -213,7 +213,10 @@ function outerGeohashForH3Outer(h3Outer) {
       break;
     }
   }
-  return outer;
+  // At coarse zoom levels, an H3 hex can be wider or taller than every
+  // geohash in the aligned hierarchy. Keep reporting the approximate
+  // geohash for the H3 center instead of leaving the inspector blank.
+  return outer ?? encodeGeohash(1)([lat, lng]);
 }
 
 function readUnifiedUrlState() {
