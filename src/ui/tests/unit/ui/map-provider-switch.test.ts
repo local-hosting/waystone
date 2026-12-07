@@ -8,7 +8,7 @@ import {
 } from '../../../providers/registry';
 import type { BaseUIProvider, MapInstance } from '../../../providers/types';
 
-const PROVIDER_IDS = ['protomaps', 'maptiler', 'mapbox'] as const;
+const PROVIDER_IDS = ['protomaps', 'open-maps', 'maptiler', 'mapbox'] as const;
 
 function createMapStub() {
   return {

@@ -617,11 +617,7 @@ selectElement.addEventListener('change', () => applyDemoMode(selectElement.value
 
 const providerModes = {
   'open-maps': {
-    provider: 'protomaps',
-    styleUrls: {
-      light: 'https://tiles.openfreemap.org/styles/bright',
-      dark: 'https://tiles.openfreemap.org/styles/dark',
-    },
+    provider: 'open-maps',
   },
   protomaps: {
     provider: 'protomaps',
