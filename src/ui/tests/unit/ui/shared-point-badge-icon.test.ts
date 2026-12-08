@@ -111,6 +111,29 @@ describe('shared point badge icon', () => {
     }
   });
 
+  it('omits Mapbox-only elevation layout on MapLibre maps', () => {
+    const pointLayerId = 'canvas-places-point';
+    const sourceId = 'canvas-places';
+    const layers = new Map<string, { layout?: Record<string, unknown> }>();
+    const map = {
+      getCanvas: () => ({ className: 'maplibregl-canvas' }),
+      getSource: () => ({}),
+      getLayer: (id: string) => (layers.has(id) || id === pointLayerId ? {} : undefined),
+      addLayer: (spec: { id: string; layout?: Record<string, unknown> }) => {
+        layers.set(spec.id, spec);
+      },
+    };
+
+    ensureSharedPointBadgeIconLayers(map as never, { sourceId, pointLayerId });
+
+    for (const id of [
+      sharedPointPointBadgeIconLayerId(pointLayerId),
+      sharedPointSelectionBadgeIconLayerId(pointLayerId),
+    ]) {
+      expect(layers.get(id)?.layout).not.toHaveProperty('symbol-z-elevate');
+    }
+  });
+
   it('includes a no-op feature-state paint expr (Mapbox GL #13714)', () => {
     // Symbol layers on a feature-state source without any feature-state paint crash when
     // setPaintProperty / setTerrain runs while hover/selected state exists on that source.

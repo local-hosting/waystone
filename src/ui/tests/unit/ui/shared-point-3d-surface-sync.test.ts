@@ -106,6 +106,46 @@ describe('shared point 3D surface sync', () => {
     expect(setPaintProperty).toHaveBeenCalledWith(glowLayerId, 'circle-occlusion-opacity', 1);
   });
 
+  it('does not apply Mapbox-only 3D properties to MapLibre maps', () => {
+    const badgeIconId = `${pointLayerId}-badge-icon`;
+    const layers = new Set([glowLayerId, pointLayerId, badgeIconId]);
+    const setPaintProperty = vi.fn();
+    const setLayoutProperty = vi.fn();
+    const map = {
+      getCanvas: () => ({ className: 'maplibregl-canvas' }),
+      getTerrain: () => ({ source: 'dem' }),
+      getLayer: (id: string) => {
+        if (!layers.has(id)) return null;
+        return { id, type: id === badgeIconId ? 'symbol' : 'circle' };
+      },
+      setPaintProperty,
+      setLayoutProperty,
+      setSlot: vi.fn(),
+    };
+
+    syncSharedPointLayersFor3dSurface(map as never, ids);
+
+    expect(setPaintProperty).toHaveBeenCalledWith(
+      pointLayerId,
+      'circle-pitch-alignment',
+      'viewport',
+    );
+    expect(setPaintProperty.mock.calls.map((call) => call[1])).not.toContain(
+      'circle-emissive-strength',
+    );
+    expect(setPaintProperty.mock.calls.map((call) => call[1])).not.toContain(
+      'circle-occlusion-opacity',
+    );
+    expect(setPaintProperty.mock.calls.map((call) => call[1])).not.toContain(
+      'icon-occlusion-opacity',
+    );
+    expect(setLayoutProperty).not.toHaveBeenCalledWith(
+      badgeIconId,
+      'symbol-z-elevate',
+      expect.anything(),
+    );
+  });
+
   it('syncSharedPointLayersFor3dSurface reverts emissive on flat map and heals on terrain', () => {
     const layers = new Set([glowLayerId, pointLayerId]);
     const setPaintProperty = vi.fn();
