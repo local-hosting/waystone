@@ -5,6 +5,7 @@
 import { debug } from '../../../../utils/map-surface/logger';
 import { getProviderConfig } from '../../../../providers/registry';
 import type { MapInstance } from '../../../../providers/types';
+import { waystoneMapSupports } from '../../../../utils/map-features';
 import {
   healOverlayLayerAbove3dTerrain,
   isSharedPointTerrainDraped,
@@ -272,6 +273,7 @@ export function buildHillshadeRasterSource(apiKey: string, fallbackUrl: string):
  * Create zoom handler that toggles 3D terrain. Caller must attach to map.on('zoom', handler) and store handler for cleanup.
  */
 export function createTerrainZoomHandler(ctx: MapTerrainContext): (() => void) | null {
+  if (!ctx.map || !waystoneMapSupports(ctx.map, 'terrain', ctx)) return null;
   const enabledAttr = ctx.getAttribute('terrain-enabled');
   const toggleEnabled = enabledAttr !== null && enabledAttr !== 'false';
   if (!toggleEnabled) return null;
@@ -377,6 +379,7 @@ export function cleanupTerrain(map: MapInstance | null, handler: (() => void) | 
  * Create zoom handler that toggles 3D buildings. Caller must attach to map.on('zoom', handler) and store handler for cleanup.
  */
 export function createBuildingsZoomHandler(ctx: MapTerrainContext): (() => void) | null {
+  if (!ctx.map || !waystoneMapSupports(ctx.map, 'buildings3d', ctx)) return null;
   const minZoomAttr = ctx.getAttribute('buildings-min-zoom');
   if (minZoomAttr === null || minZoomAttr === '') return null;
 
@@ -517,7 +520,7 @@ export function cleanup3DBuildings(map: MapInstance | null, handler: (() => void
  * Returns an update function the caller can invoke when the enabled attribute changes.
  */
 export function setupHillshade(ctx: MapTerrainContext): (() => void) | null {
-  if (!ctx.map) return null;
+  if (!ctx.map || !waystoneMapSupports(ctx.map, 'hillshade', ctx)) return null;
 
   const hillshadeEnabled =
     ctx.getAttribute('hillshade-enabled') !== null &&

@@ -13,9 +13,9 @@ import {
   sharedPointRestingGlyphColor,
 } from './shared-point-paint';
 import {
-  mapSupportsMapbox3dLayerProperties,
   moveSharedPointLayer,
 } from './shared-point/layer-ids';
+import { waystoneMapSupports } from '../map-features';
 
 export { SHARED_POINT_BADGE_ICON_PROPERTY };
 
@@ -198,7 +198,7 @@ export function ensureSharedPointBadgeIconLayers(
   const selectionSourceId = `${sourceId}-selection`;
   const pointIconId = sharedPointPointBadgeIconLayerId(pointLayerId);
   const selectionIconId = sharedPointSelectionBadgeIconLayerId(pointLayerId);
-  const symbolZElevate = mapSupportsMapbox3dLayerProperties(map);
+  const symbolZElevate = waystoneMapSupports(map, 'mapboxDepthLayers');
 
   const pointTranslate =
     options.pointIconTranslate ?? sharedPointFloatingBadgeTranslateExpression(0);

@@ -12,6 +12,7 @@
 
 import { BaseControl } from '../base-control';
 import { createBuildingsToggleControl } from './create-buildings-toggle-control';
+import { waystoneMapSupports } from '../../utils/map-features';
 
 export class BuildingsControlElement extends BaseControl {
   static observedAttributes = ['position'];
@@ -20,7 +21,8 @@ export class BuildingsControlElement extends BaseControl {
     return 'bottom-right';
   }
 
-  protected async createControl(): Promise<ReturnType<typeof createBuildingsToggleControl>> {
+  protected async createControl(): Promise<ReturnType<typeof createBuildingsToggleControl> | null> {
+    if (!this.map || !waystoneMapSupports(this.map, 'buildings3d', this.mapElement)) return null;
     return createBuildingsToggleControl({
       getMapElement: () => this.mapElement,
       onChange: (enabled) => {
