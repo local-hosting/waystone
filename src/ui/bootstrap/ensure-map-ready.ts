@@ -4,6 +4,7 @@
 
 import type * as MapTilerSdkNamespace from '@maptiler/sdk';
 import type { MapTilerTransformRequest } from '../config/maptiler-dev-proxy';
+import type { UIProviderId } from '../providers/types';
 import { waystoneNotify } from '@local-hosting/waystone/core';
 
 const bootstrapLog = waystoneNotify('bootstrap');
@@ -11,8 +12,10 @@ const bootstrapLog = waystoneNotify('bootstrap');
 export type MapReadyPhaseHandler = (phase: string, elapsedMs?: number) => void;
 
 export type EnsureMapReadyOptions = {
-  /** Interactive backend to initialize. Defaults to MapTiler. */
-  provider?: 'maptiler' | 'mapbox' | 'protomaps' | 'openfreemap' | 'open-maps' | 'carto' | 'stadia' | 'esri' | 'here' | 'tomtom' | 'azure' | 'osm';
+  /** Preferred interactive backend. Defaults to MapTiler. */
+  provider?: UIProviderId;
+  /** Use OpenFreeMap when a preferred Mapbox or MapTiler provider has no credentials. */
+  allowCredentiallessFallback?: boolean;
   maptiler?: {
     apiKey?: string;
     transformRequest?: MapTilerTransformRequest | null;
@@ -45,6 +48,31 @@ export type EnsureMapReadyOptions = {
   /** Register `ws-map-collection` (home grids, pooled previews). Default false — `elements-lite` only. */
   registerMapCollection?: boolean;
 };
+
+export type ResolveMapProviderOptions = {
+  preferredProvider: UIProviderId;
+  mapboxAccessToken?: string;
+  maptilerApiKey?: string;
+  allowCredentiallessFallback?: boolean;
+};
+
+/** Resolve provider preferences and credential fallbacks for Waystone map consumers. */
+export function resolveMapProvider(options: ResolveMapProviderOptions): UIProviderId {
+  const { preferredProvider } = options;
+  if (preferredProvider !== 'mapbox' && preferredProvider !== 'maptiler') {
+    return preferredProvider;
+  }
+
+  const hasMapbox = Boolean(options.mapboxAccessToken?.trim());
+  const hasMaptiler = Boolean(options.maptilerApiKey?.trim());
+
+  if (preferredProvider === 'mapbox' && hasMapbox) return 'mapbox';
+  if (preferredProvider === 'maptiler' && hasMaptiler) return 'maptiler';
+  if (hasMapbox) return 'mapbox';
+  if (hasMaptiler) return 'maptiler';
+  if (options.allowCredentiallessFallback) return 'open-maps';
+  return preferredProvider;
+}
 
 type MapTilerSdkModule = typeof MapTilerSdkNamespace;
 
@@ -139,7 +167,12 @@ async function initMapProvider(options: EnsureMapReadyOptions): Promise<void> {
     reconcileLiveMapCountFromDom(document);
   }
 
-  const providerId = options.provider ?? 'maptiler';
+  const providerId = resolveMapProvider({
+    preferredProvider: options.provider ?? 'maptiler',
+    mapboxAccessToken: options.mapbox?.accessToken,
+    maptilerApiKey: options.maptiler?.apiKey,
+    allowCredentiallessFallback: options.allowCredentiallessFallback,
+  });
   const maptiler = options.maptiler;
   const apiKey = maptiler?.apiKey;
   const maptilerConfig = apiKey

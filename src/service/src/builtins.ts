@@ -76,7 +76,7 @@ export function ensureCapabilityRoutersReady(
 }
 
 async function requireCapabilityRouter(
-  capability: 'geocoding' | 'placeSearch' | 'isochrone',
+  capability: 'directions' | 'geocoding' | 'placeSearch' | 'isochrone',
   overrides: CapabilityRouterEnvOverrides | undefined,
   message: string,
 ): Promise<void> {
@@ -84,6 +84,16 @@ async function requireCapabilityRouter(
   if (!getCapabilityRouter(capability)) {
     throw new Error(message);
   }
+}
+
+export function ensureDirectionsRouterReady(
+  overrides?: CapabilityRouterEnvOverrides,
+): Promise<void> {
+  return requireCapabilityRouter(
+    'directions',
+    overrides,
+    'Directions are not configured. Set WAYSTONE_ROUTING_TOKEN or MAPBOX_TOKEN, or register a directions plugin.',
+  );
 }
 
 export function ensureGeocodingRouterReady(

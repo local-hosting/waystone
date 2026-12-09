@@ -1,10 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import {
+  missingBasemapCredentialsMessage,
   resolveSlotEnsureOptions,
   slotHasBasemapCredentials,
 } from '../../../components/elements/map-collection/resolve-slot-ensure-options';
 
 describe('resolveSlotEnsureOptions', () => {
+  it('explains which credential each basemap provider needs', () => {
+    expect(missingBasemapCredentialsMessage('mapbox')).toBe('Mapbox access token required');
+    expect(missingBasemapCredentialsMessage('maptiler')).toBe('MapTiler API key required');
+    expect(missingBasemapCredentialsMessage(null)).toBe('Basemap credentials required');
+  });
+
   it('preserves an explicit child provider and does not inject maptiler api-key on mapbox slots', () => {
     expect(
       resolveSlotEnsureOptions({
@@ -79,6 +86,32 @@ describe('resolveSlotEnsureOptions', () => {
         slotApiKey: null,
         collectionProvider: 'mapbox',
         collectionAccessToken: 'pk.test',
+        collectionApiKey: null,
+      }),
+    ).toBe(true);
+  });
+
+  it('allows the credentialless OSM provider to activate', () => {
+    expect(
+      slotHasBasemapCredentials({
+        slotProvider: 'osm',
+        slotAccessToken: null,
+        slotApiKey: null,
+        collectionProvider: 'osm',
+        collectionAccessToken: null,
+        collectionApiKey: null,
+      }),
+    ).toBe(true);
+  });
+
+  it('allows the credentialless OpenFreeMap provider to activate', () => {
+    expect(
+      slotHasBasemapCredentials({
+        slotProvider: 'open-maps',
+        slotAccessToken: null,
+        slotApiKey: null,
+        collectionProvider: 'open-maps',
+        collectionAccessToken: null,
         collectionApiKey: null,
       }),
     ).toBe(true);

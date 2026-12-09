@@ -86,4 +86,3 @@ await runtime.execute({
 - [Map providers](docs/providers.md)
 - [Chat and MCP](docs/mcp.md)
 - [Offline maps](docs/offline.md)
-- [Waystone Shape CDN](cdn/README.md)

@@ -10,9 +10,9 @@
  */
 
 import { MapChildElement } from '../../map-child-element';
-import { getServiceForCapability } from '@local-hosting/waystone/service/registry';
 import { debug } from '../../../utils/logger';
 import { getCSSVariable, getCSSVariableNumber } from '../../../utils/theme';
+import { fetchIsochroneGeometry } from '../../../utils/isochrone-prefetch';
 import { getIsochroneCacheKey } from './isochrone-fetch';
 import {
   buildChoroplethFillPaint,
@@ -87,33 +87,13 @@ export class IsochroneFetchRender extends IsochroneBase {
       // Use pre-computed data - skip API fetch (settings match what was stored)
       result = storedData;
     } else {
-      // Get API provider that supports isochrone (optional when app uses stored data only)
-      const provider = getServiceForCapability('isochrone');
-      if (!provider) {
-        isochroneEl(this).dispatchEvent(
-          new CustomEvent('isochrone-error', {
-            detail: {
-              error: new Error('No isochrone provider configured'),
-              lat,
-              lng,
-              time,
-              mode,
-              element: this,
-            },
-            bubbles: true,
-          })
-        );
-        return;
-      }
-
       try {
-        // Fetch isochrone data from API
-        result = (await provider.fetchIsochrone?.({
+        result = await fetchIsochroneGeometry({
           lat,
           lng,
-          minutes: [time],
+          time,
           mode,
-        })) as GeoJSON.FeatureCollection | null;
+        });
       } catch (error) {
         const errorMsg = `[ws-isochrone] ✗ Failed to fetch isochrone for ${lat.toFixed(6)},${lng.toFixed(6)}: ${error instanceof Error ? error.message : String(error)}`;
         console.error(errorMsg, error);

@@ -36,3 +36,5 @@ export * from './map-semantic-events';
 export * from './venue-layer-stack-bind';
 export * from './popup-close-reason';
 export * from './map-element-on';
+export * from './isochrone-prefetch';
+export * from './isochrone-shape';

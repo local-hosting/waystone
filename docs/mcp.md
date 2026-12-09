@@ -1,7 +1,7 @@
 # Waystone MCP
 
 Waystone MCP is a forkable, provider-neutral geospatial MCP boundary. It is
-separate from map rendering and CDN delivery.
+separate from map rendering and asset delivery.
 
 ## Package surfaces
 
@@ -95,15 +95,14 @@ The included server core handles JSON-RPC MCP methods and can serve newline-
 delimited JSON-RPC over stdio. HTTP/SSE or OAuth hosts wrap the same
 `WaystoneMcpServer` and registry.
 
-The protocol server does not publish or store CDN assets. CDN and MCP remain
-separate:
+The protocol server does not publish or store map assets. Spatial artifacts and
+MCP remain separate concerns:
 
 ```text
-waystone/cdn  -> immutable manifests, PMTiles, regional snapshots
 waystone/mcp  -> tool/resource registry and local query projections
 ```
 
-The MCP host may download and verify CDN artifacts, import them into a
+The MCP host may download and verify spatial artifacts, import them into a
 replaceable SQLite/SpatiaLite projection, and then answer local queries.
 
 ## Migrating private hosts

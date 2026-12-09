@@ -1,6 +1,7 @@
 export { McpFeatureRegistry } from './registry';
 export { createWaystoneGeoMcpPlugin } from './geo-plugin';
 export { createWaystoneMapMcpPlugin } from './map-plugin';
+export { createWaystoneWayfindingMcpPlugin } from './wayfinding-plugin';
 export { WaystoneMcpServer } from './server';
 export type {
   GeoPlaceResult,
@@ -14,6 +15,7 @@ export type {
   WaystoneMcpMapContext,
   WaystoneMcpMapRuntime,
 } from './map-plugin';
+export type { WaystoneMcpWayfindingContext } from './wayfinding-plugin';
 export type {
   JsonRpcId,
   McpCoverage,

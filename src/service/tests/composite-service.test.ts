@@ -4,6 +4,8 @@
 
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createCompositeService } from '../src/services/composite-service';
+import { Service, type DirectionsOptions, type ServiceConfig } from '../src/services/service';
+import type { ServiceCapability } from '../src/services/types';
 import { MockAPIProvider } from '../../core/tests/mocks/mock-api-provider';
 import { NYC } from '../../core/tests/fixtures/locations';
 
@@ -151,5 +153,52 @@ describe('CompositeService', () => {
       mode: 'driving',
     });
     expect(result.features).toHaveLength(1);
+  });
+
+  it('directions falls back when the primary provider throws', async () => {
+    class DirectionsProvider extends Service {
+      constructor(
+        private readonly name: string,
+        private readonly implementation: (options: DirectionsOptions) => Promise<unknown>,
+      ) {
+        super();
+      }
+
+      getName(): string {
+        return this.name;
+      }
+
+      async initialize(_config: ServiceConfig): Promise<void> {}
+
+      getCapabilities(): ServiceCapability[] {
+        return ['directions'];
+      }
+
+      override directions(options: DirectionsOptions): Promise<unknown> {
+        return this.implementation(options);
+      }
+    }
+
+    const route = {
+      type: 'FeatureCollection' as const,
+      features: [{
+        type: 'Feature' as const,
+        geometry: { type: 'LineString' as const, coordinates: [[NYC.lng, NYC.lat], [-73, 41]] },
+        properties: {},
+      }],
+    };
+    const primary = new DirectionsProvider('primary', async () => {
+      throw new Error('primary directions down');
+    });
+    const fallback = new DirectionsProvider('fallback', async () => route);
+    const composite = createCompositeService({
+      name: 'composite:directions',
+      chains: { directions: [primary, fallback] },
+    });
+
+    await expect(composite.directions!({
+      waypoints: [[NYC.lng, NYC.lat], [-73, 41]],
+      mode: 'driving',
+    })).resolves.toBe(route);
   });
 });

@@ -84,6 +84,7 @@ export function slotHasBasemapCredentials(input: SlotCredentialInput): boolean {
   });
 
   const provider = (input.slotProvider ?? ensured.provider)?.trim();
+  if (provider && ['carto', 'open-maps', 'openfreemap', 'osm'].includes(provider)) return true;
   if (provider === 'mapbox') {
     return Boolean(
       trimmed(input.slotAccessToken ?? undefined) ??
@@ -104,4 +105,10 @@ export function slotHasBasemapCredentials(input: SlotCredentialInput): boolean {
       trimmed(input.slotApiKey ?? undefined) ??
       ensured.apiKey,
   );
+}
+
+export function missingBasemapCredentialsMessage(provider: string | null): string {
+  if (provider === 'mapbox') return 'Mapbox access token required';
+  if (provider === 'maptiler') return 'MapTiler API key required';
+  return 'Basemap credentials required';
 }

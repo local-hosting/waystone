@@ -66,6 +66,7 @@ Mapping domains are framework-neutral and exported through stable subpaths:
 |------|------|--------|
 | **`src/ui/`** | `ws-*` sources, `elements-lite`, facades | `WaystoneUI/Components/`, `Bootstrap/`, `Utils/` |
 | **`config/`** | Build/test config for UI slice | — |
+| `src/ui/utils/isochrone-shape.ts` | `@local-hosting/waystone/ui/isochrone-shape`: register, mount/update, and clear parsed `<ws-isochrone>` elements | — |
 
 **Rule:** Geo math and offline **policy numbers** live under **`core/`**. **Rendering and lifecycle** live under **`ui/`** or **`providers/*/ui`**.
 
