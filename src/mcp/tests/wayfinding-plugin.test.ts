@@ -1,8 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import { McpFeatureRegistry } from '../src/registry';
 import { WaystoneMcpServer } from '../src/server';
-import { createWaystoneWayfindingMcpPlugin } from '../src/wayfinding-plugin';
-import type { IsochroneRequest, WayfindingRequest } from '@local-hosting/waystone/service/wayfinding';
+import {
+  createWaystoneWayfindingMcpPlugin,
+  type IsochroneRequest,
+  type WayfindingRequest,
+} from '../src/wayfinding-plugin';
 
 const geometry = {
   type: 'FeatureCollection' as const,

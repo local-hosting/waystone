@@ -15,7 +15,13 @@ export type {
   WaystoneMcpMapContext,
   WaystoneMcpMapRuntime,
 } from './map-plugin';
-export type { WaystoneMcpWayfindingContext } from './wayfinding-plugin';
+export type {
+  IsochroneRequest,
+  IsochroneResult,
+  WayfindingRequest,
+  WayfindingRoute,
+  WaystoneMcpWayfindingContext,
+} from './wayfinding-plugin';
 export type {
   JsonRpcId,
   McpCoverage,

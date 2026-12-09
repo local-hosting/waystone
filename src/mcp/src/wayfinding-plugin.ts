@@ -1,11 +1,35 @@
 import { isIsochroneTravelMode } from '@local-hosting/waystone/core/isochrone';
-import type {
-  IsochroneRequest,
-  IsochroneResult,
-  WayfindingRequest,
-  WayfindingRoute,
-} from '@local-hosting/waystone/service/wayfinding';
 import type { McpFeaturePlugin, McpQueryEnvelope } from './types';
+
+export type WayfindingRequest = {
+  waypoints: [number, number][];
+  mode: 'driving' | 'walking' | 'cycling';
+  alternatives?: boolean;
+  departureTime?: string;
+};
+
+export type WayfindingRoute = {
+  geometry: unknown | null;
+  durationSeconds?: number;
+  distanceMeters?: number;
+  provider?: string;
+  raw?: unknown;
+};
+
+export type IsochroneRequest = {
+  origin: [number, number];
+  timeMinutes: number[];
+  mode: 'driving' | 'walking' | 'cycling';
+  render: 'polygon' | 'h3';
+  h3Resolution?: number;
+};
+
+export type IsochroneResult = {
+  geometry: unknown | null;
+  timeMinutes: number[];
+  provider?: string;
+  raw?: unknown;
+};
 
 export type WaystoneMcpWayfindingContext = {
   directions: (request: WayfindingRequest) => Promise<WayfindingRoute> | WayfindingRoute;
