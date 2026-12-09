@@ -12,7 +12,10 @@ import {
   sharedPointHoverBadgeOuterLayerId,
   sharedPointRestingGlyphColor,
 } from './shared-point-paint';
-import { moveSharedPointLayer } from './shared-point/layer-ids';
+import {
+  moveSharedPointLayer,
+} from './shared-point/layer-ids';
+import { waystoneMapSupports } from '../map-features';
 
 export { SHARED_POINT_BADGE_ICON_PROPERTY };
 
@@ -130,6 +133,7 @@ function buildBadgeIconLayerSpec(input: {
   source: string;
   iconTranslate?: [number, number] | unknown[];
   iconColor?: string | unknown[];
+  symbolZElevate?: boolean;
 }): Record<string, unknown> {
   const iconTranslate =
     input.iconTranslate ?? sharedPointFloatingBadgeTranslateExpression(0);
@@ -141,21 +145,22 @@ function buildBadgeIconLayerSpec(input: {
     'icon-halo-width': MAPBOX_SYMBOL_FEATURE_STATE_PROBE,
   };
   if (input.iconColor) paint['icon-color'] = input.iconColor;
+  const layout: Record<string, unknown> = {
+    'icon-image': ['get', SHARED_POINT_BADGE_ICON_PROPERTY],
+    'icon-allow-overlap': true,
+    'icon-ignore-placement': true,
+    'icon-anchor': 'center',
+    'icon-pitch-alignment': 'viewport',
+    'icon-rotation-alignment': 'viewport',
+    'icon-size': sharedPointBadgeIconSizeExpression(),
+  };
+  if (input.symbolZElevate) layout['symbol-z-elevate'] = true;
   return {
     id: input.id,
     type: 'symbol',
     source: input.source,
     filter: badgeIconFilter,
-    layout: {
-      'icon-image': ['get', SHARED_POINT_BADGE_ICON_PROPERTY],
-      'icon-allow-overlap': true,
-      'icon-ignore-placement': true,
-      'icon-anchor': 'center',
-      'icon-pitch-alignment': 'viewport',
-      'icon-rotation-alignment': 'viewport',
-      'icon-size': sharedPointBadgeIconSizeExpression(),
-      'symbol-z-elevate': true,
-    },
+    layout,
     paint,
   };
 }
@@ -193,6 +198,7 @@ export function ensureSharedPointBadgeIconLayers(
   const selectionSourceId = `${sourceId}-selection`;
   const pointIconId = sharedPointPointBadgeIconLayerId(pointLayerId);
   const selectionIconId = sharedPointSelectionBadgeIconLayerId(pointLayerId);
+  const symbolZElevate = waystoneMapSupports(map, 'mapboxDepthLayers');
 
   const pointTranslate =
     options.pointIconTranslate ?? sharedPointFloatingBadgeTranslateExpression(0);
@@ -207,6 +213,7 @@ export function ensureSharedPointBadgeIconLayers(
             source: sourceId,
             iconTranslate: pointTranslate,
             iconColor: sharedPointRestingGlyphColor(resolveSharedPointFloatingBadgeTokens().glyphColor),
+            symbolZElevate,
           }) as never
         );
       } catch {
@@ -225,6 +232,7 @@ export function ensureSharedPointBadgeIconLayers(
             id: selectionIconId,
             source: selectionSourceId,
             iconTranslate: selectionTranslate,
+            symbolZElevate,
           }) as never
         );
       } catch {

@@ -39,3 +39,12 @@ describe('map-collection restoring health check', () => {
     expect(observersSource).toMatch(/activateSlot\(slot\)/);
   });
 });
+
+describe('map-collection missing credentials', () => {
+  it('shows a credential message and waits for credential attribute changes', () => {
+    expect(poolSource).toMatch(/showPlaceholder\(\s*missingBasemapCredentialsMessage/);
+    expect(poolSource).not.toMatch(/processVisibilityChanges\(\), 120/);
+    expect(poolSource).toMatch(/slotReadyForActivation\(s\)/);
+    expect(poolSource).toMatch(/attributeFilter:\s*\[\s*'provider',\s*'access-token',\s*'api-key'/);
+  });
+});

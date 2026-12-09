@@ -17,7 +17,11 @@ import {
   getWebGLMapBudget,
   reconcileLiveMapCountFromDom,
 } from '../map/lifecycle/map-freeze';
-import { resolveSlotEnsureOptions, slotHasBasemapCredentials } from './resolve-slot-ensure-options';
+import {
+  missingBasemapCredentialsMessage,
+  resolveSlotEnsureOptions,
+  slotHasBasemapCredentials,
+} from './resolve-slot-ensure-options';
 import { isRecoverableMapInitSkipReason } from '../map/lifecycle/map-init-skip-reason';
 
 interface SlotInfo {
@@ -111,7 +115,13 @@ export class MapCollectionPool extends MapCollectionBase {
         }
       }
 
-      const stillInactive = mapCollectionEl(this).getManySlots((s: SlotInfo) => s.isVisible && !s.isActive && !s.isActivating);
+      const stillInactive = mapCollectionEl(this).getManySlots(
+        (s: SlotInfo) =>
+          s.isVisible &&
+          !s.isActive &&
+          !s.isActivating &&
+          mapCollectionEl(this).slotReadyForActivation(s),
+      );
       if (stillInactive.length > 0 && mapCollectionEl(this).activeCount < mapCollectionEl(this).effectivePoolSize) {
         setTimeout(() => mapCollectionEl(this).processVisibilityChanges(), 0);
       }
@@ -224,10 +234,12 @@ export class MapCollectionPool extends MapCollectionBase {
           slotInfo.isActive = false;
           mapCollectionEl(this).activeCount--;
         });
+        slotInfo.mapElement.showPlaceholder(
+          missingBasemapCredentialsMessage(slotInfo.mapElement.getAttribute('provider')),
+        );
         mapCollectionDebug('activateSlot: defer until slot has basemap credentials', {
           slotIndex: mapCollectionEl(this).slots.indexOf(slotInfo),
         });
-        setTimeout(() => mapCollectionEl(this).processVisibilityChanges(), 120);
         return;
       }
       const success = await mapCollectionEl(this).unfreezeSlot(slotInfo);
@@ -350,6 +362,7 @@ export class MapCollectionPool extends MapCollectionBase {
     mapCollectionEl(this).mutationObserver = new MutationObserver((mutations) => {
       let hasNewMaps = false;
       let hasRemovedMaps = false;
+      let hasCredentialChanges = false;
 
       for (const mutation of mutations) {
         if (mutation.type === 'childList') {
@@ -369,6 +382,15 @@ export class MapCollectionPool extends MapCollectionBase {
               }
             }
           }
+        } else if (mutation.type === 'attributes') {
+          const target = mutation.target;
+          if (
+            (target === this ||
+              (target instanceof Element && target.tagName.toLowerCase() === 'ws-map')) &&
+            ['provider', 'access-token', 'api-key'].includes(mutation.attributeName ?? '')
+          ) {
+            hasCredentialChanges = true;
+          }
         }
       }
 
@@ -385,9 +407,17 @@ export class MapCollectionPool extends MapCollectionBase {
       if (hasRemovedMaps) {
         setTimeout(() => mapCollectionEl(this).handleRemovedMaps(), 100);
       }
+      if (hasCredentialChanges) {
+        setTimeout(() => mapCollectionEl(this).processVisibilityChanges(), 0);
+      }
     });
 
-    mapCollectionEl(this).mutationObserver.observe(this, { childList: true, subtree: true });
+    mapCollectionEl(this).mutationObserver.observe(this, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['provider', 'access-token', 'api-key'],
+    });
   }
 
 }

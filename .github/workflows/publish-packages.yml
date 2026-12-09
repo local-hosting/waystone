@@ -9,7 +9,6 @@ on:
 permissions:
   contents: read
   packages: write
-  id-token: write # npm Trusted Publishing when dual-publishing to npmjs
 
 concurrency:
   group: waystone-publish-${{ github.ref }}

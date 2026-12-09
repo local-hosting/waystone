@@ -1,4 +1,5 @@
 import type { MapInstance } from '../../../providers/types';
+import { waystoneMapSupports } from '../../map-features';
 
 export interface SharedPointLayerIds {
   sourceId: string;
@@ -248,7 +249,9 @@ export function healOverlayLayerAbove3dTerrain(
   }
   if (layerType !== 'line' || !map.setPaintProperty) return;
   try {
-    map.setPaintProperty(layerId, 'line-occlusion-opacity', 0);
+    if (waystoneMapSupports(map, 'mapboxDepthLayers')) {
+      map.setPaintProperty(layerId, 'line-occlusion-opacity', 0);
+    }
     setVenueLayerSlotTop(map, layerId);
   } catch {
     /* mixed layer types */
@@ -263,11 +266,13 @@ function ensureViewportFloatedCircleDepthBasics(
   try {
     map.setPaintProperty(layerId, 'circle-pitch-alignment', 'viewport');
     map.setPaintProperty(layerId, 'circle-pitch-scale', 'viewport');
-    map.setPaintProperty(
-      layerId,
-      'circle-occlusion-opacity',
-      SHARED_POINT_FLOATING_BADGE_CIRCLE_OCCLUSION_OPACITY,
-    );
+    if (waystoneMapSupports(map, 'mapboxDepthLayers')) {
+      map.setPaintProperty(
+        layerId,
+        'circle-occlusion-opacity',
+        SHARED_POINT_FLOATING_BADGE_CIRCLE_OCCLUSION_OPACITY,
+      );
+    }
   } catch {
     /* mixed layer types */
   }
@@ -341,10 +346,12 @@ function healCircleLayerAbove3dExtrusions(
     .removePaintProperty;
   try {
     ensureViewportFloatedCircleDepthBasics(map, layerId);
-    if (emissive) {
-      map.setPaintProperty(layerId, 'circle-emissive-strength', 1);
-    } else {
-      removePaintProperty?.(layerId, 'circle-emissive-strength');
+    if (waystoneMapSupports(map, 'mapboxDepthLayers')) {
+      if (emissive) {
+        map.setPaintProperty(layerId, 'circle-emissive-strength', 1);
+      } else {
+        removePaintProperty?.(layerId, 'circle-emissive-strength');
+      }
     }
     setFloatedVenueLayerSlot(map, layerId, venueTopSlot);
   } catch {
@@ -358,6 +365,7 @@ function healSymbolLayerAbove3dExtrusions(
   options?: Pick<SharedPointFloatedVenueHealOptions, 'venueTopSlot'>,
 ): void {
   if (!map.getLayer?.(layerId)) return;
+  if (!waystoneMapSupports(map, 'mapboxDepthLayers')) return;
   const venueTopSlot = options?.venueTopSlot ?? true;
   try {
     map.setLayoutProperty?.(layerId, 'symbol-z-elevate', true);
@@ -370,6 +378,7 @@ function healSymbolLayerAbove3dExtrusions(
 
 function healGroundShadowCircleAbove3dTerrain(map: MapWithStyleSlots, layerId: string): void {
   if (!map.getLayer?.(layerId) || !map.setPaintProperty) return;
+  if (!waystoneMapSupports(map, 'mapboxDepthLayers')) return;
   try {
     map.setPaintProperty(layerId, 'circle-occlusion-opacity', 0);
   } catch {
@@ -379,6 +388,7 @@ function healGroundShadowCircleAbove3dTerrain(map: MapWithStyleSlots, layerId: s
 
 function revertGroundShadowCircleFrom3dExtrusions(map: MapWithStyleSlots, layerId: string): void {
   if (!map.getLayer?.(layerId) || !map.setPaintProperty) return;
+  if (!waystoneMapSupports(map, 'mapboxDepthLayers')) return;
   try {
     map.setPaintProperty(layerId, 'circle-occlusion-opacity', 1);
   } catch {
@@ -388,6 +398,7 @@ function revertGroundShadowCircleFrom3dExtrusions(map: MapWithStyleSlots, layerI
 
 function revertBadgeCircleFrom3dExtrusions(map: MapWithStyleSlots, layerId: string): void {
   if (!map.getLayer?.(layerId) || !map.setPaintProperty) return;
+  if (!waystoneMapSupports(map, 'mapboxDepthLayers')) return;
   try {
     ensureViewportFloatedCircleDepthBasics(map, layerId);
     // Do not set emissive to 0 — Mapbox Standard treats that as unlit for viewport badges.
@@ -401,6 +412,7 @@ function revertBadgeCircleFrom3dExtrusions(map: MapWithStyleSlots, layerId: stri
 
 function revertSymbolLayerFrom3dExtrusions(map: MapWithStyleSlots, layerId: string): void {
   if (!map.getLayer?.(layerId)) return;
+  if (!waystoneMapSupports(map, 'mapboxDepthLayers')) return;
   try {
     map.setLayoutProperty?.(layerId, 'symbol-z-elevate', false);
     map.setPaintProperty?.(layerId, 'icon-occlusion-opacity', 0);

@@ -20,6 +20,16 @@ async function initRegisteredPlugins(): Promise<void> {
 }
 
 function registerCompositeRouters(chains: Partial<Record<ServiceCapability, Service[]>>): void {
+  if (chains.directions?.length) {
+    registerCapabilityRouter(
+      'directions',
+      createCompositeService({
+        name: 'composite:directions',
+        chains: { directions: chains.directions },
+      })
+    );
+  }
+
   if (chains.geocoding?.length) {
     registerCapabilityRouter(
       'geocoding',

@@ -1,5 +1,6 @@
 export {
   ensureCapabilityRoutersReady,
+  ensureDirectionsRouterReady,
   ensureGeocodingRouterReady,
   ensurePlaceSearchRouterReady,
   ensureIsochroneRouterReady,

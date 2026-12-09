@@ -20,6 +20,7 @@ export default defineConfig({
   resolve: {
     alias: [
       ...generated,
+      { find: 'vue', replacement: path.join(waystoneRoot, 'node_modules/vue') },
       // UI test-only: elements-lite resolves to core dist in this suite
       { find: './elements-lite.js', replacement: path.join(coreDist, 'index.js') },
     ],

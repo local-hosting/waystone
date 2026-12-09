@@ -2,6 +2,7 @@ import type { FeatureCollection } from 'geojson';
 import type { CompositeServiceOptions } from '../../types/api-composite';
 import {
   type ServiceCapability,
+  type DirectionsOptions,
   type GeocodeOptions,
   type IsochroneOptions,
   type ServiceConfig,
@@ -22,6 +23,10 @@ function isUsableGeocodeResult(result: unknown): result is FeatureCollection {
 
 function isUsableIsochroneResult(result: unknown): result is FeatureCollection {
   return isUsableGeocodeResult(result);
+}
+
+function isUsableDirectionsResult(result: unknown): result is FeatureCollection {
+  return isUsableGeocodeResult(result) && (result as FeatureCollection).type === 'FeatureCollection';
 }
 
 function isUsablePlaceSearchResult(result: unknown): result is PlaceSearchResult[] {
@@ -153,6 +158,27 @@ export class CompositeService extends Service {
     }
 
     throw new Error(`Isochrone fetch failed: ${lastErrorMessage(errors)}`);
+  }
+
+  async directions(options: DirectionsOptions): Promise<unknown> {
+    const errors: Error[] = [];
+
+    for (const provider of this.servicesFor('directions')) {
+      if (!provider.directions) {
+        continue;
+      }
+
+      try {
+        const result = await provider.directions(options);
+        if (isUsableDirectionsResult(result)) {
+          return result;
+        }
+      } catch (error) {
+        errors.push(error instanceof Error ? error : new Error(String(error)));
+      }
+    }
+
+    throw new Error(`Directions failed: ${lastErrorMessage(errors)}`);
   }
 
   hasIsochroneCached(options: IsochroneOptions): boolean {

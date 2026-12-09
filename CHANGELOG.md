@@ -2,7 +2,14 @@
 
 ## Unreleased
 
+- Remove the retired CDN application and ETL package from Waystone.
+- Add provider-neutral directions routing and MCP route/isochrone tools; share isochrone fetching, caching, and prefetching across UI consumers.
+
+## 0.5.5
+
+- Publish the `./ui/bootstrap/vite-ws-map-hmr` and `./ui/bind-ws-map-theme-refresh` entrypoints for npm consumers.
 - Allow applications to route prefetched web tiles through their own service worker for cache-first map requests.
+- Fix throttling of map URL history updates.
 
 ## 0.5.4
 

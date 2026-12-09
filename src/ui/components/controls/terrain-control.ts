@@ -15,6 +15,7 @@
 
 import { BaseControl } from '../base-control';
 import { createTerrainToggleControl } from './create-terrain-toggle-control';
+import { waystoneMapSupports } from '../../utils/map-features';
 
 export class TerrainControlElement extends BaseControl {
   static observedAttributes = ['position'];
@@ -23,7 +24,8 @@ export class TerrainControlElement extends BaseControl {
     return 'bottom-right';
   }
 
-  protected async createControl(): Promise<ReturnType<typeof createTerrainToggleControl>> {
+  protected async createControl(): Promise<ReturnType<typeof createTerrainToggleControl> | null> {
+    if (!this.map || !waystoneMapSupports(this.map, 'terrain', this.mapElement)) return null;
     return createTerrainToggleControl({
       getMapElement: () => this.mapElement,
       onChange: (enabled) => {

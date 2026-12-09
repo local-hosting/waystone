@@ -3,6 +3,10 @@ import type { FeatureCollection } from 'geojson';
 export type IsochroneTravelMode = 'driving' | 'walking' | 'cycling';
 export type IsochroneRenderMode = 'polygon' | 'h3';
 
+export function isIsochroneTravelMode(value: unknown): value is IsochroneTravelMode {
+  return value === 'driving' || value === 'walking' || value === 'cycling';
+}
+
 export type IsochroneDrawParams = {
   lat: number;
   lng: number;

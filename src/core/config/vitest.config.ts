@@ -10,10 +10,14 @@ if (existsSync(envPath)) {
 }
 
 const waystoneRoot = path.resolve(__dirname, '..');
+const repoRoot = path.resolve(__dirname, '../../..');
 
 export default defineConfig({
   resolve: {
-    alias: vitestAliasEntries(loadWaystoneVitestAliases()),
+    alias: [
+      ...vitestAliasEntries(loadWaystoneVitestAliases()),
+      { find: 'vue', replacement: path.join(repoRoot, 'node_modules/vue') },
+    ],
   },
   test: {
     globals: true,

@@ -1,12 +1,9 @@
 {
   "name": "@local-hosting/waystone",
-  "version": "0.5.4",
+  "version": "0.5.7",
   "description": "Geospatial SDK for map hosts and place search",
   "license": "MPL-2.0",
   "type": "module",
-  "workspaces": [
-    "cdn"
-  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/local-hosting/waystone.git"
@@ -81,6 +78,7 @@
     "lint:ui": "node scripts/run-in-slice.mjs src/ui eslint --config config/eslint.config.mjs . tests --max-warnings 0",
     "pretypecheck": "yarn generate:tsconfig-paths",
     "demo": "vite --config vite.demo.config.js",
+    "dev": "yarn install --immutable && yarn demo",
     "publish:package": "npm publish --access public --registry=https://npm.pkg.github.com",
     "publish:npmjs": "npm publish --access public --registry=https://registry.npmjs.org",
     "build:env": "cd src/env && tsup --config config/tsup.config.js && tsc -p config/tsconfig.build.json",
@@ -475,21 +473,6 @@
       "import": "./src/formats/dist/esm/index.js",
       "default": "./src/formats/dist/esm/index.js"
     },
-    "./mcp": {
-      "types": "./src/mcp/dist/esm/index.d.ts",
-      "import": "./src/mcp/dist/esm/index.js",
-      "default": "./src/mcp/dist/esm/index.js"
-    },
-    "./mcp/registry": {
-      "types": "./src/mcp/dist/esm/registry.d.ts",
-      "import": "./src/mcp/dist/esm/registry.js",
-      "default": "./src/mcp/dist/esm/registry.js"
-    },
-    "./mcp/server": {
-      "types": "./src/mcp/dist/esm/server.d.ts",
-      "import": "./src/mcp/dist/esm/server.js",
-      "default": "./src/mcp/dist/esm/server.js"
-    },
     "./foursquare": {
       "types": "./src/providers/foursquare/dist/esm/index.d.ts",
       "import": "./src/providers/foursquare/dist/esm/index.js",
@@ -581,6 +564,18 @@
       "import": "./src/ui/dist/esm/runtime.js",
       "require": "./src/ui/dist/cjs/runtime.cjs",
       "default": "./src/ui/dist/esm/runtime.js"
+    },
+    "./ui/isochrone-prefetch": {
+      "types": "./src/ui/dist/esm/utils/isochrone-prefetch.d.ts",
+      "import": "./src/ui/dist/esm/utils/isochrone-prefetch.js",
+      "require": "./src/ui/dist/cjs/utils/isochrone-prefetch.cjs",
+      "default": "./src/ui/dist/esm/utils/isochrone-prefetch.js"
+    },
+    "./ui/isochrone-shape": {
+      "types": "./src/ui/dist/esm/utils/isochrone-shape.d.ts",
+      "import": "./src/ui/dist/esm/utils/isochrone-shape.js",
+      "require": "./src/ui/dist/cjs/utils/isochrone-shape.cjs",
+      "default": "./src/ui/dist/esm/utils/isochrone-shape.js"
     },
     "./ui/theme.css": {
       "default": "./src/ui/dist/ui/theme.css"

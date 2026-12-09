@@ -48,6 +48,16 @@ See [Offline maps](docs/offline.md) for storage, coverage, and tile-cache behavi
 npm install @local-hosting/waystone
 ```
 
+## Local development
+
+With Node and Yarn versions from [toolchain.json](toolchain.json) available, start the demo with:
+
+```bash
+corepack yarn dev
+```
+
+This installs dependencies from the lockfile and starts the Vite demo at http://localhost:3001.
+
 ## Quick start
 
 ```ts
@@ -76,4 +86,3 @@ await runtime.execute({
 - [Map providers](docs/providers.md)
 - [Chat and MCP](docs/mcp.md)
 - [Offline maps](docs/offline.md)
-- [Waystone Shape CDN](cdn/README.md)
