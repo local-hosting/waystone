@@ -8,4 +8,7 @@ export {
   h3ToCoordinates,
   validateH3,
 } from './geometry/core';
-export { h3DiskToFeatureCollection } from './geometry/disk-features';
+export {
+  h3DiskToFeatureCollection,
+  h3OutsideMaskFeatureCollection,
+} from './geometry/disk-features';
