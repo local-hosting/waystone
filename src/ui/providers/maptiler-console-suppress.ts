@@ -1,3 +1,5 @@
+import { consoleArgsMessage } from '../utils/console-args-message';
+
 const MAPTILER_BANNER_PATTERN = /maptiler\s+sdk\s+js|❖.*❖.*❖/i;
 const MAPTILER_API_KEY_WARNING = 'MapTiler Cloud API key is not set';
 /** MapTiler SDK logs this after intentional map.remove() — not an unexpected context loss. */
@@ -6,7 +8,7 @@ const HARMLESS_WEBGL_CONTEXT_LOST =
 
 export function isMaptilerSdkBannerMessage(args: unknown[]): boolean {
   try {
-    const msg = args.map((x) => String(x)).join(' ');
+    const msg = consoleArgsMessage(args);
     return MAPTILER_BANNER_PATTERN.test(msg);
   } catch {
     return false;
@@ -15,7 +17,7 @@ export function isMaptilerSdkBannerMessage(args: unknown[]): boolean {
 
 export function isHarmlessWebglContextLostMessage(args: unknown[]): boolean {
   try {
-    return HARMLESS_WEBGL_CONTEXT_LOST.test(args.map((x) => String(x)).join(' '));
+    return HARMLESS_WEBGL_CONTEXT_LOST.test(consoleArgsMessage(args));
   } catch {
     return false;
   }
@@ -41,10 +43,7 @@ export async function withSuppressedMaptilerConsole<T>(
       if (
         options?.suppressApiKeyWarning &&
         method === 'warn' &&
-        args
-          .map((x) => String(x))
-          .join(' ')
-          .includes(MAPTILER_API_KEY_WARNING)
+        consoleArgsMessage(args).includes(MAPTILER_API_KEY_WARNING)
       ) {
         return;
       }
