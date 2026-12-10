@@ -39,9 +39,17 @@ describe('ws-h3 style ready gate', () => {
       await vi.waitFor(() => {
         expect(addLayer).toHaveBeenCalledWith(expect.objectContaining({
           id: expect.stringMatching(/^h3-mask-fill-/),
+          paint: expect.objectContaining({
+            'fill-antialias': false,
+            'fill-outline-color': 'transparent',
+          }),
         }));
         expect(addLayer).toHaveBeenCalledWith(expect.objectContaining({
-          type: 'fill', paint: expect.objectContaining({ 'fill-color': '#2563eb' }),
+          type: 'fill',
+          paint: expect.objectContaining({
+            'fill-color': '#2563eb',
+            'fill-outline-color': 'transparent',
+          }),
         }));
         expect(addLayer).toHaveBeenCalledWith(expect.objectContaining({
           type: 'line', paint: expect.objectContaining({ 'line-color': '#2563eb' }),

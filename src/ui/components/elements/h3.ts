@@ -272,6 +272,9 @@ export class H3Element extends MapChildElement {
             paint: {
               'fill-color': this.getAttribute('mask-color') || '#09090b',
               'fill-opacity': parseFloat(this.getAttribute('mask-opacity') || '0.18') || 0.18,
+              // Hole edges: antialias + default outline make a jagged dark fringe.
+              'fill-antialias': false,
+              'fill-outline-color': 'transparent',
             },
           });
         }
@@ -289,6 +292,8 @@ export class H3Element extends MapChildElement {
           paint: {
             'fill-color': this.color,
             'fill-opacity': this.fillOpacityPaint(),
+            // Default outline matches fill-color; keep edges stroke-only when stroke-width > 0.
+            'fill-outline-color': 'transparent',
           },
         });
       }
