@@ -14,8 +14,10 @@ import {
   coordinatesToH3,
   h3DiskToFeatureCollection,
   h3GetResolution,
+  h3OutsideMaskFeatureCollection,
 } from '@local-hosting/waystone/h3/map-ui';
 import { getCSSVariable } from '../../utils/theme';
+import { waitForMapStyleReady } from './map/lifecycle/map-freeze';
 
 /** Light fill when hovering a cell whose base opacity is 0 (outline-only grids). */
 const H3_HOVER_FILL_OPACITY = 0.05;
@@ -37,6 +39,9 @@ export interface H3Options {
   strokeWidth?: number;
   ringK?: number;
   ringOpacity?: number;
+  maskOutside?: boolean;
+  maskColor?: string;
+  maskOpacity?: number;
 }
 
 export class H3Element extends MapChildElement {
@@ -51,6 +56,9 @@ export class H3Element extends MapChildElement {
     'stroke-width',
     'ring-k',
     'ring-opacity',
+    'mask-outside',
+    'mask-color',
+    'mask-opacity',
     'visible',
     'interactive',
   ];
@@ -61,6 +69,8 @@ export class H3Element extends MapChildElement {
   private currentH3Index: string | null = null;
   private currentRingK: number | null = null;
   private interactiveBound = false;
+  private maskSourceId: string | null = null;
+  private maskLayerId: string | null = null;
 
   constructor() {
     super();
@@ -84,6 +94,8 @@ export class H3Element extends MapChildElement {
     this.sourceId = `h3-cell-${crypto.randomUUID()}`;
     this.lineLayerId = `h3-cell-line-${crypto.randomUUID()}`;
     this.fillLayerId = `h3-cell-fill-${crypto.randomUUID()}`;
+    this.maskSourceId = `h3-mask-${crypto.randomUUID()}`;
+    this.maskLayerId = `h3-mask-fill-${crypto.randomUUID()}`;
   }
 
   override async connectedCallback() {
@@ -92,12 +104,16 @@ export class H3Element extends MapChildElement {
 
     await super.connectedCallback();
 
-    if (this.map) {
+    if (!this.map) return;
+    if (this.isMapStyleReady()) {
       this.scheduleRenderH3();
+      return;
     }
+    await this.waitForMapStyleReady();
+    this.scheduleRenderH3();
   }
 
-  private styleReadyWait: Promise<void> | null = null;
+  private styleReadyWait: Promise<boolean> | null = null;
   private renderH3Frame = 0;
   private renderH3Generation = 0;
 
@@ -117,19 +133,27 @@ export class H3Element extends MapChildElement {
     this.scheduleRenderH3();
   }
 
+  private buildOutsideMask(h3Index: string, ringK: number) {
+    if (this.getAttribute('mask-outside') !== 'true') return null;
+    return h3OutsideMaskFeatureCollection(h3Index, ringK);
+  }
+
   private async renderH3(): Promise<void> {
     if (!this.map || !this.visible) return;
     const generationAtStart = this.renderH3Generation;
 
     if (!this.isMapStyleReady()) {
+      // Adding the outer mask can leave isStyleLoaded() false while its source loads.
+      // The inner cell only needs the style itself, not every sibling source.
+      const map = this.map;
       if (!this.styleReadyWait) {
-        this.styleReadyWait = this.waitForMapStyleReady().finally(() => {
+        this.styleReadyWait = waitForMapStyleReady(map, 2000).finally(() => {
           this.styleReadyWait = null;
         });
       }
-      await this.styleReadyWait;
+      const ready = await this.styleReadyWait;
+      if (!ready || this.map !== map || !this.visible) return;
       if (generationAtStart !== this.renderH3Generation) return;
-      if (!this.map || !this.visible || !this.isMapStyleReady()) return;
     }
 
     // Determine H3 index
@@ -202,6 +226,13 @@ export class H3Element extends MapChildElement {
     ) {
       if (generationAtStart !== this.renderH3Generation) return;
       setData(geojson);
+      const mask = this.buildOutsideMask(h3Index, ringK);
+      if (mask && this.maskSourceId) {
+        const maskSource = this.map?.getSource?.(this.maskSourceId) as
+          | { setData?: (data: typeof mask) => void }
+          | undefined;
+        maskSource?.setData?.(mask);
+      }
       this.currentH3Index = h3Index;
       this.currentRingK = ringK;
       return;
@@ -209,16 +240,42 @@ export class H3Element extends MapChildElement {
 
     if (generationAtStart !== this.renderH3Generation) return;
     this.removeH3();
-    this.addH3Layers(h3Index, geojson);
+    this.addH3Layers(h3Index, ringK, geojson);
   }
 
   private addH3Layers(
     h3Index: string,
+    ringK: number,
     geojson: ReturnType<typeof h3DiskToFeatureCollection>,
   ): void {
     if (!this.map || !this.sourceId) return;
 
     try {
+      const mask = this.buildOutsideMask(h3Index, ringK);
+      if (mask && this.maskSourceId && this.maskLayerId) {
+        if (!this.map.getSource?.(this.maskSourceId)) {
+          this.map.addSource(this.maskSourceId, {
+            type: 'geojson',
+            data: mask,
+          });
+        } else {
+          const source = this.map.getSource?.(this.maskSourceId) as
+            | { setData?: (data: typeof mask) => void }
+            | undefined;
+          source?.setData?.(mask);
+        }
+        if (!this.map.getLayer?.(this.maskLayerId)) {
+          this.map.addLayer({
+            id: this.maskLayerId,
+            type: 'fill',
+            source: this.maskSourceId,
+            paint: {
+              'fill-color': this.getAttribute('mask-color') || '#09090b',
+              'fill-opacity': parseFloat(this.getAttribute('mask-opacity') || '0.18') || 0.18,
+            },
+          });
+        }
+      }
       this.map.addSource(this.sourceId, {
         type: 'geojson',
         data: geojson,
@@ -253,7 +310,7 @@ export class H3Element extends MapChildElement {
       }
 
       this.currentH3Index = h3Index;
-      this.currentRingK = this.ringK;
+      this.currentRingK = ringK;
 
       this.dispatchEvent(
         new CustomEvent('h3-created', {
@@ -264,7 +321,7 @@ export class H3Element extends MapChildElement {
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : String(error);
       if (/style is not done loading/i.test(message)) {
-        void this.waitForMapStyleReady().then(() => this.scheduleRenderH3());
+        // A style replacement raced this render. onStyleLoad schedules the next one.
         return;
       }
       console.warn('[ws-h3] Failed to add H3 layers:', error);
@@ -318,8 +375,8 @@ export class H3Element extends MapChildElement {
     this.unbindFillInteractivity(this.fillLayerId);
 
     this.cleanupMapLayers(
-      [this.lineLayerId, this.fillLayerId].filter(Boolean) as string[],
-      [this.sourceId].filter(Boolean) as string[]
+      [this.lineLayerId, this.fillLayerId, this.maskLayerId].filter(Boolean) as string[],
+      [this.sourceId, this.maskSourceId].filter(Boolean) as string[]
     );
 
     this.currentH3Index = null;
@@ -336,7 +393,7 @@ export class H3Element extends MapChildElement {
     oldValue: string | null,
     newValue: string | null
   ): void {
-    if (this.isInitialized && oldValue !== newValue) {
+    if (oldValue !== newValue) {
       if (name === 'visible') {
         this.toggleVisibility();
       } else if (name === 'interactive') {
