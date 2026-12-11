@@ -62,6 +62,7 @@ import './components/elements/point/point';
 import './components/elements/point/point-layer';
 import './components/elements/polygon';
 import './components/elements/polyline';
+import './components/elements/route';
 import './components/elements/popup/popup';
 import './components/elements/layer/layer';
 import './components/elements/h3';

@@ -1,0 +1,322 @@
+/**
+ * Waystone Route Component
+ *
+ * A colored road line, distance marks, and a vehicle that follows progress.
+ *
+ * Usage:
+ * <ws-route points="[[-122.4,37.8],[-122.3,37.7]]" color="#2563eb" progress="0.4"></ws-route>
+ */
+
+import { MapChildElement } from '../map-child-element';
+import { mixHexColors } from '@local-hosting/waystone/core';
+import { pointAlongLine, pointsAlongLine } from '../../../core/utils/interpolation/index.ts';
+import { buildRouteProgressGradient } from '../../utils/map-surface/route-progress-gradient';
+
+const MARK_SPACING_METERS = 40_000;
+
+function writeSource(map: MapChildElement['map'], sourceId: string, data: unknown): void {
+  const source = map?.getSource?.(sourceId) as { setData?: (next: unknown) => void } | undefined;
+  source?.setData?.(data);
+}
+
+export class RouteElement extends MapChildElement {
+  static observedAttributes = ['points', 'color', 'progress', 'width', 'visible'];
+
+  private sourceId = '';
+  private lineLayerId = '';
+  private pointSourceId = '';
+  private pointLayerId = '';
+  private vehicleSourceId = '';
+  private vehicleLayerId = '';
+  private bearing = 0;
+
+  override async connectedCallback(): Promise<void> {
+    if (!this.sourceId) {
+      const id = crypto.randomUUID();
+      this.sourceId = `route-line-${id}`;
+      this.lineLayerId = `route-line-layer-${id}`;
+      this.pointSourceId = `route-points-${id}`;
+      this.pointLayerId = `route-points-layer-${id}`;
+      this.vehicleSourceId = `route-vehicle-${id}`;
+      this.vehicleLayerId = `route-vehicle-layer-${id}`;
+    }
+    await super.connectedCallback();
+    this.isInitialized = true;
+    this.waitForStyleLoaded(() => this.sync());
+  }
+
+  protected override async onMapReady(): Promise<void> {
+    await super.onMapReady();
+    this.waitForStyleLoaded(() => this.sync());
+  }
+
+  protected override onStyleLoad(): void {
+    this.waitForStyleLoaded(() => this.sync());
+  }
+
+  override attributeChangedCallback(
+    name: string,
+    oldValue: string | null,
+    newValue: string | null,
+  ): void {
+    if (!this.map || oldValue === newValue) return;
+    if (name === 'visible') {
+      this.applyVisibility();
+      return;
+    }
+    this.waitForStyleLoaded(() => this.sync());
+  }
+
+  override disconnectedCallback(): void {
+    this.removeLayers();
+    super.disconnectedCallback();
+  }
+
+  get points(): string | null {
+    return this.getAttribute('points');
+  }
+
+  set points(value: string | number[][] | null) {
+    if (value == null) this.removeAttribute('points');
+    else this.setAttribute('points', typeof value === 'string' ? value : JSON.stringify(value));
+  }
+
+  get color(): string {
+    return this.getAttribute('color') || '#2563eb';
+  }
+
+  set color(value: string) {
+    this.setAttribute('color', value);
+  }
+
+  get progress(): number {
+    const value = Number(this.getAttribute('progress'));
+    if (!Number.isFinite(value)) return 0;
+    return Math.min(1, Math.max(0, value));
+  }
+
+  set progress(value: number) {
+    this.setAttribute('progress', String(Math.min(1, Math.max(0, value))));
+  }
+
+  get width(): number {
+    const value = Number(this.getAttribute('width'));
+    return Number.isFinite(value) && value > 0 ? value : 7;
+  }
+
+  set width(value: number) {
+    this.setAttribute('width', String(value));
+  }
+
+  private sync(): void {
+    if (!this.map || this.getAttribute('visible') === 'false') return;
+    if (typeof this.map.isStyleLoaded === 'function' && !this.map.isStyleLoaded()) {
+      this.map.once?.('idle', () => this.sync());
+      return;
+    }
+    const line = this.readLine();
+    if (line.length < 2) {
+      this.removeLayers();
+      return;
+    }
+    this.ensureLayers();
+    this.paintLine(line);
+    this.paintMarks(line);
+    this.paintVehicle(line);
+    this.raise();
+  }
+
+  private readLine(): [number, number][] {
+    const raw = this.points;
+    if (!raw) return [];
+    try {
+      const parsed = JSON.parse(raw) as unknown;
+      if (!Array.isArray(parsed)) return [];
+      return parsed.flatMap((position) => {
+        if (!Array.isArray(position) || position.length < 2) return [];
+        const lng = Number(position[0]);
+        const lat = Number(position[1]);
+        return Number.isFinite(lng) && Number.isFinite(lat) ? [[lng, lat] as [number, number]] : [];
+      });
+    } catch {
+      return [];
+    }
+  }
+
+  private ensureLayers(): void {
+    const map = this.map;
+    const getSource = map?.getSource?.bind(map);
+    const getLayer = map?.getLayer?.bind(map);
+    if (!map || !getSource || !getLayer) return;
+    if (!getSource(this.sourceId)) {
+      map.addSource(this.sourceId, {
+        type: 'geojson',
+        lineMetrics: true,
+        data: { type: 'FeatureCollection', features: [] },
+      });
+    }
+    if (!getLayer(this.lineLayerId)) {
+      const layer = {
+        id: this.lineLayerId,
+        type: 'line' as const,
+        source: this.sourceId,
+        layout: { 'line-join': 'round' as const, 'line-cap': 'round' as const },
+        paint: { 'line-width': this.width },
+      };
+      try {
+        map.addLayer({
+          ...layer,
+          paint: {
+            'line-width': this.width,
+            'line-gradient': buildRouteProgressGradient({ color: this.color, progress: this.progress }),
+          },
+        });
+      } catch {
+        map.addLayer({
+          ...layer,
+          paint: { 'line-color': this.color, 'line-width': this.width, 'line-opacity': 0.7 },
+        });
+      }
+    }
+    if (!getSource(this.pointSourceId)) {
+      map.addSource(this.pointSourceId, {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] },
+      });
+    }
+    if (!getLayer(this.pointLayerId)) {
+      map.addLayer({
+        id: this.pointLayerId,
+        type: 'circle',
+        source: this.pointSourceId,
+        paint: {
+          'circle-color': this.markColor(),
+          'circle-radius': ['case', ['==', ['get', 'active'], 1], 7, 5],
+          'circle-opacity': ['case', ['==', ['get', 'active'], 1], 0.95, 0.72],
+          'circle-stroke-width': 0,
+        },
+      });
+    }
+    if (!getSource(this.vehicleSourceId)) {
+      map.addSource(this.vehicleSourceId, {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] },
+      });
+    }
+    if (!getLayer(this.vehicleLayerId)) {
+      map.addLayer({
+        id: this.vehicleLayerId,
+        type: 'symbol',
+        source: this.vehicleSourceId,
+        layout: {
+          'text-field': '▲',
+          'text-size': 18,
+          'text-rotate': ['get', 'bearing'],
+          'text-rotation-alignment': 'map',
+          'text-pitch-alignment': 'map',
+          'text-allow-overlap': true,
+          'text-ignore-placement': true,
+        },
+        paint: {
+          'text-color': this.color,
+          'text-halo-color': '#ffffff',
+          'text-halo-width': 1.5,
+        },
+      });
+    }
+  }
+
+  private paintLine(line: [number, number][]): void {
+    const map = this.map;
+    if (!map) return;
+    writeSource(map, this.sourceId, {
+      type: 'Feature',
+      properties: {},
+      geometry: { type: 'LineString', coordinates: line },
+    });
+    const paint = map.setPaintProperty?.bind(map);
+    if (!paint || !map.getLayer?.(this.lineLayerId)) return;
+    try {
+      paint(this.lineLayerId, 'line-width', this.width);
+      paint(this.lineLayerId, 'line-dasharray', undefined);
+      paint(this.lineLayerId, 'line-color', undefined);
+      paint(this.lineLayerId, 'line-opacity', undefined);
+      paint(
+        this.lineLayerId,
+        'line-gradient',
+        buildRouteProgressGradient({ color: this.color, progress: this.progress }),
+      );
+    } catch {
+      paint(this.lineLayerId, 'line-gradient', undefined);
+      paint(this.lineLayerId, 'line-color', this.color);
+      paint(this.lineLayerId, 'line-opacity', 0.7);
+      paint(this.lineLayerId, 'line-width', this.width);
+    }
+  }
+
+  private paintMarks(line: [number, number][]): void {
+    const marks = pointsAlongLine(line, MARK_SPACING_METERS);
+    const active = Math.round(this.progress * Math.max(0, marks.length - 1));
+    writeSource(this.map, this.pointSourceId, {
+      type: 'FeatureCollection',
+      features: marks.map((coordinates, index) => ({
+        type: 'Feature',
+        properties: { active: index === active ? 1 : 0 },
+        geometry: { type: 'Point', coordinates },
+      })),
+    });
+    this.map?.setPaintProperty?.(this.pointLayerId, 'circle-color', this.markColor());
+  }
+
+  private paintVehicle(line: [number, number][]): void {
+    const here = pointAlongLine(line, this.progress);
+    const ahead = pointAlongLine(line, Math.min(1, this.progress + 0.01));
+    if (!here) return;
+    if (ahead) {
+      const east = ahead[0] - here[0];
+      const north = ahead[1] - here[1];
+      if (Math.hypot(east, north) >= 1e-8) {
+        this.bearing = (Math.atan2(east, north) * 180) / Math.PI;
+      }
+    }
+    writeSource(this.map, this.vehicleSourceId, {
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          properties: { bearing: this.bearing },
+          geometry: { type: 'Point', coordinates: here },
+        },
+      ],
+    });
+    this.map?.setPaintProperty?.(this.vehicleLayerId, 'text-color', this.color);
+  }
+
+  private markColor(): string {
+    return mixHexColors(this.color, '#111827', 0.45);
+  }
+
+  private raise(): void {
+    for (const id of [this.lineLayerId, this.pointLayerId, this.vehicleLayerId]) {
+      if (this.map?.getLayer?.(id)) this.map.moveLayer?.(id);
+    }
+  }
+
+  private applyVisibility(): void {
+    const visibility = this.getAttribute('visible') === 'false' ? 'none' : 'visible';
+    for (const id of [this.lineLayerId, this.pointLayerId, this.vehicleLayerId]) {
+      if (this.map?.getLayer?.(id)) this.map.setLayoutProperty?.(id, 'visibility', visibility);
+    }
+  }
+
+  private removeLayers(): void {
+    this.cleanupMapLayers(
+      [this.lineLayerId, this.pointLayerId, this.vehicleLayerId].filter(Boolean),
+      [this.sourceId, this.pointSourceId, this.vehicleSourceId].filter(Boolean),
+    );
+  }
+}
+
+if (!customElements.get('ws-route')) {
+  customElements.define('ws-route', RouteElement);
+}
