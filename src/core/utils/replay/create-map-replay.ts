@@ -7,6 +7,7 @@ import {
   sameMapReplayContent,
 } from './frame';
 import { createMapReplayPlayer, createSystemMapReplayClock, readAutoplay } from './play-map-replay';
+import { encodeMapReplayPath } from './h3-path';
 import {
   appendMapReplayFrame,
   cloneMapReplayTrack,
@@ -59,7 +60,7 @@ export function createMapReplay(options: CreateMapReplayOptions = {}): MapReplay
       return stored ? cloneMapReplayFrame(stored) : null;
     },
     getTrack: () => cloneMapReplayTrack(track),
-    encode: () => encodeMapReplayTrack(track),
+    encode: () => encodeReplay(track),
     load(playback) {
       player.stop();
       track = cloneMapReplayTrack(decodeMapReplayPlayback(playback));
@@ -82,6 +83,13 @@ export function createMapReplay(options: CreateMapReplayOptions = {}): MapReplay
   const autoplay = readAutoplay(options.autoplay);
   if (autoplay) replay.play(autoplay);
   return replay;
+}
+
+function encodeReplay(track: ReturnType<typeof cloneMapReplayTrack>): string {
+  const path = encodeMapReplayPath(track);
+  if (!path) return encodeMapReplayTrack(track);
+  const snapshot = encodeMapReplayTrack(track);
+  return path.length < snapshot.length ? path : snapshot;
 }
 
 function readMaxFrames(maxFrames: number | undefined): number {

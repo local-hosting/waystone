@@ -202,6 +202,7 @@ export {
 // Replay utilities
 export {
   MAP_REPLAY_ENCODING_PREFIX,
+  MAP_REPLAY_PATH_PREFIX,
   MAP_REPLAY_TRACK_VERSION,
   applyMapReplayFrame,
   bindMapSessionReplay,

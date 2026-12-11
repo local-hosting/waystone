@@ -1,4 +1,4 @@
-import type { MapCamera } from '../../camera';
+import type { MapCamera, MapCameraMotion } from '../../camera';
 import type { MapSessionIntent } from '../../../types/map-session';
 import type { MapSessionContext } from '../map-session';
 import { cloneMapCamera, resolvePortValue } from '../ports/map-persist-port';
@@ -14,9 +14,17 @@ async function setCamera(
   camera: MapCamera,
   immediate: boolean | undefined,
   source: 'ui' | 'url' | 'persistence',
+  duration?: number,
+  easing?: MapCameraMotion,
 ): Promise<void> {
   await ctx.runtime.execute(
-    { type: 'camera.set', camera: cloneMapCamera(camera), immediate },
+    {
+      type: 'camera.set',
+      camera: cloneMapCamera(camera),
+      immediate,
+      ...(duration && duration > 0 ? { duration } : {}),
+      ...(easing ? { easing } : {}),
+    },
     { source },
   );
 }
@@ -27,7 +35,7 @@ export async function applyCameraIntent(
 ): Promise<void> {
   switch (intent.type) {
     case 'camera.move':
-      await setCamera(ctx, intent.camera, intent.immediate, 'ui');
+      await setCamera(ctx, intent.camera, intent.immediate, 'ui', intent.duration, intent.easing);
       writeUrl(ctx, ctx.runtime.getSnapshot().camera);
       return;
     case 'camera.sync': {

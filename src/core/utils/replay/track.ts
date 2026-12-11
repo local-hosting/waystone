@@ -1,6 +1,10 @@
 import type { MapReplayFrame, MapReplayInput, MapReplayTrack } from '../../types/replay';
-import { MAP_REPLAY_ENCODING_PREFIX, MAP_REPLAY_TRACK_VERSION } from '../../types/replay';
+import { MAP_REPLAY_ENCODING_PREFIX, MAP_REPLAY_PATH_PREFIX, MAP_REPLAY_TRACK_VERSION } from '../../types/replay';
+import { decodeReplayTrackBytes, encodeReplayTrackBytes } from './binary';
 import { cloneMapReplayFrame } from './frame';
+import { decodeMapReplayPath } from './h3-path';
+
+const MAP_REPLAY_JSON_ENCODING_PREFIX = 'wsr1.';
 
 export function emptyMapReplayTrack(mapId = ''): MapReplayTrack {
   return { version: MAP_REPLAY_TRACK_VERSION, mapId, frames: [] };
@@ -11,6 +15,7 @@ export function cloneMapReplayTrack(track: MapReplayTrack): MapReplayTrack {
     version: track.version,
     mapId: track.mapId,
     frames: track.frames.map((frame) => cloneMapReplayFrame(frame)),
+    ...(track.ease ? { ease: track.ease } : {}),
   };
 }
 
@@ -79,21 +84,35 @@ export function serializeMapReplayTrack(track: MapReplayTrack): string {
 }
 
 export function encodeMapReplayTrack(track: MapReplayTrack): string {
-  return MAP_REPLAY_ENCODING_PREFIX + encodeBase64Url(serializeMapReplayTrack(readMapReplayTrack(track)));
+  return MAP_REPLAY_ENCODING_PREFIX + encodeBase64Url(encodeReplayTrackBytes(readMapReplayTrack(track)));
 }
 
 export function decodeMapReplayPlayback(input: MapReplayInput): MapReplayTrack {
   if (typeof input !== 'string') return readMapReplayTrack(input);
   const text = input.trim();
   if (text.startsWith('{')) return parseMapReplayTrack(text);
+  if (text.startsWith(MAP_REPLAY_JSON_ENCODING_PREFIX)) {
+    return decodeJsonPayload(text.slice(MAP_REPLAY_JSON_ENCODING_PREFIX.length));
+  }
+  if (text.startsWith(MAP_REPLAY_PATH_PREFIX)) {
+    try {
+      return decodeMapReplayPath(text);
+    } catch (error) {
+      throw invalidEncoding(error);
+    }
+  }
   const payload = text.startsWith(MAP_REPLAY_ENCODING_PREFIX)
     ? text.slice(MAP_REPLAY_ENCODING_PREFIX.length)
     : text;
   try {
-    return parseMapReplayTrack(decodeBase64Url(payload));
+    return readMapReplayTrack(decodeReplayTrackBytes(decodeBase64Url(payload)));
   } catch (error) {
-    if (error instanceof Error && /^(Replay|Unsupported)/.test(error.message)) throw error;
-    throw new Error('Replay playback encoding is invalid');
+    if (text.startsWith(MAP_REPLAY_ENCODING_PREFIX)) throw invalidEncoding(error);
+    try {
+      return decodeJsonPayload(payload);
+    } catch (jsonError) {
+      throw invalidEncoding(jsonError);
+    }
   }
 }
 
@@ -183,17 +202,28 @@ function isFiniteNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value);
 }
 
-function encodeBase64Url(text: string): string {
-  const bytes = new TextEncoder().encode(text);
+function decodeJsonPayload(payload: string): MapReplayTrack {
+  try {
+    return parseMapReplayTrack(new TextDecoder().decode(decodeBase64Url(payload)));
+  } catch (error) {
+    throw invalidEncoding(error);
+  }
+}
+
+function invalidEncoding(error: unknown): Error {
+  if (error instanceof Error && /^(Replay|Unsupported)/.test(error.message)) return error;
+  return new Error('Replay playback encoding is invalid');
+}
+
+function encodeBase64Url(bytes: Uint8Array): string {
   let binary = '';
   for (const byte of bytes) binary += String.fromCharCode(byte);
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
 }
 
-function decodeBase64Url(value: string): string {
+function decodeBase64Url(value: string): Uint8Array {
   const base64 = value.replace(/-/g, '+').replace(/_/g, '/');
   const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
   const binary = atob(padded);
-  const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
-  return new TextDecoder().decode(bytes);
+  return Uint8Array.from(binary, (char) => char.charCodeAt(0));
 }

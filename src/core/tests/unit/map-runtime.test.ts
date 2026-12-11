@@ -133,4 +133,17 @@ describe('map runtime', () => {
     await runtime.undo({ source: 'mcp' });
     expect(runtime.getSnapshot().theme).toBe('light');
   });
+
+  it('undo reverses the last camera transaction and ignores an unchanged sync', async () => {
+    const runtime = createMapRuntime({ document: document(), mode: 'headless' });
+    const moved = { center: [-122.3321, 47.6062] as [number, number], zoom: 12, pitch: 0, bearing: 0 };
+    await runtime.execute({ type: 'camera.set', camera: moved });
+    await runtime.execute({
+      type: 'camera.set',
+      camera: { ...moved, at: Date.now() },
+    }, { source: 'sync' });
+
+    await runtime.undo({ source: 'mcp' });
+    expect(runtime.getSnapshot().camera.center).toEqual(document().camera.center);
+  });
 });

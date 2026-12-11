@@ -3,6 +3,7 @@ import {
   McpFeatureRegistry,
   WaystoneMcpServer,
   createWaystoneMapMcpPlugin,
+  createWaystoneReplayMcpPlugin,
 } from '../../src/mcp/src/index.ts';
 
 const presets = {
@@ -26,6 +27,8 @@ export function createMcpChatController({
   formElement,
   inputElement,
   onThemeChange,
+  onIdea,
+  getReplay,
 }) {
   const runtime = createMapRuntime({
     document: {
@@ -134,14 +137,78 @@ export function createMcpChatController({
   registry.register(createWaystoneMapMcpPlugin({
     getRuntime: (mapId) => mapId === 'main' ? runtime : null,
   }));
+  registry.register(createWaystoneReplayMcpPlugin({
+    getReplay: (mapId) => {
+      if (mapId !== 'main' || typeof getReplay !== 'function') return null;
+      return getReplay(mapId);
+    },
+  }));
 
   const server = new WaystoneMcpServer(registry);
   let requestId = 0;
 
+  function notifyIdea(phase, idea, subject) {
+    if (typeof onIdea !== 'function') return;
+    onIdea(phase, idea, subject);
+  }
+
+  function commandIdea(normalized) {
+    if (normalized.includes('fit') && normalized.includes('us')) return { idea: 'fit', subject: 'region' };
+    if (normalized.startsWith('wsr1.') || normalized.startsWith('wsr2.') || normalized.startsWith('wsr3.') || normalized.startsWith('{')) {
+      return { idea: 'load' };
+    }
+    if (normalized === 'record' || normalized.startsWith('record')) return { idea: 'record' };
+    if (normalized === 'stop' || normalized.startsWith('stop')) return { idea: 'stop' };
+    if (normalized === 'play' || normalized.startsWith('play')) return { idea: 'play' };
+    if (normalized.includes('undo')) return { idea: 'undo' };
+    if (normalized.includes('clear') && normalized.includes('selection')) return { idea: 'clear', subject: 'selection' };
+    if (normalized.includes('select')) {
+      return { idea: 'select', subject: findPreset(normalized) ? 'place' : 'unknown-place' };
+    }
+    if (normalized.includes('dark')) return { idea: 'theme', subject: 'dark' };
+    if (normalized.includes('light')) return { idea: 'theme', subject: 'light' };
+    if (normalized.includes('zoom') && /\d+/.test(normalized)) return { idea: 'zoom' };
+    if (findPreset(normalized)) return { idea: 'move', subject: 'place' };
+    if (normalized.includes('move') || normalized.includes('go')) return { idea: 'move', subject: 'unknown-place' };
+    return { idea: 'unknown' };
+  }
+
+  function replyIdea(toolName) {
+    switch (toolName) {
+      case 'map.setCamera':
+        return 'camera';
+      case 'map.fitBounds':
+        return 'bounds';
+      case 'map.select':
+        return 'selection';
+      case 'map.clearSelection':
+        return 'clear';
+      case 'map.setTheme':
+        return 'theme';
+      case 'map.undo':
+        return 'undo';
+      case 'map.replay.record':
+        return 'record';
+      case 'map.replay.stop':
+        return 'stop';
+      case 'map.replay.play':
+        return 'play';
+      case 'map.replay.pause':
+        return 'pause';
+      case 'map.replay.read':
+        return 'read';
+      case 'map.replay.load':
+        return 'load';
+      default:
+        return 'unknown';
+    }
+  }
+
   function appendMessage(role, text) {
     const message = document.createElement('div');
     message.className = `ws-chat-message ${role}`;
-    message.textContent = text;
+    const shown = text.length > 240 ? `${text.slice(0, 240)}…` : text;
+    message.textContent = shown;
     messagesElement.append(message);
     messagesElement.scrollTop = messagesElement.scrollHeight;
   }
@@ -170,10 +237,21 @@ export function createMcpChatController({
     inputElement.value = '';
 
     const normalized = text.toLowerCase();
+    const idea = commandIdea(normalized);
+    notifyIdea('ask', idea.idea, idea.subject);
     let toolName;
     let argumentsValue = {};
 
-    if (normalized.includes('fit') && normalized.includes('us')) {
+    if (text.startsWith('wsr1.') || text.startsWith('wsr2.') || text.startsWith('wsr3.') || text.startsWith('{')) {
+      toolName = 'map.replay.load';
+      argumentsValue = { encoding: text };
+    } else if (normalized === 'record' || normalized.startsWith('record')) {
+      toolName = 'map.replay.record';
+    } else if (normalized === 'stop' || normalized.startsWith('stop')) {
+      toolName = 'map.replay.stop';
+    } else if (normalized === 'play' || normalized.startsWith('play')) {
+      toolName = 'map.replay.play';
+    } else if (normalized.includes('fit') && normalized.includes('us')) {
       toolName = 'map.fitBounds';
       argumentsValue = { bounds: [-125.0, 24.5, -66.5, 49.5], padding: 48 };
     } else if (normalized.includes('undo')) {
@@ -184,6 +262,7 @@ export function createMcpChatController({
       const preset = findPreset(normalized);
       if (!preset) {
         appendMessage('tool', 'Selection needs a known place: New York, Seattle, Denver, or San Francisco.');
+        notifyIdea('reply', 'rejected', idea.idea);
         return;
       }
       toolName = 'map.select';
@@ -225,9 +304,11 @@ export function createMcpChatController({
         };
       } else if (normalized.includes('move') || normalized.includes('go')) {
         appendMessage('tool', 'Try a preset place: New York, Seattle, Denver, or San Francisco.');
+        notifyIdea('reply', 'rejected', idea.idea);
         return;
       } else {
         appendMessage('tool', 'Unknown command. Try “move to Seattle”, “fit the US”, “dark theme”, or “undo”.');
+        notifyIdea('reply', 'rejected', idea.idea);
         return;
       }
     }
@@ -236,8 +317,10 @@ export function createMcpChatController({
       const response = await callTool(toolName, argumentsValue);
       const text = response.content?.[0]?.text ?? JSON.stringify(response);
       appendMessage('tool', `${toolName}\n${text}`);
+      notifyIdea('reply', replyIdea(toolName));
     } catch (error) {
       appendMessage('tool', error instanceof Error ? error.message : String(error));
+      notifyIdea('reply', 'rejected', idea.idea);
     }
   }
 

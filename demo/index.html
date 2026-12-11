@@ -73,6 +73,17 @@
       color: #fafafa;
     }
 
+    body.ws-map-workspace[data-theme="dark"] .ws-replay-input,
+    body.ws-map-workspace[data-theme="dark"] .ws-replay-route-list {
+      background: #18181b;
+      color: #fafafa;
+    }
+
+    body.ws-map-workspace[data-theme="dark"] .ws-replay-route-list button {
+      background: transparent;
+      color: #fafafa;
+    }
+
     body.ws-map-workspace[data-theme="dark"] .ws-replay button[aria-pressed="true"] {
       background: #fafafa;
       color: #18181b;
@@ -232,6 +243,8 @@
     }
 
     .ws-map-inspector {
+      position: relative;
+      z-index: 2;
       border-bottom: 1px solid #e4e4e7;
       padding: 10px 12px;
       background: var(--canvas-paper);
@@ -391,6 +404,71 @@
       color: #fff;
     }
 
+    .ws-replay-ease {
+      flex: 1 0 100%;
+      display: flex;
+      gap: 5px;
+    }
+
+    .ws-replay-ease button {
+      flex: 1;
+    }
+
+    .ws-replay-menu {
+      position: relative;
+      flex: 1 0 100%;
+    }
+
+    .ws-replay-menu > button {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .ws-replay-menu > button::after {
+      content: "▾";
+      font-size: 10px;
+    }
+
+    .ws-replay-route-list {
+      position: absolute;
+      z-index: 5;
+      top: 30px;
+      left: 0;
+      right: 0;
+      display: grid;
+      gap: 2px;
+      margin: 0;
+      padding: 4px;
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 10px 28px rgb(24 24 27 / 0.18);
+    }
+
+    .ws-replay-route-list[hidden] {
+      display: none;
+    }
+
+    .ws-replay-route-list button {
+      width: 100%;
+      justify-content: flex-start;
+      border-radius: 8px;
+      background: transparent;
+      color: #18181b;
+    }
+
+    .ws-replay-input {
+      flex: 1 0 100%;
+      height: 26px;
+      box-sizing: border-box;
+      border: 0;
+      border-radius: 999px;
+      background: #f4f4f5;
+      color: #18181b;
+      padding: 0 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+    }
+
     .ws-replay-status {
       flex: 1 0 100%;
       margin: 0;
@@ -545,10 +623,23 @@
         <div class="ws-map-inspector-section">
           <h2>Replay</h2>
           <div class="ws-replay" role="group" aria-label="Map replay">
+            <div class="ws-replay-menu">
+              <button id="ws-replay-routes" type="button" aria-expanded="false" aria-controls="ws-replay-route-list">Routes</button>
+              <div id="ws-replay-route-list" class="ws-replay-route-list" hidden></div>
+            </div>
+            <div class="ws-replay-ease" role="group" aria-label="Replay ease">
+              <button type="button" data-ease="smooth" aria-pressed="true">Smooth</button>
+              <button type="button" data-ease="linear">Linear</button>
+              <button type="button" data-ease="in">In</button>
+              <button type="button" data-ease="out">Out</button>
+            </div>
             <button id="ws-replay-record" type="button" aria-pressed="false">Record</button>
             <button id="ws-replay-stop" type="button">Stop</button>
             <button id="ws-replay-play" type="button" aria-pressed="false">Play</button>
             <button id="ws-replay-pause" type="button">Pause</button>
+            <button id="ws-replay-copy" type="button">Copy</button>
+            <button id="ws-replay-paste" type="button">Paste</button>
+            <input id="ws-replay-input" class="ws-replay-input" aria-label="Replay encoding" placeholder="Paste wsr3… or JSON" spellcheck="false" />
             <p id="ws-replay-status" class="ws-replay-status">Idle · 0</p>
           </div>
         </div>
@@ -592,6 +683,7 @@
       terrain-enabled="true"
       hillshade-enabled="true"
       saved-scope-enabled="true"
+      max-bearing="0"
       interactive
       aria-label="Interactive demo map">
       <ws-control-navigation position="top-right" show-compass show-zoom></ws-control-navigation>

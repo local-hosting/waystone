@@ -1,3 +1,4 @@
+import type { MapCameraMotion } from '../camera';
 import type { MapDocument, MapViewAdapter } from '../map-runtime';
 import { createMapRuntime, type MapRuntime } from '../map-runtime';
 import type {
@@ -19,7 +20,13 @@ function createRuntimeView(view: MapSessionView): MapViewAdapter {
   return {
     apply: (document: MapDocument, change) => {
       const type = change?.event.type;
-      const patch = change?.event.patch as { immediate?: boolean; id?: string; visible?: boolean } | undefined;
+      const patch = change?.event.patch as {
+        immediate?: boolean;
+        duration?: number;
+        easing?: MapCameraMotion;
+        id?: string;
+        visible?: boolean;
+      } | undefined;
       if (
         type === 'camera.set' ||
         type === 'camera.fitBounds' ||
@@ -27,7 +34,11 @@ function createRuntimeView(view: MapSessionView): MapViewAdapter {
         type === 'provider.set' ||
         type === 'map.provider.synced'
       ) {
-        view.applyCamera?.(cloneMapCamera(document.camera), { immediate: patch?.immediate });
+        view.applyCamera?.(cloneMapCamera(document.camera), {
+          immediate: patch?.immediate,
+          duration: typeof patch?.duration === 'number' ? patch.duration : undefined,
+          ...(patch?.easing ? { easing: patch.easing } : {}),
+        });
       }
       if (
         type === 'selection.set' ||

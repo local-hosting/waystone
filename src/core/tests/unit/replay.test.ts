@@ -6,8 +6,15 @@ import {
   bindMapSessionReplay,
   createMapReplay,
   decodeMapReplayPlayback,
+  droneStoryboard,
+  encodeMapReplayPath,
+  encodeMapReplayTrack,
   parseMapReplayTrack,
+  readMapReplayTrack,
   serializeMapReplayTrack,
+  steadyStoryboardBearings,
+  storyboardEasing,
+  storyboardMotionMs,
 } from '../../utils/replay';
 
 function document(): MapDocument {
@@ -269,7 +276,8 @@ describe('map replay', () => {
     recording.stop();
 
     const encoded = replay.encode();
-    expect(encoded.startsWith('wsr1.')).toBe(true);
+    expect(encoded.startsWith('wsr2.')).toBe(true);
+    expect(encoded.length).toBeLessThan(serializeMapReplayTrack(replay.getTrack()).length);
     expect(decodeMapReplayPlayback(encoded).frames).toHaveLength(2);
 
     await session.dispatch({
@@ -304,9 +312,227 @@ describe('map replay', () => {
     expect(seen).toEqual([0]);
     expect(autoplay.getPlayback()).toBe('playing');
     expect(() => decodeMapReplayPlayback('wsr1.%%%')).toThrow('Replay playback encoding is invalid');
+    expect(() => decodeMapReplayPlayback('wsr2.%%%')).toThrow('Replay playback encoding is invalid');
 
     autoplay.stop();
     recording.unbind();
     session.dispose();
+  });
+
+  it('packs steps into a smaller binary track and still reads the json encoding', () => {
+    const track = readMapReplayTrack({
+      version: 1,
+      mapId: 'demo',
+      frames: [
+        {
+          at: 1000,
+          camera: { center: [-74.006, 40.7128], zoom: 12, pitch: 45, bearing: -20, at: 1000 },
+          viewport: { west: -75, south: 40, east: -73, north: 41 },
+          selection: {
+            id: 'harbor',
+            kind: 'place',
+            coordinates: [-74, 40.7],
+            properties: { name: 'Harbor' },
+          },
+          layers: { places: { id: 'places', visible: false, type: 'symbol' } },
+          theme: 'dark',
+        },
+        {
+          at: 1800,
+          camera: { center: [-73.9, 40.8], zoom: 13, pitch: 45, bearing: -20, at: 1800 },
+          viewport: null,
+          selection: null,
+          layers: {},
+          theme: 'dark',
+        },
+      ],
+    });
+    const encoded = encodeMapReplayTrack(track);
+    const json = serializeMapReplayTrack(track);
+    expect(encoded.startsWith('wsr2.')).toBe(true);
+    expect(encoded.length).toBeLessThan(json.length);
+    expect(decodeMapReplayPlayback(encoded)).toEqual(track);
+    const legacy = `wsr1.${btoa(json).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '')}`;
+    expect(decodeMapReplayPlayback(legacy)).toEqual(track);
+  });
+
+  it('flies the camera between storyboard beats', async () => {
+    const manual = createManualClock(0);
+    const session = createMapSession({ document: document() });
+    const moves: { immediate?: boolean; duration?: number }[] = [];
+    session.attachView({
+      applyCamera(_camera, options) {
+        moves.push(options ?? {});
+      },
+    });
+    const replay = createMapReplay({ clock: manual.clock });
+    replay.record({
+      mapId: 'replay-map',
+      camera: { center: [-74.006, 40.7128], zoom: 12, pitch: 0, bearing: 0 },
+      viewport: null,
+      selection: null,
+      layers: {},
+      theme: 'light',
+      hoverId: null,
+    }, 0);
+    manual.advance(900);
+    replay.record({
+      mapId: 'replay-map',
+      camera: { center: [-122.3321, 47.6062], zoom: 11, pitch: 30, bearing: 20 },
+      viewport: null,
+      selection: null,
+      layers: {},
+      theme: 'light',
+      hoverId: null,
+    }, 900);
+    const frames = replay.getTrack().frames;
+    expect(storyboardMotionMs(frames[0], frames[1])).toBe(900);
+    expect(steadyStoryboardBearings([10, 14, 6, 12, 8, 11])).toEqual([10, 10, 10, 10, 10, 10]);
+    expect(steadyStoryboardBearings([90, 110, 92, 88, 91, 90])).toEqual([90, 90, 90, 90, 90, 90]);
+    expect(steadyStoryboardBearings([0, 20, 22, 21, 19, 20])[1]).toBe(20);
+
+    moves.length = 0;
+    const playback = bindMapSessionReplay(session, replay);
+    playback.play();
+    await flush();
+    manual.advance(900);
+    await flush();
+    expect(storyboardEasing(1, 3)).toBe('linear');
+    expect(storyboardEasing(2, 3)).toBe('out');
+    expect(moves.at(-1)).toMatchObject({ duration: 900, easing: 'out' });
+    playback.unbind();
+    session.dispose();
+  });
+
+  it('guides a flat path with a drone shot', () => {
+    const frames = Array.from({ length: 9 }, (_, index) => ({
+      at: index * 400,
+      camera: {
+        center: [-118.24, 34.05 + index * 0.08] as [number, number],
+        zoom: 8.4,
+        pitch: 48,
+        bearing: -20,
+        at: index * 400,
+      },
+      viewport: null,
+      selection: null,
+      layers: {},
+      theme: 'light',
+    }));
+    const track = readMapReplayTrack({ version: 1, mapId: 'demo', frames });
+    const shaped = droneStoryboard(track.frames);
+    expect(shaped).not.toBeNull();
+    const shots = shaped ?? [];
+    expect(shots[0]?.camera.zoom).toBeLessThan(8.4);
+    expect(shots[0]?.camera.pitch).toBeLessThan(30);
+    expect(shots[4]?.camera.zoom).toBeGreaterThan(shots[0]?.camera.zoom ?? 0);
+    expect(shots[4]?.camera.pitch).toBeGreaterThan(50);
+    expect(shots[8]?.camera.zoom).toBeLessThan(shots[4]?.camera.zoom ?? 0);
+    expect(shots[8]?.camera.pitch).toBeLessThan(30);
+    expect(Math.abs(shots[4]?.camera.bearing ?? 90)).toBeLessThan(25);
+    let yaw = 0;
+    for (let index = 1; index < shots.length; index += 1) {
+      const previous = shots[index - 1]?.camera.bearing ?? 0;
+      const current = shots[index]?.camera.bearing ?? 0;
+      yaw = Math.max(yaw, Math.abs(((current - previous + 540) % 360) - 180));
+    }
+    expect(yaw).toBeLessThanOrEqual(6);
+    const jagged = track.frames.map((frame, index) => ({
+      ...frame,
+      camera: {
+        ...frame.camera,
+        center: [frame.camera.center[0] + (index === 4 ? -0.08 : 0), frame.camera.center[1]] as [number, number],
+      },
+    }));
+    const smoothed = droneStoryboard(jagged);
+    expect(Math.abs((smoothed?.[4]?.camera.center[0] ?? -118) + 118.24)).toBeLessThan(0.02);
+    const zigzag = track.frames.map((frame, index) => ({
+      ...frame,
+      camera: {
+        ...frame.camera,
+        center: [frame.camera.center[0] + (index % 2 === 0 ? 0.08 : -0.08), frame.camera.center[1]] as [number, number],
+      },
+    }));
+    const stabilized = droneStoryboard(zigzag) ?? [];
+    let reversal = 0;
+    let previousStep = 0;
+    for (let index = 1; index < stabilized.length; index += 1) {
+      const previous = stabilized[index - 1]?.camera.center ?? [0, 0];
+      const current = stabilized[index]?.camera.center ?? previous;
+      const step = current[0] - previous[0];
+      if (index > 1 && Math.sign(step) !== Math.sign(previousStep)) {
+        reversal += Math.min(Math.abs(step), Math.abs(previousStep));
+      }
+      previousStep = step;
+    }
+    expect(reversal).toBeLessThan(0.01);
+    expect(droneStoryboard(track.frames.map((frame, index) => ({
+      ...frame,
+      camera: { ...frame.camera, zoom: frame.camera.zoom + index },
+    })))).toBeNull();
+  });
+
+  it('encodes a steady camera path as a shorter h3 cell walk', () => {
+    const frames = Array.from({ length: 12 }, (_, index) => ({
+      at: index * 650,
+      camera: {
+        center: [-118.2437 - index * 0.04, 34.0522 + index * 0.06] as [number, number],
+        zoom: 8.4,
+        pitch: 48,
+        bearing: -58.4,
+        at: index * 650,
+      },
+      viewport: { west: -119, south: 33, east: -117, north: 35 },
+      selection: null,
+      layers: { places: { id: 'places', visible: true } },
+      theme: 'light',
+    }));
+    const track = readMapReplayTrack({ version: 1, mapId: 'demo', frames });
+    const path = encodeMapReplayPath(track);
+    const snapshot = encodeMapReplayTrack(track);
+    expect(path?.startsWith('wsr3.')).toBe(true);
+    expect(path!.length).toBeLessThan(snapshot.length);
+    const decoded = decodeMapReplayPlayback(path!);
+    expect(decoded.mapId).toBe('demo');
+    expect(decoded.frames.length).toBeGreaterThan(1);
+    expect(decoded.frames[0].camera.zoom).toBeCloseTo(8.4, 2);
+    expect(decoded.frames[0].camera.pitch).toBeCloseTo(48, 1);
+    expect(decoded.frames[0].camera.bearing).toBeCloseTo(-58.4, 1);
+    expect(decoded.frames[0].layers).toEqual({ places: { id: 'places', visible: true } });
+    expect(decoded.frames[0].viewport).toBeNull();
+    const lats = decoded.frames.map((frame) => frame.camera.center[1]);
+    expect(lats[lats.length - 1]).toBeGreaterThan(lats[0]);
+    expect(decoded.frames[decoded.frames.length - 1].at).toBeGreaterThan(6000);
+    const gaps = decoded.frames.slice(1).map((frame, index) => frame.at - decoded.frames[index].at);
+    const opening = gaps[0] ?? 0;
+    const cruise = gaps[Math.floor(gaps.length / 2)] ?? 0;
+    const arrival = gaps[gaps.length - 1] ?? 0;
+    expect(opening).toBeGreaterThan(cruise);
+    expect(arrival).toBeGreaterThan(cruise);
+    expect(decoded.ease).toBe('smooth');
+    expect(storyboardEasing(1, 9, 'linear')).toBe('linear');
+    expect(storyboardEasing(1, 9, 'in')).toBe('in');
+    expect(storyboardEasing(8, 9, 'out')).toBe('out');
+    const linear = decodeMapReplayPlayback(encodeMapReplayPath({ ...track, ease: 'linear' })!);
+    const linearGaps = linear.frames.slice(1).map((frame, index) => frame.at - linear.frames[index].at);
+    const linearSpread = Math.max(...linearGaps) - Math.min(...linearGaps);
+    expect(linear.ease).toBe('linear');
+    expect(linearSpread).toBeLessThan(Math.max(...gaps) - Math.min(...gaps));
+    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(50);
+    const replay = createMapReplay();
+    replay.load(path!);
+    expect(replay.encode().startsWith('wsr3.')).toBe(true);
+    expect(replay.encode().length).toBeLessThan(snapshot.length);
+    expect(replay.getTrack().frames.map((frame) => frame.camera.center)).toEqual(
+      decoded.frames.map((frame) => frame.camera.center),
+    );
+    expect(encodeMapReplayPath({
+      ...track,
+      frames: track.frames.map((frame, index) => ({
+        ...frame,
+        camera: { ...frame.camera, zoom: frame.camera.zoom + index },
+      })),
+    })).toBeNull();
+    expect(() => decodeMapReplayPlayback('wsr3.%%%')).toThrow('Replay playback encoding is invalid');
   });
 });

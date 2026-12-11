@@ -7,7 +7,7 @@ import { encodeGeohash, decodeGeohash, geohashBounds } from '../src/core/utils/g
 import { h3ToCoordinates } from '../src/h3/src/geometry/core.ts';
 import { h3ToBoundary } from '../src/h3/src/geometry/boundary.ts';
 import { h3CoveragePolygonCollection } from '../src/h3/src/viewport/viewport-coverage.ts';
-import { mapClickScopeH3Cells } from '../src/h3/src/viewport/map-camera-scope-cells.ts';
+import { mapCameraScopeH3Cells, mapClickScopeH3Cells } from '../src/h3/src/viewport/map-camera-scope-cells.ts';
 import { readMapViewportSizePx } from '../src/h3/src/viewport/h3-pan-lock-resolution-containing-viewport.ts';
 import { createH3GridLayerController } from '../src/ui/utils/map-surface/h3-grid-layer-controller.ts';
 import { readMapCamera } from '../src/core/utils/camera/index.ts';
@@ -18,7 +18,8 @@ import {
   bindMapSessionCamera,
   createMapSessionCameraView,
 } from '../src/ui/map-session/index.ts';
-import { bindMapSessionReplay, createMapReplay } from '../src/core/utils/replay/index.ts';
+import { bindMapSessionReplay, createMapReplay, encodeMapReplayPath } from '../src/core/utils/replay/index.ts';
+import { US_ROUTES, usRouteTrack } from '../src/core/tests/unit/us-route-fixtures.ts';
 
 const demoLog = waystoneNotify('demo');
 
@@ -382,13 +383,33 @@ function syncMapInspector(liveMap) {
   const bearing = typeof liveMap.getBearing === 'function' ? liveMap.getBearing() : 0;
   const innerGeohash = encodeDemoGeohash([lat, lng]);
 
-  if (latInputElement) latInputElement.value = lat.toFixed(3);
-  if (lngInputElement) lngInputElement.value = lng.toFixed(3);
-  if (zoomInputElement) zoomInputElement.value = (Math.round(zoom * 100) / 100).toFixed(2);
-  if (pitchInputElement) pitchInputElement.value = (Math.round(pitch * 10) / 10).toFixed(1);
-  if (bearingInputElement) bearingInputElement.value = (Math.round(bearing * 10) / 10).toFixed(1);
-  if (geohashInputElement) geohashInputElement.value = innerGeohash;
-  writeClickedScopeInspector();
+  writeInspectorInput(latInputElement, lat.toFixed(3));
+  writeInspectorInput(lngInputElement, lng.toFixed(3));
+  writeInspectorInput(zoomInputElement, (Math.round(zoom * 100) / 100).toFixed(2));
+  writeInspectorInput(pitchInputElement, (Math.round(pitch * 10) / 10).toFixed(1));
+  writeInspectorInput(bearingInputElement, (Math.round(bearing * 10) / 10).toFixed(1));
+  writeInspectorInput(geohashInputElement, innerGeohash);
+  writeCameraScopeInspector(liveMap, lng, lat, zoom);
+}
+
+function writeInspectorInput(input, value) {
+  if (!input || document.activeElement === input) return;
+  input.value = value;
+}
+
+function writeCameraScopeInspector(liveMap, lng, lat, zoom) {
+  let scope;
+  try {
+    scope = mapCameraScopeH3Cells(
+      { center: [lng, lat], zoom },
+      readMapViewportSizePx(liveMap),
+    );
+  } catch {
+    return;
+  }
+  writeInspectorInput(h3InputElement, scope.inner.replace(/f+$/, ''));
+  writeInspectorInput(outerH3InputElement, scope.outer.replace(/f+$/, ''));
+  writeInspectorInput(outerGeohashInputElement, outerGeohashForH3Outer(scope.outer) ?? '');
 }
 
 function applyMapInspector(liveMap) {
@@ -464,6 +485,13 @@ const performanceLogger = createMapPerformanceLogger({
   log: demoLog,
 });
 
+function publishChatIdea(phase, idea, subject) {
+  const detail = { idea };
+  if (subject) detail.subject = subject;
+  demoLog.event(`map.chat.${phase}.${idea}`, detail);
+  mapElement.dispatchEvent(new CustomEvent(`ws-chat-${phase}-${idea}`, { bubbles: true, detail }));
+}
+
 const mcp = createMcpChatController({
   mapElement,
   messagesElement,
@@ -471,6 +499,17 @@ const mcp = createMcpChatController({
   inputElement,
   onThemeChange(themeName) {
     themeController.setThemeName(themeName);
+  },
+  onIdea: publishChatIdea,
+  getReplay() {
+    return {
+      record: recordReplay,
+      stop: stopReplay,
+      play: playReplay,
+      pause: pauseReplay,
+      load: loadReplayEncoding,
+      status: readReplayStatus,
+    };
   },
 });
 
@@ -501,14 +540,23 @@ function applyInitialLocation(liveMap) {
   updateUnifiedUrl(liveMap);
 }
 
-mapElement.addEventListener('ws-map-ready', () => {
-  const liveMap = typeof mapElement.getMap === 'function' ? mapElement.getMap() : null;
+function bindMapInspector(liveMap) {
+  if (!liveMap?.on || liveMap.__wsInspectorBound) return;
+  liveMap.__wsInspectorBound = true;
   applyInitialLocation(liveMap);
   syncMapInspector(liveMap);
   attachMapInspectorInputs(liveMap);
-  liveMap?.on?.('moveend', () => {
+  let inspectorFrame = 0;
+  liveMap.on('move', () => {
+    if (inspectorFrame) return;
+    inspectorFrame = requestAnimationFrame(() => {
+      inspectorFrame = 0;
+      syncMapInspector(liveMap);
+    });
+  });
+  liveMap.on('moveend', () => {
     const center = liveMap.getCenter?.();
-    if (center) {
+    if (center && replay.getPlayback() !== 'playing') {
       void mcp.syncCamera({
         lat: center.lat,
         lng: center.lng,
@@ -520,7 +568,12 @@ mapElement.addEventListener('ws-map-ready', () => {
     updateUnifiedUrl(liveMap);
     syncMapInspector(liveMap);
   });
-}, { once: false });
+}
+
+mapElement.addEventListener('ws-map-ready', () => {
+  bindMapInspector(typeof mapElement.getMap === 'function' ? mapElement.getMap() : null);
+});
+bindMapInspector(typeof mapElement.getMap === 'function' ? mapElement.getMap() : null);
 
 let navigationElement = mapElement.querySelector('ws-control-navigation');
 let layerTogglesElement = mapElement.querySelector('ws-control-layer-toggles');
@@ -573,15 +626,32 @@ const replayStatusElement = document.getElementById('ws-replay-status');
 const replayRecordElement = document.getElementById('ws-replay-record');
 const replayPlayElement = document.getElementById('ws-replay-play');
 
+let replayBeat = null;
+
 function renderReplayStatus() {
-  const frames = replay.getTrack().frames.length;
+  const frames = replay.getTrack().frames;
   const recording = replayBinding.isRecording();
   const playback = replay.getPlayback();
   const label = recording ? 'Recording' : playback === 'playing' ? 'Playing' : playback === 'paused' ? 'Paused' : 'Idle';
-  if (replayStatusElement) replayStatusElement.textContent = `${label} · ${frames}`;
+  const beat = replayBeat ?? frames[frames.length - 1];
+  const place = beat
+    ? ` · ${beat.camera.center[1].toFixed(3)}, ${beat.camera.center[0].toFixed(3)} · z${beat.camera.zoom.toFixed(1)}`
+    : '';
+  if (replayStatusElement) replayStatusElement.textContent = `${label} · ${frames.length}${place}`;
   replayRecordElement?.setAttribute('aria-pressed', recording ? 'true' : 'false');
   replayPlayElement?.setAttribute('aria-pressed', playback === 'playing' ? 'true' : 'false');
 }
+
+function readReplayStatus() {
+  return {
+    recording: replayBinding.isRecording(),
+    playback: replay.getPlayback(),
+    frames: replay.getTrack().frames.length,
+    encoding: replay.encode(),
+  };
+}
+
+let loggedReplayFrames = 0;
 
 function publishReplay(action) {
   const detail = {
@@ -590,20 +660,110 @@ function publishReplay(action) {
     playback: replay.getPlayback(),
     frames: replay.getTrack().frames.length,
   };
-  demoLog.event('map.replay', detail);
-  mapElement.dispatchEvent(new CustomEvent('ws-replay', { bubbles: true, detail }));
+  demoLog.event(`map.replay.${action}`, detail);
+  mapElement.dispatchEvent(new CustomEvent(`ws-replay-${action}`, { bubbles: true, detail }));
   renderReplayStatus();
 }
 
+function replayFrameDetail(frame, index) {
+  const [lng, lat] = frame.camera.center;
+  const layers = Object.values(frame.layers)
+    .map((layer) => `${layer.id}:${layer.visible ? 'on' : 'off'}`)
+    .join(',');
+  return {
+    index,
+    at: frame.at,
+    lng: Number(lng.toFixed(5)),
+    lat: Number(lat.toFixed(5)),
+    zoom: Number(frame.camera.zoom.toFixed(2)),
+    pitch: Number(frame.camera.pitch.toFixed(1)),
+    bearing: Number(frame.camera.bearing.toFixed(1)),
+    theme: frame.theme,
+    selection: frame.selection?.id ?? null,
+    layers: layers || null,
+  };
+}
+
+function replayMovementNames(previous, frame) {
+  if (!previous) return ['camera'];
+  const names = [];
+  const [lng, lat] = frame.camera.center;
+  const [previousLng, previousLat] = previous.camera.center;
+  if (Math.abs(lng - previousLng) > 1e-5 || Math.abs(lat - previousLat) > 1e-5) names.push('pan');
+  if (Math.abs(frame.camera.zoom - previous.camera.zoom) > 1e-4) names.push('zoom');
+  if (Math.abs(frame.camera.pitch - previous.camera.pitch) > 1e-2) names.push('pitch');
+  if (Math.abs(frame.camera.bearing - previous.camera.bearing) > 1e-2) names.push('bearing');
+  if ((frame.selection?.id ?? null) !== (previous.selection?.id ?? null)) names.push('selection');
+  if (frame.theme !== previous.theme) names.push('theme');
+  const layers = replayFrameDetail(frame, 0).layers;
+  const previousLayers = replayFrameDetail(previous, 0).layers;
+  if (layers !== previousLayers) names.push('layer');
+  return names.length > 0 ? names : ['camera'];
+}
+
+function logReplayMovements(phase, frame, index, previous) {
+  const detail = replayFrameDetail(frame, index);
+  for (const movement of replayMovementNames(previous, frame)) {
+    demoLog.event(`map.replay.${phase}.${movement}`, { ...detail, movement });
+    mapElement.dispatchEvent(new CustomEvent(`ws-replay-${phase}-${movement}`, {
+      bubbles: true,
+      detail: { ...detail, movement },
+    }));
+  }
+}
+
+function replayInputElement() {
+  const element = document.getElementById('ws-replay-input');
+  return element instanceof HTMLInputElement ? element : null;
+}
+
+let shownReplayEncoding = '';
+
+function syncReplayInput() {
+  const input = replayInputElement();
+  if (!input) return;
+  const encoding = replay.encode();
+  const editing = document.activeElement === input
+    && input.value !== shownReplayEncoding
+    && input.value !== encoding;
+  if (editing) return;
+  if (input.value !== encoding) input.value = encoding;
+  shownReplayEncoding = encoding;
+  input.scrollLeft = input.scrollWidth;
+}
+
+function logNewReplaySamples() {
+  const frames = replay.getTrack().frames;
+  while (loggedReplayFrames < frames.length) {
+    const index = loggedReplayFrames;
+    logReplayMovements('record', frames[index], index, frames[index - 1] ?? null);
+    loggedReplayFrames += 1;
+  }
+  syncReplayInput();
+}
+
 function recordReplay() {
+  followReplayInteraction = true;
   replayBinding.stopPlayback();
   replayBinding.start();
   publishReplay('record');
+  logNewReplaySamples();
 }
 
 function stopReplay() {
+  followReplayInteraction = false;
   replayBinding.stop();
   publishReplay('stop');
+  syncReplayInput();
+}
+
+let followReplayInteraction = true;
+
+function continueReplay() {
+  if (!followReplayInteraction || replay.getPlayback() === 'playing') return;
+  replayBinding.start();
+  logNewReplaySamples();
+  renderReplayStatus();
 }
 
 function playReplay() {
@@ -612,7 +772,18 @@ function playReplay() {
     return;
   }
   replayBinding.play({
-    onEnd: () => publishReplay('end'),
+    ease: replayEase,
+    onFrame: (frame, index) => {
+      replayBeat = frame;
+      const previous = replay.getTrack().frames[index - 1] ?? null;
+      logReplayMovements('play', frame, index, previous);
+      renderReplayStatus();
+    },
+    onEnd: () => {
+      replayBeat = null;
+      publishReplay('end');
+      continueReplay();
+    },
   });
   publishReplay('play');
 }
@@ -622,13 +793,162 @@ function pauseReplay() {
   publishReplay('pause');
 }
 
+function alignReplayClock() {
+  const track = replay.getTrack();
+  const last = track.frames[track.frames.length - 1];
+  if (!last) return;
+  const shift = Date.now() - last.at;
+  if (Math.abs(shift) < 60_000) return;
+  replay.load({
+    version: track.version,
+    mapId: track.mapId,
+    frames: track.frames.map((frame) => ({
+      ...frame,
+      at: frame.at + shift,
+      camera: {
+        ...frame.camera,
+        ...(frame.camera.at === undefined ? {} : { at: frame.camera.at + shift }),
+      },
+    })),
+  });
+}
+
+function isReplayEncoding(value) {
+  const text = value.trim();
+  return text.startsWith('wsr1.') || text.startsWith('wsr2.') || text.startsWith('wsr3.') || text.startsWith('{');
+}
+
+function loadReplayEncoding(value) {
+  const text = value.trim();
+  if (!isReplayEncoding(text)) {
+    const error = new Error('Replay encoding was not recognized');
+    demoLog.warn(error.message);
+    throw error;
+  }
+  try {
+    replayBinding.stopPlayback();
+    replay.load(text);
+    alignReplayClock();
+  } catch (error) {
+    demoLog.warn('Replay encoding is invalid', error instanceof Error ? error.message : String(error));
+    throw error;
+  }
+  loggedReplayFrames = replay.getTrack().frames.length;
+  followReplayInteraction = true;
+  replayBeat = null;
+  publishReplay('load');
+  syncReplayInput();
+}
+
+async function copyReplay() {
+  const encoding = replay.encode();
+  const input = replayInputElement();
+  if (input) input.value = encoding;
+  await navigator.clipboard.writeText(encoding);
+  publishReplay('copy');
+}
+
+async function pasteReplay() {
+  const text = await navigator.clipboard.readText();
+  const replayInputElement = document.getElementById('ws-replay-input');
+  if (replayInputElement instanceof HTMLInputElement) replayInputElement.value = text;
+  loadReplayEncoding(text);
+}
+
+let replayEase = 'smooth';
+
+function setReplayEase(ease) {
+  replayEase = ease;
+  for (const button of document.querySelectorAll('[data-ease]')) {
+    button.setAttribute('aria-pressed', button.dataset.ease === ease ? 'true' : 'false');
+  }
+  const track = replay.getTrack();
+  if (track.frames.length === 0) return;
+  const encoding = encodeMapReplayPath({ ...track, ease });
+  if (!encoding) return;
+  const playing = replay.getPlayback() === 'playing';
+  loadReplayEncoding(encoding);
+  if (playing) playReplay();
+}
+
+const replayRoutesElement = document.getElementById('ws-replay-routes');
+const replayRouteListElement = document.getElementById('ws-replay-route-list');
+if (replayRoutesElement instanceof HTMLButtonElement && replayRouteListElement) {
+  for (const route of US_ROUTES) {
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.textContent = route.name;
+    item.addEventListener('click', () => {
+      const encoding = encodeMapReplayPath({ ...usRouteTrack(route), ease: replayEase });
+      if (!encoding) return;
+      replayRoutesElement.textContent = route.name;
+      replayRouteListElement.hidden = true;
+      replayRoutesElement.setAttribute('aria-expanded', 'false');
+      stopReplay();
+      loadReplayEncoding(encoding);
+      playReplay();
+    });
+    replayRouteListElement.append(item);
+  }
+  replayRoutesElement.addEventListener('click', () => {
+    const open = replayRouteListElement.hidden;
+    replayRouteListElement.hidden = !open;
+    replayRoutesElement.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+}
+
+for (const button of document.querySelectorAll('[data-ease]')) {
+  button.addEventListener('click', () => {
+    if (typeof button.dataset.ease === 'string') setReplayEase(button.dataset.ease);
+  });
+}
+
 document.getElementById('ws-replay-record')?.addEventListener('click', recordReplay);
 document.getElementById('ws-replay-stop')?.addEventListener('click', stopReplay);
 document.getElementById('ws-replay-play')?.addEventListener('click', playReplay);
 document.getElementById('ws-replay-pause')?.addEventListener('click', pauseReplay);
-mapSession.subscribe(() => {
-  if (replayBinding.isRecording()) renderReplayStatus();
+document.getElementById('ws-replay-copy')?.addEventListener('click', () => {
+  void copyReplay().catch((error) => {
+    demoLog.warn('Replay copy failed', error instanceof Error ? error.message : String(error));
+  });
 });
+document.getElementById('ws-replay-paste')?.addEventListener('click', () => {
+  void pasteReplay().catch((error) => {
+    const message = error instanceof Error ? error.message : String(error);
+    if (message.startsWith('Replay encoding')) return;
+    demoLog.warn('Replay paste failed', message);
+  });
+});
+document.getElementById('ws-replay-input')?.addEventListener('paste', (event) => {
+  const text = event.clipboardData?.getData('text') ?? '';
+  if (!text.trim()) return;
+  event.preventDefault();
+  if (event.currentTarget instanceof HTMLInputElement) event.currentTarget.value = text.trim();
+  try {
+    loadReplayEncoding(text);
+  } catch {
+    // loadReplayEncoding already reports the invalid encoding
+  }
+});
+document.getElementById('ws-replay-input')?.addEventListener('keydown', (event) => {
+  if (event.key !== 'Enter' || !(event.currentTarget instanceof HTMLInputElement)) return;
+  event.preventDefault();
+  try {
+    loadReplayEncoding(event.currentTarget.value);
+  } catch {
+    // loadReplayEncoding already reports the invalid encoding
+  }
+});
+mapSession.subscribe(() => {
+  if (replay.getPlayback() === 'playing') return;
+  if (!replayBinding.isRecording()) replayBinding.start();
+  renderReplayStatus();
+  logNewReplaySamples();
+});
+replayInputElement()?.addEventListener('blur', () => {
+  window.setTimeout(syncReplayInput, 0);
+});
+recordReplay();
 
 async function snapMapView() {
   if (!mapSession.getState().savedCamera) {
@@ -809,7 +1129,10 @@ const credentialByProvider = new Map(
   (demoConfig.credentials ?? []).map((credential) => [credential.provider, credential]),
 );
 
-for (const button of document.querySelectorAll('[data-provider]')) {
+const providerTabs = document.getElementById('ws-provider-tabs');
+const providerButtons = [...document.querySelectorAll('#ws-provider-tabs [data-provider]')];
+
+for (const button of providerButtons) {
   const providerName = button.dataset.provider;
   const credential = credentialByProvider.get(providerName);
   const unavailable = Boolean(credential && !credential.value?.trim());
@@ -817,6 +1140,14 @@ for (const button of document.querySelectorAll('[data-provider]')) {
   button.setAttribute('aria-disabled', unavailable ? 'true' : 'false');
   if (unavailable) {
     button.title = `${providerName} needs ${credential.envName}`;
+  }
+}
+
+if (providerTabs) {
+  const enabled = providerButtons.filter((button) => !button.disabled);
+  const disabled = providerButtons.filter((button) => button.disabled);
+  for (const button of [...enabled, ...disabled]) {
+    providerTabs.appendChild(button);
   }
 }
 

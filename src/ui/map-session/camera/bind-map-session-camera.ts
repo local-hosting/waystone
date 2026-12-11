@@ -23,13 +23,41 @@ export function createMapSessionCameraView(map: MapSessionCameraMap): Pick<
   'applyCamera' | 'readCamera' | 'readViewport'
 > {
   return {
-    applyCamera(camera: MapCamera, options?: { immediate?: boolean }) {
-      applyMapCamera(map, camera, { immediate: options?.immediate });
+    applyCamera(
+      camera: MapCamera,
+      options?: { immediate?: boolean; duration?: number; easing?: 'linear' | 'out' },
+    ) {
+      applyMapCamera(map, camera, {
+        immediate: options?.immediate,
+        duration: options?.duration,
+        easing: options?.easing ? cameraMotionEasing(options.easing) : undefined,
+      });
       if (options?.immediate) repaintMapAfterCameraJump(map);
     },
     readCamera: () => readMapCamera(map),
     readViewport: () => readViewportBounds(map),
   };
+}
+
+function cameraMotionEasing(easing: 'linear' | 'in' | 'out'): (time: number) => number {
+  switch (easing) {
+    case 'linear':
+      return (time) => Math.min(1, Math.max(0, time));
+    case 'in':
+      return (time) => {
+        const progress = Math.min(1, Math.max(0, time));
+        return progress * progress * progress;
+      };
+    case 'out':
+      return (time) => {
+        const progress = Math.min(1, Math.max(0, time));
+        return 1 - (1 - progress) ** 3;
+      };
+    default: {
+      const unreachable: never = easing;
+      return unreachable;
+    }
+  }
 }
 
 export function bindMapSessionCamera(

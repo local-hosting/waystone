@@ -1,6 +1,7 @@
 export { McpFeatureRegistry } from './registry';
 export { createWaystoneGeoMcpPlugin } from './geo-plugin';
 export { createWaystoneMapMcpPlugin } from './map-plugin';
+export { createWaystoneReplayMcpPlugin } from './replay-plugin';
 export { createWaystoneWayfindingMcpPlugin } from './wayfinding-plugin';
 export { createWaystoneTripMcpPlugin, planWaystoneTrip } from './plan-trip';
 export { createWaystoneMcpRegistry } from './bootstrap';
@@ -17,6 +18,11 @@ export type {
   WaystoneMcpMapContext,
   WaystoneMcpMapRuntime,
 } from './map-plugin';
+export type {
+  WaystoneMcpReplayContext,
+  WaystoneMcpReplayControl,
+  WaystoneMcpReplayStatus,
+} from './replay-plugin';
 export type {
   TripPlan,
   TripPlanInput,

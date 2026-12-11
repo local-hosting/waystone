@@ -1,4 +1,4 @@
-import type { MapCamera } from '../camera';
+import { isSameMapCamera, type MapCamera, type MapCameraMotion } from '../camera';
 import type { ViewportBounds } from '../viewport';
 import { calculateFitBoundsViewport } from '../bounds/fit-viewport';
 
@@ -55,7 +55,13 @@ export type MapDocument = {
 };
 
 export type MapCommand =
-  | { type: 'camera.set'; camera: MapCamera; immediate?: boolean }
+  | {
+      type: 'camera.set';
+      camera: MapCamera;
+      immediate?: boolean;
+      duration?: number;
+      easing?: MapCameraMotion;
+    }
   | { type: 'camera.fitBounds'; bounds: [number, number, number, number]; padding?: number; immediate?: boolean }
   | { type: 'selection.set'; selection: MapSelection | null }
   | { type: 'selection.clear' }
@@ -247,6 +253,22 @@ export class MapRuntime {
         this.requireCapability('camera');
         if (!validCamera(command.camera)) {
           throw new Error('Invalid map camera');
+        }
+        if (isSameMapCamera(before.camera, command.camera)) {
+          return {
+            event: {
+              id: this.eventSequence,
+              type: command.type,
+              mapId: this.document.id,
+              source: options.source ?? 'headless',
+              timestamp: Date.now(),
+              correlationId: options.correlationId,
+              before,
+              after: before,
+              patch,
+            },
+            document: before,
+          };
         }
         undo = { type: 'camera.set', camera: before.camera, immediate: true };
         this.document.camera = structuredCloneSafe(command.camera);

@@ -2,7 +2,7 @@
  * Shared map-session model types (view-model state, intents, ports, view binding).
  */
 
-import type { MapCamera } from '../utils/camera';
+import type { MapCamera, MapCameraMotion } from '../utils/camera';
 import type {
   MapDocument,
   MapLayerDocument,
@@ -58,7 +58,13 @@ export type MapCameraFocusOptions = {
 };
 
 export type MapSessionIntent =
-  | { type: 'camera.move'; camera: MapCamera; immediate?: boolean }
+  | {
+      type: 'camera.move';
+      camera: MapCamera;
+      immediate?: boolean;
+      duration?: number;
+      easing?: MapCameraMotion;
+    }
   | { type: 'camera.sync'; camera: MapCamera; viewport?: ViewportBounds | null }
   | { type: 'camera.save' }
   | { type: 'camera.revert' }
@@ -88,7 +94,10 @@ export type MapSessionIntent =
 export type MapSessionListener = (state: MapSessionState) => void;
 
 export type MapSessionView = {
-  applyCamera?: (camera: MapCamera, options?: { immediate?: boolean }) => void;
+  applyCamera?: (
+    camera: MapCamera,
+    options?: { immediate?: boolean; duration?: number; easing?: MapCameraMotion },
+  ) => void;
   applySelection?: (selection: MapSelection | null) => void;
   applyLayerVisibility?: (id: string, visible: boolean) => void;
   applyTheme?: (theme: string) => void;
