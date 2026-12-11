@@ -5,6 +5,7 @@
  * Handles map rendering, controls, markers, and popups
  */
 
+import { consoleArgsMessage } from '../utils/console-args-message';
 import { mapGpuCreateOptions } from '../utils/map-surface/map-gpu-budget';
 import { ensureMapboxGlCss } from '../utils/map-provider-css';
 import { wrapMapResize } from '../utils/map-utils';
@@ -171,7 +172,7 @@ export class MapboxUIProvider extends BaseUIProvider {
     ];
     const originalWarn = console.warn;
     const filteredWarn = (...args: unknown[]) => {
-      const message = args.map(String).join(' ');
+      const message = consoleArgsMessage(args);
       if (suppressedWarnings.some((snippet) => message.includes(snippet))) {
         return;
       }

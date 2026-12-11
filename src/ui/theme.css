@@ -325,7 +325,8 @@ ws-map button.ws-ctrl-saved-scope-enabled .mapboxgl-ctrl-icon {
   background-repeat: no-repeat;
   background-position: center;
   background-size: 15px 15px;
-  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='%23d4d4d4' stroke='%23333' stroke-width='2.25'%3E%3Cpath d='M12 3 20 7.5v9L12 21 4 16.5v-9L12 3z'/%3E%3C/svg%3E");
+  /* Same #333 chrome as terrain/snap — solid fill + stroke when on. */
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='%23333' stroke='%23333' stroke-width='2.25'%3E%3Cpath d='M12 3 20 7.5v9L12 21 4 16.5v-9L12 3z'/%3E%3C/svg%3E");
 }
 
 ws-map button.ws-ctrl-inner-h3 .maplibregl-ctrl-icon,

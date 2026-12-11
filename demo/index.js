@@ -79,30 +79,6 @@ const innerH3Grid = createH3GridLayerController({
     },
   },
 });
-const outerH3Grid = createH3GridLayerController({
-  sourceId: 'ws-map-outer-h3-grid-source',
-  fillLayerId: 'ws-map-outer-h3-grid-fill',
-  lineLayerId: 'ws-map-outer-h3-grid-line',
-  fillLayer: {
-    id: 'ws-map-outer-h3-grid-fill',
-    type: 'fill',
-    source: 'ws-map-outer-h3-grid-source',
-    paint: {
-      'fill-color': '#ea580c',
-      'fill-opacity': 0.08,
-    },
-  },
-  lineLayer: {
-    id: 'ws-map-outer-h3-grid-line',
-    type: 'line',
-    source: 'ws-map-outer-h3-grid-source',
-    paint: {
-      'line-color': '#ea580c',
-      'line-opacity': 0.95,
-      'line-width': 3,
-    },
-  },
-});
 
 function syncSavedScopeH3(liveMap) {
   if (!liveMap) return;
@@ -111,43 +87,32 @@ function syncSavedScopeH3(liveMap) {
   const zoom = liveMap.getZoom?.();
   if (!center || !Number.isFinite(zoom)) return;
 
-  const innerEnabled = mapElement.getAttribute('h3-inner-enabled') !== 'false';
-  const outerEnabled = mapElement.getAttribute('h3-outer-enabled') !== 'false';
   const pair = mapCameraScopeH3Cells(
     { center: [center.lng, center.lat], zoom },
     readMapViewportSizePx(liveMap),
   );
 
-  if (!innerEnabled) {
-    innerH3Grid.removeLayers(liveMap);
-  } else {
-    innerH3Grid.ensureLayers(liveMap);
-    innerH3Grid.setData(
-      liveMap,
-      h3CoveragePolygonCollection([pair.inner], { maxFeatures: 1 }),
-    );
-  }
-
-  if (!outerEnabled) {
-    outerH3Grid.removeLayers(liveMap);
-  } else {
-    outerH3Grid.ensureLayers(liveMap);
-    outerH3Grid.setData(
-      liveMap,
-      h3CoveragePolygonCollection([pair.outer], { maxFeatures: 1 }),
-    );
-  }
-
   const legacyEnabled = mapElement.getAttribute('saved-scope-enabled') !== 'false';
   if (!legacyEnabled) {
     savedScopeH3Grid.removeLayers(liveMap);
+    innerH3Grid.removeLayers(liveMap);
     return;
   }
-  const cells = h3CellsForMapViewport(liveMap, { maxCells: 120 });
+  const savedPair = savedCamera?.center && savedCamera.zoom !== null
+    ? mapCameraScopeH3Cells(
+        { center: savedCamera.center, zoom: savedCamera.zoom },
+        readMapViewportSizePx(liveMap),
+      )
+    : pair;
   savedScopeH3Grid.ensureLayers(liveMap);
+  innerH3Grid.ensureLayers(liveMap);
   savedScopeH3Grid.setData(
     liveMap,
-    h3CoveragePolygonCollection(cells, { maxFeatures: 120 }),
+    h3CoveragePolygonCollection([savedPair.outer], { maxFeatures: 1 }),
+  );
+  innerH3Grid.setData(
+    liveMap,
+    h3CoveragePolygonCollection([savedPair.inner], { maxFeatures: 1 }),
   );
 }
 
@@ -676,8 +641,7 @@ actionsElement?.addEventListener('action', (event) => {
 function handleLayerToggleChange(event) {
   demoLog.log('Map layer toggle changed', event.detail);
   if (event.detail?.toggle === 'savedScope'
-    || event.detail?.toggle === 'innerH3'
-    || event.detail?.toggle === 'outerH3') {
+  ) {
     const liveMap = typeof mapElement.getMap === 'function' ? mapElement.getMap() : null;
     syncSavedScopeH3(liveMap);
   }

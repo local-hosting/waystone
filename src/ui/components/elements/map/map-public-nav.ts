@@ -28,6 +28,7 @@ import {
   getSystemTheme,
   getSystemThemeMediaQuery,
 } from '../../../utils/theme';
+import { consoleArgsMessage } from '../../../utils/console-args-message';
 import { debug } from '../../../utils/logger';
 import {
   STUCK_PLACEHOLDER_MS as STUCK_MS,
@@ -492,12 +493,12 @@ export class MapPublicNav extends MapControlsState {
     const filter = (msg: string): boolean =>
       /distant\s+style\s+could\s+not\s+be\s+loaded/i.test(msg);
     console.warn = (...args: unknown[]) => {
-      const msg = args.map((a) => String(a)).join(' ');
+      const msg = consoleArgsMessage(args);
       if (filter(msg)) return;
       originalWarn.apply(console, args);
     };
     console.error = (...args: unknown[]) => {
-      const msg = args.map((a) => String(a)).join(' ');
+      const msg = consoleArgsMessage(args);
       if (filter(msg)) return;
       originalError.apply(console, args);
     };

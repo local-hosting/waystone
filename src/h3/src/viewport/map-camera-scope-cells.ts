@@ -1,6 +1,5 @@
 import { coordinatesToH3 } from '../geometry/core';
 import {
-  H3_RESOLUTION_FROM_ZOOM_MAX,
   h3PanLockResolutionFromMapZoom,
 } from '../geometry/resolution-from-zoom';
 import { h3PanLockResolutionContainingViewport } from './h3-pan-lock-resolution-containing-viewport';
@@ -17,6 +16,9 @@ export type MapCameraScopeH3Cells = { inner: string; outer: string };
 
 /** Finer resolution step for the inner geo-scope hex relative to the outer pan-lock hex. */
 export const MAP_CAMERA_SCOPE_INNER_RESOLUTION_DELTA = 1;
+
+/** Catalog/inner scope stays readable instead of collapsing to 1 m-class H3 cells at high zoom. */
+export const MAP_CAMERA_SCOPE_INNER_MAX_RESOLUTION = 13;
 
 /**
  * Inner (catalog) + outer (pan-lock) hex pair from a map viewport.
@@ -61,7 +63,7 @@ export function mapCameraScopeInnerH3CellAtLngLat(
 
 function mapCameraScopeInnerResolution(outerResolution: number): number {
   return Math.min(
-    H3_RESOLUTION_FROM_ZOOM_MAX,
+    MAP_CAMERA_SCOPE_INNER_MAX_RESOLUTION,
     outerResolution + MAP_CAMERA_SCOPE_INNER_RESOLUTION_DELTA,
   );
 }

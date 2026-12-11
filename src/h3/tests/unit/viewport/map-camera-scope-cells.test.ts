@@ -8,6 +8,7 @@ import {
 import {
   mapCameraScopeH3Cells,
   mapCameraScopeInnerH3CellAtLngLat,
+  MAP_CAMERA_SCOPE_INNER_MAX_RESOLUTION,
   panLockH3CellFromMapCamera,
   type MapCameraScopeViewport,
 } from '../../../src/viewport/map-camera-scope-cells';
@@ -23,9 +24,15 @@ describe('mapCameraScopeH3Cells', () => {
     const outerRes = h3PanLockResolutionFromMapZoom(viewport.zoom);
     const [lng, lat] = viewport.center;
     expect(h3GetResolution(outer)).toBe(outerRes);
-    expect(h3GetResolution(inner)).toBe(Math.min(15, outerRes + 1));
+    expect(h3GetResolution(inner)).toBe(
+      Math.min(MAP_CAMERA_SCOPE_INNER_MAX_RESOLUTION, outerRes + 1),
+    );
     expect(outer).toBe(coordinatesToH3(outerRes)([lat, lng]));
-    expect(inner).toBe(coordinatesToH3(Math.min(15, outerRes + 1))([lat, lng]));
+    expect(inner).toBe(
+      coordinatesToH3(
+        Math.min(MAP_CAMERA_SCOPE_INNER_MAX_RESOLUTION, outerRes + 1),
+      )([lat, lng]),
+    );
     if (outerRes < 15) {
       expect(h3GetResolution(inner)).toBeGreaterThan(h3GetResolution(outer));
     }

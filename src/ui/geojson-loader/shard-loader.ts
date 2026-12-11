@@ -144,27 +144,29 @@ export async function loadFeatureCollectionShardsForH3Cells<TId extends string>(
   }
 
   let loadedCells = 0;
-  const results = await Promise.all(pendingCellIds.map((cellId) => options.fetchShard(cellId)));
 
-  for (let index = 0; index < pendingCellIds.length; index += 1) {
-    const shard = results[index];
-    const cellId = pendingCellIds[index]!;
-    if (!shard?.features?.length) continue;
-    loadedCells += 1;
-    let added = 0;
-    for (const feature of shard.features) {
-      const id = options.getFeatureId(feature);
-      if (!id || options.target.has(id)) continue;
-      options.target.set(id, feature);
-      added += 1;
-    }
-    if (added > 0) {
-      options.loadedCellIds?.add(normalizeLoadedCellId(cellId));
-      options.onShardMerged?.({ cellId, featureCount: added });
-    } else if (shard.features.length > 0) {
-      options.loadedCellIds?.add(normalizeLoadedCellId(cellId));
-    }
-  }
+  // Merge each shard as it arrives so viewport layers paint during drag, not only after
+  // the slowest CDN cell in the batch finishes.
+  await Promise.all(
+    pendingCellIds.map(async (cellId) => {
+      const shard = await options.fetchShard(cellId);
+      if (!shard?.features?.length) return;
+      loadedCells += 1;
+      let added = 0;
+      for (const feature of shard.features) {
+        const id = options.getFeatureId(feature);
+        if (!id || options.target.has(id)) continue;
+        options.target.set(id, feature);
+        added += 1;
+      }
+      if (added > 0) {
+        options.loadedCellIds?.add(normalizeLoadedCellId(cellId));
+        options.onShardMerged?.({ cellId, featureCount: added });
+      } else if (shard.features.length > 0) {
+        options.loadedCellIds?.add(normalizeLoadedCellId(cellId));
+      }
+    })
+  );
 
   return {
     requestedCells: options.cellIds.length,

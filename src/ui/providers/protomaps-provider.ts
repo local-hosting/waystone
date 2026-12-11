@@ -6,6 +6,7 @@
  * or a PMTiles archive via the `pmtiles://` protocol.
  */
 
+import { consoleArgsMessage } from '../utils/console-args-message';
 import { mapGpuCreateOptions } from '../utils/map-surface/map-gpu-budget';
 import { wrapMapResize } from '../utils/map-utils';
 import { getProviderConfig } from './registry';
@@ -245,7 +246,7 @@ async function ensurePmtilesProtocol(sdk: MapLibreModule): Promise<void> {
 function withSuppressedEmptyContainerWarning<T>(create: () => T): T {
   const originalWarn = console.warn;
   console.warn = (...args: unknown[]) => {
-    const message = args.map((part) => String(part)).join(' ');
+    const message = consoleArgsMessage(args);
     if (message.includes('map container element should be empty')) return;
     originalWarn.apply(console, args);
   };

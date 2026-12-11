@@ -29,6 +29,8 @@ export type WsH3PaintAttributes = {
   opacity: number;
   strokeColor: string;
   strokeWidth: number;
+  /** When set with ring-k > 0, neighbor cells use this; center uses `opacity`. */
+  ringOpacity?: number;
 };
 
 /** Vue does not reliably pass `color` / `opacity` to the `ws-h3` custom element. */
@@ -41,5 +43,6 @@ export function syncWsH3PaintAttributes(
     opacity: paint.opacity,
     'stroke-color': paint.strokeColor,
     'stroke-width': paint.strokeWidth,
+    'ring-opacity': paint.ringOpacity,
   });
 }

@@ -7,6 +7,7 @@ import {
 
 import {
   MAP_CAMERA_SCOPE_INNER_RESOLUTION_DELTA,
+  MAP_CAMERA_SCOPE_INNER_MAX_RESOLUTION,
   type MapCameraScopeViewport,
 } from './map-camera-scope-cells';
 import { clampMapScopeH3Resolution } from './map-scope-resolution';
@@ -34,7 +35,10 @@ export function resolveMapScopeHoverH3Cells(
     panLock - MAP_SCOPE_HOVER_OUTER_COARSEN_STEPS,
   );
   const innerResolution = clampMapScopeH3Resolution(
-    panLock + MAP_CAMERA_SCOPE_INNER_RESOLUTION_DELTA,
+    Math.min(
+      MAP_CAMERA_SCOPE_INNER_MAX_RESOLUTION,
+      panLock + MAP_CAMERA_SCOPE_INNER_RESOLUTION_DELTA,
+    ),
   );
   return {
     outer: coordinatesToH3(outerResolution)([lat, lng]),

@@ -30,6 +30,7 @@ import {
   h3AreaNeighbors,
   h3ResolutionFromZoom,
   h3DiskToFeatureCollection,
+  h3OutsideMaskFeatureCollection,
 } from '@local-hosting/waystone/h3';
 
 describe('h3', () => {
@@ -451,6 +452,29 @@ describe('h3', () => {
       const center = fc.features.find((f) => f.properties?.isCenter);
       expect(center?.properties?.h3Index).toBe(h3Index);
       expect(fc.features.some((f) => f.properties?.isCenter === false)).toBe(true);
+    });
+  });
+
+  describe('h3OutsideMaskFeatureCollection', () => {
+    it('punches a single hole for the center cell when k is 0', () => {
+      const h3Index = coordinatesToH3(9)(nyc);
+      const fc = h3OutsideMaskFeatureCollection(h3Index, 0);
+      expect(fc?.type).toBe('FeatureCollection');
+      const geometry = fc?.features[0]?.geometry;
+      expect(geometry?.type).toBe('Polygon');
+      expect(geometry?.coordinates).toHaveLength(2);
+      expect(geometry?.coordinates[0]?.[0]).toEqual([-180, -85]);
+    });
+
+    it('punches a larger clear region that includes bordering cells when k is 1', () => {
+      const h3Index = coordinatesToH3(9)(nyc);
+      const centerOnly = h3OutsideMaskFeatureCollection(h3Index, 0);
+      const withBorder = h3OutsideMaskFeatureCollection(h3Index, 1);
+      const centerHole = centerOnly?.features[0]?.geometry.coordinates.slice(1) ?? [];
+      const borderHoles = withBorder?.features[0]?.geometry.coordinates.slice(1) ?? [];
+      const centerVerts = centerHole.reduce((n, ring) => n + ring.length, 0);
+      const borderVerts = borderHoles.reduce((n, ring) => n + ring.length, 0);
+      expect(borderVerts).toBeGreaterThan(centerVerts);
     });
   });
   describe('h3SetToMultiPolygon', () => {
