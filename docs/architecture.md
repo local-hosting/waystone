@@ -106,6 +106,13 @@ export const herePlacesPlugin: WaystoneServicePlugin = {
 await registerWaystonePlugin(herePlacesPlugin, { apiKey: process.env.HERE_API_KEY });
 ```
 
+## Map session (MVVM)
+
+`MapRuntime` is the provider-neutral model. `createMapSession` is the framework-neutral view-model: derived camera/selection/layer state, intents, and host ports for persistence, selection identity, and URL. View binders in `src/ui/map-session` attach a live map. Vue, React, and Svelte adapters subscribe to session state.
+
+- `@local-hosting/waystone/core/map-session`
+- `@local-hosting/waystone/ui/map-session`
+
 ## Framework adapters
 
 Thin lifecycle glue over Web Components — optional peer deps per framework:

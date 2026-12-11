@@ -253,6 +253,24 @@ export {
   type IsochroneDrawParams,
 } from './utils/isochrone';
 
+// Provider-neutral map session (MVVM view-model)
+export {
+  createMapSession,
+  createMemoryMapPersistPort,
+  createMemoryMapSelectionPort,
+  createMemoryMapUrlPort,
+  createHashMapUrlPort,
+  type CreateMapSessionOptions,
+  type MapPersistPort,
+  type MapSelectionPort,
+  type MapSession,
+  type MapSessionIntent,
+  type MapSessionPorts,
+  type MapSessionState,
+  type MapSessionView,
+  type MapUrlPort,
+} from './utils/map-session';
+
 // Provider-neutral map runtime
 export {
   MapCapabilityError,

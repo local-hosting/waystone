@@ -44,11 +44,13 @@ Mapping domains are framework-neutral and exported through stable subpaths:
 | `src/core/utils/camera/` | `@local-hosting/waystone/core/camera` | Read, compare, animate, and encode map cameras |
 | `src/core/utils/viewport/` | `@local-hosting/waystone/core/viewport` | Normalize viewport bounds and filter viewport features |
 | `src/core/utils/map-runtime/` | `@local-hosting/waystone/core/map-runtime` | Provider-neutral map document, commands, events, and headless runtime |
+| `src/core/utils/map-session/` | `@local-hosting/waystone/core/map-session` | Framework-neutral map session view-model, intents, and host ports |
 | `src/core/utils/selection/` | `@local-hosting/waystone/core/selection` | Generic hover/selection state machine |
 | `src/core/utils/isochrone/` | `@local-hosting/waystone/core/isochrone` | Provider-neutral isochrone parameters and validation |
 | `src/core/utils/timeline/` | `@local-hosting/waystone/core/timeline` | Generic timeline playback primitives |
 | `src/core/utils/csv/` | `@local-hosting/waystone/core/csv` | Provider-neutral CSV serialization and browser save |
 | `src/ui/runtime.ts` | `@local-hosting/waystone/ui/runtime` | DOM/UI mounting and provider swapping around the shared runtime |
+| `src/ui/map-session/` | `@local-hosting/waystone/ui/map-session` | Bind a map session to a live map view |
 
 ### Other utils packages
 

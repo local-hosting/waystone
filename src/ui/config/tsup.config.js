@@ -67,6 +67,7 @@ function srcEntries(ignore = new Set()) {
     'dev-proxy',
     'elements-lite',
     'geojson-loader',
+    'map-session',
     'map-view-scope',
     'providers',
     'storage',

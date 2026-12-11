@@ -15,6 +15,12 @@ export {
   type MountedWaystoneMap,
 } from './runtime';
 
+export {
+  bindMapSessionView,
+  createMapSessionView,
+  type BindMapSessionViewOptions,
+} from './map-session';
+
 // Re-export base classes
 export { BaseElement } from './components/base-element';
 export { MapChildElement } from './components/map-child-element';

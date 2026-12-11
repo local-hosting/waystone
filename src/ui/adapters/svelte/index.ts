@@ -1,4 +1,5 @@
 export { createWsMap, type CreateWsMapOptions, type WsMapState } from './createWsMap';
+export { createWsMapSession, type CreateWsMapSessionReturn } from './createWsMapSession';
 export { createWsMapEvents, type CreateWsMapEventsOptions } from './createWsMapEvents';
 export {
   createWsMapMount,

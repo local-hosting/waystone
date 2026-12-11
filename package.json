@@ -147,6 +147,12 @@
       "require": "./src/core/dist/cjs/utils/map-runtime/index.cjs",
       "default": "./src/core/dist/esm/utils/map-runtime/index.js"
     },
+    "./core/map-session": {
+      "types": "./src/core/dist/esm/utils/map-session/index.d.ts",
+      "import": "./src/core/dist/esm/utils/map-session/index.js",
+      "require": "./src/core/dist/cjs/utils/map-session/index.cjs",
+      "default": "./src/core/dist/esm/utils/map-session/index.js"
+    },
     "./core/selection": {
       "types": "./src/core/dist/esm/utils/selection/index.d.ts",
       "import": "./src/core/dist/esm/utils/selection/index.js",
@@ -564,6 +570,12 @@
       "import": "./src/ui/dist/esm/runtime.js",
       "require": "./src/ui/dist/cjs/runtime.cjs",
       "default": "./src/ui/dist/esm/runtime.js"
+    },
+    "./ui/map-session": {
+      "types": "./src/ui/dist/esm/map-session/index.d.ts",
+      "import": "./src/ui/dist/esm/map-session/index.js",
+      "require": "./src/ui/dist/cjs/map-session/index.cjs",
+      "default": "./src/ui/dist/esm/map-session/index.js"
     },
     "./ui/isochrone-prefetch": {
       "types": "./src/ui/dist/esm/utils/isochrone-prefetch.d.ts",
