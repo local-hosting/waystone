@@ -4,8 +4,9 @@ import { createMapPerformanceLogger } from './shared/map-performance.js';
 import { waystoneNotify } from '../src/core/utils/logger.ts';
 import { createMapThemeController } from '../src/ui/utils/map-surface/theme.ts';
 import { encodeGeohash, decodeGeohash, geohashBounds } from '../src/core/utils/geohash/index.ts';
-import { h3ToCoordinates } from '../src/h3/src/geometry/core.ts';
-import { h3ToBoundary } from '../src/h3/src/geometry/boundary.ts';
+import { coordinatesToH3, h3ToCoordinates } from '../src/h3/src/geometry/core.ts';
+import { h3ResolutionFromZoom } from '../src/h3/src/geometry/resolution-from-zoom.ts';
+import { h3ToBoundary, h3ToPolygon } from '../src/h3/src/geometry/boundary.ts';
 import { h3CoveragePolygonCollection } from '../src/h3/src/viewport/viewport-coverage.ts';
 import { mapCameraScopeH3Cells, mapClickScopeH3Cells } from '../src/h3/src/viewport/map-camera-scope-cells.ts';
 import { readMapViewportSizePx } from '../src/h3/src/viewport/h3-pan-lock-resolution-containing-viewport.ts';
@@ -18,9 +19,18 @@ import {
   bindMapSessionCamera,
   createMapSessionCameraView,
 } from '../src/ui/map-session/index.ts';
-import { bindMapSessionReplay, createMapReplay, encodeMapReplayPath } from '../src/core/utils/replay/index.ts';
-import { US_ROUTES, usRouteTrack } from '../src/core/tests/unit/us-route-fixtures.ts';
-
+import {
+  activeReplayMark,
+  bindMapSessionReplay,
+  createMapReplay,
+  droneStoryboard,
+  applyMapReplayFrame,
+  encodeMapReplayPath,
+  encodeMapReplayTrack,
+  replayRouteMarks,
+  trackAlongLine,
+} from '../src/core/utils/replay/index.ts';
+import { STREET_DIP_ROUTE, streetDipTrack, US_ROUTES, usRouteTrack } from '../src/core/tests/unit/us-route-fixtures.ts';
 const demoLog = waystoneNotify('demo');
 
 const demoConfig = await setupMapsDemo({ useFullUi: true });
@@ -627,17 +637,72 @@ const replayRecordElement = document.getElementById('ws-replay-record');
 const replayPlayElement = document.getElementById('ws-replay-play');
 
 let replayBeat = null;
+let replayIndex = -1;
+let replayScrubbing = false;
+let replaySeeking = false;
+let replayTickCount = -1;
+
+function formatReplayClock(ms) {
+  const total = Math.max(0, Math.round(ms / 1000));
+  const minutes = Math.floor(total / 60);
+  const seconds = total % 60;
+  return `${minutes}:${String(seconds).padStart(2, '0')}`;
+}
+
+function renderReplayTicks(count) {
+  const host = document.getElementById('ws-replay-ticks');
+  if (!host || count === replayTickCount) return;
+  replayTickCount = count;
+  host.replaceChildren();
+  if (count < 2) return;
+  const marks = Math.min(count, 48);
+  for (let index = 0; index < marks; index += 1) {
+    const tick = document.createElement('span');
+    const at = marks === 1 ? 0 : index / (marks - 1);
+    tick.style.left = `${at * 100}%`;
+    const stride = Math.max(1, Math.round(marks / 8));
+    if (index === 0 || index === marks - 1 || index % stride === 0) tick.className = 'is-major';
+    host.append(tick);
+  }
+}
+
+function paintReplayScrub(scrub) {
+  const max = Number(scrub.max);
+  const value = Number(scrub.value);
+  const pct = max > 0 ? (Math.min(max, Math.max(0, value)) / max) * 100 : 0;
+  scrub.style.setProperty('--ws-scrub', `${pct}%`);
+}
 
 function renderReplayStatus() {
   const frames = replay.getTrack().frames;
   const recording = replayBinding.isRecording();
   const playback = replay.getPlayback();
   const label = recording ? 'Recording' : playback === 'playing' ? 'Playing' : playback === 'paused' ? 'Paused' : 'Idle';
-  const beat = replayBeat ?? frames[frames.length - 1];
-  const place = beat
-    ? ` · ${beat.camera.center[1].toFixed(3)}, ${beat.camera.center[0].toFixed(3)} · z${beat.camera.zoom.toFixed(1)}`
-    : '';
-  if (replayStatusElement) replayStatusElement.textContent = `${label} · ${frames.length}${place}`;
+  if (!replayScrubbing && recording) replayIndex = Math.max(0, frames.length - 1);
+  const shown = replayIndex >= 0 && replayIndex < frames.length
+    ? replayIndex
+    : playback === 'playing'
+      ? 0
+      : Math.max(0, frames.length - 1);
+  const beat = frames[shown] ?? replayBeat ?? frames[frames.length - 1];
+  const startAt = frames[0]?.at ?? 0;
+  const endAt = frames[frames.length - 1]?.at ?? startAt;
+  const clock = document.getElementById('ws-replay-clock');
+  const duration = document.getElementById('ws-replay-duration');
+  const scrub = document.getElementById('ws-replay-scrub');
+  const timeline = document.getElementById('ws-timeline');
+  if (clock) clock.textContent = formatReplayClock((beat?.at ?? startAt) - startAt);
+  if (duration) duration.textContent = formatReplayClock(endAt - startAt);
+  if (timeline) timeline.dataset.playback = recording ? 'recording' : playback;
+  if (scrub instanceof HTMLInputElement && !replayScrubbing) {
+    const max = Math.max(0, frames.length - 1);
+    scrub.max = String(max);
+    scrub.value = String(Math.min(max, Math.max(0, shown)));
+    scrub.disabled = frames.length < 2;
+    paintReplayScrub(scrub);
+  }
+  renderReplayTicks(frames.length);
+  if (replayStatusElement) replayStatusElement.textContent = `${label} · ${frames.length}`;
   replayRecordElement?.setAttribute('aria-pressed', recording ? 'true' : 'false');
   replayPlayElement?.setAttribute('aria-pressed', playback === 'playing' ? 'true' : 'false');
 }
@@ -717,6 +782,17 @@ function replayInputElement() {
   return element instanceof HTMLInputElement ? element : null;
 }
 
+function replayLinkBytes(value) {
+  return new TextEncoder().encode(value).length;
+}
+
+function renderReplayLinkBytes() {
+  const input = replayInputElement();
+  const label = document.getElementById('ws-replay-bytes');
+  if (!input || !label) return;
+  label.textContent = `${replayLinkBytes(input.value)} B`;
+}
+
 let shownReplayEncoding = '';
 
 function syncReplayInput() {
@@ -726,10 +802,12 @@ function syncReplayInput() {
   const editing = document.activeElement === input
     && input.value !== shownReplayEncoding
     && input.value !== encoding;
-  if (editing) return;
-  if (input.value !== encoding) input.value = encoding;
-  shownReplayEncoding = encoding;
-  input.scrollLeft = input.scrollWidth;
+  if (!editing) {
+    if (input.value !== encoding) input.value = encoding;
+    shownReplayEncoding = encoding;
+    input.scrollLeft = input.scrollWidth;
+  }
+  renderReplayLinkBytes();
 }
 
 function logNewReplaySamples() {
@@ -752,7 +830,10 @@ function recordReplay() {
 
 function stopReplay() {
   followReplayInteraction = false;
+  stopVehicleTween();
   replayBinding.stop();
+  replayIndex = -1;
+  clearReplayMarks();
   publishReplay('stop');
   syncReplayInput();
 }
@@ -766,26 +847,210 @@ function continueReplay() {
   renderReplayStatus();
 }
 
+const REPLAY_MARK_SOURCE = 'ws-replay-marks';
+const REPLAY_MARK_LAYER = 'ws-replay-marks-circle';
+const REPLAY_HEX_SOURCE = 'ws-replay-mark-hex';
+const REPLAY_HEX_FILL = 'ws-replay-mark-hex-fill';
+const REPLAY_HEX_LINE = 'ws-replay-mark-hex-line';
+const REPLAY_MARK_COLOR = '#1e40af';
+
+let replayMarks = [];
+let replayMarkActive = -1;
+let replayMarkResolution = 6;
+let replayMarkMode = 'opacity';
+let replayMarkPaintQueued = false;
+
+function emptyFeatureCollection() {
+  return { type: 'FeatureCollection', features: [] };
+}
+
+function showReplayMarks() {
+  const frames = replay.getTrack().frames;
+  if (followRoad && routeLine) {
+    replayMarks = [];
+  } else {
+    const shaped = droneStoryboard(frames);
+    const centers = (shaped ?? frames).map((frame) => frame.camera.center);
+    replayMarks = replayRouteMarks(centers);
+  }
+  replayMarkActive = -1;
+  paintReplayMarks();
+}
+
+function emphasizeReplayMark(center, zoom) {
+  const active = activeReplayMark(replayMarks, center);
+  const resolution = replayMarkResolutionFor(zoom);
+  if (active === replayMarkActive && resolution === replayMarkResolution) return;
+  replayMarkActive = active;
+  replayMarkResolution = resolution;
+  paintReplayMarks();
+}
+
+function replayMarkResolutionFor(zoom) {
+  const value = Number(zoom);
+  return h3ResolutionFromZoom(Number.isFinite(value) ? value : 8, { min: 3, max: 8 });
+}
+
+function clearReplayMarks() {
+  replayMarks = [];
+  replayMarkActive = -1;
+  paintReplayMarks();
+}
+
+function replayMarkFeatures() {
+  const emphasizeOpacity = replayMarkMode === 'opacity';
+  return {
+    type: 'FeatureCollection',
+    features: replayMarks.map((center, index) => ({
+      type: 'Feature',
+      properties: { emphasis: emphasizeOpacity && index === replayMarkActive ? 1 : 0 },
+      geometry: { type: 'Point', coordinates: center },
+    })),
+  };
+}
+
+function replayHexFeatures() {
+  if (replayMarkMode !== 'hex') return emptyFeatureCollection();
+  const center = replayMarks[replayMarkActive];
+  if (!center) return emptyFeatureCollection();
+  const cell = coordinatesToH3(replayMarkResolution)([center[1], center[0]]);
+  const polygon = h3ToPolygon(cell);
+  if (!polygon) return emptyFeatureCollection();
+  return {
+    type: 'FeatureCollection',
+    features: [{ type: 'Feature', properties: {}, geometry: polygon }],
+  };
+}
+
+function paintReplayMarks() {
+  const map = typeof mapElement.getMap === 'function' ? mapElement.getMap() : null;
+  if (!map) return;
+  if (typeof map.isStyleLoaded === 'function' && !map.isStyleLoaded()) {
+    if (!replayMarkPaintQueued && typeof map.once === 'function') {
+      replayMarkPaintQueued = true;
+      map.once('idle', () => {
+        replayMarkPaintQueued = false;
+        paintReplayMarks();
+      });
+    }
+    return;
+  }
+  ensureReplayMarkLayers(map);
+  map.getSource(REPLAY_MARK_SOURCE)?.setData(replayMarkFeatures());
+  map.getSource(REPLAY_HEX_SOURCE)?.setData(replayHexFeatures());
+  raiseRoutePoints(map);
+  map.setPaintProperty(REPLAY_MARK_LAYER, 'circle-stroke-width', 0);
+  map.setPaintProperty(REPLAY_MARK_LAYER, 'circle-color', REPLAY_MARK_COLOR);
+  if (replayMarkMode === 'hex') {
+    map.setPaintProperty(REPLAY_MARK_LAYER, 'circle-opacity', 0.45);
+    map.setPaintProperty(REPLAY_MARK_LAYER, 'circle-radius', 5);
+  } else {
+    map.setPaintProperty(REPLAY_MARK_LAYER, 'circle-opacity', [
+      'interpolate', ['linear'], ['get', 'emphasis'], 0, 0.22, 1, 0.95,
+    ]);
+    map.setPaintProperty(REPLAY_MARK_LAYER, 'circle-radius', [
+      'interpolate', ['linear'], ['get', 'emphasis'], 0, 5, 1, 9,
+    ]);
+  }
+}
+
+function ensureReplayMarkLayers(map) {
+  if (!map.getSource(REPLAY_MARK_SOURCE)) {
+    map.addSource(REPLAY_MARK_SOURCE, { type: 'geojson', data: emptyFeatureCollection() });
+  }
+  if (!map.getSource(REPLAY_HEX_SOURCE)) {
+    map.addSource(REPLAY_HEX_SOURCE, { type: 'geojson', data: emptyFeatureCollection() });
+  }
+  if (!map.getLayer(REPLAY_HEX_FILL)) {
+    map.addLayer({
+      id: REPLAY_HEX_FILL,
+      type: 'fill',
+      source: REPLAY_HEX_SOURCE,
+      paint: { 'fill-color': REPLAY_MARK_COLOR, 'fill-opacity': 0.28 },
+    });
+  }
+  if (!map.getLayer(REPLAY_HEX_LINE)) {
+    map.addLayer({
+      id: REPLAY_HEX_LINE,
+      type: 'line',
+      source: REPLAY_HEX_SOURCE,
+      paint: { 'line-color': REPLAY_MARK_COLOR, 'line-width': 2 },
+    });
+  }
+  if (!map.getLayer(REPLAY_MARK_LAYER)) {
+    map.addLayer({
+      id: REPLAY_MARK_LAYER,
+      type: 'circle',
+      source: REPLAY_MARK_SOURCE,
+      paint: {
+        'circle-radius': 5,
+        'circle-color': REPLAY_MARK_COLOR,
+        'circle-stroke-width': 0,
+        'circle-opacity': 0.22,
+      },
+    });
+  }
+}
+
+function raiseRoutePoints(map) {
+  if (map.getLayer?.(REPLAY_MARK_LAYER)) map.moveLayer(REPLAY_MARK_LAYER);
+}
+
 function playReplay() {
-  if (replay.getTrack().frames.length === 0) {
+  const frames = replay.getTrack().frames;
+  if (frames.length === 0) {
     demoLog.warn('No map replay to play');
     return;
   }
+  const resumeAt = replayIndex > 0 && replayIndex < frames.length - 1 ? frames[replayIndex]?.at : undefined;
+  showReplayMarks();
   replayBinding.play({
     ease: replayEase,
+    followFrames: followRoad,
+    ...(resumeAt == null ? {} : { from: resumeAt }),
     onFrame: (frame, index) => {
       replayBeat = frame;
+      replayIndex = index;
+      emphasizeReplayMark(frame.camera.center, frame.camera.zoom);
+      tweenVehicleStep(index);
       const previous = replay.getTrack().frames[index - 1] ?? null;
       logReplayMovements('play', frame, index, previous);
       renderReplayStatus();
     },
     onEnd: () => {
       replayBeat = null;
+      replayIndex = -1;
       publishReplay('end');
       continueReplay();
     },
   });
   publishReplay('play');
+}
+
+async function seekReplay(index) {
+  const frames = replay.getTrack().frames;
+  if (frames.length === 0) return;
+  const clamped = Math.min(frames.length - 1, Math.max(0, index));
+  if (replay.getPlayback() === 'playing') replayBinding.pause();
+  if (replayBinding.isRecording()) {
+    followReplayInteraction = false;
+    replayBinding.stop();
+  }
+  const shaped = droneStoryboard(frames);
+  const frame = shaped?.[clamped] ?? frames[clamped];
+  if (!frame) return;
+  replayBeat = frame;
+  replayIndex = clamped;
+  replaySeeking = true;
+  try {
+    await applyMapReplayFrame(mapSession, frame, null, 'linear');
+  } finally {
+    replaySeeking = false;
+  }
+  emphasizeReplayMark(frame.camera.center, frame.camera.zoom);
+  stopVehicleTween();
+  placeVehicle(replayProgress(clamped));
+  renderReplayStatus();
 }
 
 function pauseReplay() {
@@ -818,7 +1083,8 @@ function isReplayEncoding(value) {
   return text.startsWith('wsr1.') || text.startsWith('wsr2.') || text.startsWith('wsr3.') || text.startsWith('{');
 }
 
-function loadReplayEncoding(value) {
+function loadReplayEncoding(value, keepRoad = false) {
+  if (!keepRoad) followRoad = false;
   const text = value.trim();
   if (!isReplayEncoding(text)) {
     const error = new Error('Replay encoding was not recognized');
@@ -836,89 +1102,189 @@ function loadReplayEncoding(value) {
   loggedReplayFrames = replay.getTrack().frames.length;
   followReplayInteraction = true;
   replayBeat = null;
+  replayIndex = -1;
+  replayTickCount = -1;
   publishReplay('load');
   syncReplayInput();
 }
 
-async function copyReplay() {
-  const encoding = replay.encode();
-  const input = replayInputElement();
-  if (input) input.value = encoding;
-  await navigator.clipboard.writeText(encoding);
-  publishReplay('copy');
-}
-
 async function pasteReplay() {
-  const text = await navigator.clipboard.readText();
-  const replayInputElement = document.getElementById('ws-replay-input');
-  if (replayInputElement instanceof HTMLInputElement) replayInputElement.value = text;
+  const text = (await navigator.clipboard.readText()).trim();
+  const input = replayInputElement();
+  if (input) input.value = text;
+  renderReplayLinkBytes();
   loadReplayEncoding(text);
+  publishReplay('paste');
 }
 
 let replayEase = 'smooth';
-
-function setReplayEase(ease) {
-  replayEase = ease;
-  for (const button of document.querySelectorAll('[data-ease]')) {
-    button.setAttribute('aria-pressed', button.dataset.ease === ease ? 'true' : 'false');
-  }
-  const track = replay.getTrack();
-  if (track.frames.length === 0) return;
-  const encoding = encodeMapReplayPath({ ...track, ease });
-  if (!encoding) return;
-  const playing = replay.getPlayback() === 'playing';
-  loadReplayEncoding(encoding);
-  if (playing) playReplay();
-}
+let followRoad = false;
 
 const replayRoutesElement = document.getElementById('ws-replay-routes');
-const replayRouteListElement = document.getElementById('ws-replay-route-list');
-if (replayRoutesElement instanceof HTMLButtonElement && replayRouteListElement) {
-  for (const route of US_ROUTES) {
-    const item = document.createElement('button');
-    item.type = 'button';
-    item.textContent = route.name;
-    item.addEventListener('click', () => {
-      const encoding = encodeMapReplayPath({ ...usRouteTrack(route), ease: replayEase });
-      if (!encoding) return;
-      replayRoutesElement.textContent = route.name;
-      replayRouteListElement.hidden = true;
-      replayRoutesElement.setAttribute('aria-expanded', 'false');
-      stopReplay();
-      loadReplayEncoding(encoding);
-      playReplay();
-    });
-    replayRouteListElement.append(item);
-  }
-  replayRoutesElement.addEventListener('click', () => {
-    const open = replayRouteListElement.hidden;
-    replayRouteListElement.hidden = !open;
-    replayRoutesElement.setAttribute('aria-expanded', open ? 'true' : 'false');
+if (replayRoutesElement instanceof HTMLSelectElement) {
+  const routeTracks = new Map();
+  const addRoute = (name, track) => {
+    const option = document.createElement('option');
+    option.value = name;
+    option.textContent = name;
+    replayRoutesElement.append(option);
+    routeTracks.set(name, track);
+  };
+  for (const route of US_ROUTES) addRoute(route.name, route);
+  addRoute(STREET_DIP_ROUTE, null);
+  let routeRequest = 0;
+  replayRoutesElement.addEventListener('change', () => {
+    const request = ++routeRequest;
+    const name = replayRoutesElement.value;
+    if (!name) return;
+    void loadReplayRoute(name, request);
   });
+
+  async function loadReplayRoute(name, request) {
+    const route = routeTracks.get(name);
+    let track;
+    if (route) {
+      const line = await drivingLine(route.from, route.to);
+      if (request !== routeRequest) return;
+      const followed = line
+        ? trackAlongLine(line, { mapId: 'demo' })
+        : usRouteTrack(route);
+      showRoad(line ?? [route.from, route.to], route.color);
+      followRoad = true;
+      track = { ...followed, ease: replayEase };
+    } else {
+      showRoad(null);
+      followRoad = false;
+      track = streetDipTrack();
+    }
+    if (request !== routeRequest) return;
+    const encoding = followRoad
+      ? encodeMapReplayTrack(track)
+      : encodeMapReplayPath(track) ?? encodeMapReplayTrack(track);
+    stopReplay();
+    loadReplayEncoding(encoding, followRoad);
+    playReplay();
+  }
 }
 
-for (const button of document.querySelectorAll('[data-ease]')) {
-  button.addEventListener('click', () => {
-    if (typeof button.dataset.ease === 'string') setReplayEase(button.dataset.ease);
-  });
+const ROAD_LINE_ID = 'ws-replay-road';
+
+let routeLine = null;
+
+function showRoad(line, color = '#2563eb') {
+  const existing = document.getElementById(ROAD_LINE_ID);
+  routeLine = line && line.length >= 2 ? line : null;
+  if (!routeLine) {
+    existing?.remove();
+    return;
+  }
+  const route = existing?.tagName === 'WS-ROUTE' ? existing : document.createElement('ws-route');
+  if (existing && existing !== route) existing.remove();
+  route.id = ROAD_LINE_ID;
+  route.color = color;
+  route.width = 7;
+  route.points = routeLine;
+  route.progress = 0;
+  if (!route.isConnected) mapElement.append(route);
+  stopVehicleTween();
+  placeVehicle(0);
+}
+
+let vehicleTween = 0;
+
+function stopVehicleTween() {
+  if (!vehicleTween) return;
+  cancelAnimationFrame(vehicleTween);
+  vehicleTween = 0;
+}
+
+function tweenVehicle(from, to, durationMs) {
+  stopVehicleTween();
+  if (!(durationMs > 0) || from === to) {
+    placeVehicle(to);
+    return;
+  }
+  const started = performance.now();
+  const tick = (now) => {
+    const t = Math.min(1, (now - started) / durationMs);
+    placeVehicle(from + (to - from) * t);
+    vehicleTween = t < 1 ? requestAnimationFrame(tick) : 0;
+  };
+  vehicleTween = requestAnimationFrame(tick);
+}
+
+function tweenVehicleStep(index) {
+  const frames = replay.getTrack().frames;
+  const to = replayProgress(index);
+  const from = index > 0 ? replayProgress(index - 1) : to;
+  const current = frames[index];
+  const previous = frames[index - 1];
+  const duration = current && previous ? current.at - previous.at : 0;
+  tweenVehicle(from, to, duration);
+}
+
+function replayProgress(index) {
+  const count = replay.getTrack().frames.length;
+  if (count <= 1) return 0;
+  return index / (count - 1);
+}
+
+function placeVehicle(progress) {
+  const route = document.getElementById(ROAD_LINE_ID);
+  if (route) route.progress = progress;
+}
+
+async function drivingLine(from, to) {
+  const token = demoConfig.mapboxToken;
+  if (!token) return null;
+  const coordinates = `${from[0]},${from[1]};${to[0]},${to[1]}`;
+  const url = new URL(`https://api.mapbox.com/directions/v5/mapbox/driving/${coordinates}`);
+  url.searchParams.set('geometries', 'geojson');
+  url.searchParams.set('overview', 'full');
+  url.searchParams.set('access_token', token);
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      demoLog.warn('Road route unavailable', response.status);
+      return null;
+    }
+    const data = await response.json();
+    const line = data?.routes?.[0]?.geometry?.coordinates;
+    if (!Array.isArray(line) || line.length < 2) return null;
+    return line
+      .filter((position) => Array.isArray(position) && Number.isFinite(position[0]) && Number.isFinite(position[1]))
+      .map((position) => [position[0], position[1]]);
+  } catch (error) {
+    demoLog.warn('Road route unavailable', error instanceof Error ? error.message : String(error));
+    return null;
+  }
 }
 
 document.getElementById('ws-replay-record')?.addEventListener('click', recordReplay);
 document.getElementById('ws-replay-stop')?.addEventListener('click', stopReplay);
 document.getElementById('ws-replay-play')?.addEventListener('click', playReplay);
 document.getElementById('ws-replay-pause')?.addEventListener('click', pauseReplay);
-document.getElementById('ws-replay-copy')?.addEventListener('click', () => {
-  void copyReplay().catch((error) => {
-    demoLog.warn('Replay copy failed', error instanceof Error ? error.message : String(error));
-  });
+const replayScrubElement = document.getElementById('ws-replay-scrub');
+replayScrubElement?.addEventListener('pointerdown', () => {
+  replayScrubbing = true;
+});
+replayScrubElement?.addEventListener('pointerup', () => {
+  replayScrubbing = false;
+});
+replayScrubElement?.addEventListener('pointercancel', () => {
+  replayScrubbing = false;
+});
+replayScrubElement?.addEventListener('input', () => {
+  if (!(replayScrubElement instanceof HTMLInputElement)) return;
+  paintReplayScrub(replayScrubElement);
+  void seekReplay(Number(replayScrubElement.value));
 });
 document.getElementById('ws-replay-paste')?.addEventListener('click', () => {
   void pasteReplay().catch((error) => {
-    const message = error instanceof Error ? error.message : String(error);
-    if (message.startsWith('Replay encoding')) return;
-    demoLog.warn('Replay paste failed', message);
+    demoLog.warn('Replay paste failed', error instanceof Error ? error.message : String(error));
   });
 });
+document.getElementById('ws-replay-input')?.addEventListener('input', renderReplayLinkBytes);
 document.getElementById('ws-replay-input')?.addEventListener('paste', (event) => {
   const text = event.clipboardData?.getData('text') ?? '';
   if (!text.trim()) return;
@@ -940,7 +1306,7 @@ document.getElementById('ws-replay-input')?.addEventListener('keydown', (event) 
   }
 });
 mapSession.subscribe(() => {
-  if (replay.getPlayback() === 'playing') return;
+  if (replaySeeking || replay.getPlayback() === 'playing') return;
   if (!replayBinding.isRecording()) replayBinding.start();
   renderReplayStatus();
   logNewReplaySamples();
@@ -1016,6 +1382,7 @@ mapElement.addEventListener('ws-map-ready', () => {
 });
 mapElement.addEventListener('ws-map-style-load', () => {
   const liveMap = typeof mapElement.getMap === 'function' ? mapElement.getMap() : null;
+  paintReplayMarks();
   syncClickedScopeH3(liveMap);
   requestAnimationFrame(surfaceDemoControls);
   void bindDemoSession(liveMap);
