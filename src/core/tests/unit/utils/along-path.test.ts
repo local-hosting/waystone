@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { interpolateAlongPath } from '../../../utils/interpolation/along-path';
+import { pointAlongLine, pointsAlongLine } from '../../../utils/interpolation/resample';
 
 describe('interpolateAlongPath', () => {
   const path: [number, number][] = [
@@ -40,5 +41,45 @@ describe('interpolateAlongPath', () => {
 
   it('returns null for empty path', () => {
     expect(interpolateAlongPath(0.5)([])).toBeNull();
+  });
+});
+
+describe('pointsAlongLine', () => {
+  it('follows a bend instead of the straight chord', () => {
+    const road: [number, number][] = [
+      [-122.4, 37.8],
+      [-122.4, 37.9],
+      [-122.2, 37.9],
+    ];
+    const points = pointsAlongLine(road, 1000);
+    const mid = points[Math.floor(points.length / 2)];
+    expect(points[0]).toEqual([-122.4, 37.8]);
+    expect(points[points.length - 1]).toEqual([-122.2, 37.9]);
+    expect(mid?.[1]).toBeGreaterThan(37.88);
+    expect(mid?.[0]).toBeLessThan(-122.25);
+  });
+
+  it('returns no points for an empty line', () => {
+    expect(pointsAlongLine([], 1000)).toEqual([]);
+  });
+});
+
+describe('pointAlongLine', () => {
+  const road: [number, number][] = [
+    [-122.4, 37.8],
+    [-122.4, 37.9],
+    [-122.2, 37.9],
+  ];
+
+  it('stays on the bend at the halfway distance', () => {
+    const point = pointAlongLine(road, 0.5);
+    expect(point?.[1]).toBeGreaterThan(37.88);
+    expect(point?.[0]).toBeLessThan(-122.25);
+  });
+
+  it('returns the ends at 0 and 1', () => {
+    expect(pointAlongLine(road, 0)).toEqual([-122.4, 37.8]);
+    expect(pointAlongLine(road, 1)).toEqual([-122.2, 37.9]);
+    expect(pointAlongLine([], 0.5)).toBeNull();
   });
 });

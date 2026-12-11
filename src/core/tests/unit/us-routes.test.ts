@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { createMapReplay, decodeMapReplayPlayback, encodeMapReplayPath, encodeMapReplayTrack } from '../../utils/replay';
-import { US_ROUTES, usRouteTrack, type UsRoute } from './us-route-fixtures';
+import {
+  createMapReplay,
+  decodeMapReplayPlayback,
+  droneStoryboard,
+  encodeMapReplayPath,
+  encodeMapReplayTrack,
+  trackAlongLine,
+} from '../../utils/replay';
+import { STREET_DIP_ROUTE, streetDipTrack, US_ROUTES, usRouteTrack, type UsRoute } from './us-route-fixtures';
 
 describe('united states route paths', () => {
   it.each(US_ROUTES)('$name encodes as a shorter h3 walk', (route: UsRoute) => {
@@ -28,6 +35,43 @@ describe('united states route paths', () => {
     expect(roundTrip.frames.map((frame) => frame.camera.center)).toEqual(
       decoded.frames.map((frame) => frame.camera.center),
     );
+  });
+
+  it(`plays ${STREET_DIP_ROUTE} down to the street and back out`, () => {
+  const track = streetDipTrack();
+  const zooms = track.frames.map((frame) => frame.camera.zoom);
+  const pitches = track.frames.map((frame) => frame.camera.pitch);
+  expect(zooms[0]).toBeLessThan(13);
+  expect(pitches[0]).toBeLessThan(30);
+  expect(Math.max(...zooms)).toBeGreaterThan(17);
+  expect(Math.max(...pitches)).toBeGreaterThan(70);
+  expect(zooms[zooms.length - 1]).toBeLessThan(13);
+  expect(pitches[pitches.length - 1]).toBeLessThan(30);
+  const street = track.frames.filter((frame) => frame.camera.zoom > 17);
+  const enter = street[0]?.camera.center;
+  const leave = street[street.length - 1]?.camera.center;
+  expect(street.length).toBeGreaterThan(8);
+  expect(enter).toBeDefined();
+  expect(leave).toBeDefined();
+  expect(Math.hypot((leave?.[0] ?? 0) - (enter?.[0] ?? 0), (leave?.[1] ?? 0) - (enter?.[1] ?? 0))).toBeGreaterThan(0.003);
+  expect(encodeMapReplayPath(track)).toBeNull();
+  expect(droneStoryboard(track.frames)).toBeNull();
+  });
+
+  it('builds a replay that stays on a bent road', () => {
+    const road: [number, number][] = [
+      [-122.4, 37.8],
+      [-122.4, 37.9],
+      [-122.2, 37.9],
+    ];
+    const track = trackAlongLine(road, { mapId: 'demo', spacingMeters: 1000 });
+    const centers = track.frames.map((frame) => frame.camera.center);
+    const mid = centers[Math.floor(centers.length / 2)];
+    expect(centers[0]).toEqual([-122.4, 37.8]);
+    expect(centers[centers.length - 1]).toEqual([-122.2, 37.9]);
+    expect(mid?.[1]).toBeGreaterThan(37.88);
+    expect(mid?.[0]).toBeLessThan(-122.25);
+    expect(track.frames[0]?.camera.zoom).toBeCloseTo(8.4, 2);
   });
 });
 

@@ -213,6 +213,7 @@ export {
   parseMapReplayTrack,
   readMapReplayTrack,
   serializeMapReplayTrack,
+  trackAlongLine,
 } from './utils/replay';
 export type {
   BindMapSessionReplayOptions,
@@ -225,6 +226,7 @@ export type {
   MapReplayPlayback,
   MapReplayTrack,
   MapSessionReplayBinding,
+  TrackAlongLineOptions,
 } from './utils/replay';
 
 // CSV utilities
@@ -387,6 +389,8 @@ export {
   pointToPolylineDistanceMeters,
   type PointToLineDistanceOptions,
   type PointToLineDistanceUnits,
+  pointAlongLine,
+  pointsAlongLine,
   resample,
 } from './utils/interpolation';
 

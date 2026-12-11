@@ -52,6 +52,8 @@ export type MapReplayPlayOptions = {
   speed?: number;
   ease?: MapReplayEase;
   from?: number;
+  /** Keep each frame center. Otherwise a flat path is reshaped into a drone shot. */
+  followFrames?: boolean;
   onFrame?: (frame: MapReplayFrame, index: number) => void | Promise<void>;
   onEnd?: () => void;
 };

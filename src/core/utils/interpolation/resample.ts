@@ -68,3 +68,90 @@ export function resample(interval: number) {
     return result;
   };
 }
+
+/**
+ * Sample GeoJSON [longitude, latitude] positions along a line at a fixed spacing.
+ * Includes the first and last positions. Spacing is geodesic meters.
+ */
+export function pointsAlongLine(
+  line: readonly [number, number][],
+  spacingMeters: number,
+): [number, number][] {
+  const start = line[0];
+  if (!start) return [];
+  if (line.length === 1 || !Number.isFinite(spacingMeters) || spacingMeters <= 0) {
+    return line.map((position) => [position[0], position[1]]);
+  }
+
+  const points: [number, number][] = [[start[0], start[1]]];
+  let traveled = 0;
+  let nextAt = spacingMeters;
+  for (let index = 0; index < line.length - 1; index += 1) {
+    const origin = line[index];
+    const dest = line[index + 1];
+    if (!origin || !dest) continue;
+    const length = segmentMeters(origin, dest);
+    if (length <= 0) continue;
+    while (traveled + length >= nextAt - 1e-6) {
+      const t = (nextAt - traveled) / length;
+      points.push([
+        origin[0] + (dest[0] - origin[0]) * t,
+        origin[1] + (dest[1] - origin[1]) * t,
+      ]);
+      nextAt += spacingMeters;
+    }
+    traveled += length;
+  }
+
+  const end = line[line.length - 1];
+  const last = points[points.length - 1];
+  if (end && (!last || last[0] !== end[0] || last[1] !== end[1])) {
+    points.push([end[0], end[1]]);
+  }
+  return points;
+}
+
+/** Position at a fraction of a GeoJSON [longitude, latitude] line, measured by distance. */
+export function pointAlongLine(
+  line: readonly [number, number][],
+  fraction: number,
+): [number, number] | null {
+  const start = line[0];
+  if (!start) return null;
+  const end = line[line.length - 1];
+  if (!end || line.length === 1) return [start[0], start[1]];
+  const clamped = Math.min(1, Math.max(0, fraction));
+  if (clamped === 0) return [start[0], start[1]];
+  if (clamped === 1) return [end[0], end[1]];
+
+  let total = 0;
+  for (let index = 0; index < line.length - 1; index += 1) {
+    const origin = line[index];
+    const dest = line[index + 1];
+    if (!origin || !dest) continue;
+    total += segmentMeters(origin, dest);
+  }
+  let remaining = total * clamped;
+  for (let index = 0; index < line.length - 1; index += 1) {
+    const origin = line[index];
+    const dest = line[index + 1];
+    if (!origin || !dest) continue;
+    const length = segmentMeters(origin, dest);
+    if (length <= 0) continue;
+    if (remaining <= length) {
+      const t = remaining / length;
+      return [origin[0] + (dest[0] - origin[0]) * t, origin[1] + (dest[1] - origin[1]) * t];
+    }
+    remaining -= length;
+  }
+  return [end[0], end[1]];
+}
+
+function segmentMeters(from: readonly [number, number], to: readonly [number, number]): number {
+  const lat1 = from[1] * DEGREES_TO_RADIANS;
+  const lat2 = to[1] * DEGREES_TO_RADIANS;
+  const dLat = (to[1] - from[1]) * DEGREES_TO_RADIANS;
+  const dLng = (to[0] - from[0]) * DEGREES_TO_RADIANS;
+  const chord = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
+  return EARTH_RADIUS_METERS * 2 * Math.atan2(Math.sqrt(chord), Math.sqrt(1 - chord));
+}

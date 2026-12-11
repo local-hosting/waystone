@@ -1,3 +1,4 @@
+import { pointsAlongLine } from '../interpolation/resample';
 import type { MapReplayFrame, MapReplayInput, MapReplayTrack } from '../../types/replay';
 import { MAP_REPLAY_ENCODING_PREFIX, MAP_REPLAY_PATH_PREFIX, MAP_REPLAY_TRACK_VERSION } from '../../types/replay';
 import { decodeReplayTrackBytes, encodeReplayTrackBytes } from './binary';
@@ -219,6 +220,55 @@ function encodeBase64Url(bytes: Uint8Array): string {
   let binary = '';
   for (const byte of bytes) binary += String.fromCharCode(byte);
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+
+export type TrackAlongLineOptions = {
+  mapId?: string;
+  spacingMeters?: number;
+  stepMs?: number;
+  zoom?: number;
+  pitch?: number;
+  bearing?: number;
+  theme?: string;
+};
+
+/** Build a replay whose camera centers follow a road line instead of a straight chord. */
+export function trackAlongLine(
+  line: readonly [number, number][],
+  options: TrackAlongLineOptions = {},
+): MapReplayTrack {
+  const spacingMeters = options.spacingMeters ?? 12_000;
+  const stepMs = options.stepMs ?? 160;
+  const zoom = options.zoom ?? 8.4;
+  const pitch = options.pitch ?? 48;
+  const theme = options.theme ?? 'light';
+  const samples = pointsAlongLine(line, spacingMeters);
+  const bearing = options.bearing ?? lineBearing(samples);
+  const frames = samples.map((center, index) => {
+    const at = index * stepMs;
+    return {
+      at,
+      camera: { center, zoom, pitch, bearing, at },
+      viewport: null,
+      selection: null,
+      layers: {},
+      theme,
+    };
+  });
+  return readMapReplayTrack({
+    version: MAP_REPLAY_TRACK_VERSION,
+    mapId: options.mapId ?? '',
+    frames,
+  });
+}
+
+function lineBearing(line: readonly [number, number][]): number {
+  const from = line[0];
+  const to = line[line.length - 1];
+  if (!from || !to) return 0;
+  const east = to[0] - from[0];
+  const north = to[1] - from[1];
+  return Math.round(Math.atan2(east, north) * (180 / Math.PI) * 10) / 10;
 }
 
 function decodeBase64Url(value: string): Uint8Array {

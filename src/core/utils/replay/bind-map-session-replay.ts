@@ -40,7 +40,7 @@ export function bindMapSessionReplay(
       recording = false;
       const frames = replay.getTrack().frames;
       const ease = options?.ease ?? replay.getTrack().ease ?? 'smooth';
-      const shaped = droneStoryboard(frames);
+      const shaped = options?.followFrames ? null : droneStoryboard(frames);
       const bearings = shaped
         ? null
         : steadyStoryboardBearings(frames.map((frame) => frame.camera.bearing));

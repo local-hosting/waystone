@@ -6,8 +6,10 @@ import {
   bindMapSessionReplay,
   createMapReplay,
   decodeMapReplayPlayback,
+  activeReplayMark,
   droneStoryboard,
   encodeMapReplayPath,
+  replayRouteMarks,
   encodeMapReplayTrack,
   parseMapReplayTrack,
   readMapReplayTrack,
@@ -470,6 +472,18 @@ describe('map replay', () => {
       ...frame,
       camera: { ...frame.camera, zoom: frame.camera.zoom + index },
     })))).toBeNull();
+  });
+
+  it('places marks along a route and emphasizes the one being passed', () => {
+    const centers = Array.from({ length: 21 }, (_, index) => [-118, 34 + index * 0.05] as [number, number]);
+    const marks = replayRouteMarks(centers, 40);
+    expect(marks[0]).toEqual([-118, 34]);
+    expect(marks[marks.length - 1]?.[1]).toBeCloseTo(35, 5);
+    expect(marks.length).toBeGreaterThan(2);
+    expect(marks.length).toBeLessThan(centers.length);
+    const passed = marks[1] ?? marks[0];
+    expect(activeReplayMark(marks, [passed[0], passed[1] + 0.01])).toBe(1);
+    expect(activeReplayMark([], [-118, 34])).toBe(-1);
   });
 
   it('encodes a steady camera path as a shorter h3 cell walk', () => {

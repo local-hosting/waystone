@@ -1,7 +1,9 @@
 export { createMapReplay } from './create-map-replay';
 export {
   applyMapReplayFrame,
+  activeReplayMark,
   droneStoryboard,
+  replayRouteMarks,
   shortestBearingDelta,
   steadyStoryboardBearings,
   storyboardEasing,
@@ -17,7 +19,9 @@ export {
   parseMapReplayTrack,
   readMapReplayTrack,
   serializeMapReplayTrack,
+  trackAlongLine,
 } from './track';
+export type { TrackAlongLineOptions } from './track';
 export {
   MAP_REPLAY_ENCODING_PREFIX,
   MAP_REPLAY_PATH_PREFIX,

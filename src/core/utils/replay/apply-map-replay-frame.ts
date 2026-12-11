@@ -235,6 +235,68 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
+const ROUTE_MARK_SPACING_KM = 40;
+
+export function replayRouteMarks(
+  centers: readonly [number, number][],
+  spacingKm = ROUTE_MARK_SPACING_KM,
+): [number, number][] {
+  const first = centers[0];
+  if (!first) return [];
+  const spacing = routeMarkSpacing(centers, spacingKm);
+  const marks: [number, number][] = [[first[0], first[1]]];
+  let since = 0;
+  for (let index = 1; index < centers.length; index += 1) {
+    const previous = centers[index - 1] ?? first;
+    const current = centers[index] ?? previous;
+    since += kilometersBetween(previous, current);
+    const atEnd = index === centers.length - 1;
+    if (!atEnd && since < spacing) continue;
+    const point: [number, number] = [current[0], current[1]];
+    const kept = marks[marks.length - 1];
+    if (atEnd && since < spacing * 0.35 && kept && marks.length > 1) marks[marks.length - 1] = point;
+    else if (!kept || kept[0] !== point[0] || kept[1] !== point[1]) marks.push(point);
+    since = 0;
+  }
+  return marks;
+}
+
+function routeMarkSpacing(centers: readonly [number, number][], spacingKm: number): number {
+  let total = 0;
+  for (let index = 1; index < centers.length; index += 1) {
+    const previous = centers[index - 1];
+    const current = centers[index];
+    if (!previous || !current) continue;
+    total += kilometersBetween(previous, current);
+  }
+  if (total >= spacingKm * 3) return spacingKm;
+  return Math.min(spacingKm, Math.max(total / 8, 0.08));
+}
+
+export function activeReplayMark(marks: readonly [number, number][], center: [number, number]): number {
+  let best = -1;
+  let bestKm = Number.POSITIVE_INFINITY;
+  for (let index = 0; index < marks.length; index += 1) {
+    const mark = marks[index];
+    if (!mark) continue;
+    const distance = kilometersBetween(mark, center);
+    if (distance < bestKm) {
+      bestKm = distance;
+      best = index;
+    }
+  }
+  return best;
+}
+
+function kilometersBetween(from: readonly [number, number], to: readonly [number, number]): number {
+  const lat1 = (from[1] * Math.PI) / 180;
+  const lat2 = (to[1] * Math.PI) / 180;
+  const dLat = lat2 - lat1;
+  const dLng = ((to[0] - from[0]) * Math.PI) / 180;
+  const chord = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(chord), Math.sqrt(1 - chord));
+}
+
 export function storyboardMotionMs(previous: MapReplayFrame | null, frame: MapReplayFrame): number {
   if (!previous) return 0;
   if (isSameMapCamera(previous.camera, frame.camera)) return 0;

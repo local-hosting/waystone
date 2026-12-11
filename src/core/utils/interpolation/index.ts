@@ -13,4 +13,4 @@ export {
   type PointToLineDistanceOptions,
   type PointToLineDistanceUnits,
 } from './point-to-line-distance';
-export { resample } from './resample';
+export { pointAlongLine, pointsAlongLine, resample } from './resample';
