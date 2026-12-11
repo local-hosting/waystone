@@ -69,6 +69,9 @@ domain-specific plugins.
 | `map.setTheme` | Set a map theme |
 | `map.setProvider` | Switch a provider |
 | `map.undo` | Undo the latest map command |
+| `map.directions` | Route between WGS84 waypoints |
+| `map.isochrone` | Travel-time geometry from an origin |
+| `map.planTrip` | Search stops around an anchor and route them |
 
 Tool responses use a provider-neutral envelope:
 
@@ -92,8 +95,9 @@ The envelope distinguishes “no local match” from “coverage not present.”
 ## Transport
 
 The included server core handles JSON-RPC MCP methods and can serve newline-
-delimited JSON-RPC over stdio. HTTP/SSE or OAuth hosts wrap the same
-`WaystoneMcpServer` and registry.
+delimited JSON-RPC over stdio. The stdio bin wires place search, reverse
+geocoding, directions, isochrones, and `map.planTrip` to the Waystone service
+routers. HTTP/SSE or OAuth hosts wrap the same `WaystoneMcpServer` and registry.
 
 The protocol server does not publish or store map assets. Spatial artifacts and
 MCP remain separate concerns:

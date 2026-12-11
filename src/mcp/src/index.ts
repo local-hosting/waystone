@@ -2,6 +2,8 @@ export { McpFeatureRegistry } from './registry';
 export { createWaystoneGeoMcpPlugin } from './geo-plugin';
 export { createWaystoneMapMcpPlugin } from './map-plugin';
 export { createWaystoneWayfindingMcpPlugin } from './wayfinding-plugin';
+export { createWaystoneTripMcpPlugin, planWaystoneTrip } from './plan-trip';
+export { createWaystoneMcpRegistry } from './bootstrap';
 export { WaystoneMcpServer } from './server';
 export type {
   GeoPlaceResult,
@@ -15,6 +17,12 @@ export type {
   WaystoneMcpMapContext,
   WaystoneMcpMapRuntime,
 } from './map-plugin';
+export type {
+  TripPlan,
+  TripPlanInput,
+  TripStop,
+  WaystoneTripContext,
+} from './plan-trip';
 export type {
   IsochroneRequest,
   IsochroneResult,
