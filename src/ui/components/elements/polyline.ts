@@ -12,6 +12,7 @@ import { normalizeCoordinatesArray } from '@local-hosting/waystone/core/coordina
 import { lineLengthMeters } from '@local-hosting/waystone/core';
 import { getBounds } from '@local-hosting/waystone/core/bounds';
 import { getCSSVariable } from '../../utils/theme';
+import { buildRouteProgressGradient } from '../../utils/map-surface/route-progress-gradient';
 import type { Bounds } from '@local-hosting/waystone/core/types';
 import type { MapEvent } from '../../providers/types';
 
@@ -34,6 +35,7 @@ export class PolylineElement extends MapChildElement {
     'visible',
     'interactive',
     'dash-array',
+    'progress',
   ];
 
   private sourceId: string | null = null;
@@ -51,32 +53,30 @@ export class PolylineElement extends MapChildElement {
 
   /** Re-add polyline layers after map style change only when overlays were dropped. */
   protected override onStyleLoad(): void {
-    if (!this.map) return;
-    if (
-      this.sourceId &&
-      this.layerId &&
-      this.map.getSource?.(this.sourceId) &&
-      this.map.getLayer?.(this.layerId)
-    ) {
+    if (!this.map || !this.layerId || !this.sourceId) return;
+    if (!this.map.getSource?.(this.sourceId) || !this.map.getLayer?.(this.layerId)) {
+      this.waitForStyleLoaded(() => this.createPolyline());
       return;
     }
-    this.waitForStyleLoaded(() => this.createPolyline());
+    this.paintRoute();
   }
 
   override async connectedCallback() {
+    if (!this.sourceId || !this.layerId) {
+      this.sourceId = `polyline-source-${crypto.randomUUID()}`;
+      this.layerId = `polyline-${crypto.randomUUID()}`;
+    }
     await super.connectedCallback();
-
-    if (this.isInitialized) return;
-
-    // Generate unique IDs
-    this.sourceId = `polyline-source-${crypto.randomUUID()}`;
-    this.layerId = `polyline-${crypto.randomUUID()}`;
-
     this.isInitialized = true;
+    this.waitForStyleLoaded(() => this.createPolyline());
   }
 
   private createPolyline(): void {
     if (!this.map || !this.visible || !this.points) return;
+    if (typeof this.map.isStyleLoaded === 'function' && !this.map.isStyleLoaded()) {
+      this.map.once?.('idle', () => this.createPolyline());
+      return;
+    }
 
     try {
       // Parse points
@@ -146,27 +146,44 @@ export class PolylineElement extends MapChildElement {
 
     // Prepare paint properties
     const paintProperties: Record<string, unknown> = {
-      'line-color': this.color,
-      'line-opacity': this.opacity,
       'line-width': this.width,
     };
-
-    // Add dash array if specified
-    if (this.dashArray) {
-      paintProperties['line-dasharray'] = this.parseDashArray();
+    const progress = this.progress;
+    if (progress == null) {
+      paintProperties['line-color'] = this.color;
+      paintProperties['line-opacity'] = this.opacity;
+      if (this.dashArray) {
+        paintProperties['line-dasharray'] = this.parseDashArray();
+      }
+    } else {
+      paintProperties['line-gradient'] = buildRouteProgressGradient({
+        color: this.color || '#888888',
+        progress,
+      });
     }
 
-    // Add line layer
-    this.map.addLayer({
+    const layer = {
       id: this.layerId,
-      type: 'line',
+      type: 'line' as const,
       source: this.sourceId,
       paint: paintProperties,
       layout: {
-        'line-join': 'round',
-        'line-cap': 'round',
+        'line-join': 'round' as const,
+        'line-cap': 'round' as const,
       },
-    });
+    };
+    try {
+      this.map.addLayer(layer);
+    } catch {
+      this.map.addLayer({
+        ...layer,
+        paint: {
+          'line-color': this.color || '#888888',
+          'line-width': this.width,
+          'line-opacity': this.opacity,
+        },
+      });
+    }
   }
 
   private parsePoints(): number[][] | null {
@@ -272,17 +289,46 @@ export class PolylineElement extends MapChildElement {
 
   private updateStyle(): void {
     if (!this.map || !this.layerId) return;
-    if (!this.map?.getLayer?.(this.layerId)) return;
+    if (!this.map.getLayer?.(this.layerId)) {
+      this.waitForStyleLoaded(() => this.createPolyline());
+      return;
+    }
 
+    this.paintRoute();
+  }
+
+  private paintRoute(): void {
+    if (!this.map || !this.layerId || !this.map.getLayer?.(this.layerId)) return;
+    const paint = this.map.setPaintProperty?.bind(this.map);
+    if (!paint) return;
+    const progress = this.progress;
+    const color = this.color || '#888888';
     try {
-      this.map?.setPaintProperty?.(this.layerId, 'line-color', this.color);
-      this.map?.setPaintProperty?.(this.layerId, 'line-opacity', this.opacity);
-      this.map?.setPaintProperty?.(this.layerId, 'line-width', this.width);
-
-      const dashArray = this.parseDashArray();
-      this.map?.setPaintProperty?.(this.layerId, 'line-dasharray', dashArray);
+      paint(this.layerId, 'line-width', this.width);
+      if (progress == null) {
+        paint(this.layerId, 'line-gradient', undefined);
+        paint(this.layerId, 'line-color', color);
+        paint(this.layerId, 'line-opacity', this.opacity);
+        paint(this.layerId, 'line-dasharray', this.parseDashArray());
+        return;
+      }
+      paint(this.layerId, 'line-dasharray', undefined);
+      paint(this.layerId, 'line-color', undefined);
+      paint(this.layerId, 'line-opacity', undefined);
+      paint(
+        this.layerId,
+        'line-gradient',
+        buildRouteProgressGradient({ color, progress }),
+      );
     } catch {
-      // Silently fail if style update fails
+      try {
+        paint(this.layerId, 'line-gradient', undefined);
+        paint(this.layerId, 'line-color', color);
+        paint(this.layerId, 'line-opacity', this.opacity);
+        paint(this.layerId, 'line-width', this.width);
+      } catch {
+        // Keep the last paint that the map accepted.
+      }
     }
   }
 
@@ -319,6 +365,7 @@ export class PolylineElement extends MapChildElement {
       case 'opacity':
       case 'width':
       case 'dash-array':
+      case 'progress':
         this.updateStyle();
         break;
       case 'visible':
@@ -362,6 +409,22 @@ export class PolylineElement extends MapChildElement {
 
   set opacity(value: number) {
     this.setAttribute('opacity', value.toString());
+  }
+
+  get progress(): number | null {
+    const value = this.getAttribute('progress');
+    if (value == null || value === '') return null;
+    const progress = Number(value);
+    if (!Number.isFinite(progress)) return null;
+    return Math.max(0, Math.min(1, progress));
+  }
+
+  set progress(value: number | null) {
+    if (value == null || !Number.isFinite(value)) {
+      this.removeAttribute('progress');
+      return;
+    }
+    this.setAttribute('progress', String(Math.max(0, Math.min(1, value))));
   }
 
   get width(): number {

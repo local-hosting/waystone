@@ -44,6 +44,8 @@ export declare class PolylineElement extends MapChildElement {
     set color(value: string);
     get opacity(): number;
     set opacity(value: number);
+    get progress(): number | null;
+    set progress(value: number | null);
     get width(): number;
     set width(value: number);
     get visible(): boolean;
