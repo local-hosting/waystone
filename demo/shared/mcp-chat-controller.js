@@ -1,24 +1,42 @@
 import { createMapRuntime } from '../../src/core/utils/map-runtime/index.ts';
 import {
+  applyPlaceSuggestion,
+  suggestPlaceLabels,
+} from '../../src/core/utils/suggest-place-labels.ts';
+import {
   McpFeatureRegistry,
   WaystoneMcpServer,
   createWaystoneMapMcpPlugin,
   createWaystoneReplayMcpPlugin,
 } from '../../src/mcp/src/index.ts';
 
-const presets = {
-  'new york': { center: [-74.006, 40.7128], zoom: 12, label: 'New York' },
-  nyc: { center: [-74.006, 40.7128], zoom: 12, label: 'New York' },
-  seattle: { center: [-122.3321, 47.6062], zoom: 12, label: 'Seattle' },
-  denver: { center: [-104.9903, 39.7392], zoom: 12, label: 'Denver' },
-  'san francisco': { center: [-122.4194, 37.7749], zoom: 12, label: 'San Francisco' },
-};
+const chatPlaces = [
+  { label: 'New York', queries: ['new york', 'nyc'], center: [-74.006, 40.7128], zoom: 12 },
+  { label: 'Seattle', queries: ['seattle'], center: [-122.3321, 47.6062], zoom: 12 },
+  { label: 'Denver', queries: ['denver'], center: [-104.9903, 39.7392], zoom: 12 },
+  { label: 'San Francisco', queries: ['san francisco'], center: [-122.4194, 37.7749], zoom: 12 },
+  { label: 'Brooklyn', queries: ['brooklyn'], center: [-73.9442, 40.6782], zoom: 13 },
+  { label: 'Brooklyn Bridge', queries: ['brooklyn bridge'], center: [-73.9969, 40.7061], zoom: 15 },
+  { label: 'SoHo', queries: ['soho'], center: [-74.0006, 40.7233], zoom: 15 },
+];
+
+const presets = Object.fromEntries(
+  chatPlaces.flatMap((place) => place.queries.map((query) => [query, place])),
+);
 
 function findPreset(text) {
+  let best = null;
+  let bestLength = 0;
   for (const [key, preset] of Object.entries(presets)) {
-    if (text.includes(key)) return preset;
+    if (text.includes(key) && key.length > bestLength) {
+      best = preset;
+      bestLength = key.length;
+    }
   }
-  return null;
+  if (best) return best;
+  const [hit] = suggestPlaceLabels(text, chatPlaces, 1);
+  if (!hit) return null;
+  return chatPlaces.find((place) => place.label === hit.label) ?? null;
 }
 
 export function createMcpChatController({
@@ -233,6 +251,7 @@ export function createMcpChatController({
     const text = rawText.trim();
     if (!text) return;
 
+    hideSuggestions();
     appendMessage('user', text);
     inputElement.value = '';
 
@@ -324,8 +343,99 @@ export function createMcpChatController({
     }
   }
 
+  const suggestElement = formElement.querySelector('#ws-chat-suggest');
+  let suggestions = [];
+  let activeSuggestion = 0;
+
+  function hideSuggestions() {
+    suggestions = [];
+    activeSuggestion = 0;
+    if (!suggestElement) return;
+    suggestElement.hidden = true;
+    suggestElement.replaceChildren();
+    inputElement.setAttribute('aria-expanded', 'false');
+    inputElement.removeAttribute('aria-activedescendant');
+  }
+
+  function renderSuggestions() {
+    if (!suggestElement) return;
+    suggestElement.replaceChildren();
+    if (suggestions.length === 0) {
+      hideSuggestions();
+      return;
+    }
+    suggestions.forEach((suggestion, index) => {
+      const item = document.createElement('li');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.id = `ws-chat-suggest-${index}`;
+      button.setAttribute('role', 'option');
+      button.setAttribute('aria-selected', index === activeSuggestion ? 'true' : 'false');
+      button.textContent = suggestion.label;
+      button.addEventListener('mousedown', (event) => {
+        event.preventDefault();
+      });
+      button.addEventListener('click', () => {
+        acceptSuggestion(index);
+      });
+      item.append(button);
+      suggestElement.append(item);
+    });
+    suggestElement.hidden = false;
+    inputElement.setAttribute('aria-expanded', 'true');
+    inputElement.setAttribute('aria-activedescendant', `ws-chat-suggest-${activeSuggestion}`);
+  }
+
+  function refreshSuggestions() {
+    suggestions = suggestPlaceLabels(inputElement.value, chatPlaces);
+    activeSuggestion = 0;
+    renderSuggestions();
+  }
+
+  function acceptSuggestion(index) {
+    const suggestion = suggestions[index];
+    if (!suggestion) return;
+    inputElement.value = applyPlaceSuggestion(
+      inputElement.value,
+      suggestion.label,
+      suggestion.fragment,
+    );
+    inputElement.focus();
+    refreshSuggestions();
+  }
+
+  inputElement.addEventListener('input', refreshSuggestions);
+  inputElement.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      hideSuggestions();
+      return;
+    }
+    if (suggestions.length === 0) return;
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      activeSuggestion = (activeSuggestion + 1) % suggestions.length;
+      renderSuggestions();
+      return;
+    }
+    if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      activeSuggestion = (activeSuggestion - 1 + suggestions.length) % suggestions.length;
+      renderSuggestions();
+      return;
+    }
+    if (event.key !== 'Enter') return;
+    const suggestion = suggestions[activeSuggestion];
+    if (!suggestion) return;
+    const next = applyPlaceSuggestion(inputElement.value, suggestion.label, suggestion.fragment);
+    if (next.toLowerCase() === inputElement.value.trim().toLowerCase()) return;
+    event.preventDefault();
+    inputElement.value = next;
+    refreshSuggestions();
+  });
+
   formElement.addEventListener('submit', (event) => {
     event.preventDefault();
+    hideSuggestions();
     void runCommand(inputElement.value);
   });
 
