@@ -270,14 +270,14 @@ ws-map .mapboxgl-ctrl button.ws-ctrl-action {
   color: var(--ws-control-text) !important;
 }
 
+/* Stacked ctrl-group buttons. border-top (not border-left) so the rule
+   spans the full button width and sits flush on the shared edge. */
 ws-map .maplibregl-ctrl button.ws-ctrl-action + button.ws-ctrl-action,
-ws-map .mapboxgl-ctrl button.ws-ctrl-action + button.ws-ctrl-action {
-  border-left: 1px solid var(--ws-control-border) !important;
-}
-
+ws-map .mapboxgl-ctrl button.ws-ctrl-action + button.ws-ctrl-action,
 ws-map .maplibregl-ctrl button.ws-ctrl-action-icon + button.ws-ctrl-action-icon,
 ws-map .mapboxgl-ctrl button.ws-ctrl-action-icon + button.ws-ctrl-action-icon {
-  border-left: 1px solid var(--ws-control-border) !important;
+  border-top: 1px solid var(--ws-control-border) !important;
+  border-left: 0 !important;
 }
 
 /* Same chrome as MapLibre terrain/zoom: filled #333 SVG background-image + --ws-control-icon-filter. */

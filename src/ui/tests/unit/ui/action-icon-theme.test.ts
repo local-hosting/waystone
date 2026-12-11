@@ -37,6 +37,15 @@ describe('ws-ctrl-action-icon theme (MapLibre control style)', () => {
     expect(themeCss).not.toMatch(/ws-ctrl-action-icon--snap[\s\S]*?M9\.53 2\.47a\.75\.75/)
   })
 
+  it('draws a full-width rule on the top edge of stacked action icons', () => {
+    const block = themeCss.match(
+      /button\.ws-ctrl-action-icon \+ button\.ws-ctrl-action-icon[\s\S]*?\}/,
+    )?.[0]
+    expect(block).toBeTruthy()
+    expect(block).toMatch(/border-top:\s*1px solid var\(--ws-control-border\)/)
+    expect(block).toMatch(/border-left:\s*0/)
+  })
+
   it('lets action icons use --ws-control-icon-filter like terrain/zoom', () => {
     const block = themeCss.match(
       /ws-map button\.ws-ctrl-action-icon \.maplibregl-ctrl-icon,[\s\S]*?\}/,
