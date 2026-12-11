@@ -35,6 +35,7 @@ import {
   MAP_PLACEHOLDER_STYLE,
   getPlaceholderSelector,
 } from './style/map-placeholder';
+import { resolveInitialMapStyle } from './style/resolve-initial-map-style';
 import {
   setMapStyleOnceReady,
   styleWithPreservedOverlays,
@@ -547,7 +548,14 @@ export class MapPublicNav extends MapControlsState {
 
     const map = this.map as any;
     if (typeof map.setStyle !== 'function') return;
-    debug.log('updateMapStyle', { styleName });
+    const providerName = this.getAttribute('provider') || 'maptiler';
+    const themeStyleName = resolveInitialMapStyle({
+      provider: providerName,
+      themeName: this._currentTheme.name,
+      themeMapStyle: styleName,
+      systemMapStyle: styleName,
+    });
+    debug.log('updateMapStyle', { styleName: themeStyleName, providerName });
 
     // MapTiler SDK logs "The distant style could not be loaded" in its own error handler; we cannot prevent it.
     // Temporarily filter that single message so the console stays clean when theme/style load fails.
@@ -574,16 +582,15 @@ export class MapPublicNav extends MapControlsState {
       );
     };
 
-    const providerName = this.getAttribute('provider') || 'maptiler';
     const provider = getUIProviderByName(providerName);
 
     // Resolve style first. Prefer resolveStyleForTheme (MapTiler + proxy inlines TileJSON) so
     // workers do not fetch api.maptiler.com without Referer after a light/dark toggle.
     const resolveStyle =
       typeof provider?.resolveStyleForTheme === 'function'
-        ? () => provider.resolveStyleForTheme!(styleName)
+        ? () => provider.resolveStyleForTheme!(themeStyleName)
         : typeof provider?.getStyleForTheme === 'function'
-          ? async () => provider.getStyleForTheme!(styleName)
+          ? async () => provider.getStyleForTheme!(themeStyleName)
           : null;
 
     if (resolveStyle) {
@@ -613,7 +620,7 @@ export class MapPublicNav extends MapControlsState {
     // Fallback: MapTiler-specific (e.g. when provider doesn't implement getStyleForTheme)
     const sdk = (window as any).maptilersdk;
     const apiKey = sdk?.config?.apiKey || this.getAttribute('api-key') || '';
-    const normalized = styleName.toLowerCase();
+    const normalized = themeStyleName.toLowerCase();
     const themeStyleNames = ['dataviz', 'dataviz-dark', 'light', 'dark'];
     if (themeStyleNames.includes(normalized) && apiKey) {
       const mapName =

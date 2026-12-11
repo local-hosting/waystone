@@ -16,9 +16,13 @@ export {
 } from './runtime';
 
 export {
+  bindMapControlEvents,
   bindMapSessionView,
   createMapSessionView,
+  type BindMapControlEventsOptions,
   type BindMapSessionViewOptions,
+  type MapControlActionDetail,
+  type MapControlToggleDetail,
 } from './map-session';
 
 // Re-export base classes

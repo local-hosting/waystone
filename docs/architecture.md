@@ -108,9 +108,10 @@ await registerWaystonePlugin(herePlacesPlugin, { apiKey: process.env.HERE_API_KE
 
 ## Map session (MVVM)
 
-`MapRuntime` is the provider-neutral model. `createMapSession` is the framework-neutral view-model: derived camera/selection/layer state, intents, and host ports for persistence, selection identity, and URL. View binders in `src/ui/map-session` attach a live map. Vue, React, and Svelte adapters subscribe to session state.
+`MapRuntime` is the provider-neutral model. `createMapSession` is the framework-neutral view-model: derived camera/selection/layer state, intents, and host ports for persistence, selection identity, and URL. View binders in `src/ui/map-session` attach a live map. Vue, React, and Svelte adapters subscribe to session state. `createMapReplay` stores that state as a time series, encodes it, and plays it back through the same session. Pass that encoding as `playback`, and set `autoplay` to start it.
 
 - `@local-hosting/waystone/core/map-session`
+- `@local-hosting/waystone/core/replay`
 - `@local-hosting/waystone/ui/map-session`
 
 ## Framework adapters

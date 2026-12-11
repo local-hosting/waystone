@@ -1,5 +1,12 @@
 export { bindMapSessionView, createMapSessionView, type BindMapSessionViewOptions } from './bind-map-session-view';
 export {
+  bindMapControlEvents,
+  type BindMapControlEventsOptions,
+  type MapControlActionDetail,
+  type MapControlPointDetail,
+  type MapControlToggleDetail,
+} from './controls/bind-map-control-events';
+export {
   bindMapSessionCamera,
   createMapSessionCameraView,
   type MapSessionCameraMap,

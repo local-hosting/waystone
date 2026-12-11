@@ -42,12 +42,24 @@ export function createH3GridLayerController(spec: H3GridLayerPaintSpec) {
     spec.emptyCollection ??
     ({ type: 'FeatureCollection', features: [] } satisfies FeatureCollection<Polygon>);
 
+  let retryPending = false;
+
   function ensureLayers(map: H3GridLayerMap): void {
-    const styleMap = map as { isStyleLoaded?: () => boolean };
+    const styleMap = map as {
+      isStyleLoaded?: () => boolean;
+      once?: (event: string, handler: () => void) => void;
+    };
     if (
       typeof styleMap.isStyleLoaded === 'function' &&
       !styleMap.isStyleLoaded()
     ) {
+      if (!retryPending && styleMap.once) {
+        retryPending = true;
+        styleMap.once('idle', () => {
+          retryPending = false;
+          ensureLayers(map);
+        });
+      }
       return;
     }
 

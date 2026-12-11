@@ -16,6 +16,7 @@ const ELEMENT_LOADERS = {
 export const PROVIDER_CREDENTIAL_INPUTS = [
   { provider: 'maptiler', envName: 'MAPTILER_KEY', value: '' },
   { provider: 'mapbox', envName: 'MAPBOX_TOKEN', value: '' },
+  { provider: 'protomaps', envName: 'PROTOMAPS_KEY or PROTOMAPS_PMTILES_URL', value: '' },
   { provider: 'stadia', envName: 'STADIA_API_KEY', value: '' },
   { provider: 'here', envName: 'HERE_API_KEY', value: '' },
   { provider: 'tomtom', envName: 'TOMTOM_API_KEY', value: '' },
@@ -33,6 +34,7 @@ export async function setupMapsDemo(options = {}) {
   let tomtomKey = '';
   let azureKey = '';
   let esriKey = '';
+  let protomapsKey = '';
   let protomapsPmtilesUrl = '';
   try {
     const response = await fetch('/__waystone-env');
@@ -45,6 +47,7 @@ export async function setupMapsDemo(options = {}) {
       tomtomKey = typeof runtimeEnv.tomtomKey === 'string' ? runtimeEnv.tomtomKey : '';
       azureKey = typeof runtimeEnv.azureKey === 'string' ? runtimeEnv.azureKey : '';
       esriKey = typeof runtimeEnv.esriKey === 'string' ? runtimeEnv.esriKey : '';
+      protomapsKey = typeof runtimeEnv.protomapsKey === 'string' ? runtimeEnv.protomapsKey : '';
       protomapsPmtilesUrl =
         typeof runtimeEnv.protomapsPmtilesUrl === 'string'
           ? runtimeEnv.protomapsPmtilesUrl
@@ -60,6 +63,7 @@ export async function setupMapsDemo(options = {}) {
   const credentialValues = {
     maptiler: maptilerKey,
     mapbox: mapboxToken,
+    protomaps: protomapsKey || protomapsPmtilesUrl,
     stadia: stadiaKey,
     here: hereKey,
     tomtom: tomtomKey,
@@ -86,9 +90,8 @@ export async function setupMapsDemo(options = {}) {
       },
     },
     protomaps: {
-      pmtilesUrl:
-        protomapsPmtilesUrl ||
-        'http://127.0.0.1:3333/maps/protomaps-us.pmtiles',
+      ...(protomapsKey ? { apiKey: protomapsKey } : {}),
+      ...(protomapsPmtilesUrl ? { pmtilesUrl: protomapsPmtilesUrl } : {}),
     },
     stadia: { apiKey: stadiaKey },
     here: { apiKey: hereKey },
@@ -120,6 +123,8 @@ export async function setupMapsDemo(options = {}) {
     tomtomKey,
     azureKey,
     esriKey,
+    protomapsKey,
+    protomapsPmtilesUrl,
     credentials: PROVIDER_CREDENTIAL_INPUTS.map((input) => ({ ...input })),
   };
 }

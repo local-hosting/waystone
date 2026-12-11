@@ -396,7 +396,7 @@ export class MapConnectedInit extends MapBase {
 
       applyMapHostLayoutFromAncestors(this);
 
-      // First-paint style: host style-url (Corio) > map-style > theme stock name.
+      // First-paint style: host style-url > map-style > provider theme.
       // DO NOT use 'style' attribute - that's for CSS, not map tiles!
       const themeAttr = this.getAttribute('theme');
       const mapStyleAttr = this.getAttribute('map-style');
@@ -421,6 +421,8 @@ export class MapConnectedInit extends MapBase {
         mapStyleAttr,
         themeMapStyle: themeAttr && isValidTheme(themeAttr) ? this._currentTheme.mapStyle : null,
         systemMapStyle: this._currentTheme.mapStyle,
+        provider: this.getAttribute('provider'),
+        themeName: this._currentTheme.name,
       });
 
       // Parse max-pitch attribute (default 60 prevents disorienting "upside down" tilting)

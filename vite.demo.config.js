@@ -47,6 +47,7 @@ export default defineConfig(({ mode }) => {
             tomtomKey: readKey('TOMTOM_API_KEY', 'TOMTOM_KEY', 'WAYSTONE_TOMTOM_KEY'),
             azureKey: readKey('AZURE_MAPS_KEY', 'AZURE_MAPS_API_KEY', 'AZURE_SUBSCRIPTION_KEY', 'WAYSTONE_AZURE_MAPS_KEY'),
             esriKey: readKey('ESRI_API_KEY', 'WAYSTONE_ESRI_API_KEY'),
+            protomapsKey: readKey('PROTOMAPS_KEY', 'WAYSTONE_PROTOMAPS_KEY'),
             protomapsPmtilesUrl: readKey('PROTOMAPS_PMTILES_URL', 'WAYSTONE_PROTOMAPS_PMTILES_URL'),
           }));
         });

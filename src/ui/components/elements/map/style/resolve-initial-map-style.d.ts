@@ -1,6 +1,6 @@
 /**
  * First-paint map style for ws-map createMap.
- * Host `style-url` (e.g. Corio Mapbox URI) wins over theme stock names so providers
+ * An explicit style URL wins over theme stock names so providers
  * do not load the wrong basemap and hang the style-load poll.
  */
 export declare function resolveInitialMapStyle(options: {
@@ -8,4 +8,6 @@ export declare function resolveInitialMapStyle(options: {
     themeMapStyle?: string | null;
     mapStyleAttr?: string | null;
     systemMapStyle?: string | null;
+    provider?: string | null;
+    themeName?: string | null;
 }): string;

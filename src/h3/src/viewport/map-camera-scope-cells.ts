@@ -1,4 +1,5 @@
 import { coordinatesToH3 } from '../geometry/core';
+import { h3ToParent } from '../geometry/hierarchy';
 import {
   H3_RESOLUTION_FROM_ZOOM_MAX,
   h3PanLockResolutionFromMapZoom,
@@ -57,6 +58,31 @@ export function mapCameraScopeInnerH3CellAtLngLat(
   );
   const innerResolution = mapCameraScopeInnerResolution(outerResolution);
   return coordinatesToH3(innerResolution)([lat, lng]);
+}
+
+/**
+ * Click pair: both cells are anchored at the click.
+ * Outer resolution is the finest cell that still contains the visible frame,
+ * so the outer hex is canvas-sized and the inner hex sits inside it.
+ */
+export function mapClickScopeH3Cells(
+  viewport: MapCameraScopeViewport,
+  clickLngLat: readonly [number, number],
+  viewportSizePx?: MapViewportSizePx | null,
+): MapCameraScopeH3Cells {
+  const [lng, lat] = clickLngLat;
+  if (!Number.isFinite(lng) || !Number.isFinite(lat)) {
+    throw new Error('lng/lat required for click scope cells');
+  }
+  const outerResolution = clampMapScopeH3Resolution(
+    resolveMapCameraScopeOuterResolution(viewport, viewportSizePx),
+  );
+  const innerResolution = mapCameraScopeInnerResolution(outerResolution);
+  const inner = coordinatesToH3(innerResolution)([lat, lng]);
+  return {
+    inner,
+    outer: innerResolution === outerResolution ? inner : h3ToParent(inner, outerResolution),
+  };
 }
 
 function mapCameraScopeInnerResolution(outerResolution: number): number {

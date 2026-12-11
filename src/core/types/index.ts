@@ -105,6 +105,7 @@ export * from '@local-hosting/waystone/service/types/api-composite';
 export type * from './static-map';
 export * from './map-display';
 export type * from './map-session';
+export type * from './replay';
 
 export type {
   CatalogIdentity,

@@ -41,11 +41,23 @@ export function createMcpChatController({
       sources: {},
     },
     mode: 'ui',
-    provider: 'protomaps',
-    providers: [{
-      id: 'protomaps',
+    provider: 'open-maps',
+    providers: [
+      'open-maps',
+      'protomaps',
+      'carto',
+      'osm',
+      'stadia',
+      'esri',
+      'here',
+      'tomtom',
+      'azure',
+      'maptiler',
+      'mapbox',
+    ].map((id) => ({
+      id,
       capabilities: ['camera', 'selection', 'layers', 'sources', 'terrain', 'controls'],
-    }],
+    })),
   });
 
   let liveMap = null;
@@ -55,7 +67,11 @@ export function createMcpChatController({
       if (change?.event.source === 'sync') return;
       const map = liveMap;
       const patch = change?.event.patch;
-      if (patch?.provider && typeof mapElement.setProvider === 'function') {
+      if (
+        patch?.provider
+        && change?.event.source !== 'ui'
+        && typeof mapElement.setProvider === 'function'
+      ) {
         await mapElement.setProvider(patch.provider);
       }
       if (map && patch && typeof patch === 'object') {
@@ -240,6 +256,11 @@ export function createMcpChatController({
     runtime,
     getLiveMap: () => liveMap,
     runCommand,
+    callTool,
+    setActiveProvider(providerId) {
+      if (runtime.getSnapshot().provider === providerId) return Promise.resolve();
+      return runtime.setProvider(providerId, { source: 'ui' });
+    },
     syncCamera(camera, immediate = false, source = 'ui') {
       return runtime.execute({
         type: 'camera.set',

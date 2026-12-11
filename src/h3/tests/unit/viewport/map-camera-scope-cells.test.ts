@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { coordinatesToH3, h3GetResolution } from '../../../src/geometry/core';
+import { h3ToParent } from '../../../src/geometry/hierarchy';
 import { h3PanLockResolutionFromMapZoom } from '../../../src/geometry/resolution-from-zoom';
 import {
   h3PanLockResolutionContainingViewport,
@@ -8,6 +9,7 @@ import {
 import {
   mapCameraScopeH3Cells,
   mapCameraScopeInnerH3CellAtLngLat,
+  mapClickScopeH3Cells,
   panLockH3CellFromMapCamera,
   type MapCameraScopeViewport,
 } from '../../../src/viewport/map-camera-scope-cells';
@@ -60,5 +62,21 @@ describe('mapCameraScopeH3Cells', () => {
     expect(clickInner).toBe(
       coordinatesToH3(h3GetResolution(clickInner))([clickLat, clickLng]),
     );
+  });
+
+  it('mapClickScopeH3Cells nests the click cell inside the canvas-sized outer cell', () => {
+    const sizedViewport: MapCameraScopeViewport = {
+      center: [-84.9, 35.4],
+      zoom: 10,
+    };
+    const size = { widthPx: 512, heightPx: 384 };
+    const clickLngLat: readonly [number, number] = [-85.4, 35.9];
+    const pair = mapClickScopeH3Cells(sizedViewport, clickLngLat, size);
+    const outerResolution = h3PanLockResolutionContainingViewport(sizedViewport, size);
+    expect(h3GetResolution(pair.outer)).toBe(outerResolution);
+    expect(pair.inner).toBe(
+      mapCameraScopeInnerH3CellAtLngLat(sizedViewport, clickLngLat, size),
+    );
+    expect(h3ToParent(pair.inner, outerResolution)).toBe(pair.outer);
   });
 });

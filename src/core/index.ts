@@ -199,6 +199,33 @@ export {
   type MapTimelinePlaybackTick,
 } from './utils/timeline';
 
+// Replay utilities
+export {
+  MAP_REPLAY_ENCODING_PREFIX,
+  MAP_REPLAY_TRACK_VERSION,
+  applyMapReplayFrame,
+  bindMapSessionReplay,
+  createMapReplay,
+  createSystemMapReplayClock,
+  decodeMapReplayPlayback,
+  encodeMapReplayTrack,
+  parseMapReplayTrack,
+  readMapReplayTrack,
+  serializeMapReplayTrack,
+} from './utils/replay';
+export type {
+  BindMapSessionReplayOptions,
+  CreateMapReplayOptions,
+  MapReplay,
+  MapReplayClock,
+  MapReplayFrame,
+  MapReplayInput,
+  MapReplayPlayOptions,
+  MapReplayPlayback,
+  MapReplayTrack,
+  MapSessionReplayBinding,
+} from './utils/replay';
+
 // CSV utilities
 export {
   csvEscape,

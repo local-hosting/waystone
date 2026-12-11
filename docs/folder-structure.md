@@ -48,6 +48,7 @@ Mapping domains are framework-neutral and exported through stable subpaths:
 | `src/core/utils/selection/` | `@local-hosting/waystone/core/selection` | Generic hover/selection state machine |
 | `src/core/utils/isochrone/` | `@local-hosting/waystone/core/isochrone` | Provider-neutral isochrone parameters and validation |
 | `src/core/utils/timeline/` | `@local-hosting/waystone/core/timeline` | Generic timeline playback primitives |
+| `src/core/utils/replay/` | `@local-hosting/waystone/core/replay` | Record a map session as a time series and play it back |
 | `src/core/utils/csv/` | `@local-hosting/waystone/core/csv` | Provider-neutral CSV serialization and browser save |
 | `src/ui/runtime.ts` | `@local-hosting/waystone/ui/runtime` | DOM/UI mounting and provider swapping around the shared runtime |
 | `src/ui/map-session/` | `@local-hosting/waystone/ui/map-session` | Bind a map session to a live map view |
