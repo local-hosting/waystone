@@ -6,6 +6,9 @@
 export type MapWithControls = {
   removeControl?: (control: unknown) => void;
   addControl?: (control: unknown, position: string) => void;
+  hasControl?: (control: unknown) => boolean;
+  /** MapLibre internal list. Used when `hasControl` is missing. */
+  _controls?: unknown[];
   getRoll?: () => number;
 };
 
@@ -61,12 +64,25 @@ export function removeControlFromMap(map: MapWithControls, control: unknown): vo
   map.removeControl?.call(map, control);
 }
 
+/** True when this control instance is already in the map's control list. */
+export function mapHasControl(map: MapWithControls, control: unknown): boolean {
+  if (typeof map.hasControl === 'function') {
+    return map.hasControl(control);
+  }
+  return Array.isArray(map._controls) && map._controls.includes(control);
+}
+
 export function addControlToMapInstance(
   map: MapWithControls,
   control: unknown,
   position: string
 ): void {
   if (!controlIsCompatibleWithMap(map, control)) {
+    return;
+  }
+  // MapLibre addControl always calls onAdd and appends a new corner node.
+  // A second call (demo surface + element lifecycle) duplicates the buttons.
+  if (mapHasControl(map, control)) {
     return;
   }
   map.addControl?.call(map, control, position);

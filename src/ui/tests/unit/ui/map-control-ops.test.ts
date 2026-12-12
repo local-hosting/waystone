@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   addControlToMapInstance,
   controlIsCompatibleWithMap,
+  mapHasControl,
   mapSupportsAddControl,
   removeControlFromMap,
 } from '../../../components/map-control-ops';
@@ -21,6 +22,9 @@ function createStrictMap() {
         throw new TypeError("Cannot read properties of undefined (reading '_controls')");
       }
       this._controls.push(control);
+    },
+    hasControl(this: { _controls: unknown[] }, control: unknown) {
+      return this._controls.includes(control);
     },
   };
 }
@@ -45,6 +49,36 @@ describe('map-control-ops', () => {
     const control = { id: 'nav' };
 
     expect(() => addControlToMapInstance(map, control, 'top-right')).not.toThrow();
+    expect(map._controls).toEqual([control]);
+  });
+
+  it('does not add a corner control that is already on the map', () => {
+    const map = createStrictMap();
+    const control = {
+      id: 'nav',
+      onAdd() {
+        return { id: 'nav-el' };
+      },
+    };
+
+    addControlToMapInstance(map, control, 'top-right');
+    addControlToMapInstance(map, control, 'top-left');
+
+    expect(mapHasControl(map, control)).toBe(true);
+    expect(map._controls).toEqual([control]);
+  });
+
+  it('treats _controls membership as already mounted when hasControl is missing', () => {
+    const control = { id: 'layers' };
+    const map = {
+      _controls: [control],
+      addControl(this: { _controls: unknown[] }, next: unknown) {
+        this._controls.push(next);
+      },
+    };
+
+    addControlToMapInstance(map, control, 'bottom-left');
+
     expect(map._controls).toEqual([control]);
   });
 
