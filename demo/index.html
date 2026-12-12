@@ -72,8 +72,16 @@
     }
 
     body.ws-map-workspace[data-theme="dark"] .ws-map-inspector-section,
-    body.ws-map-workspace[data-theme="dark"] .ws-map-inspector h2 {
+    body.ws-map-workspace[data-theme="dark"] .ws-map-inspector h2,
+    body.ws-map-workspace[data-theme="dark"] .ws-map-panel ws-control-clock {
       border-color: var(--canvas-line);
+      background: var(--canvas-paper);
+      color: var(--canvas-ink);
+    }
+
+    body.ws-map-workspace[data-theme="dark"] .ws-map-panel .ws-clock-rate {
+      background: #27272a;
+      color: #fafafa;
     }
 
     body.ws-map-workspace[data-theme="dark"] .ws-map-field span {
@@ -294,6 +302,67 @@
       margin-top: 1px;
       color: var(--canvas-muted);
       font-size: 10px;
+    }
+
+    .ws-map-panel ws-control-clock {
+      display: block;
+      flex: 0 0 auto;
+      border-bottom: 1px solid #e4e4e7;
+      padding: 8px 10px;
+      background: var(--canvas-paper);
+      color: var(--canvas-ink);
+    }
+
+    .ws-map-panel .ws-clock.maplibregl-ctrl-group,
+    .ws-map-panel .ws-clock.maplibregl-ctrl-group:not(:empty) {
+      float: none;
+      width: 100%;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      background: transparent;
+      color: var(--canvas-ink);
+      font-size: 14px;
+      line-height: 1.2;
+    }
+
+    .ws-map-panel .ws-clock-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ws-map-panel .ws-clock-time {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      min-width: 44px;
+    }
+
+    .ws-map-panel .ws-clock-day,
+    .ws-map-panel .ws-clock-phase {
+      font-size: 12px;
+      color: var(--canvas-muted);
+    }
+
+    .ws-map-panel .ws-clock-phase {
+      margin-top: 2px;
+    }
+
+    .ws-map-panel .ws-clock-rate {
+      margin-left: auto;
+      height: 24px;
+      border: 0;
+      border-radius: 6px;
+      background: #f4f4f5;
+      color: var(--canvas-ink);
+      font: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 0 6px;
+      cursor: pointer;
     }
 
     .ws-map-inspector {
@@ -879,6 +948,7 @@
         </div>
         <button id="ws-theme-toggle" class="ws-theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch theme">☾</button>
       </header>
+      <ws-control-clock map="ws-map-workspace-map"></ws-control-clock>
       <section class="ws-map-inspector" aria-label="Map camera attributes">
         <div class="ws-map-inspector-section">
           <h2>Routes</h2>
@@ -962,6 +1032,7 @@
       saved-scope-enabled="true"
       max-bearing="0"
       max-pitch="75"
+      clock="off"
       interactive
       aria-label="Interactive demo map">
       <ws-control-navigation position="top-right" show-compass show-zoom></ws-control-navigation>

@@ -60,6 +60,15 @@ import { clampMapZoom } from './map-url-sync';
 /** How long a detached ws-map keeps its map before releasing WebGL. */
 const DETACHED_FREEZE_GRACE_MS = 300;
 
+function ensureMapClock(map: HTMLElement): void {
+  if (map.getAttribute('clock') === 'off') return;
+  if (map.querySelector('ws-control-clock')) return;
+  if (!customElements.get('ws-control-clock')) return;
+  const clock = document.createElement('ws-control-clock');
+  clock.setAttribute('position', 'top-left');
+  map.append(clock);
+}
+
 const detachedMaps = new Set<MapConnectedInit>();
 
 export class MapConnectedInit extends MapBase {
@@ -80,6 +89,7 @@ export class MapConnectedInit extends MapBase {
     if (!this.style.position || this.style.position === 'static') {
       this.style.position = 'relative';
     }
+    ensureMapClock(this);
 
     // Initialize child element tracking
     mapEl(this)._initializeChildTracking();

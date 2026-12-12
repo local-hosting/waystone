@@ -430,3 +430,95 @@ ws-map canvas.mapboxgl-canvas {
   width: 100% !important;
   height: 100% !important;
 }
+
+ws-map .ws-clock.maplibregl-ctrl-group {
+  padding: 8px 12px 0;
+  min-width: 148px;
+  color: var(--ws-control-text);
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+ws-map .ws-clock-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ws-clock-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+}
+
+.ws-clock-ring {
+  position: absolute;
+  inset: 0;
+  width: 24px;
+  height: 24px;
+  transform: rotate(-90deg);
+}
+
+.ws-clock-ring-track,
+.ws-clock-ring-value {
+  fill: none;
+  stroke-width: 1.75;
+}
+
+.ws-clock-ring-track {
+  stroke: color-mix(in srgb, currentColor 28%, white);
+}
+
+.ws-clock-ring-value {
+  stroke-linecap: round;
+}
+
+.ws-clock-glyph {
+  display: flex;
+  position: relative;
+}
+
+.ws-clock-glyph svg {
+  display: block;
+  width: 11px;
+  height: 11px;
+}
+
+ws-map .ws-clock-time {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  min-width: 44px;
+}
+
+ws-map .ws-clock-day,
+ws-map .ws-clock-phase {
+  font-size: 12px;
+  opacity: 0.72;
+}
+
+ws-map .ws-clock-phase {
+  margin-top: 2px;
+}
+
+ws-map .ws-clock-rate {
+  margin-left: auto;
+  border: 1px solid var(--ws-control-border);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ws-control-text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 4px;
+  cursor: pointer;
+}
+
+ws-map .ws-daylight {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
