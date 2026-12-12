@@ -270,6 +270,20 @@ export class MapRuntime {
             document: before,
           };
         }
+        if (options.source === 'sync') {
+          this.document.camera = structuredCloneSafe(command.camera);
+          const after = cloneDocument(this.document);
+          const event = this.emit(
+            command.type,
+            before,
+            after,
+            patch,
+            'sync',
+            options.correlationId,
+          );
+          await this.view?.apply(after, { event, document: after });
+          return { event, document: after };
+        }
         undo = { type: 'camera.set', camera: before.camera, immediate: true };
         this.document.camera = structuredCloneSafe(command.camera);
         break;

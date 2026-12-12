@@ -146,4 +146,19 @@ describe('map runtime', () => {
     await runtime.undo({ source: 'mcp' });
     expect(runtime.getSnapshot().camera.center).toEqual(document().camera.center);
   });
+
+  it('applies a changed sync without burying the previous undo', async () => {
+    const runtime = createMapRuntime({ document: document(), mode: 'headless' });
+    await runtime.execute({ type: 'theme.set', theme: 'dark' });
+    await runtime.execute({
+      type: 'camera.set',
+      camera: { center: [-122.3321, 47.6062], zoom: 12, pitch: 0, bearing: 0 },
+    }, { source: 'sync' });
+
+    expect(runtime.getSnapshot().camera.center).toEqual([-122.3321, 47.6062]);
+    expect(runtime.getSnapshot().theme).toBe('dark');
+
+    await runtime.undo({ source: 'mcp' });
+    expect(runtime.getSnapshot().theme).toBe('light');
+  });
 });

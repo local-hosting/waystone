@@ -2,6 +2,7 @@ import { setupMapsDemo } from './shared/bootstrap-maps.js';
 import { createMcpChatController } from './shared/mcp-chat-controller.js';
 import { createMapPerformanceLogger } from './shared/map-performance.js';
 import { waystoneNotify } from '../src/core/utils/logger.ts';
+import { addControlToMapInstance } from '../src/ui/components/map-control-ops.ts';
 import { createMapThemeController } from '../src/ui/utils/map-surface/theme.ts';
 import { encodeGeohash, decodeGeohash, geohashBounds } from '../src/core/utils/geohash/index.ts';
 import { coordinatesToH3, h3ToCoordinates } from '../src/h3/src/geometry/core.ts';
@@ -30,6 +31,10 @@ import {
   replayRouteMarks,
   trackAlongLine,
 } from '../src/core/utils/replay/index.ts';
+import { polylineLengthMeters } from '../src/core/utils/interpolation/index.ts';
+import { DRIVING } from '../src/core/utils/logistics/traveler.ts';
+import { createRouteVehicle } from '../src/core/utils/logistics/route-vehicle.ts';
+import { calendarFor } from '../src/core/utils/calendar/index.ts';
 import { STREET_DIP_ROUTE, streetDipTrack, US_ROUTES, usRouteTrack } from '../src/core/tests/unit/us-route-fixtures.ts';
 import {
   DRIVE_ISOCHRONE_ROUTE,
@@ -161,6 +166,23 @@ function applyClickedScope(lng, lat) {
   );
   writeClickedScopeInspector();
   syncClickedScopeH3(liveMap);
+}
+
+function clearClickedScope() {
+  if (!clickedScopeCells) return;
+  clickedScopeCells = null;
+  const liveMap = typeof mapElement.getMap === 'function' ? mapElement.getMap() : null;
+  syncClickedScopeH3(liveMap);
+  if (liveMap) syncMapInspector(liveMap);
+}
+
+function applyChatSelection(selection) {
+  const coordinates = selection?.coordinates;
+  if (!Array.isArray(coordinates) || coordinates.length < 2) {
+    clearClickedScope();
+    return;
+  }
+  applyClickedScope(coordinates[0], coordinates[1]);
 }
 
 function writeClickedScopeInspector() {
@@ -514,8 +536,10 @@ const mcp = createMcpChatController({
   formElement,
   inputElement,
   onThemeChange(themeName) {
+    if (themeController.getThemeName() === themeName) return;
     themeController.setThemeName(themeName);
   },
+  onSelectionChange: applyChatSelection,
   onIdea: publishChatIdea,
   getReplay() {
     return {
@@ -915,6 +939,7 @@ function freezeLiveMap() {
 function stopReplay() {
   followReplayInteraction = false;
   freezeLiveMap();
+  stopRouteVehicle();
   stopVehicleTween();
   replayBinding.stopPlayback();
   replayBinding.stop();
@@ -1135,7 +1160,7 @@ async function seekReplay(index) {
   }
   emphasizeReplayMark(frame.camera.center, frame.camera.zoom);
   stopVehicleTween();
-  placeVehicle(replayProgress(clamped));
+  placeVehicle(frameProgress(frame, clamped));
   renderReplayStatus();
 }
 
@@ -1289,10 +1314,15 @@ if (replayRoutesElement instanceof HTMLSelectElement) {
 const ROAD_LINE_ID = 'ws-replay-road';
 
 let routeLine = null;
+let routeTraveler = null;
+let routeLengthMeters = 0;
 
-function showRoad(line, color = '#2563eb') {
+function showRoad(line, color = '#2563eb', traveler = null) {
+  stopRouteVehicle();
   const existing = document.getElementById(ROAD_LINE_ID);
   routeLine = line && line.length >= 2 ? line : null;
+  routeTraveler = routeLine ? traveler : null;
+  routeLengthMeters = routeTraveler && routeLine ? polylineLengthMeters(routeLine) : 0;
   if (!routeLine) {
     existing?.remove();
     return;
@@ -1301,6 +1331,7 @@ function showRoad(line, color = '#2563eb') {
   if (existing && existing !== route) existing.remove();
   route.id = ROAD_LINE_ID;
   route.color = color;
+  route.marker = routeTraveler?.marker ?? '▲';
   route.width = 7;
   route.points = routeLine;
   route.progress = 0;
@@ -1310,6 +1341,36 @@ function showRoad(line, color = '#2563eb') {
 }
 
 let vehicleTween = 0;
+let routeVehicle = null;
+let routeVehicleFrame = 0;
+
+function stopRouteVehicle() {
+  if (routeVehicleFrame) cancelAnimationFrame(routeVehicleFrame);
+  routeVehicleFrame = 0;
+  routeVehicle = null;
+}
+
+function startRouteVehicle(traveler, path, durationMs) {
+  stopRouteVehicle();
+  routeVehicle = createRouteVehicle(traveler, path, {
+    ...(durationMs > 0 ? { durationMs } : {}),
+    rate: () => (mapElement ? calendarFor(mapElement).rate() : 1),
+  });
+  routeVehicle.start(performance.now());
+  const story = mapElement ? calendarFor(mapElement) : null;
+  let appliedMs = 0;
+  const tick = (now) => {
+    if (!routeVehicle) return;
+    const place = routeVehicle.place(now);
+    const delta = place.elapsedMs - appliedMs;
+    appliedMs = place.elapsedMs;
+    if (delta > 0) story?.advance(delta);
+    placeVehicle(place.progress);
+    routeVehicleFrame = place.done ? 0 : requestAnimationFrame(tick);
+  };
+  routeVehicleFrame = requestAnimationFrame(tick);
+  return routeVehicle;
+}
 
 function stopVehicleTween() {
   if (!vehicleTween) return;
@@ -1323,19 +1384,37 @@ function tweenVehicle(from, to, durationMs) {
     placeVehicle(to);
     return;
   }
-  const started = performance.now();
+  const story = routeTraveler && mapElement ? calendarFor(mapElement) : null;
+  let appliedMs = 0;
+  let storyMs = 0;
+  let last = performance.now();
   const tick = (now) => {
-    const t = Math.min(1, (now - started) / durationMs);
+    const rate = story?.rate() ?? 1;
+    const dt = Math.max(0, now - last);
+    last = now;
+    storyMs = Math.min(durationMs, storyMs + dt * rate);
+    const delta = storyMs - appliedMs;
+    appliedMs = storyMs;
+    if (delta > 0) story?.advance(delta);
+    const t = durationMs > 0 ? storyMs / durationMs : 1;
     placeVehicle(from + (to - from) * t);
     vehicleTween = t < 1 ? requestAnimationFrame(tick) : 0;
   };
   vehicleTween = requestAnimationFrame(tick);
 }
 
+function frameProgress(frame, index) {
+  if (routeTraveler && routeLengthMeters > 0 && frame) {
+    return routeTraveler.progress(routeLengthMeters, frame.at);
+  }
+  return replayProgress(index);
+}
+
 function tweenVehicleStep(index) {
+  if (routeVehicle) return;
   const frames = replay.getTrack().frames;
-  const to = replayProgress(index);
-  const from = index > 0 ? replayProgress(index - 1) : to;
+  const to = frameProgress(frames[index], index);
+  const from = index > 0 ? frameProgress(frames[index - 1], index - 1) : to;
   const current = frames[index];
   const previous = frames[index - 1];
   const duration = current && previous ? current.at - previous.at : 0;
@@ -1363,21 +1442,18 @@ function pushToolNote(text) {
 }
 
 async function travelInsideIsochrone(from, to, isCurrent) {
-  const line = await drivingLine(from, to);
+  const driven = await drivingLine(from, to);
   if (!isCurrent()) return;
-  const followed = trackAlongLine(line ?? [from, to], {
-    mapId: 'demo',
-    spacingMeters: 700,
-    stepMs: 180,
-    zoom: 12,
-    pitch: 48,
-  });
-  showRoad(line ?? [from, to], '#1d4ed8');
-  followRoad = true;
-  const encoding = encodeMapReplayTrack({ ...followed, ease: replayEase });
+  const path = driven?.path ?? [from, to];
+  showRoad(path, '#1d4ed8', DRIVING);
   stopReplay();
-  loadReplayEncoding(encoding, true);
-  playReplay();
+  const routedMs = driven?.durationMs ?? 0;
+  const routed = routedMs > 0 ? createRouteVehicle(DRIVING, path, { durationMs: routedMs }) : null;
+  const durationMs = routed && routed.kilometersPerHour >= DRIVING.kilometersPerHour ? routedMs : 0;
+  const vehicle = startRouteVehicle(DRIVING, path, durationMs);
+  const pace = Math.round(vehicle.kilometersPerHour);
+  const minutes = Math.max(1, Math.round(vehicle.pathMeters / vehicle.metersPerSecond / 60));
+  pushToolNote(`Driving at ${pace} km/h. About ${minutes} min on this road.`);
 }
 
 async function drivingLine(from, to) {
@@ -1395,11 +1471,18 @@ async function drivingLine(from, to) {
       return null;
     }
     const data = await response.json();
-    const line = data?.routes?.[0]?.geometry?.coordinates;
+    const route = data?.routes?.[0];
+    const line = route?.geometry?.coordinates;
     if (!Array.isArray(line) || line.length < 2) return null;
-    return line
+    const path = line
       .filter((position) => Array.isArray(position) && Number.isFinite(position[0]) && Number.isFinite(position[1]))
       .map((position) => [position[0], position[1]]);
+    if (path.length < 2) return null;
+    const durationSeconds = Number(route.duration);
+    return {
+      path,
+      durationMs: Number.isFinite(durationSeconds) && durationSeconds > 0 ? durationSeconds * 1000 : 0,
+    };
   } catch (error) {
     demoLog.warn('Road route unavailable', error instanceof Error ? error.message : String(error));
     return null;
@@ -1516,13 +1599,7 @@ function surfaceDemoControls() {
         : element === layerTogglesElement
           ? 'bottom-left'
           : 'bottom-right';
-    const hasControl =
-      typeof liveMap.hasControl === 'function'
-        ? liveMap.hasControl(control)
-        : false;
-    if (!hasControl) {
-      liveMap.addControl(control, position);
-    }
+    addControlToMapInstance(liveMap, control, position);
   }
 }
 

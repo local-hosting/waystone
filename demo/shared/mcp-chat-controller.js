@@ -45,6 +45,7 @@ export function createMcpChatController({
   formElement,
   inputElement,
   onThemeChange,
+  onSelectionChange,
   onIdea,
   getReplay,
 }) {
@@ -117,15 +118,13 @@ export function createMcpChatController({
         }
       }
 
-      if (patch?.type === 'theme.set') {
-        if (typeof onThemeChange === 'function') {
-          onThemeChange(document.theme);
-        } else if (typeof mapElement.setTheme === 'function') {
-          mapElement.setTheme(document.theme);
-        }
+      const undone = change?.event.type === 'map.undo';
+
+      if (patch?.type === 'theme.set' || undone) {
+        applyTheme(document.theme);
       }
 
-      if (change?.event.type === 'map.undo') {
+      if (undone) {
         map?.easeTo({
           center: document.camera.center,
           zoom: document.camera.zoom,
@@ -135,8 +134,32 @@ export function createMcpChatController({
           essential: true,
         });
       }
+
+      if (
+        patch?.type === 'selection.set'
+        || patch?.type === 'selection.clear'
+        || undone
+      ) {
+        if (typeof onSelectionChange === 'function') {
+          onSelectionChange(document.selection ?? null);
+        }
+      }
     },
   });
+
+  function applyTheme(themeName) {
+    if (!themeName) return;
+    if (typeof onThemeChange === 'function') {
+      onThemeChange(themeName);
+      return;
+    }
+    if (mapElement.getAttribute('theme') === themeName) return;
+    if (typeof mapElement.setTheme === 'function') {
+      mapElement.setTheme(themeName);
+    } else {
+      mapElement.setAttribute('theme', themeName);
+    }
+  }
 
   function resolveLiveMap() {
     liveMap = typeof mapElement.getMap === 'function' ? mapElement.getMap() : null;

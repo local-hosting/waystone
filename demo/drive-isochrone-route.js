@@ -18,18 +18,45 @@ let traveling = false;
 let area = null;
 let statusHandler = null;
 let destinationHandler = null;
+let paintTimer = 0;
+let paintDeadline = 0;
+let idleMap = null;
+let idleHandler = null;
 
 function note(text) {
   statusHandler?.(text);
 }
 
+function styleCanPaint(mapElement) {
+  const map = mapElement.getMap?.();
+  if (!map) return false;
+  if (typeof map.isStyleLoaded === 'function' && map.isStyleLoaded()) return true;
+  if (typeof map.loaded === 'function' && map.loaded()) return true;
+  return false;
+}
+
 function whenMapReady(mapElement) {
-  if (mapElement.getMap?.()) return Promise.resolve();
+  const start = Date.now();
   return new Promise((resolve) => {
-    const finish = () => resolve();
-    mapElement.addEventListener('ws-map-ready', finish, { once: true });
-    window.setTimeout(finish, 4000);
+    const tick = () => {
+      if (styleCanPaint(mapElement) || Date.now() - start > 8000) {
+        resolve();
+        return;
+      }
+      window.setTimeout(tick, 100);
+    };
+    tick();
   });
+}
+
+function clearPaintWatch() {
+  window.clearInterval(paintTimer);
+  window.clearTimeout(paintDeadline);
+  paintTimer = 0;
+  paintDeadline = 0;
+  idleMap?.off?.('idle', idleHandler);
+  idleMap = null;
+  idleHandler = null;
 }
 
 function centerOnOrigin(mapElement) {
@@ -51,6 +78,15 @@ function walkCoordinates(coords, bounds) {
     return;
   }
   for (const child of coords) walkCoordinates(child, bounds);
+}
+
+function raiseArea(mapElement) {
+  const map = mapElement.getMap?.();
+  if (!map?.moveLayer) return;
+  const fillId = `polygon-fill-${SOURCE_ID}`;
+  const lineId = `polygon-stroke-${SOURCE_ID}`;
+  if (map.getLayer?.(fillId)) map.moveLayer(fillId);
+  if (map.getLayer?.(lineId)) map.moveLayer(lineId);
 }
 
 function frameArea(mapElement, collection) {
@@ -82,6 +118,7 @@ function showPoint(mapElement, id, lng, lat, color) {
 
 export function stopDriveIsochroneRoute(mapElement) {
   generation += 1;
+  clearPaintWatch();
   active = false;
   picking = false;
   traveling = false;
@@ -133,18 +170,41 @@ export async function startDriveIsochroneRoute(mapElement, handlers) {
   element.id = ISO_ID;
   const onLoaded = (event) => {
     if (token !== generation) return;
+    const firstPaint = !area;
     area = event.detail?.data ?? null;
     picking = Boolean(area);
+    clearPaintWatch();
+    raiseArea(mapElement);
     frameArea(mapElement, area);
-    note('Click a point inside the blue area to drive there.');
+    if (firstPaint) note('Click a point inside the blue area to drive there.');
   };
   const onError = () => {
-    if (token !== generation) return;
+    if (token !== generation || area) return;
     picking = false;
-    note('The driving area did not load. Check the Mapbox token and try the route again.');
   };
   element.addEventListener('isochrone-loaded', onLoaded);
   element.addEventListener('isochrone-error', onError);
+  const paint = () => {
+    if (token !== generation || area) {
+      clearPaintWatch();
+      return;
+    }
+    if (!styleCanPaint(mapElement)) return;
+    void element.refresh();
+  };
+  paint();
+  const map = mapElement.getMap?.();
+  if (map?.on) {
+    idleHandler = paint;
+    idleMap = map;
+    map.on('idle', idleHandler);
+  }
+  paintTimer = window.setInterval(paint, 400);
+  paintDeadline = window.setTimeout(() => {
+    if (token !== generation || area) return;
+    clearPaintWatch();
+    note('The driving area did not load. Check the Mapbox token and try the route again.');
+  }, 8000);
 }
 
 export function pickDriveIsochrone(lngLat) {

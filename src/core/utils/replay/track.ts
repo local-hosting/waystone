@@ -1,4 +1,5 @@
-import { pointsAlongLine } from '../interpolation/resample';
+import { geodesicMeters, pointsAlongLine } from '../interpolation/resample';
+import type { Traveler } from '../logistics/traveler';
 import type { MapReplayFrame, MapReplayInput, MapReplayTrack } from '../../types/replay';
 import { MAP_REPLAY_ENCODING_PREFIX, MAP_REPLAY_PACKED_PREFIX, MAP_REPLAY_PATH_PREFIX, MAP_REPLAY_TRACK_VERSION } from '../../types/replay';
 import { decodeReplayTrackBytes, encodeReplayTrackBytes } from './binary';
@@ -234,6 +235,8 @@ export type TrackAlongLineOptions = {
   mapId?: string;
   spacingMeters?: number;
   stepMs?: number;
+  /** When set, each frame's clock follows this person's ground speed. */
+  traveler?: Traveler;
   zoom?: number;
   pitch?: number;
   bearing?: number;
@@ -252,8 +255,11 @@ export function trackAlongLine(
   const theme = options.theme ?? 'light';
   const samples = pointsAlongLine(line, spacingMeters);
   const bearing = options.bearing ?? lineBearing(samples);
+  const times = options.traveler
+    ? sampleTimes(samples, options.traveler.metersPerSecond)
+    : samples.map((_, index) => index * stepMs);
   const frames = samples.map((center, index) => {
-    const at = index * stepMs;
+    const at = times[index] ?? 0;
     return {
       at,
       camera: { center, zoom, pitch, bearing, at },
@@ -268,6 +274,19 @@ export function trackAlongLine(
     mapId: options.mapId ?? '',
     frames,
   });
+}
+
+function sampleTimes(samples: readonly [number, number][], metersPerSecond: number): number[] {
+  const speed = metersPerSecond > 0 ? metersPerSecond : 1;
+  const times = [0];
+  let traveled = 0;
+  for (let index = 1; index < samples.length; index += 1) {
+    const origin = samples[index - 1];
+    const dest = samples[index];
+    if (origin && dest) traveled += geodesicMeters(origin, dest);
+    times.push(Math.round((traveled / speed) * 1000));
+  }
+  return times;
 }
 
 function lineBearing(line: readonly [number, number][]): number {

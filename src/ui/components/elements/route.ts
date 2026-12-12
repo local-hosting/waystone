@@ -9,7 +9,7 @@
 
 import { MapChildElement } from '../map-child-element';
 import { mixHexColors } from '@local-hosting/waystone/core';
-import { pointAlongLine, pointsAlongLine } from '../../../core/utils/interpolation/index.ts';
+import { headingAlongLine, pointAlongLine, pointsAlongLine } from '../../../core/utils/interpolation/index.ts';
 import { buildRouteProgressGradient } from '../../utils/map-surface/route-progress-gradient';
 
 const MARK_SPACING_METERS = 40_000;
@@ -20,7 +20,7 @@ function writeSource(map: MapChildElement['map'], sourceId: string, data: unknow
 }
 
 export class RouteElement extends MapChildElement {
-  static observedAttributes = ['points', 'color', 'progress', 'width', 'visible'];
+  static observedAttributes = ['points', 'color', 'progress', 'width', 'marker', 'visible'];
 
   private sourceId = '';
   private lineLayerId = '';
@@ -29,6 +29,8 @@ export class RouteElement extends MapChildElement {
   private vehicleSourceId = '';
   private vehicleLayerId = '';
   private bearing = 0;
+  private lineCache: [number, number][] | null = null;
+  private lineCacheKey: string | null = null;
 
   override async connectedCallback(): Promise<void> {
     if (!this.sourceId) {
@@ -62,6 +64,11 @@ export class RouteElement extends MapChildElement {
     if (!this.map || oldValue === newValue) return;
     if (name === 'visible') {
       this.applyVisibility();
+      return;
+    }
+    if (name === 'points') this.lineCache = null;
+    if (name === 'progress') {
+      this.moveVehicle();
       return;
     }
     this.waitForStyleLoaded(() => this.sync());
@@ -99,6 +106,14 @@ export class RouteElement extends MapChildElement {
     this.setAttribute('progress', String(Math.min(1, Math.max(0, value))));
   }
 
+  get marker(): string {
+    return this.getAttribute('marker') || '▲';
+  }
+
+  set marker(value: string) {
+    this.setAttribute('marker', value);
+  }
+
   get width(): number {
     const value = Number(this.getAttribute('width'));
     return Number.isFinite(value) && value > 0 ? value : 7;
@@ -108,13 +123,27 @@ export class RouteElement extends MapChildElement {
     this.setAttribute('width', String(value));
   }
 
-  private sync(): void {
-    if (!this.map || this.getAttribute('visible') === 'false') return;
-    if (typeof this.map.isStyleLoaded === 'function' && !this.map.isStyleLoaded()) {
-      this.map.once?.('idle', () => this.sync());
+  /** Progress ticks while the camera is flying. The style reports itself unloaded then, so keep moving the marker that already exists. */
+  private moveVehicle(): void {
+    if (!this.map) return;
+    const line = this.cachedLine();
+    if (line.length < 2 || !this.map.getSource?.(this.vehicleSourceId)) {
+      this.waitForStyleLoaded(() => this.sync());
       return;
     }
-    const line = this.readLine();
+    this.paintVehicle(line);
+  }
+
+  private sync(): void {
+    if (!this.map || this.getAttribute('visible') === 'false') return;
+    const lineReady = this.cachedLine();
+    const vehicleReady = Boolean(this.map.getSource?.(this.vehicleSourceId));
+    if (typeof this.map.isStyleLoaded === 'function' && !this.map.isStyleLoaded()) {
+      if (vehicleReady && lineReady.length >= 2) this.paintVehicle(lineReady);
+      else this.map.once?.('idle', () => this.sync());
+      return;
+    }
+    const line = lineReady;
     if (line.length < 2) {
       this.removeLayers();
       return;
@@ -124,6 +153,14 @@ export class RouteElement extends MapChildElement {
     this.paintMarks(line);
     this.paintVehicle(line);
     this.raise();
+  }
+
+  private cachedLine(): [number, number][] {
+    const raw = this.points;
+    if (this.lineCache && raw === this.lineCacheKey) return this.lineCache;
+    this.lineCacheKey = raw;
+    this.lineCache = this.readLine();
+    return this.lineCache;
   }
 
   private readLine(): [number, number][] {
@@ -209,7 +246,7 @@ export class RouteElement extends MapChildElement {
         type: 'symbol',
         source: this.vehicleSourceId,
         layout: {
-          'text-field': '▲',
+          'text-field': this.marker,
           'text-size': 18,
           'text-rotate': ['get', 'bearing'],
           'text-rotation-alignment': 'map',
@@ -270,15 +307,8 @@ export class RouteElement extends MapChildElement {
 
   private paintVehicle(line: [number, number][]): void {
     const here = pointAlongLine(line, this.progress);
-    const ahead = pointAlongLine(line, Math.min(1, this.progress + 0.01));
     if (!here) return;
-    if (ahead) {
-      const east = ahead[0] - here[0];
-      const north = ahead[1] - here[1];
-      if (Math.hypot(east, north) >= 1e-8) {
-        this.bearing = (Math.atan2(east, north) * 180) / Math.PI;
-      }
-    }
+    this.bearing = headingAlongLine(line, this.progress);
     writeSource(this.map, this.vehicleSourceId, {
       type: 'FeatureCollection',
       features: [
@@ -289,6 +319,7 @@ export class RouteElement extends MapChildElement {
         },
       ],
     });
+    this.map?.setLayoutProperty?.(this.vehicleLayerId, 'text-field', this.marker);
     this.map?.setPaintProperty?.(this.vehicleLayerId, 'text-color', this.color);
   }
 
