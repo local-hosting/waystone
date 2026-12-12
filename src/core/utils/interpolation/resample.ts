@@ -147,6 +147,49 @@ export function pointAlongLine(
   return [end[0], end[1]];
 }
 
+/** Coordinates from the start of a GeoJSON line through the point at this distance fraction. */
+export function sliceAlongLine(
+  line: readonly [number, number][],
+  fraction: number,
+): [number, number][] {
+  const start = line[0];
+  if (!start) return [];
+  const end = line[line.length - 1];
+  if (!end || line.length === 1) return [[start[0], start[1]]];
+  const clamped = Math.min(1, Math.max(0, fraction));
+  if (clamped === 0) return [[start[0], start[1]]];
+  if (clamped === 1) return line.map((position) => [position[0], position[1]]);
+
+  let total = 0;
+  for (let index = 0; index < line.length - 1; index += 1) {
+    const origin = line[index];
+    const dest = line[index + 1];
+    if (!origin || !dest) continue;
+    total += geodesicMeters(origin, dest);
+  }
+
+  const slice: [number, number][] = [[start[0], start[1]]];
+  let remaining = total * clamped;
+  for (let index = 0; index < line.length - 1; index += 1) {
+    const origin = line[index];
+    const dest = line[index + 1];
+    if (!origin || !dest) continue;
+    const length = geodesicMeters(origin, dest);
+    if (length <= 0) continue;
+    if (remaining <= length) {
+      const t = remaining / length;
+      slice.push([
+        origin[0] + (dest[0] - origin[0]) * t,
+        origin[1] + (dest[1] - origin[1]) * t,
+      ]);
+      return slice;
+    }
+    remaining -= length;
+    slice.push([dest[0], dest[1]]);
+  }
+  return slice;
+}
+
 /** Compass bearing of the segment that contains this fraction. Degrees clockwise from north. */
 export function headingAlongLine(line: readonly [number, number][], fraction: number): number {
   const start = line[0];

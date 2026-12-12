@@ -18,6 +18,7 @@ export {
   headingAlongLine,
   pointAlongLine,
   pointsAlongLine,
+  sliceAlongLine,
   polylineLengthMeters,
   resample,
 } from './resample';

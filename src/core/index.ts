@@ -393,6 +393,7 @@ export {
   type PointToLineDistanceUnits,
   pointAlongLine,
   pointsAlongLine,
+  sliceAlongLine,
   resample,
 } from './utils/interpolation';
 

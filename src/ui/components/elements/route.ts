@@ -9,8 +9,7 @@
 
 import { MapChildElement } from '../map-child-element';
 import { mixHexColors } from '@local-hosting/waystone/core';
-import { headingAlongLine, pointAlongLine, pointsAlongLine } from '../../../core/utils/interpolation/index.ts';
-import { buildRouteProgressGradient } from '../../utils/map-surface/route-progress-gradient';
+import { headingAlongLine, pointAlongLine, pointsAlongLine, sliceAlongLine } from '../../../core/utils/interpolation/index.ts';
 
 const MARK_SPACING_METERS = 40_000;
 
@@ -24,6 +23,8 @@ export class RouteElement extends MapChildElement {
 
   private sourceId = '';
   private lineLayerId = '';
+  private trailSourceId = '';
+  private trailLayerId = '';
   private pointSourceId = '';
   private pointLayerId = '';
   private vehicleSourceId = '';
@@ -39,6 +40,8 @@ export class RouteElement extends MapChildElement {
       const id = crypto.randomUUID();
       this.sourceId = `route-line-${id}`;
       this.lineLayerId = `route-line-layer-${id}`;
+      this.trailSourceId = `route-trail-${id}`;
+      this.trailLayerId = `route-trail-layer-${id}`;
       this.pointSourceId = `route-points-${id}`;
       this.pointLayerId = `route-points-layer-${id}`;
       this.vehicleSourceId = `route-vehicle-${id}`;
@@ -132,6 +135,7 @@ export class RouteElement extends MapChildElement {
     if (
       line.length < 2
       || !this.map.getSource?.(this.sourceId)
+      || !this.map.getSource?.(this.trailSourceId)
       || !this.map.getSource?.(this.vehicleSourceId)
     ) {
       this.waitForStyleLoaded(() => this.sync());
@@ -152,11 +156,12 @@ export class RouteElement extends MapChildElement {
     const styleLoaded = typeof this.map.isStyleLoaded !== 'function' || this.map.isStyleLoaded();
     if (!styleLoaded) {
       const hasLine = Boolean(this.map.getSource?.(this.sourceId));
+      const hasTrail = Boolean(this.map.getSource?.(this.trailSourceId));
       const hasVehicle = Boolean(this.map.getSource?.(this.vehicleSourceId));
-      if (hasLine) this.paintLine(line);
+      if (hasLine && hasTrail) this.paintLine(line);
       if (this.map.getSource?.(this.pointSourceId)) this.paintMarks(line);
       if (hasVehicle) this.paintVehicle(line);
-      if (!hasLine || !hasVehicle) this.queueSync();
+      if (!hasLine || !hasTrail || !hasVehicle) this.queueSync();
       return;
     }
     this.ensureLayers();
@@ -208,37 +213,40 @@ export class RouteElement extends MapChildElement {
     if (!getSource(this.sourceId)) {
       map.addSource(this.sourceId, {
         type: 'geojson',
-        lineMetrics: true,
         data: { type: 'FeatureCollection', features: [] },
       });
     }
     if (!getLayer(this.lineLayerId)) {
-      const layer = {
+      map.addLayer({
         id: this.lineLayerId,
-        type: 'line' as const,
+        type: 'line',
         source: this.sourceId,
-        layout: { 'line-join': 'round' as const, 'line-cap': 'round' as const },
-        paint: { 'line-width': this.width },
-      };
-      try {
-        map.addLayer({
-          ...layer,
-          paint: {
-            'line-width': this.width,
-            'line-gradient': buildRouteProgressGradient({
-              color: this.color,
-              progress: this.progress,
-              trailOpacity: 0.95,
-              aheadOpacity: 0.8,
-            }),
-          },
-        });
-      } catch {
-        map.addLayer({
-          ...layer,
-          paint: { 'line-color': this.color, 'line-width': this.width, 'line-opacity': 0.7 },
-        });
-      }
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: {
+          'line-color': this.color,
+          'line-width': this.aheadWidth(),
+          'line-opacity': 0.55,
+        },
+      });
+    }
+    if (!getSource(this.trailSourceId)) {
+      map.addSource(this.trailSourceId, {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] },
+      });
+    }
+    if (!getLayer(this.trailLayerId)) {
+      map.addLayer({
+        id: this.trailLayerId,
+        type: 'line',
+        source: this.trailSourceId,
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: {
+          'line-color': this.color,
+          'line-width': this.width,
+          'line-opacity': 0.95,
+        },
+      });
     }
     if (!getSource(this.pointSourceId)) {
       map.addSource(this.pointSourceId, {
@@ -288,30 +296,30 @@ export class RouteElement extends MapChildElement {
     }
   }
 
+  private aheadWidth(): number {
+    return Math.max(1.5, this.width * 0.4);
+  }
+
   private paintLine(line: [number, number][]): void {
     const map = this.map;
     if (!map) return;
     this.writeLine(line);
+    this.writeTrail(sliceAlongLine(line, this.progress));
     const paint = map.setPaintProperty?.bind(map);
-    if (!paint || !map.getLayer?.(this.lineLayerId)) return;
-    const gradient = buildRouteProgressGradient({
-      color: this.color,
-      progress: this.progress,
-      trailOpacity: 0.95,
-      aheadOpacity: 0.8,
-    });
+    if (!paint) return;
     try {
-      paint(this.lineLayerId, 'line-width', this.width);
-      paint(this.lineLayerId, 'line-gradient', gradient);
-    } catch {
-      try {
-        paint(this.lineLayerId, 'line-gradient', undefined);
+      if (map.getLayer?.(this.lineLayerId)) {
         paint(this.lineLayerId, 'line-color', this.color);
-        paint(this.lineLayerId, 'line-opacity', 0.9);
-        paint(this.lineLayerId, 'line-width', this.width);
-      } catch {
-        // Style is mid-move. The line geometry is already on the source.
+        paint(this.lineLayerId, 'line-width', this.aheadWidth());
+        paint(this.lineLayerId, 'line-opacity', 0.55);
       }
+      if (map.getLayer?.(this.trailLayerId)) {
+        paint(this.trailLayerId, 'line-color', this.color);
+        paint(this.trailLayerId, 'line-width', this.width);
+        paint(this.trailLayerId, 'line-opacity', 0.95);
+      }
+    } catch {
+      // Style is mid-move. The line geometry is already on the sources.
     }
   }
 
@@ -324,6 +332,20 @@ export class RouteElement extends MapChildElement {
       geometry: { type: 'LineString', coordinates: line },
     });
     this.paintedLineKey = this.lineCacheKey;
+  }
+
+  private writeTrail(line: [number, number][]): void {
+    const source = this.map?.getSource?.(this.trailSourceId) as { setData?: (next: unknown) => void } | undefined;
+    if (!source?.setData) return;
+    if (line.length < 2) {
+      source.setData({ type: 'FeatureCollection', features: [] });
+      return;
+    }
+    source.setData({
+      type: 'Feature',
+      properties: {},
+      geometry: { type: 'LineString', coordinates: line },
+    });
   }
 
   private paintMarks(line: [number, number][]): void {
@@ -363,14 +385,14 @@ export class RouteElement extends MapChildElement {
   }
 
   private raise(): void {
-    for (const id of [this.lineLayerId, this.pointLayerId, this.vehicleLayerId]) {
+    for (const id of [this.lineLayerId, this.trailLayerId, this.pointLayerId, this.vehicleLayerId]) {
       if (this.map?.getLayer?.(id)) this.map.moveLayer?.(id);
     }
   }
 
   private applyVisibility(): void {
     const visibility = this.getAttribute('visible') === 'false' ? 'none' : 'visible';
-    for (const id of [this.lineLayerId, this.pointLayerId, this.vehicleLayerId]) {
+    for (const id of [this.lineLayerId, this.trailLayerId, this.pointLayerId, this.vehicleLayerId]) {
       if (this.map?.getLayer?.(id)) this.map.setLayoutProperty?.(id, 'visibility', visibility);
     }
   }
@@ -378,8 +400,8 @@ export class RouteElement extends MapChildElement {
   private removeLayers(): void {
     this.paintedLineKey = null;
     this.cleanupMapLayers(
-      [this.lineLayerId, this.pointLayerId, this.vehicleLayerId].filter(Boolean),
-      [this.sourceId, this.pointSourceId, this.vehicleSourceId].filter(Boolean),
+      [this.lineLayerId, this.trailLayerId, this.pointLayerId, this.vehicleLayerId].filter(Boolean),
+      [this.sourceId, this.trailSourceId, this.pointSourceId, this.vehicleSourceId].filter(Boolean),
     );
   }
 }

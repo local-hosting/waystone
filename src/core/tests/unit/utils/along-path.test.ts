@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { interpolateAlongPath } from '../../../utils/interpolation/along-path';
-import { pointAlongLine, pointsAlongLine } from '../../../utils/interpolation/resample';
+import { pointAlongLine, pointsAlongLine, sliceAlongLine } from '../../../utils/interpolation/resample';
 
 describe('interpolateAlongPath', () => {
   const path: [number, number][] = [
@@ -81,5 +81,27 @@ describe('pointAlongLine', () => {
     expect(pointAlongLine(road, 0)).toEqual([-122.4, 37.8]);
     expect(pointAlongLine(road, 1)).toEqual([-122.2, 37.9]);
     expect(pointAlongLine([], 0.5)).toBeNull();
+  });
+});
+
+describe('sliceAlongLine', () => {
+  const road: [number, number][] = [
+    [-122.4, 37.8],
+    [-122.4, 37.9],
+    [-122.2, 37.9],
+  ];
+
+  it('keeps the start at 0 and the whole line at 1', () => {
+    expect(sliceAlongLine(road, 0)).toEqual([[-122.4, 37.8]]);
+    expect(sliceAlongLine(road, 1)).toEqual(road);
+    expect(sliceAlongLine([], 0.5)).toEqual([]);
+  });
+
+  it('stops at the halfway distance', () => {
+    const slice = sliceAlongLine(road, 0.5);
+    const end = slice[slice.length - 1];
+    expect(slice[0]).toEqual([-122.4, 37.8]);
+    expect(end?.[1]).toBeGreaterThan(37.88);
+    expect(end?.[0]).toBeLessThan(-122.25);
   });
 });
