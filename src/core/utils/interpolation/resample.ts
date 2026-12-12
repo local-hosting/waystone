@@ -90,7 +90,7 @@ export function pointsAlongLine(
     const origin = line[index];
     const dest = line[index + 1];
     if (!origin || !dest) continue;
-    const length = segmentMeters(origin, dest);
+    const length = geodesicMeters(origin, dest);
     if (length <= 0) continue;
     while (traveled + length >= nextAt - 1e-6) {
       const t = (nextAt - traveled) / length;
@@ -129,14 +129,14 @@ export function pointAlongLine(
     const origin = line[index];
     const dest = line[index + 1];
     if (!origin || !dest) continue;
-    total += segmentMeters(origin, dest);
+    total += geodesicMeters(origin, dest);
   }
   let remaining = total * clamped;
   for (let index = 0; index < line.length - 1; index += 1) {
     const origin = line[index];
     const dest = line[index + 1];
     if (!origin || !dest) continue;
-    const length = segmentMeters(origin, dest);
+    const length = geodesicMeters(origin, dest);
     if (length <= 0) continue;
     if (remaining <= length) {
       const t = remaining / length;
@@ -147,7 +147,52 @@ export function pointAlongLine(
   return [end[0], end[1]];
 }
 
-function segmentMeters(from: readonly [number, number], to: readonly [number, number]): number {
+/** Compass bearing of the segment that contains this fraction. Degrees clockwise from north. */
+export function headingAlongLine(line: readonly [number, number][], fraction: number): number {
+  const start = line[0];
+  const end = line[line.length - 1];
+  if (!start || !end || line.length < 2) return 0;
+  const clamped = Math.min(1, Math.max(0, fraction));
+  let total = 0;
+  for (let index = 0; index < line.length - 1; index += 1) {
+    const origin = line[index];
+    const dest = line[index + 1];
+    if (!origin || !dest) continue;
+    total += geodesicMeters(origin, dest);
+  }
+  let remaining = total * clamped;
+  for (let index = 0; index < line.length - 1; index += 1) {
+    const origin = line[index];
+    const dest = line[index + 1];
+    if (!origin || !dest) continue;
+    const length = geodesicMeters(origin, dest);
+    if (length <= 0) continue;
+    if (remaining <= length || index === line.length - 2) return bearingDegrees(origin, dest);
+    remaining -= length;
+  }
+  return 0;
+}
+
+function bearingDegrees(from: readonly [number, number], to: readonly [number, number]): number {
+  const east = to[0] - from[0];
+  const north = to[1] - from[1];
+  if (Math.hypot(east, north) < 1e-8) return 0;
+  return (Math.atan2(east, north) * 180) / Math.PI;
+}
+
+/** Geodesic length of a GeoJSON [longitude, latitude] line, in meters. */
+export function polylineLengthMeters(line: readonly [number, number][]): number {
+  let total = 0;
+  for (let index = 1; index < line.length; index += 1) {
+    const origin = line[index - 1];
+    const dest = line[index];
+    if (!origin || !dest) continue;
+    total += geodesicMeters(origin, dest);
+  }
+  return total;
+}
+
+export function geodesicMeters(from: readonly [number, number], to: readonly [number, number]): number {
   const lat1 = from[1] * DEGREES_TO_RADIANS;
   const lat2 = to[1] * DEGREES_TO_RADIANS;
   const dLat = (to[1] - from[1]) * DEGREES_TO_RADIANS;
