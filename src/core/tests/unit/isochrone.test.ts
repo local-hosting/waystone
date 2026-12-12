@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  coordinateInIsochrone,
   IsochroneDrawParseError,
   parseIsochroneDrawParams,
 } from '../../utils/isochrone';
@@ -19,6 +20,31 @@ describe('isochrone draw params', () => {
       render: 'polygon',
       h3Resolution: 7,
     });
+  });
+
+  it('accepts a point inside an isochrone polygon and rejects one outside', () => {
+    const area = {
+      type: 'FeatureCollection' as const,
+      features: [
+        {
+          type: 'Feature' as const,
+          properties: { contour: 20 },
+          geometry: {
+            type: 'Polygon' as const,
+            coordinates: [[
+              [-97.8, 30.2],
+              [-97.7, 30.2],
+              [-97.7, 30.3],
+              [-97.8, 30.3],
+              [-97.8, 30.2],
+            ]],
+          },
+        },
+      ],
+    };
+    expect(coordinateInIsochrone(area, 30.25, -97.75)).toBe(true);
+    expect(coordinateInIsochrone(area, 30.5, -97.75)).toBe(false);
+    expect(coordinateInIsochrone(null, 30.25, -97.75)).toBe(false);
   });
 
   it('rejects invalid travel and coordinate values', () => {

@@ -1,5 +1,7 @@
 import type { FeatureCollection } from 'geojson';
 
+export { coordinateInIsochrone } from './contains';
+
 export type IsochroneTravelMode = 'driving' | 'walking' | 'cycling';
 export type IsochroneRenderMode = 'polygon' | 'h3';
 
