@@ -15,8 +15,8 @@ describe('map clock', () => {
     const root = control.onAdd({ getContainer: () => container });
 
     expect(root.querySelector('.ws-clock-time')?.textContent).toBe('07:50');
-    expect(root.querySelector('.ws-clock-day')?.textContent).toBe('Day 1');
-    expect(root.querySelector('.ws-clock-phase')?.textContent).toBe('Morning');
+    expect(root.querySelector('.ws-clock-day')).toBeNull();
+    expect(root.querySelector('.ws-clock-phase')).toBeNull();
     expect(root.dataset.icon).toBe('sunrise');
     expect(root.querySelector('.ws-clock-progress')).toBeNull();
     const ring = root.querySelector('.ws-clock-ring-value') as SVGCircleElement;

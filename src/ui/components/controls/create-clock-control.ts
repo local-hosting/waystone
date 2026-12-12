@@ -42,8 +42,6 @@ export function createClockControl(options: { owner: () => object }): ClockContr
   iconSlot.append(glyph);
   const time = document.createElement('span');
   time.className = 'ws-clock-time';
-  const day = document.createElement('span');
-  day.className = 'ws-clock-day';
   const rate = document.createElement('select');
   rate.className = 'ws-clock-rate';
   rate.title = 'Clock speed';
@@ -54,10 +52,8 @@ export function createClockControl(options: { owner: () => object }): ClockContr
     option.textContent = `${multiplier}x`;
     rate.append(option);
   }
-  row.append(iconSlot, time, day, rate);
-  const phase = document.createElement('div');
-  phase.className = 'ws-clock-phase';
-  root.append(row, phase);
+  row.append(iconSlot, time, rate);
+  root.append(row);
 
   let wash: HTMLElement | null = null;
   let icon: DaylightIcon | null = null;
@@ -71,8 +67,6 @@ export function createClockControl(options: { owner: () => object }): ClockContr
     const view = daylightView(calendar.day.clock.minutes);
     const clockText = formatMapClock(calendar.day.clock.minutes);
     time.textContent = clockText;
-    day.textContent = `Day ${calendar.day.index}`;
-    phase.textContent = view.label;
     ringValue.style.stroke = view.color;
     ringValue.style.strokeDashoffset = String(RING_LENGTH * (1 - view.progress));
     iconSlot.style.color = view.color;

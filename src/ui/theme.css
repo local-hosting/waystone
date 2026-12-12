@@ -493,16 +493,6 @@ ws-map .ws-clock-time {
   min-width: 44px;
 }
 
-ws-map .ws-clock-day,
-ws-map .ws-clock-phase {
-  font-size: 12px;
-  opacity: 0.72;
-}
-
-ws-map .ws-clock-phase {
-  margin-top: 2px;
-}
-
 ws-map .ws-clock-rate {
   margin-left: auto;
   border: 1px solid var(--ws-control-border);
