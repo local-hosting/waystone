@@ -1,9 +1,10 @@
 import { pointsAlongLine } from '../interpolation/resample';
 import type { MapReplayFrame, MapReplayInput, MapReplayTrack } from '../../types/replay';
-import { MAP_REPLAY_ENCODING_PREFIX, MAP_REPLAY_PATH_PREFIX, MAP_REPLAY_TRACK_VERSION } from '../../types/replay';
+import { MAP_REPLAY_ENCODING_PREFIX, MAP_REPLAY_PACKED_PREFIX, MAP_REPLAY_PATH_PREFIX, MAP_REPLAY_TRACK_VERSION } from '../../types/replay';
 import { decodeReplayTrackBytes, encodeReplayTrackBytes } from './binary';
 import { cloneMapReplayFrame } from './frame';
 import { decodeMapReplayPath } from './h3-path';
+import { decodeMapReplayPacked } from './packed';
 
 const MAP_REPLAY_JSON_ENCODING_PREFIX = 'wsr1.';
 
@@ -98,6 +99,13 @@ export function decodeMapReplayPlayback(input: MapReplayInput): MapReplayTrack {
   if (text.startsWith(MAP_REPLAY_PATH_PREFIX)) {
     try {
       return decodeMapReplayPath(text);
+    } catch (error) {
+      throw invalidEncoding(error);
+    }
+  }
+  if (text.startsWith(MAP_REPLAY_PACKED_PREFIX)) {
+    try {
+      return readMapReplayTrack(decodeMapReplayPacked(text));
     } catch (error) {
       throw invalidEncoding(error);
     }

@@ -13,6 +13,7 @@ export { bindMapSessionReplay } from './bind-map-session-replay';
 export { frameFromMapSessionState } from './frame';
 export { createSystemMapReplayClock } from './play-map-replay';
 export { encodeMapReplayPath } from './h3-path';
+export { encodeMapReplayPacked } from './packed';
 export {
   decodeMapReplayPlayback,
   encodeMapReplayTrack,
@@ -24,6 +25,7 @@ export {
 export type { TrackAlongLineOptions } from './track';
 export {
   MAP_REPLAY_ENCODING_PREFIX,
+  MAP_REPLAY_PACKED_PREFIX,
   MAP_REPLAY_PATH_PREFIX,
   MAP_REPLAY_TRACK_VERSION,
 } from '../../types/replay';

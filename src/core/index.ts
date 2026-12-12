@@ -202,6 +202,7 @@ export {
 // Replay utilities
 export {
   MAP_REPLAY_ENCODING_PREFIX,
+  MAP_REPLAY_PACKED_PREFIX,
   MAP_REPLAY_PATH_PREFIX,
   MAP_REPLAY_TRACK_VERSION,
   applyMapReplayFrame,
@@ -278,6 +279,7 @@ export {
   DEFAULT_ISOCHRONE_TIME_MINUTES,
   DEFAULT_ISOCHRONE_H3_RESOLUTION,
   parseIsochroneDrawParams,
+  coordinateInIsochrone,
   type IsochroneTravelMode,
   type IsochroneRenderMode,
   type IsochroneDrawParams,

@@ -13,6 +13,9 @@ export const MAP_REPLAY_ENCODING_PREFIX = 'wsr2.';
 /** Discrete H3 cell walk. Smaller than `wsr2` when only the camera path changes. */
 export const MAP_REPLAY_PATH_PREFIX = 'wsr3.';
 
+/** Packed camera deltas. Smaller than `wsr2` on a long cruise with a steady pose. */
+export const MAP_REPLAY_PACKED_PREFIX = 'wsr4.';
+
 export type MapReplayFrame = {
   at: number;
   camera: MapCamera;

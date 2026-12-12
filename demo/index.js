@@ -1080,7 +1080,7 @@ function alignReplayClock() {
 
 function isReplayEncoding(value) {
   const text = value.trim();
-  return text.startsWith('wsr1.') || text.startsWith('wsr2.') || text.startsWith('wsr3.') || text.startsWith('{');
+  return /^wsr\d+\./.test(text) || text.startsWith('{');
 }
 
 function loadReplayEncoding(value, keepRoad = false) {

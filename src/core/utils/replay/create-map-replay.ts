@@ -8,6 +8,7 @@ import {
 } from './frame';
 import { createMapReplayPlayer, createSystemMapReplayClock, readAutoplay } from './play-map-replay';
 import { encodeMapReplayPath } from './h3-path';
+import { encodeMapReplayPacked } from './packed';
 import {
   appendMapReplayFrame,
   cloneMapReplayTrack,
@@ -86,10 +87,12 @@ export function createMapReplay(options: CreateMapReplayOptions = {}): MapReplay
 }
 
 function encodeReplay(track: ReturnType<typeof cloneMapReplayTrack>): string {
-  const path = encodeMapReplayPath(track);
-  if (!path) return encodeMapReplayTrack(track);
   const snapshot = encodeMapReplayTrack(track);
-  return path.length < snapshot.length ? path : snapshot;
+  const packed = encodeMapReplayPacked(track);
+  const path = encodeMapReplayPath(track);
+  let best = packed.length < snapshot.length ? packed : snapshot;
+  if (path && path.length < best.length) best = path;
+  return best;
 }
 
 function readMaxFrames(maxFrames: number | undefined): number {

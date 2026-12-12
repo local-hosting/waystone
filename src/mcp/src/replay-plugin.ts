@@ -90,7 +90,7 @@ export function createWaystoneReplayMcpPlugin(
       },
       {
         name: 'map.replay.load',
-        description: 'Load a Waystone map replay from a wsr1, wsr2, or JSON encoding',
+        description: 'Load a Waystone map replay from a wsr1, wsr2, wsr3, wsr4, or JSON encoding',
         inputSchema: {
           type: 'object',
           properties: {
