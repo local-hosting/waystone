@@ -31,6 +31,12 @@ import {
   trackAlongLine,
 } from '../src/core/utils/replay/index.ts';
 import { STREET_DIP_ROUTE, streetDipTrack, US_ROUTES, usRouteTrack } from '../src/core/tests/unit/us-route-fixtures.ts';
+import {
+  DRIVE_ISOCHRONE_ROUTE,
+  pickDriveIsochrone,
+  startDriveIsochroneRoute,
+  stopDriveIsochroneRoute,
+} from './drive-isochrone-route.js';
 const demoLog = waystoneNotify('demo');
 
 const demoConfig = await setupMapsDemo({ useFullUi: true });
@@ -828,9 +834,16 @@ function recordReplay() {
   logNewReplaySamples();
 }
 
+function freezeLiveMap() {
+  const liveMap = typeof mapElement.getMap === 'function' ? mapElement.getMap() : null;
+  liveMap?.stop?.();
+}
+
 function stopReplay() {
   followReplayInteraction = false;
+  freezeLiveMap();
   stopVehicleTween();
+  replayBinding.stopPlayback();
   replayBinding.stop();
   replayIndex = -1;
   clearReplayMarks();
@@ -1054,6 +1067,7 @@ async function seekReplay(index) {
 }
 
 function pauseReplay() {
+  freezeLiveMap();
   replayBinding.pause();
   publishReplay('pause');
 }
@@ -1132,15 +1146,31 @@ if (replayRoutesElement instanceof HTMLSelectElement) {
   };
   for (const route of US_ROUTES) addRoute(route.name, route);
   addRoute(STREET_DIP_ROUTE, null);
+  addRoute(DRIVE_ISOCHRONE_ROUTE, 'isochrone');
   let routeRequest = 0;
   replayRoutesElement.addEventListener('change', () => {
     const request = ++routeRequest;
     const name = replayRoutesElement.value;
-    if (!name) return;
+    if (!name) {
+      stopDriveIsochroneRoute(mapElement);
+      return;
+    }
     void loadReplayRoute(name, request);
   });
 
   async function loadReplayRoute(name, request) {
+    if (name === DRIVE_ISOCHRONE_ROUTE) {
+      showRoad(null);
+      followRoad = false;
+      stopReplay();
+      await startDriveIsochroneRoute(mapElement, {
+        mapboxToken: demoConfig.mapboxToken,
+        onStatus: pushToolNote,
+        onDestination: (from, to) => travelInsideIsochrone(from, to, () => request === routeRequest),
+      });
+      return;
+    }
+    stopDriveIsochroneRoute(mapElement);
     const route = routeTracks.get(name);
     let track;
     if (route) {
@@ -1234,6 +1264,33 @@ function placeVehicle(progress) {
   if (route) route.progress = progress;
 }
 
+function pushToolNote(text) {
+  if (!messagesElement) return;
+  const message = document.createElement('div');
+  message.className = 'ws-chat-message tool';
+  message.textContent = text;
+  messagesElement.append(message);
+  messagesElement.scrollTop = messagesElement.scrollHeight;
+}
+
+async function travelInsideIsochrone(from, to, isCurrent) {
+  const line = await drivingLine(from, to);
+  if (!isCurrent()) return;
+  const followed = trackAlongLine(line ?? [from, to], {
+    mapId: 'demo',
+    spacingMeters: 700,
+    stepMs: 180,
+    zoom: 12,
+    pitch: 48,
+  });
+  showRoad(line ?? [from, to], '#1d4ed8');
+  followRoad = true;
+  const encoding = encodeMapReplayTrack({ ...followed, ease: replayEase });
+  stopReplay();
+  loadReplayEncoding(encoding, true);
+  playReplay();
+}
+
 async function drivingLine(from, to) {
   const token = demoConfig.mapboxToken;
   if (!token) return null;
@@ -1306,7 +1363,7 @@ document.getElementById('ws-replay-input')?.addEventListener('keydown', (event) 
   }
 });
 mapSession.subscribe(() => {
-  if (replaySeeking || replay.getPlayback() === 'playing') return;
+  if (replaySeeking || !followReplayInteraction || replay.getPlayback() === 'playing') return;
   if (!replayBinding.isRecording()) replayBinding.start();
   renderReplayStatus();
   logNewReplaySamples();
@@ -1408,9 +1465,11 @@ bindMapControlEvents({
     syncClickedScopeH3(liveMap);
   },
   onClick(detail) {
+    if (pickDriveIsochrone(detail.lngLat)) return;
     handleMapPoint(detail.lngLat);
   },
   onLayerClick(detail) {
+    if (pickDriveIsochrone(detail.lngLat)) return;
     handleMapPoint(detail.lngLat);
   },
 });

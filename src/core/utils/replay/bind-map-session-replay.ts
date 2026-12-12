@@ -22,6 +22,20 @@ export function bindMapSessionReplay(
   if (options.playback != null) replay.load(options.playback);
   let recording = false;
   let applying = false;
+  let holding = false;
+
+  async function holdCamera(): Promise<void> {
+    if (holding || replay.getPlayback() === 'playing') return;
+    session.stopCamera();
+    const camera = session.readCamera();
+    if (!camera) return;
+    holding = true;
+    try {
+      await session.dispatch({ type: 'camera.move', camera, immediate: true });
+    } finally {
+      holding = false;
+    }
+  }
   const unsubscribe = session.subscribe((state) => {
     if (!recording || applying) return;
     replay.record(state);
@@ -57,12 +71,21 @@ export function bindMapSessionReplay(
             await options?.onFrame?.(current, index);
           } finally {
             applying = false;
+            if (replay.getPlayback() !== 'playing') await holdCamera();
           }
         },
       });
     },
-    pause: () => replay.pause(),
-    stopPlayback: () => replay.stop(),
+    pause() {
+      if (replay.getPlayback() !== 'playing') return;
+      replay.pause();
+      if (!applying) void holdCamera();
+    },
+    stopPlayback() {
+      const playing = replay.getPlayback() === 'playing';
+      replay.stop();
+      if (playing && !applying) void holdCamera();
+    },
     unbind() {
       recording = false;
       replay.stop();

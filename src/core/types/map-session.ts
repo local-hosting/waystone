@@ -103,6 +103,8 @@ export type MapSessionView = {
   applyTheme?: (theme: string) => void;
   readCamera?: () => MapCamera | null;
   readViewport?: () => ViewportBounds | null;
+  /** Halt an in-flight camera ease at the frame currently on screen. */
+  stopCamera?: () => void;
 };
 
 export type CreateMapSessionOptions = {
@@ -114,6 +116,8 @@ export type CreateMapSessionOptions = {
 export type MapSession = {
   getState: () => MapSessionState;
   getRuntime: () => MapRuntime;
+  readCamera: () => MapCamera | null;
+  stopCamera: () => void;
   subscribe: (listener: MapSessionListener) => () => void;
   dispatch: (intent: MapSessionIntent) => Promise<MapSessionState>;
   hydrate: () => Promise<MapSessionState>;

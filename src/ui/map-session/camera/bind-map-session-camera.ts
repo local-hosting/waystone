@@ -16,13 +16,17 @@ export type MapSessionCameraMap = CameraMap & {
   setBearing?: (bearing: number) => void;
   setPitch?: (pitch: number) => void;
   getBounds?: () => unknown;
+  stop?: () => void;
 };
 
 export function createMapSessionCameraView(map: MapSessionCameraMap): Pick<
   MapSessionView,
-  'applyCamera' | 'readCamera' | 'readViewport'
+  'applyCamera' | 'readCamera' | 'readViewport' | 'stopCamera'
 > {
   return {
+    stopCamera() {
+      map.stop?.();
+    },
     applyCamera(
       camera: MapCamera,
       options?: { immediate?: boolean; duration?: number; easing?: 'linear' | 'out' },

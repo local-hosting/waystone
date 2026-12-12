@@ -109,6 +109,14 @@ export function createMapSession(options: CreateMapSessionOptions): MapSession {
       assertOpen();
       return runtime;
     },
+    readCamera: () => {
+      assertOpen();
+      return context.getView()?.readCamera?.() ?? null;
+    },
+    stopCamera: () => {
+      assertOpen();
+      context.getView()?.stopCamera?.();
+    },
     subscribe(listener) {
       assertOpen();
       listeners.add(listener);

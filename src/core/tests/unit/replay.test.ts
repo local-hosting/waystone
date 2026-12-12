@@ -201,6 +201,67 @@ describe('map replay', () => {
     expect(replay.getPlayback()).toBe('paused');
   });
 
+  it('freezes the camera in place when playback stops', async () => {
+    const manual = createManualClock(0);
+    const session = createMapSession({ document: document() });
+    const moves: { immediate?: boolean; center: [number, number] }[] = [];
+    const stopped: string[] = [];
+    let shown: [number, number] = [-74.006, 40.7128];
+    session.attachView({
+      stopCamera() {
+        stopped.push('stop');
+      },
+      applyCamera(camera, options) {
+        moves.push({
+          immediate: options?.immediate,
+          center: [camera.center[0], camera.center[1]],
+        });
+        shown = options?.immediate ? [camera.center[0], camera.center[1]] : [-70, 41];
+      },
+      readCamera: () => ({ center: shown, zoom: 12, pitch: 0, bearing: 0 }),
+    });
+    const replay = createMapReplay({ clock: manual.clock, mapId: 'replay-map' });
+    replay.record({
+      mapId: 'replay-map',
+      camera: { center: [-74.006, 40.7128], zoom: 12, pitch: 0, bearing: 0 },
+      viewport: null,
+      selection: null,
+      layers: {},
+      theme: 'light',
+      hoverId: null,
+    }, 0);
+    replay.record({
+      mapId: 'replay-map',
+      camera: { center: [-122.4, 37.8], zoom: 12, pitch: 0, bearing: 0 },
+      viewport: null,
+      selection: null,
+      layers: {},
+      theme: 'light',
+      hoverId: null,
+    }, 1_000);
+    replay.record({
+      mapId: 'replay-map',
+      camera: { center: [-118.2, 34.0], zoom: 12, pitch: 0, bearing: 0 },
+      viewport: null,
+      selection: null,
+      layers: {},
+      theme: 'light',
+      hoverId: null,
+    }, 2_000);
+    const binding = bindMapSessionReplay(session, replay);
+    binding.play({ followFrames: true });
+    await flush();
+    manual.advance(1_000);
+    await flush();
+    binding.stopPlayback();
+    await flush();
+    expect(stopped).toEqual(['stop']);
+    expect(moves.at(-1)).toEqual({ immediate: true, center: [-70, 41] });
+    expect(session.getState().camera.center).toEqual([-70, 41]);
+    binding.unbind();
+    session.dispose();
+  });
+
   it('round-trips a track and restores the session', async () => {
     const manual = createManualClock(0);
     const session = createMapSession({ document: document() });
