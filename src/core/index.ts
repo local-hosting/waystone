@@ -492,6 +492,37 @@ export {
   estimateTravelRadiusMeters,
   estimateTravelRadiusMiles,
 } from './utils/logistics/travel-radius';
+export {
+  CYCLING,
+  DRIVING,
+  WALKING,
+  isTravelerMode,
+  travelerFor,
+} from './utils/logistics/traveler';
+export type { Traveler, TravelerMode } from './utils/logistics/traveler';
+export type { RouteVehicle, RouteVehicleOptions, RouteVehiclePlace } from './utils/logistics/route-vehicle';
+export { createRouteVehicle } from './utils/logistics/route-vehicle';
+export type {
+  DaylightIcon,
+  DaylightView,
+  MapCalendar,
+  MapCalendarHandle,
+  MapClock,
+  MapDay,
+  TimeOfDayPhase,
+} from './utils/calendar';
+export {
+  MAP_DAY_START_MINUTES,
+  advanceMapCalendar,
+  calendarFor,
+  clockHour,
+  createMapCalendar,
+  createMapCalendarHandle,
+  daylightIcon,
+  daylightView,
+  formatMapClock,
+  timeOfDayPhase,
+} from './utils/calendar';
 export type { ReachSpec } from './utils/logistics/reach-polygon';
 export { reachPolygon } from './utils/logistics/reach-polygon';
 
