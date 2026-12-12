@@ -136,8 +136,14 @@ export class BaseElement extends HTMLElement {
         ? isStyleLoaded.call(this.map)
         : false;
 
-    if (styleLoaded) {
-      // Defer by one frame to avoid MapTiler coalesceChanges during render
+    const mapLoaded = (this.map as { loaded?: () => boolean }).loaded;
+    const initialLoadFinished =
+      typeof mapLoaded === 'function' ? mapLoaded.call(this.map) === true : false;
+
+    if (styleLoaded || initialLoadFinished) {
+      // Defer by one frame to avoid MapTiler coalesceChanges during render.
+      // loaded() covers children added after style.load, when isStyleLoaded()
+      // is briefly false and the load listeners have already fired.
       requestAnimationFrame(() => {
         if (this.map) {
           callback();
