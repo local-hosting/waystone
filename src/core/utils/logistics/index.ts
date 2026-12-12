@@ -5,6 +5,10 @@
 
 export type { ReachSpec } from './reach-polygon';
 export { reachPolygon } from './reach-polygon';
+export type { Traveler, TravelerMode } from './traveler';
+export { CYCLING, DRIVING, WALKING, isTravelerMode, travelerFor } from './traveler';
+export type { RouteVehicle, RouteVehicleOptions, RouteVehiclePlace } from './route-vehicle';
+export { createRouteVehicle } from './route-vehicle';
 
 import { haversineMeters } from '../distance';
 import type { Coordinate } from '../../types';
