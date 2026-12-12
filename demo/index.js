@@ -792,11 +792,84 @@ function replayLinkBytes(value) {
   return new TextEncoder().encode(value).length;
 }
 
+let copiedReplayText = '';
+let copiedReplayHold = false;
+let copiedReplayTimer = 0;
+
+function renderReplayCopyState() {
+  const button = document.getElementById('ws-replay-paste');
+  const input = replayInputElement();
+  if (!(button instanceof HTMLButtonElement) || !input) return;
+  const copied = copiedReplayHold || (copiedReplayText.length > 0 && input.value === copiedReplayText);
+  button.classList.toggle('is-copied', copied);
+  button.title = copied ? 'Copied' : 'Copy';
+  button.setAttribute('aria-label', copied ? 'Replay link copied' : 'Copy replay link');
+}
+
 function renderReplayLinkBytes() {
   const input = replayInputElement();
   const label = document.getElementById('ws-replay-bytes');
   if (!input || !label) return;
   label.textContent = `${replayLinkBytes(input.value)} B`;
+  renderReplayCopyState();
+}
+
+function replayLinkText() {
+  const input = replayInputElement();
+  const value = input?.value ?? '';
+  return value.length > 0 ? value : replay.encode();
+}
+
+function copyReplayTextSync(text) {
+  const input = replayInputElement();
+  if (!input) return false;
+  if (input.value !== text) input.value = text;
+  const start = input.selectionStart;
+  const end = input.selectionEnd;
+  const scrollLeft = input.scrollLeft;
+  input.focus();
+  input.select();
+  let copied = false;
+  try {
+    copied = document.execCommand('copy');
+  } catch {
+    copied = false;
+  }
+  if (typeof start === 'number' && typeof end === 'number') input.setSelectionRange(start, end);
+  input.scrollLeft = scrollLeft;
+  const button = document.getElementById('ws-replay-paste');
+  if (button instanceof HTMLButtonElement) button.focus();
+  return copied;
+}
+
+function showReplayCopied(text) {
+  copiedReplayText = text;
+  copiedReplayHold = true;
+  window.clearTimeout(copiedReplayTimer);
+  copiedReplayTimer = window.setTimeout(() => {
+    copiedReplayHold = false;
+    renderReplayCopyState();
+  }, 2000);
+  renderReplayLinkBytes();
+}
+
+async function copyReplayLink() {
+  const text = replayLinkText();
+  const pending = navigator.clipboard?.writeText
+    ? navigator.clipboard.writeText(text)
+    : Promise.reject(new Error('Clipboard API unavailable'));
+  const copiedNow = copyReplayTextSync(text);
+  if (copiedNow) showReplayCopied(text);
+  try {
+    await pending;
+    if (!copiedNow) showReplayCopied(text);
+  } catch (error) {
+    if (!copiedNow) {
+      demoLog.warn('Clipboard write failed', error instanceof Error ? error.message : String(error));
+      throw error instanceof Error ? error : new Error('Replay link was not copied');
+    }
+  }
+  publishReplay('copy');
 }
 
 let shownReplayEncoding = '';
@@ -1122,13 +1195,29 @@ function loadReplayEncoding(value, keepRoad = false) {
   syncReplayInput();
 }
 
-async function pasteReplay() {
-  const text = (await navigator.clipboard.readText()).trim();
+function applyPastedReplay(value) {
+  const text = value.trim();
+  if (!text) return;
   const input = replayInputElement();
   if (input) input.value = text;
   renderReplayLinkBytes();
   loadReplayEncoding(text);
   publishReplay('paste');
+}
+
+async function readReplayClipboard() {
+  if (navigator.clipboard?.readText) {
+    try {
+      return await navigator.clipboard.readText();
+    } catch (error) {
+      demoLog.warn('Clipboard read failed', error instanceof Error ? error.message : String(error));
+    }
+  }
+  return '';
+}
+
+async function pasteReplay() {
+  applyPastedReplay(await readReplayClipboard());
 }
 
 let replayEase = 'smooth';
@@ -1337,18 +1426,22 @@ replayScrubElement?.addEventListener('input', () => {
   void seekReplay(Number(replayScrubElement.value));
 });
 document.getElementById('ws-replay-paste')?.addEventListener('click', () => {
-  void pasteReplay().catch((error) => {
-    demoLog.warn('Replay paste failed', error instanceof Error ? error.message : String(error));
+  void copyReplayLink().catch((error) => {
+    demoLog.warn('Replay copy failed', error instanceof Error ? error.message : String(error));
   });
 });
 document.getElementById('ws-replay-input')?.addEventListener('input', renderReplayLinkBytes);
 document.getElementById('ws-replay-input')?.addEventListener('paste', (event) => {
   const text = event.clipboardData?.getData('text') ?? '';
-  if (!text.trim()) return;
+  if (!text.trim()) {
+    void pasteReplay().catch((error) => {
+      demoLog.warn('Replay paste failed', error instanceof Error ? error.message : String(error));
+    });
+    return;
+  }
   event.preventDefault();
-  if (event.currentTarget instanceof HTMLInputElement) event.currentTarget.value = text.trim();
   try {
-    loadReplayEncoding(text);
+    applyPastedReplay(text);
   } catch {
     // loadReplayEncoding already reports the invalid encoding
   }
@@ -1359,8 +1452,9 @@ document.getElementById('ws-replay-input')?.addEventListener('keydown', (event) 
   try {
     loadReplayEncoding(event.currentTarget.value);
   } catch {
-    // loadReplayEncoding already reports the invalid encoding
+    return;
   }
+  playReplay();
 });
 mapSession.subscribe(() => {
   if (replaySeeking || !followReplayInteraction || replay.getPlayback() === 'playing') return;

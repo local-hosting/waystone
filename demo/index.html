@@ -106,6 +106,14 @@
       color: #fafafa;
     }
 
+    body.ws-map-workspace[data-theme="dark"] .ws-replay-link button.is-copied,
+    body.ws-map-workspace[data-theme="dark"] .ws-replay-link button.is-copied:hover,
+    body.ws-map-workspace[data-theme="dark"] .ws-replay-link button.is-copied:focus-visible {
+      border-color: rgb(74 222 128 / 0.5);
+      background: #14532d;
+      color: #4ade80;
+    }
+
     body.ws-map-workspace[data-theme="dark"] .ws-timeline {
       border-color: var(--canvas-line);
       background: rgb(24 24 27 / 0.92);
@@ -471,6 +479,14 @@
       color: #18181b;
     }
 
+    .ws-replay-link button.is-copied,
+    .ws-replay-link button.is-copied:hover,
+    .ws-replay-link button.is-copied:focus-visible {
+      border-color: rgb(21 128 61 / 0.45);
+      background: #f0fdf4;
+      color: #15803d;
+    }
+
     #ws-map-workspace-map.ws-drive-pick canvas {
       cursor: crosshair !important;
     }
@@ -479,6 +495,18 @@
       width: 14px;
       height: 14px;
       fill: currentColor;
+    }
+
+    .ws-replay-link .ws-replay-check {
+      display: none;
+    }
+
+    .ws-replay-link button.is-copied .ws-replay-clip {
+      display: none;
+    }
+
+    .ws-replay-link button.is-copied .ws-replay-check {
+      display: block;
     }
 
     .ws-timeline {
@@ -909,9 +937,12 @@
     </nav>
     <div class="ws-replay-link">
       <input id="ws-replay-input" class="ws-replay-input" aria-label="Replay link" placeholder="Replay link" spellcheck="false" />
-      <button id="ws-replay-paste" type="button" aria-label="Paste replay link" title="Paste">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
+      <button id="ws-replay-paste" type="button" aria-label="Copy replay link" title="Copy">
+        <svg class="ws-replay-clip" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M19 2h-4.18C14.4.84 13.3 0 12 0 10.7 0 9.6.84 9.18 2H5c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm7 18H5V4h2v3h10V4h2v16z"></path>
+        </svg>
+        <svg class="ws-replay-check" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"></path>
         </svg>
         <span id="ws-replay-bytes" class="ws-replay-bytes" aria-live="polite">0 B</span>
       </button>
