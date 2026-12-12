@@ -1288,8 +1288,9 @@ if (replayRoutesElement instanceof HTMLSelectElement) {
     const route = routeTracks.get(name);
     let track;
     if (route) {
-      const line = await drivingLine(route.from, route.to);
+      const driven = await drivingLine(route.from, route.to);
       if (request !== routeRequest) return;
+      const line = driven?.path ?? null;
       const followed = line
         ? trackAlongLine(line, { mapId: 'demo' })
         : usRouteTrack(route);

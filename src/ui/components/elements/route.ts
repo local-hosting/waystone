@@ -31,6 +31,8 @@ export class RouteElement extends MapChildElement {
   private bearing = 0;
   private lineCache: [number, number][] | null = null;
   private lineCacheKey: string | null = null;
+  private paintedLineKey: string | null = null;
+  private syncQueued = false;
 
   override async connectedCallback(): Promise<void> {
     if (!this.sourceId) {
@@ -123,29 +125,38 @@ export class RouteElement extends MapChildElement {
     this.setAttribute('width', String(value));
   }
 
-  /** Progress ticks while the camera is flying. The style reports itself unloaded then, so keep moving the marker that already exists. */
+  /** Progress ticks while the camera is flying. The style reports itself unloaded then, so keep painting sources that already exist. */
   private moveVehicle(): void {
     if (!this.map) return;
     const line = this.cachedLine();
-    if (line.length < 2 || !this.map.getSource?.(this.vehicleSourceId)) {
+    if (
+      line.length < 2
+      || !this.map.getSource?.(this.sourceId)
+      || !this.map.getSource?.(this.vehicleSourceId)
+    ) {
       this.waitForStyleLoaded(() => this.sync());
       return;
     }
+    this.paintLine(line);
+    if (this.map.getSource?.(this.pointSourceId)) this.paintMarks(line);
     this.paintVehicle(line);
   }
 
   private sync(): void {
     if (!this.map || this.getAttribute('visible') === 'false') return;
-    const lineReady = this.cachedLine();
-    const vehicleReady = Boolean(this.map.getSource?.(this.vehicleSourceId));
-    if (typeof this.map.isStyleLoaded === 'function' && !this.map.isStyleLoaded()) {
-      if (vehicleReady && lineReady.length >= 2) this.paintVehicle(lineReady);
-      else this.map.once?.('idle', () => this.sync());
-      return;
-    }
-    const line = lineReady;
+    const line = this.cachedLine();
     if (line.length < 2) {
       this.removeLayers();
+      return;
+    }
+    const styleLoaded = typeof this.map.isStyleLoaded !== 'function' || this.map.isStyleLoaded();
+    if (!styleLoaded) {
+      const hasLine = Boolean(this.map.getSource?.(this.sourceId));
+      const hasVehicle = Boolean(this.map.getSource?.(this.vehicleSourceId));
+      if (hasLine) this.paintLine(line);
+      if (this.map.getSource?.(this.pointSourceId)) this.paintMarks(line);
+      if (hasVehicle) this.paintVehicle(line);
+      if (!hasLine || !hasVehicle) this.queueSync();
       return;
     }
     this.ensureLayers();
@@ -153,6 +164,15 @@ export class RouteElement extends MapChildElement {
     this.paintMarks(line);
     this.paintVehicle(line);
     this.raise();
+  }
+
+  private queueSync(): void {
+    if (this.syncQueued || !this.map?.once) return;
+    this.syncQueued = true;
+    this.map.once('idle', () => {
+      this.syncQueued = false;
+      this.sync();
+    });
   }
 
   private cachedLine(): [number, number][] {
@@ -205,7 +225,12 @@ export class RouteElement extends MapChildElement {
           ...layer,
           paint: {
             'line-width': this.width,
-            'line-gradient': buildRouteProgressGradient({ color: this.color, progress: this.progress }),
+            'line-gradient': buildRouteProgressGradient({
+              color: this.color,
+              progress: this.progress,
+              trailOpacity: 0.95,
+              aheadOpacity: 0.8,
+            }),
           },
         });
       } catch {
@@ -266,29 +291,39 @@ export class RouteElement extends MapChildElement {
   private paintLine(line: [number, number][]): void {
     const map = this.map;
     if (!map) return;
-    writeSource(map, this.sourceId, {
+    this.writeLine(line);
+    const paint = map.setPaintProperty?.bind(map);
+    if (!paint || !map.getLayer?.(this.lineLayerId)) return;
+    const gradient = buildRouteProgressGradient({
+      color: this.color,
+      progress: this.progress,
+      trailOpacity: 0.95,
+      aheadOpacity: 0.8,
+    });
+    try {
+      paint(this.lineLayerId, 'line-width', this.width);
+      paint(this.lineLayerId, 'line-gradient', gradient);
+    } catch {
+      try {
+        paint(this.lineLayerId, 'line-gradient', undefined);
+        paint(this.lineLayerId, 'line-color', this.color);
+        paint(this.lineLayerId, 'line-opacity', 0.9);
+        paint(this.lineLayerId, 'line-width', this.width);
+      } catch {
+        // Style is mid-move. The line geometry is already on the source.
+      }
+    }
+  }
+
+  private writeLine(line: [number, number][]): void {
+    const source = this.map?.getSource?.(this.sourceId) as { setData?: (next: unknown) => void } | undefined;
+    if (!source?.setData || this.paintedLineKey === this.lineCacheKey) return;
+    source.setData({
       type: 'Feature',
       properties: {},
       geometry: { type: 'LineString', coordinates: line },
     });
-    const paint = map.setPaintProperty?.bind(map);
-    if (!paint || !map.getLayer?.(this.lineLayerId)) return;
-    try {
-      paint(this.lineLayerId, 'line-width', this.width);
-      paint(this.lineLayerId, 'line-dasharray', undefined);
-      paint(this.lineLayerId, 'line-color', undefined);
-      paint(this.lineLayerId, 'line-opacity', undefined);
-      paint(
-        this.lineLayerId,
-        'line-gradient',
-        buildRouteProgressGradient({ color: this.color, progress: this.progress }),
-      );
-    } catch {
-      paint(this.lineLayerId, 'line-gradient', undefined);
-      paint(this.lineLayerId, 'line-color', this.color);
-      paint(this.lineLayerId, 'line-opacity', 0.7);
-      paint(this.lineLayerId, 'line-width', this.width);
-    }
+    this.paintedLineKey = this.lineCacheKey;
   }
 
   private paintMarks(line: [number, number][]): void {
@@ -341,6 +376,7 @@ export class RouteElement extends MapChildElement {
   }
 
   private removeLayers(): void {
+    this.paintedLineKey = null;
     this.cleanupMapLayers(
       [this.lineLayerId, this.pointLayerId, this.vehicleLayerId].filter(Boolean),
       [this.sourceId, this.pointSourceId, this.vehicleSourceId].filter(Boolean),
