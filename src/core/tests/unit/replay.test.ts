@@ -430,7 +430,7 @@ describe('map replay', () => {
     expect(decoded.frames[0]?.viewport?.west).toBeCloseTo(-75, 5);
   });
 
-  it('reads a map:// replay url as the same track', () => {
+  it('reads a map: url as the same track', () => {
     const track = readMapReplayTrack({
       version: 1,
       mapId: 'demo',
@@ -445,8 +445,11 @@ describe('map replay', () => {
     });
     const encoded = encodeMapReplayTrack(track);
     const url = toMapUrl(encoded);
-    expect(url).toBe(`map://replay/${encoded}`);
+    expect(url.startsWith('map:')).toBe(true);
+    expect(url.includes('//')).toBe(false);
+    expect(url.includes('wsr')).toBe(false);
     expect(decodeMapReplayPlayback(url)).toEqual(decodeMapReplayPlayback(encoded));
+    expect(decodeMapReplayPlayback(`map://replay/${encoded}`)).toEqual(decodeMapReplayPlayback(encoded));
     expect(() => decodeMapReplayPlayback('map://other/wsr2.abc')).toThrow('Replay playback encoding is invalid');
   });
 
