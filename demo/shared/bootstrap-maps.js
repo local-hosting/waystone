@@ -37,8 +37,10 @@ export async function setupMapsDemo(options = {}) {
   let protomapsKey = '';
   let protomapsPmtilesUrl = '';
   try {
-    const response = await fetch('/__waystone-env');
-    if (response.ok) {
+    const response = import.meta.env.DEV
+      ? await fetch(new URL('__waystone-env', new URL(import.meta.env.BASE_URL, window.location.origin)))
+      : null;
+    if (response?.ok) {
       const runtimeEnv = await response.json();
       maptilerKey = typeof runtimeEnv.maptilerKey === 'string' ? runtimeEnv.maptilerKey : '';
       mapboxToken = typeof runtimeEnv.mapboxToken === 'string' ? runtimeEnv.mapboxToken : '';
@@ -76,7 +78,7 @@ export async function setupMapsDemo(options = {}) {
   configure({
     maptiler: {
       apiKey: maptilerKey,
-      transformRequest: createMapTilerDevTransformRequest({ enabled: true }),
+      transformRequest: createMapTilerDevTransformRequest({ enabled: import.meta.env.DEV }),
       styleUrls: {
         light: 'dataviz',
         dark: 'dataviz-dark',

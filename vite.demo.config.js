@@ -25,6 +25,11 @@ export default defineConfig(({ mode }) => {
 
   return {
     root: resolve(repoRoot, 'demo'),
+    base: process.env.WAYSTONE_DEMO_BASE || '/',
+    build: {
+      outDir: resolve(repoRoot, 'demo-dist'),
+      emptyOutDir: true,
+    },
     plugins: [{
       name: 'waystone-demo-env',
       configureServer(server) {

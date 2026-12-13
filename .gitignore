@@ -1,5 +1,6 @@
 node_modules
 dist
+demo-dist
 coverage
 
 # Generated monorepo path maps (yarn generate:dev-config)

@@ -77,6 +77,8 @@
     "lint:ui": "node scripts/run-in-slice.mjs src/ui eslint --config config/eslint.config.mjs . tests --max-warnings 0",
     "pretypecheck": "yarn generate:tsconfig-paths",
     "demo": "yarn link-self && vite --config vite.demo.config.js",
+    "build:demo": "yarn link-self && vite build --config vite.demo.config.js",
+    "test:demo": "tsx src/core/tests/integration/demo-pages.ts",
     "dev": "yarn install --immutable && yarn demo",
     "publish:package": "npm publish --access public --registry=https://npm.pkg.github.com",
     "publish:npmjs": "npm publish --access public --registry=https://registry.npmjs.org",
