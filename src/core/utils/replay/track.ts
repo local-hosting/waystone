@@ -5,6 +5,7 @@ import { MAP_REPLAY_ENCODING_PREFIX, MAP_REPLAY_PACKED_PREFIX, MAP_REPLAY_PATH_P
 import { decodeReplayTrackBytes, encodeReplayTrackBytes } from './binary';
 import { cloneMapReplayFrame } from './frame';
 import { decodeMapReplayPath } from './h3-path';
+import { replayEncodingFromMapUrl } from './map-url';
 import { decodeMapReplayPacked } from './packed';
 
 const MAP_REPLAY_JSON_ENCODING_PREFIX = 'wsr1.';
@@ -92,7 +93,7 @@ export function encodeMapReplayTrack(track: MapReplayTrack): string {
 
 export function decodeMapReplayPlayback(input: MapReplayInput): MapReplayTrack {
   if (typeof input !== 'string') return readMapReplayTrack(input);
-  const text = input.trim();
+  const text = replayEncodingFromMapUrl(input);
   if (text.startsWith('{')) return parseMapReplayTrack(text);
   if (text.startsWith(MAP_REPLAY_JSON_ENCODING_PREFIX)) {
     return decodeJsonPayload(text.slice(MAP_REPLAY_JSON_ENCODING_PREFIX.length));

@@ -10,8 +10,10 @@
 import { MapChildElement } from '../map-child-element';
 import { mixHexColors } from '@local-hosting/waystone/core';
 import { headingAlongLine, pointAlongLine, pointsAlongLine, sliceAlongLine } from '../../../core/utils/interpolation/index.ts';
-
-const MARK_SPACING_METERS = 40_000;
+import { ROUTE_STOP_SPACING_METERS } from '../../../core/utils/logistics/route-presence.ts';
+import { geotypeForStop } from '../../../core/utils/logistics/stop-geotype.ts';
+import { decodeHtmlImageAndAdd } from '../../utils/map-surface/map-style-images.ts';
+import { makiDataUrl, makiImageId } from '../../icons/maki.ts';
 
 function writeSource(map: MapChildElement['map'], sourceId: string, data: unknown): void {
   const source = map?.getSource?.(sourceId) as { setData?: (next: unknown) => void } | undefined;
@@ -27,6 +29,7 @@ export class RouteElement extends MapChildElement {
   private trailLayerId = '';
   private pointSourceId = '';
   private pointLayerId = '';
+  private pointIconLayerId = '';
   private vehicleSourceId = '';
   private vehicleLayerId = '';
   private bearing = 0;
@@ -34,6 +37,7 @@ export class RouteElement extends MapChildElement {
   private lineCacheKey: string | null = null;
   private paintedLineKey: string | null = null;
   private syncQueued = false;
+  private loadedMaki = new Set<string>();
 
   override async connectedCallback(): Promise<void> {
     if (!this.sourceId) {
@@ -44,6 +48,7 @@ export class RouteElement extends MapChildElement {
       this.trailLayerId = `route-trail-layer-${id}`;
       this.pointSourceId = `route-points-${id}`;
       this.pointLayerId = `route-points-layer-${id}`;
+      this.pointIconLayerId = `route-points-icon-${id}`;
       this.vehicleSourceId = `route-vehicle-${id}`;
       this.vehicleLayerId = `route-vehicle-layer-${id}`;
     }
@@ -58,6 +63,7 @@ export class RouteElement extends MapChildElement {
   }
 
   protected override onStyleLoad(): void {
+    this.loadedMaki.clear();
     this.waitForStyleLoaded(() => this.sync());
   }
 
@@ -153,18 +159,12 @@ export class RouteElement extends MapChildElement {
       this.removeLayers();
       return;
     }
-    const styleLoaded = typeof this.map.isStyleLoaded !== 'function' || this.map.isStyleLoaded();
-    if (!styleLoaded) {
-      const hasLine = Boolean(this.map.getSource?.(this.sourceId));
-      const hasTrail = Boolean(this.map.getSource?.(this.trailSourceId));
-      const hasVehicle = Boolean(this.map.getSource?.(this.vehicleSourceId));
-      if (hasLine && hasTrail) this.paintLine(line);
-      if (this.map.getSource?.(this.pointSourceId)) this.paintMarks(line);
-      if (hasVehicle) this.paintVehicle(line);
-      if (!hasLine || !hasTrail || !hasVehicle) this.queueSync();
+    try {
+      this.ensureLayers();
+    } catch {
+      this.queueSync();
       return;
     }
-    this.ensureLayers();
     this.paintLine(line);
     this.paintMarks(line);
     this.paintVehicle(line);
@@ -260,11 +260,27 @@ export class RouteElement extends MapChildElement {
         type: 'circle',
         source: this.pointSourceId,
         paint: {
-          'circle-color': this.markColor(),
-          'circle-radius': ['case', ['==', ['get', 'active'], 1], 7, 5],
-          'circle-opacity': ['case', ['==', ['get', 'active'], 1], 0.95, 0.72],
-          'circle-stroke-width': 0,
+          'circle-color': '#ffffff',
+          'circle-radius': ['case', ['==', ['get', 'active'], 1], 13, 10],
+          'circle-opacity': 0.95,
+          'circle-stroke-width': 1.5,
+          'circle-stroke-color': this.color,
         },
+      });
+    }
+    if (!getLayer(this.pointIconLayerId)) {
+      map.addLayer({
+        id: this.pointIconLayerId,
+        type: 'symbol',
+        source: this.pointSourceId,
+        layout: {
+          'icon-image': ['concat', 'ws-maki-', ['get', 'maki']],
+          'icon-size': ['case', ['==', ['get', 'active'], 1], 1.15, 0.9],
+          'icon-allow-overlap': true,
+          'icon-ignore-placement': true,
+          'icon-anchor': 'center',
+        },
+        paint: {},
       });
     }
     if (!getSource(this.vehicleSourceId)) {
@@ -349,17 +365,33 @@ export class RouteElement extends MapChildElement {
   }
 
   private paintMarks(line: [number, number][]): void {
-    const marks = pointsAlongLine(line, MARK_SPACING_METERS);
+    const marks = pointsAlongLine(line, ROUTE_STOP_SPACING_METERS);
     const active = Math.round(this.progress * Math.max(0, marks.length - 1));
     writeSource(this.map, this.pointSourceId, {
       type: 'FeatureCollection',
       features: marks.map((coordinates, index) => ({
         type: 'Feature',
-        properties: { active: index === active ? 1 : 0 },
+        properties: {
+          active: index === active ? 1 : 0,
+          maki: geotypeForStop(index, marks.length).maki,
+        },
         geometry: { type: 'Point', coordinates },
       })),
     });
-    this.map?.setPaintProperty?.(this.pointLayerId, 'circle-color', this.markColor());
+    this.ensureMakiIcons(marks.map((_, index) => geotypeForStop(index, marks.length).maki));
+    this.map?.setPaintProperty?.(this.pointLayerId, 'circle-stroke-color', this.color);
+  }
+
+  private ensureMakiIcons(names: readonly string[]): void {
+    const map = this.map;
+    if (!map?.addImage) return;
+    for (const name of new Set(names)) {
+      if (!name || this.loadedMaki.has(name)) continue;
+      const url = makiDataUrl(name);
+      if (!url) continue;
+      this.loadedMaki.add(name);
+      void decodeHtmlImageAndAdd(map, makiImageId(name), url, { pixelRatio: 128 / 15 });
+    }
   }
 
   private paintVehicle(line: [number, number][]): void {
@@ -385,14 +417,14 @@ export class RouteElement extends MapChildElement {
   }
 
   private raise(): void {
-    for (const id of [this.lineLayerId, this.trailLayerId, this.pointLayerId, this.vehicleLayerId]) {
+    for (const id of [this.lineLayerId, this.trailLayerId, this.pointLayerId, this.pointIconLayerId, this.vehicleLayerId]) {
       if (this.map?.getLayer?.(id)) this.map.moveLayer?.(id);
     }
   }
 
   private applyVisibility(): void {
     const visibility = this.getAttribute('visible') === 'false' ? 'none' : 'visible';
-    for (const id of [this.lineLayerId, this.trailLayerId, this.pointLayerId, this.vehicleLayerId]) {
+    for (const id of [this.lineLayerId, this.trailLayerId, this.pointLayerId, this.pointIconLayerId, this.vehicleLayerId]) {
       if (this.map?.getLayer?.(id)) this.map.setLayoutProperty?.(id, 'visibility', visibility);
     }
   }
@@ -400,7 +432,7 @@ export class RouteElement extends MapChildElement {
   private removeLayers(): void {
     this.paintedLineKey = null;
     this.cleanupMapLayers(
-      [this.lineLayerId, this.trailLayerId, this.pointLayerId, this.vehicleLayerId].filter(Boolean),
+      [this.lineLayerId, this.trailLayerId, this.pointLayerId, this.pointIconLayerId, this.vehicleLayerId].filter(Boolean),
       [this.sourceId, this.trailSourceId, this.pointSourceId, this.vehicleSourceId].filter(Boolean),
     );
   }

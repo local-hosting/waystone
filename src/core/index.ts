@@ -211,6 +211,7 @@ export {
   createSystemMapReplayClock,
   decodeMapReplayPlayback,
   encodeMapReplayTrack,
+  toMapUrl,
   parseMapReplayTrack,
   readMapReplayTrack,
   serializeMapReplayTrack,
@@ -503,6 +504,20 @@ export {
 export type { Traveler, TravelerMode } from './utils/logistics/traveler';
 export type { RouteVehicle, RouteVehicleOptions, RouteVehiclePlace } from './utils/logistics/route-vehicle';
 export { createRouteVehicle } from './utils/logistics/route-vehicle';
+export type {
+  RouteLeg,
+  RoutePresence,
+  RoutePresenceHandle,
+  RouteStop,
+} from './utils/logistics/route-presence';
+export {
+  ROUTE_STOP_SPACING_METERS,
+  ROUTE_STOP_VISIT_METERS,
+  createRoutePresence,
+  presenceAlong,
+  routePresenceFor,
+  stopsAlongLine,
+} from './utils/logistics/route-presence';
 export type {
   DaylightIcon,
   DaylightView,

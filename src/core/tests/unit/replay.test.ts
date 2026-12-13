@@ -12,6 +12,7 @@ import {
   encodeMapReplayPacked,
   replayRouteMarks,
   encodeMapReplayTrack,
+  toMapUrl,
   parseMapReplayTrack,
   readMapReplayTrack,
   serializeMapReplayTrack,
@@ -427,6 +428,26 @@ describe('map replay', () => {
     expect(decoded.frames[0]?.camera.zoom).toBe(12);
     expect(decoded.frames[1]?.viewport).toBeNull();
     expect(decoded.frames[0]?.viewport?.west).toBeCloseTo(-75, 5);
+  });
+
+  it('reads a map:// replay url as the same track', () => {
+    const track = readMapReplayTrack({
+      version: 1,
+      mapId: 'demo',
+      frames: [{
+        at: 0,
+        camera: { center: [-74.006, 40.7128], zoom: 11, pitch: 0, bearing: 0 },
+        viewport: null,
+        selection: null,
+        layers: {},
+        theme: 'light',
+      }],
+    });
+    const encoded = encodeMapReplayTrack(track);
+    const url = toMapUrl(encoded);
+    expect(url).toBe(`map://replay/${encoded}`);
+    expect(decodeMapReplayPlayback(url)).toEqual(decodeMapReplayPlayback(encoded));
+    expect(() => decodeMapReplayPlayback('map://other/wsr2.abc')).toThrow('Replay playback encoding is invalid');
   });
 
   it('packs a long cruise into a shorter wsr4 string', () => {

@@ -29,12 +29,16 @@ import {
   encodeMapReplayPath,
   encodeMapReplayTrack,
   replayRouteMarks,
+  toMapUrl,
   trackAlongLine,
 } from '../src/core/utils/replay/index.ts';
 import { polylineLengthMeters } from '../src/core/utils/interpolation/index.ts';
 import { DRIVING } from '../src/core/utils/logistics/traveler.ts';
 import { createRouteVehicle } from '../src/core/utils/logistics/route-vehicle.ts';
 import { calendarFor } from '../src/core/utils/calendar/index.ts';
+import { routePresenceFor, stopsAlongLine } from '../src/core/utils/logistics/route-presence.ts';
+import { makiSvg } from '../src/ui/icons/maki.ts';
+import { routeHex, routeHexSvg } from '../src/core/utils/logistics/route-hex.ts';
 import { STREET_DIP_ROUTE, streetDipTrack, US_ROUTES, usRouteTrack } from '../src/core/tests/unit/us-route-fixtures.ts';
 import {
   DRIVE_ISOCHRONE_ROUTE,
@@ -836,12 +840,56 @@ function renderReplayLinkBytes() {
   if (!input || !label) return;
   label.textContent = `${replayLinkBytes(input.value)} B`;
   renderReplayCopyState();
+  paintReplayMark();
+}
+
+let replayMarkStyle = { color: '', spanKm: 0 };
+let paintedReplaySvg = '';
+
+function clearReplayMark() {
+  replayMarkStyle = { color: '', spanKm: 0 };
+  paintedReplaySvg = '';
+}
+
+function setReplayMark(color = '', spanKm = 0) {
+  replayMarkStyle = {
+    color,
+    spanKm: Number.isFinite(spanKm) && spanKm > 0 ? spanKm : 0,
+  };
+  paintedReplaySvg = '';
+  paintReplayMark();
+}
+
+function paintReplayMark() {
+  const host = document.getElementById('ws-replay-mark');
+  const input = replayInputElement();
+  if (!host || !input) return;
+  const code = input.value.trim();
+  if (!code) {
+    host.hidden = true;
+    host.replaceChildren();
+    host.removeAttribute('title');
+    input.classList.remove('has-mark');
+    paintedReplaySvg = '';
+    return;
+  }
+  const mark = routeHex(code, {
+    ...(replayMarkStyle.color ? { color: replayMarkStyle.color } : {}),
+    ...(replayMarkStyle.spanKm > 0 ? { spanKm: replayMarkStyle.spanKm } : {}),
+  });
+  const svg = routeHexSvg(mark);
+  host.hidden = false;
+  host.title = 'Replay';
+  input.classList.add('has-mark');
+  if (svg === paintedReplaySvg) return;
+  paintedReplaySvg = svg;
+  host.innerHTML = svg;
 }
 
 function replayLinkText() {
   const input = replayInputElement();
   const value = input?.value ?? '';
-  return value.length > 0 ? value : replay.encode();
+  return value.length > 0 ? value : toMapUrl(replay.encode());
 }
 
 function copyReplayTextSync(text) {
@@ -901,7 +949,7 @@ let shownReplayEncoding = '';
 function syncReplayInput() {
   const input = replayInputElement();
   if (!input) return;
-  const encoding = replay.encode();
+  const encoding = toMapUrl(replay.encode());
   const editing = document.activeElement === input
     && input.value !== shownReplayEncoding
     && input.value !== encoding;
@@ -1160,7 +1208,9 @@ async function seekReplay(index) {
   }
   emphasizeReplayMark(frame.camera.center, frame.camera.zoom);
   stopVehicleTween();
-  placeVehicle(frameProgress(frame, clamped));
+  const progress = frameProgress(frame, clamped);
+  placeVehicle(progress);
+  syncRouteClock(progress);
   renderReplayStatus();
 }
 
@@ -1192,7 +1242,14 @@ function alignReplayClock() {
 
 function isReplayEncoding(value) {
   const text = value.trim();
-  return /^wsr\d+\./.test(text) || text.startsWith('{');
+  if (text.startsWith('{') || /^wsr\d+\./.test(text)) return true;
+  if (!/^map:\/\//i.test(text)) return false;
+  try {
+    const url = new URL(text);
+    return url.protocol === 'map:' && url.hostname === 'replay' && /^\/wsr\d+\./.test(url.pathname);
+  } catch {
+    return false;
+  }
 }
 
 function loadReplayEncoding(value, keepRoad = false) {
@@ -1223,6 +1280,7 @@ function loadReplayEncoding(value, keepRoad = false) {
 function applyPastedReplay(value) {
   const text = value.trim();
   if (!text) return;
+  clearReplayMark();
   const input = replayInputElement();
   if (input) input.value = text;
   renderReplayLinkBytes();
@@ -1277,6 +1335,7 @@ if (replayRoutesElement instanceof HTMLSelectElement) {
       showRoad(null);
       followRoad = false;
       stopReplay();
+      setReplayMark('#2563eb');
       await startDriveIsochroneRoute(mapElement, {
         mapboxToken: demoConfig.mapboxToken,
         onStatus: pushToolNote,
@@ -1294,13 +1353,20 @@ if (replayRoutesElement instanceof HTMLSelectElement) {
       const followed = line
         ? trackAlongLine(line, { mapId: 'demo' })
         : usRouteTrack(route);
-      showRoad(line ?? [route.from, route.to], route.color);
+      const path = line ?? [route.from, route.to];
+      const storyMs = driven?.durationMs > 0 ? driven.durationMs : DRIVING.durationMs(polylineLengthMeters(path));
+      setReplayMark(route.color, polylineLengthMeters(path) / 1000);
+      routeLeg = routeStops(route.name, path);
+      showRoad(path, route.color, null, storyMs);
+      syncRoutePresence(0);
       followRoad = true;
       track = { ...followed, ease: replayEase };
     } else {
       showRoad(null);
       followRoad = false;
       track = streetDipTrack();
+      const dipLine = track.frames.map((frame) => frame.camera.center);
+      setReplayMark('', polylineLengthMeters(dipLine) / 1000);
     }
     if (request !== routeRequest) return;
     const encoding = followRoad
@@ -1317,13 +1383,50 @@ const ROAD_LINE_ID = 'ws-replay-road';
 let routeLine = null;
 let routeTraveler = null;
 let routeLengthMeters = 0;
+let routeStoryMs = 0;
+let routeStoryAppliedMs = 0;
+let routeLeg = null;
 
-function showRoad(line, color = '#2563eb', traveler = null) {
+function routeStops(name, line) {
+  const parts = name.split(' → ');
+  return stopsAlongLine(line, {
+    from: parts[0] ?? name,
+    to: parts[1] ?? name,
+  });
+}
+
+function syncRoutePresence(progress) {
+  if (!routeLeg || !mapElement) return;
+  routePresenceFor(mapElement).follow(routeLeg, progress);
+}
+
+function paintRoutePresence(presence) {
+  const label = document.getElementById('ws-route-presence');
+  if (!label) return;
+  if (!presence) {
+    label.textContent = '—';
+    return;
+  }
+  label.replaceChildren();
+  if (presence.mode === 'visiting' && presence.place.maki) {
+    const icon = document.createElement('span');
+    icon.className = 'ws-route-presence-icon';
+    icon.innerHTML = makiSvg(presence.place.maki, 14);
+    label.append(icon);
+  }
+  label.append(presence.mode === 'visiting' ? `Visiting ${presence.place.name}` : 'In transit');
+}
+
+if (mapElement) routePresenceFor(mapElement).subscribe(paintRoutePresence);
+
+function showRoad(line, color = '#2563eb', traveler = null, storyMs = 0) {
   stopRouteVehicle();
   const existing = document.getElementById(ROAD_LINE_ID);
   routeLine = line && line.length >= 2 ? line : null;
   routeTraveler = routeLine ? traveler : null;
   routeLengthMeters = routeTraveler && routeLine ? polylineLengthMeters(routeLine) : 0;
+  routeStoryMs = routeLine && storyMs > 0 ? storyMs : 0;
+  routeStoryAppliedMs = 0;
   if (!routeLine) {
     existing?.remove();
     return;
@@ -1383,6 +1486,7 @@ function tweenVehicle(from, to, durationMs) {
   stopVehicleTween();
   if (!(durationMs > 0) || from === to) {
     placeVehicle(to);
+    syncRouteClock(to);
     return;
   }
   const story = routeTraveler && mapElement ? calendarFor(mapElement) : null;
@@ -1398,10 +1502,22 @@ function tweenVehicle(from, to, durationMs) {
     appliedMs = storyMs;
     if (delta > 0) story?.advance(delta);
     const t = durationMs > 0 ? storyMs / durationMs : 1;
-    placeVehicle(from + (to - from) * t);
+    const progress = from + (to - from) * t;
+    placeVehicle(progress);
+    syncRouteClock(progress);
     vehicleTween = t < 1 ? requestAnimationFrame(tick) : 0;
   };
   vehicleTween = requestAnimationFrame(tick);
+}
+
+function syncRouteClock(progress) {
+  syncRoutePresence(progress);
+  if (!(routeStoryMs > 0) || !mapElement) return;
+  const target = routeStoryMs * Math.min(1, Math.max(0, progress));
+  const delta = target - routeStoryAppliedMs;
+  if (!(delta > 0)) return;
+  routeStoryAppliedMs = target;
+  calendarFor(mapElement).advance(delta);
 }
 
 function frameProgress(frame, index) {
@@ -1447,6 +1563,7 @@ async function travelInsideIsochrone(from, to, isCurrent) {
   if (!isCurrent()) return;
   const path = driven?.path ?? [from, to];
   showRoad(path, '#1d4ed8', DRIVING);
+  setReplayMark('#1d4ed8', polylineLengthMeters(path) / 1000);
   stopReplay();
   const routedMs = driven?.durationMs ?? 0;
   const routed = routedMs > 0 ? createRouteVehicle(DRIVING, path, { durationMs: routedMs }) : null;

@@ -12,6 +12,7 @@ export {
 export { bindMapSessionReplay } from './bind-map-session-replay';
 export { frameFromMapSessionState } from './frame';
 export { createSystemMapReplayClock } from './play-map-replay';
+export { replayEncodingFromMapUrl, toMapUrl } from './map-url';
 export { encodeMapReplayPath } from './h3-path';
 export { encodeMapReplayPacked } from './packed';
 export {

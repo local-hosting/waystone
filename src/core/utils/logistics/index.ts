@@ -9,6 +9,20 @@ export type { Traveler, TravelerMode } from './traveler';
 export { CYCLING, DRIVING, WALKING, isTravelerMode, travelerFor } from './traveler';
 export type { RouteVehicle, RouteVehicleOptions, RouteVehiclePlace } from './route-vehicle';
 export { createRouteVehicle } from './route-vehicle';
+export type {
+  RouteLeg,
+  RoutePresence,
+  RoutePresenceHandle,
+  RouteStop,
+} from './route-presence';
+export {
+  ROUTE_STOP_SPACING_METERS,
+  ROUTE_STOP_VISIT_METERS,
+  createRoutePresence,
+  presenceAlong,
+  routePresenceFor,
+  stopsAlongLine,
+} from './route-presence';
 
 import { haversineMeters } from '../distance';
 import type { Coordinate } from '../../types';
