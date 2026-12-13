@@ -1242,11 +1242,13 @@ function alignReplayClock() {
 
 function isReplayEncoding(value) {
   const text = value.trim();
-  if (text.startsWith('{') || /^wsr\d+\./.test(text) || /^map:[A-Za-z0-9_-]+$/i.test(text)) return true;
+  if (text.startsWith('{') || /^wsr\d+\./.test(text)) return true;
   if (!/^map:\/\//i.test(text)) return false;
   try {
     const url = new URL(text);
-    return url.protocol === 'map:' && url.hostname === 'replay' && /^\/wsr[1-4]\./.test(url.pathname);
+    if (url.protocol !== 'map:') return false;
+    if (url.hostname === 'replay') return /^\/wsr[1-4]\./.test(url.pathname);
+    return url.pathname === '' && /^[A-Za-z0-9_-]+$/.test(url.hostname);
   } catch {
     return false;
   }

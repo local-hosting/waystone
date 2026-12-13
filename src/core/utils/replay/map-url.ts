@@ -1,9 +1,10 @@
 /**
- * A map link is `map:` plus one opaque token. The token's first byte
- * selects the replay codec; the rest is that codec's payload.
+ * A map link is `map://` plus one token. The token is the whole link after
+ * the slashes. Its first byte selects the replay codec; the rest is that
+ * codec's payload.
  */
 
-const MAP_PREFIX = 'map:';
+const MAP_PREFIX = 'map://';
 
 export function toMapUrl(encoding: string): string {
   const code = encoding.trim();
@@ -22,28 +23,32 @@ export function toMapUrl(encoding: string): string {
 export function replayEncodingFromMapUrl(value: string): string {
   const text = value.trim();
   if (!/^map:/i.test(text)) return text;
-  if (/^map:\/\//i.test(text)) return encodingFromHostUrl(text);
-  const token = text.slice(MAP_PREFIX.length);
-  if (!/^[A-Za-z0-9_-]+$/.test(token)) throw invalid();
-  const bytes = decodeToken(token);
+  const url = readMapUrl(text);
+  if (url.hostname === 'replay') {
+    const code = decodeURIComponent(url.pathname.replace(/^\/+/, ''));
+    if (!/^wsr[1-4]\./.test(code)) throw invalid();
+    return code;
+  }
+  if (url.pathname !== '') throw invalid();
+  const bytes = decodeToken(url.hostname);
   const codec = bytes[0];
   if (bytes.length < 2 || codec === undefined || codec < 1 || codec > 4) throw invalid();
   return `wsr${codec}.${encodeBase64Url(bytes.subarray(1))}`;
 }
 
-function encodingFromHostUrl(text: string): string {
+function readMapUrl(text: string): URL {
   let url: URL;
   try {
     url = new URL(text);
   } catch {
     throw invalid();
   }
-  const code = decodeURIComponent(url.pathname.replace(/^\/+/, ''));
-  if (url.protocol !== 'map:' || url.hostname !== 'replay' || !/^wsr[1-4]\./.test(code)) throw invalid();
-  return code;
+  if (url.protocol !== 'map:') throw invalid();
+  return url;
 }
 
 function decodeToken(token: string): Uint8Array {
+  if (!/^[A-Za-z0-9_-]+$/.test(token)) throw invalid();
   try {
     return decodeBase64Url(token);
   } catch {
