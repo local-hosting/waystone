@@ -152,7 +152,7 @@ export class RouteElement extends MapChildElement {
 
   /** Progress ticks while the camera is flying. The style reports itself unloaded then, so keep painting sources that already exist. */
   private moveVehicle(): void {
-    if (!this.map) return;
+    if (!this.isConnected || !this.map) return;
     const line = this.cachedLine();
     if (
       line.length < 2
@@ -169,7 +169,7 @@ export class RouteElement extends MapChildElement {
   }
 
   private sync(): void {
-    if (!this.map || this.getAttribute('visible') === 'false') return;
+    if (!this.isConnected || !this.map || this.getAttribute('visible') === 'false') return;
     const line = this.cachedLine();
     if (line.length < 2) {
       this.removeLayers();

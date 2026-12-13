@@ -9,9 +9,10 @@
 
 import { MapChildElement } from '../map-child-element';
 import { getCSSVariable } from '../../utils/theme';
+import { makiSvg } from '../../icons/maki.ts';
 
 export class MarkerElement extends MapChildElement {
-  static observedAttributes = ['lat', 'lng', 'title', 'popup', 'color', 'draggable', 'visible'];
+  static observedAttributes = ['lat', 'lng', 'title', 'popup', 'color', 'icon', 'draggable', 'visible'];
 
   private marker: any = null;
   private popupInstance: any = null;
@@ -34,22 +35,23 @@ export class MarkerElement extends MapChildElement {
     // Remove existing marker
     this.removeMarker();
 
-    const lat = parseFloat(this.getAttribute('lat') || '0');
-    const lng = parseFloat(this.getAttribute('lng') || '0');
+    const lat = Number(this.getAttribute('lat'));
+    const lng = Number(this.getAttribute('lng'));
 
-    if (!lat || !lng) {
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
       console.warn('[ws-marker] lat and lng attributes are required');
       return;
     }
 
-    // Create marker
     const provider = this.getUIProvider();
-    const options = {
-      color: this.getAttribute('color') || getCSSVariable(this.mapElement, '--ws-marker-color', ''),
+    const color = this.getAttribute('color') || getCSSVariable(this.mapElement, '--ws-marker-color', '') || '#2563eb';
+    const icon = this.getAttribute('icon') || '';
+    const element = icon ? placeMarkerElement(icon, color) : undefined;
+    this.marker = provider.createMarker({
+      color,
       draggable: this.getAttribute('draggable') === 'true',
-    };
-
-    this.marker = provider.createMarker(options);
+      ...(element ? { element, anchor: 'center' as const } : {}),
+    });
     this.marker.setLngLat([lng, lat]);
     this.marker.addTo(this.map);
 
@@ -154,6 +156,7 @@ export class MarkerElement extends MapChildElement {
         this.toggleVisibility();
         break;
       case 'color':
+      case 'icon':
       case 'draggable':
         this.createMarker();
         break;
@@ -216,6 +219,23 @@ export class MarkerElement extends MapChildElement {
     this.setAttribute('lat', lat.toString());
     this.setAttribute('lng', lng.toString());
   }
+}
+
+/** A route stop: white disk, colored edge, and the place icon. */
+function placeMarkerElement(icon: string, color: string): HTMLElement {
+  const badge = document.createElement('div');
+  badge.style.width = '28px';
+  badge.style.height = '28px';
+  badge.style.boxSizing = 'border-box';
+  badge.style.borderRadius = '50%';
+  badge.style.background = '#ffffff';
+  badge.style.border = `1.5px solid ${color}`;
+  badge.style.display = 'flex';
+  badge.style.alignItems = 'center';
+  badge.style.justifyContent = 'center';
+  const svg = makiSvg(icon, 16, color);
+  if (svg) badge.innerHTML = svg;
+  return badge;
 }
 
 // Register custom element
