@@ -1,10 +1,5 @@
 const PACKAGE_WORKER_PATH = '/node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs';
 
-export type MapLibreWorkerHost = {
-  setWorkerUrl?: (url: string) => void;
-  getWorkerUrl?: () => string;
-};
-
 function isMapLibreModuleUrl(moduleUrl: string): boolean {
   return /\/maplibre-gl(?:-dev)?\.mjs(?:[?#].*)?$/.test(moduleUrl);
 }
@@ -38,47 +33,36 @@ async function probeWorkerUrl(url: string): Promise<boolean> {
   }
 }
 
-export async function pointMapLibreWorker(mod: MapLibreWorkerHost): Promise<void> {
-  if (typeof mod.setWorkerUrl !== 'function') return;
-  if (mod.getWorkerUrl?.()) return;
+type MapLibreModuleShape = {
+  Map?: unknown;
+  default?: MapLibreModuleShape;
+};
+
+/** Load MapLibre and point its worker when this bundle has no sibling worker file. */
+export async function loadMapLibreModule<T extends MapLibreModuleShape>(): Promise<T> {
+  const mod = await import('maplibre-gl') as T;
+  await pointWorker(mod);
+  if (typeof mod.Map === 'function') return mod;
+  if (mod.default && typeof mod.default.Map === 'function') return mod.default as T;
+  throw new Error('maplibre-gl did not export Map');
+}
+
+async function pointWorker(mod: object): Promise<void> {
+  const setWorkerUrl = workerFn(mod, 'setWorkerUrl');
+  const getWorkerUrl = workerFn(mod, 'getWorkerUrl');
+  if (!setWorkerUrl || getWorkerUrl?.()) return;
   const pageUrl = typeof window === 'undefined' ? '' : window.location.href;
   const url = await selectMapLibreWorkerUrl({
     moduleUrl: import.meta.url,
     pageUrl,
     probe: probeWorkerUrl,
   });
-  if (url) mod.setWorkerUrl(url);
+  if (url) setWorkerUrl(url);
 }
 
-type MapLibreModuleShape = {
-  Map?: unknown;
-  default?: MapLibreModuleShape;
-};
-
-/** Load MapLibre and point its worker. Callers never touch the worker API. */
-export async function loadMapLibreModule<T extends MapLibreModuleShape>(): Promise<T> {
-  const mod = await import('maplibre-gl');
-  await pointMapLibreWorker(readWorkerHost(mod));
-  return mapLibreSdkFromModule<T>(mod);
-}
-
-function readWorkerHost(mod: unknown): MapLibreWorkerHost {
-  if (!mod || typeof mod !== 'object') return {};
-  try {
-    const host = mod as MapLibreWorkerHost;
-    return {
-      setWorkerUrl: typeof host.setWorkerUrl === 'function' ? host.setWorkerUrl.bind(host) : undefined,
-      getWorkerUrl: typeof host.getWorkerUrl === 'function' ? host.getWorkerUrl.bind(host) : undefined,
-    };
-  } catch {
-    return {};
-  }
-}
-
-function mapLibreSdkFromModule<T extends MapLibreModuleShape>(mod: unknown): T {
-  const candidate = mod as T;
-  if (typeof candidate.Map === 'function') return candidate;
-  const fallback = candidate.default;
-  if (fallback && typeof fallback.Map === 'function') return fallback as T;
-  throw new Error('maplibre-gl did not export Map');
+/** Reading a missing export throws on a partial module mock, so check the name first. */
+function workerFn(mod: object, name: string): ((...args: string[]) => string | void) | undefined {
+  if (!Object.keys(mod).includes(name)) return undefined;
+  const value = (mod as Record<string, unknown>)[name];
+  return typeof value === 'function' ? value as (...args: string[]) => string | void : undefined;
 }
