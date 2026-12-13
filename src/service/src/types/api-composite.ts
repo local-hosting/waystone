@@ -20,4 +20,7 @@ export interface CapabilityRouterEnvOverrides {
   googlePlacesApiKey?: string;
   hereApiKey?: string;
   esriApiKey?: string;
+  /** Overture places endpoint (absolute or same-origin path). */
+  overturePlacesUrl?: string;
+  overturePlacesApiKey?: string;
 }

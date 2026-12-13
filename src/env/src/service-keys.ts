@@ -2,6 +2,8 @@ import {
   FOURSQUARE_KEY_KEYS,
   HERE_KEY_KEYS,
   ESRI_KEY_KEYS,
+  OVERTURE_PLACES_KEY_KEYS,
+  OVERTURE_PLACES_URL_KEYS,
   GOOGLE_PLACES_KEY_KEYS,
   MAP_HOST_URL_KEYS,
   MAPTILER_KEY_KEYS,
@@ -32,6 +34,14 @@ export function resolveHereApiKey(env: WaystoneEnv = readRuntimeEnv()): string |
 
 export function resolveEsriApiKey(env: WaystoneEnv = readRuntimeEnv()): string | undefined {
   return firstEnv(env, ESRI_KEY_KEYS);
+}
+
+export function resolveOverturePlacesUrl(env: WaystoneEnv = readRuntimeEnv()): string | undefined {
+  return firstEnv(env, OVERTURE_PLACES_URL_KEYS);
+}
+
+export function resolveOverturePlacesApiKey(env: WaystoneEnv = readRuntimeEnv()): string | undefined {
+  return firstEnv(env, OVERTURE_PLACES_KEY_KEYS);
 }
 
 export function resolveFoursquareApiKey(env: WaystoneEnv = readRuntimeEnv()): string | undefined {

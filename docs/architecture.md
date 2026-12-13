@@ -31,7 +31,7 @@ Say **service**, **plugin**, or **UI provider** — not bare "provider".
 | `@local-hosting/waystone/ui` | `src/ui/` |
 | `@local-hosting/waystone/service` | `src/service/` |
 | `@local-hosting/waystone/crosswalk` | `src/crosswalk/` |
-| `@local-hosting/waystone/foursquare`, `@local-hosting/waystone/google`, `@local-hosting/waystone/mapbox`, `@local-hosting/waystone/maptiler`, `@local-hosting/waystone/here`, `@local-hosting/waystone/osm`, `@local-hosting/waystone/esri` | `src/providers/*/` |
+| `@local-hosting/waystone/foursquare`, `@local-hosting/waystone/google`, `@local-hosting/waystone/mapbox`, `@local-hosting/waystone/maptiler`, `@local-hosting/waystone/here`, `@local-hosting/waystone/osm`, `@local-hosting/waystone/esri`, `@local-hosting/waystone/overture` | `src/providers/*/` |
 
 ## Install
 
