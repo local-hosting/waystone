@@ -53,21 +53,17 @@ import {
 
 
 import { MapBase } from './map-base';
-import { applyMapHostLayoutFromAncestors, measureMapHostLayout } from './map-host-layout';
+import {
+  applyDefaultMapHostBox,
+  applyMapHostLayoutFromAncestors,
+  measureMapHostLayout,
+} from './map-host-layout';
 import { mapEl } from './map-el';
 import { clampMapZoom } from './map-url-sync';
+import { bindMapScrollZoom } from './map-scroll-select';
 
 /** How long a detached ws-map keeps its map before releasing WebGL. */
 const DETACHED_FREEZE_GRACE_MS = 300;
-
-function ensureMapClock(map: HTMLElement): void {
-  if (map.getAttribute('clock') === 'off') return;
-  if (map.querySelector('ws-control-clock')) return;
-  if (!customElements.get('ws-control-clock')) return;
-  const clock = document.createElement('ws-control-clock');
-  clock.setAttribute('position', 'top-left');
-  map.append(clock);
-}
 
 const detachedMaps = new Set<MapConnectedInit>();
 
@@ -76,20 +72,8 @@ export class MapConnectedInit extends MapBase {
     this.cancelDetachedFreeze();
     this.releaseReplacedMaps();
 
-    // Apply default layout style once when connected (spec forbids this in constructor)
-    if (!this.style.display || this.style.display === 'inline') {
-      this.style.display = 'block';
-    }
-    if (!this.style.width) {
-      this.style.width = '100%';
-    }
-    if (!this.style.height) {
-      this.style.height = '100%';
-    }
-    if (!this.style.position || this.style.position === 'static') {
-      this.style.position = 'relative';
-    }
-    ensureMapClock(this);
+    // Spec forbids setting layout style in the constructor.
+    applyDefaultMapHostBox(this);
 
     // Initialize child element tracking
     mapEl(this)._initializeChildTracking();
@@ -129,6 +113,8 @@ export class MapConnectedInit extends MapBase {
       this.isInitialized = true;
       mapEl(this).hidePlaceholder();
     }
+
+    if (this.map) bindMapScrollZoom(this, this.map);
   }
 
   /**
@@ -529,6 +515,8 @@ export class MapConnectedInit extends MapBase {
         this.scheduleStandaloneInitRetry();
         return;
       }
+
+      bindMapScrollZoom(this, mapInstance);
 
       // Wrap queryRenderedFeatures so MapTiler SDK internal calls (e.g. mousemove) don't throw
       // "unknown feature value" when parsing vector tiles in Safari

@@ -358,7 +358,7 @@ export class ProtomapsUIProvider extends BaseUIProvider {
         return new sdk.NavigationControl({
           showCompass: options.showCompass !== false,
           showZoom: options.showZoom !== false,
-          visualizePitch: true,
+          visualizePitch: false,
         });
       case 'scale':
         return new sdk.ScaleControl({

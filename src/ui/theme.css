@@ -85,6 +85,8 @@
   --ws-isochrone-color: var(--ws-key-color);
   --ws-isochrone-stroke-color: #0e7490;
   --ws-marker-color: var(--ws-key-color);
+  --ws-map-selected-border: #c8c8c8;
+  --ws-map-selected-radius: 8px;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -355,6 +357,14 @@ ws-map button.maplibregl-ctrl-zoom-out .maplibregl-ctrl-icon {
   background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 29 29' fill='%23333'%3E%3Cpath fill-rule='evenodd' d='M14.5 3.25a11.25 11.25 0 1 0 0 22.5 11.25 11.25 0 1 0 0-22.5zm-5.75 8.75h11.5v3.5h-11.5z'/%3E%3C/svg%3E");
 }
 
+/* Fullscreen artwork is a 29px SVG, the same size as the button, so the arrows touch the edges. */
+ws-map button.maplibregl-ctrl-fullscreen .maplibregl-ctrl-icon,
+ws-map button.maplibregl-ctrl-shrink .maplibregl-ctrl-icon,
+ws-map button.mapboxgl-ctrl-fullscreen .mapboxgl-ctrl-icon,
+ws-map button.mapboxgl-ctrl-shrink .mapboxgl-ctrl-icon {
+  background-size: 18px 18px;
+}
+
 ws-map .maplibregl-ctrl button:hover,
 ws-map .mapboxgl-ctrl button:hover {
   background: var(--ws-control-hover-background) !important;
@@ -429,6 +439,27 @@ ws-map canvas.mapboxgl-canvas {
   display: block !important;
   width: 100% !important;
   height: 100% !important;
+}
+
+/* Selected maps: light rounded grey border, then 1px of the page showing through. */
+ws-map.ws-selected,
+ws-map.ws-selected:focus,
+ws-map.ws-selected:focus-visible {
+  outline: none;
+  border: 1px solid var(--ws-map-selected-border, #c8c8c8);
+  border-radius: var(--ws-map-selected-radius, 8px);
+  background: transparent;
+}
+
+ws-map.ws-selected .maplibregl-canvas-container,
+ws-map.ws-selected .mapboxgl-canvas-container {
+  background: transparent !important;
+  clip-path: inset(1px round 7px);
+}
+
+ws-map:not(.ws-selected) .maplibregl-ctrl-group,
+ws-map:not(.ws-selected) .mapboxgl-ctrl-group {
+  display: none !important;
 }
 
 ws-map .ws-clock.maplibregl-ctrl-group {

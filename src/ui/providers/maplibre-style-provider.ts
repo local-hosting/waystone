@@ -280,7 +280,8 @@ export class MapLibreStyleUIProvider extends BaseUIProvider {
         return new this.maplibre.NavigationControl({
           showCompass: options.showCompass !== false,
           showZoom: options.showZoom !== false,
-          visualizePitch: true,
+          // Pitch visualization scales the glyph with camera tilt, so it overflows the button.
+          visualizePitch: false,
         });
       case 'scale':
         return new this.maplibre.ScaleControl({ maxWidth: 100, unit: options.unit || 'metric' });
