@@ -49,3 +49,36 @@ export async function pointMapLibreWorker(mod: MapLibreWorkerHost): Promise<void
   });
   if (url) mod.setWorkerUrl(url);
 }
+
+type MapLibreModuleShape = {
+  Map?: unknown;
+  default?: MapLibreModuleShape;
+};
+
+/** Load MapLibre and point its worker. Callers never touch the worker API. */
+export async function loadMapLibreModule<T extends MapLibreModuleShape>(): Promise<T> {
+  const mod = await import('maplibre-gl');
+  await pointMapLibreWorker(readWorkerHost(mod));
+  return mapLibreSdkFromModule<T>(mod);
+}
+
+function readWorkerHost(mod: unknown): MapLibreWorkerHost {
+  if (!mod || typeof mod !== 'object') return {};
+  try {
+    const host = mod as MapLibreWorkerHost;
+    return {
+      setWorkerUrl: typeof host.setWorkerUrl === 'function' ? host.setWorkerUrl.bind(host) : undefined,
+      getWorkerUrl: typeof host.getWorkerUrl === 'function' ? host.getWorkerUrl.bind(host) : undefined,
+    };
+  } catch {
+    return {};
+  }
+}
+
+function mapLibreSdkFromModule<T extends MapLibreModuleShape>(mod: unknown): T {
+  const candidate = mod as T;
+  if (typeof candidate.Map === 'function') return candidate;
+  const fallback = candidate.default;
+  if (fallback && typeof fallback.Map === 'function') return fallback as T;
+  throw new Error('maplibre-gl did not export Map');
+}

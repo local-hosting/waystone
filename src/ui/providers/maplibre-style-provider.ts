@@ -1,6 +1,6 @@
 import { mapGpuCreateOptions } from '../utils/map-surface/map-gpu-budget';
 import { wrapMapResize } from '../utils/map-utils';
-import { pointMapLibreWorker } from './maplibre-gl-runtime';
+import { loadMapLibreModule } from './maplibre-gl-runtime';
 import { getProviderConfig } from './registry';
 import { presetForProvider, resolvePresetStyle } from './provider-presets';
 import { BaseUIProvider } from './types';
@@ -100,13 +100,6 @@ export function sanitizeMapLibreStyleObject(
     });
   }
   return result;
-}
-
-function mapLibreFromModule(mod: unknown): MapLibreModule {
-  const candidate = mod as MapLibreModule;
-  if (typeof candidate.Map === 'function') return candidate;
-  if (candidate.default && typeof candidate.default.Map === 'function') return candidate.default;
-  throw new Error('maplibre-gl did not export Map');
 }
 
 async function resolveMapLibreStyleObject(
@@ -233,12 +226,7 @@ export class MapLibreStyleUIProvider extends BaseUIProvider {
     if (this.sdkLoadPromise) {
       await this.sdkLoadPromise;
     } else if (!this.maplibre) {
-      this.sdkLoadPromise = import('maplibre-gl').then(async (mod) => {
-        await pointMapLibreWorker(mod as {
-          setWorkerUrl?: (url: string) => void;
-          getWorkerUrl?: () => string;
-        });
-        const sdk = mapLibreFromModule(mod);
+      this.sdkLoadPromise = loadMapLibreModule<MapLibreModule>().then((sdk) => {
         this.maplibre = sdk;
         this.sdk = sdk;
         return sdk;
