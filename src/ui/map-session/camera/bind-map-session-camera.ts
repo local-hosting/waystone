@@ -3,6 +3,7 @@ import {
   readMapCamera,
   type CameraMap,
   type MapCamera,
+  type MapCameraMotion,
 } from '@local-hosting/waystone/core/camera';
 import { readViewportBounds, type ViewportBounds } from '@local-hosting/waystone/core/viewport';
 import type { MapSession, MapSessionView } from '@local-hosting/waystone/core/map-session';
@@ -29,7 +30,7 @@ export function createMapSessionCameraView(map: MapSessionCameraMap): Pick<
     },
     applyCamera(
       camera: MapCamera,
-      options?: { immediate?: boolean; duration?: number; easing?: 'linear' | 'out' },
+      options?: { immediate?: boolean; duration?: number; easing?: MapCameraMotion },
     ) {
       applyMapCamera(map, camera, {
         immediate: options?.immediate,

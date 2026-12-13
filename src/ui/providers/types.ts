@@ -250,6 +250,10 @@ export interface MapInstance {
   setPitch?(pitch: number): void;
   getBearing?(): number;
   setBearing?(bearing: number): void;
+  scrollZoom?: {
+    enable: () => void;
+    disable: () => void;
+  };
 
   // Feature state (MapLibre promoteId + hover/selection)
   setFeatureState?(
