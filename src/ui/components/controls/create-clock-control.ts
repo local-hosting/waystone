@@ -3,8 +3,13 @@
  * A wash on the map follows night, sunrise, day, and sunset.
  */
 
-import { calendarFor, daylightView, formatMapClock, type MapCalendar } from '../../../core/utils/calendar/index.ts';
-import type { DaylightIcon } from '../../../core/utils/calendar/daylight.ts';
+import {
+  calendarFor,
+  daylightView,
+  formatMapClock,
+  type DaylightIcon,
+  type MapCalendar,
+} from '@local-hosting/waystone/core';
 
 export type ClockMap = {
   getContainer?: () => HTMLElement;

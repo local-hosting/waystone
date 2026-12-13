@@ -392,6 +392,7 @@ export {
   pointToPolylineDistanceMeters,
   type PointToLineDistanceOptions,
   type PointToLineDistanceUnits,
+  headingAlongLine,
   pointAlongLine,
   pointsAlongLine,
   sliceAlongLine,
@@ -518,6 +519,7 @@ export {
   routePresenceFor,
   stopsAlongLine,
 } from './utils/logistics/route-presence';
+export { geotypeForStop, type StopGeotype } from './utils/logistics/stop-geotype';
 export type {
   DaylightIcon,
   DaylightView,

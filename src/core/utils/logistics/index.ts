@@ -23,6 +23,7 @@ export {
   routePresenceFor,
   stopsAlongLine,
 } from './route-presence';
+export { geotypeForStop, type StopGeotype } from './stop-geotype';
 
 import { haversineMeters } from '../distance';
 import type { Coordinate } from '../../types';

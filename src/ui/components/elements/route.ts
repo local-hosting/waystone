@@ -8,10 +8,15 @@
  */
 
 import { MapChildElement } from '../map-child-element';
-import { mixHexColors } from '@local-hosting/waystone/core';
-import { headingAlongLine, pointAlongLine, pointsAlongLine, sliceAlongLine } from '../../../core/utils/interpolation/index.ts';
-import { ROUTE_STOP_SPACING_METERS } from '../../../core/utils/logistics/route-presence.ts';
-import { geotypeForStop } from '../../../core/utils/logistics/stop-geotype.ts';
+import {
+  geotypeForStop,
+  headingAlongLine,
+  mixHexColors,
+  pointAlongLine,
+  pointsAlongLine,
+  ROUTE_STOP_SPACING_METERS,
+  sliceAlongLine,
+} from '@local-hosting/waystone/core';
 import { decodeHtmlImageAndAdd } from '../../utils/map-surface/map-style-images.ts';
 import { makiDataUrl, makiImageId } from '../../icons/maki.ts';
 
