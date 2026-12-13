@@ -1081,6 +1081,7 @@
     "CHANGELOG.md",
     "README.md",
     "docs/assets/*.png",
+    "docs/assets/*.gif",
     "docs/badges/*.svg",
     "src/core/dist",
     "src/crosswalk/dist",
