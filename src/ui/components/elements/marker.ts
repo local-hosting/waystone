@@ -53,7 +53,7 @@ export class MarkerElement extends MapChildElement {
       ...(element ? { element, anchor: 'center' as const } : {}),
     });
     this.marker.setLngLat([lng, lat]);
-    this.marker.addTo(this.map);
+    this.map.addMarker(this.marker);
 
     // Add popup if requested
     const hasPopup = this.hasAttribute('popup');

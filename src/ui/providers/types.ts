@@ -239,6 +239,7 @@ export interface MapInstance {
 
   // IControl attach (MapLibre / MapTiler)
   addControl?(control: unknown, position?: string): void;
+  addMarker(marker: unknown): unknown;
   removeControl?(control: unknown): void;
 
   // Map controls

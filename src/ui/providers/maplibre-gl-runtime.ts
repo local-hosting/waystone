@@ -40,7 +40,7 @@ type MapLibreModuleShape = {
 
 /** Load MapLibre and point its worker when this bundle has no sibling worker file. */
 export async function loadMapLibreModule<T extends MapLibreModuleShape>(): Promise<T> {
-  const mod = await import('maplibre-gl') as T;
+  const mod = (await import('maplibre-gl')) as unknown as T;
   await pointWorker(mod);
   if (typeof mod.Map === 'function') return mod;
   if (mod.default && typeof mod.default.Map === 'function') return mod.default as T;
