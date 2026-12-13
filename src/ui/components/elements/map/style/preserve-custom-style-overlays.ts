@@ -102,7 +102,10 @@ export function setMapStyleOnceReady(
     loaded = false
   }
 
-  if (!loaded) {
+  // A parsed style can stay "unloaded" when a sprite or tile source never
+  // finishes. Theme swaps still replace that document. Wait only when no
+  // style exists yet, because setStyle during first parse can be rejected.
+  if (!loaded && !styleDocumentReady(map)) {
     if (typeof map.once === 'function') {
       map.once('style.load', commit)
       return
@@ -112,6 +115,15 @@ export function setMapStyleOnceReady(
   }
 
   commit()
+}
+
+function styleDocumentReady(map: MapStyleSettable): boolean {
+  try {
+    const style = map.getStyle?.()
+    return Array.isArray(style?.layers) && style.layers.length > 0
+  } catch {
+    return false
+  }
 }
 
 /**

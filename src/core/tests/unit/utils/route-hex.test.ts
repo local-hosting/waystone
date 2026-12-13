@@ -39,6 +39,15 @@ describe('route hex', () => {
     expect(svg).not.toContain('stroke');
   });
 
+  it('keeps the hex and swaps the plate', () => {
+    const mark = routeHex('Dallas → Houston', { color: '#f5f5f4' });
+    const onDark = routeHexSvg(mark, 2, '#1c1917');
+    const onLight = routeHexSvg({ ...mark, color: '#1c1917' }, 2, '#ffffff');
+    expect(onDark).toContain('<circle cx="18" cy="18" r="17" fill="#1c1917"/>');
+    expect(onLight).toContain('<circle cx="18" cy="18" r="17" fill="#ffffff"/>');
+    expect(onDark.match(/<polygon /g)).toHaveLength(onLight.match(/<polygon /g)?.length ?? 0);
+  });
+
   it('stays different when two routes share a color', () => {
     const losAngeles = routeHex('Los Angeles → San Francisco', { color: '#2563eb', spanKm: 560 });
     const austin = routeHex(AUSTIN_DRIVE, { color: '#2563eb', spanKm: 40 });
@@ -65,6 +74,24 @@ describe('route hex', () => {
     expect(svg.startsWith('<svg ')).toBe(true);
   });
 
+  it('draws one hexagon for each point in the map', () => {
+    const mark = routeHex('three stops', { color: '#278ca5' });
+    const three = routeHexSvg(mark, 3);
+    const four = routeHexSvg(mark, 4);
+    expect(three.match(/<polygon /g)).toHaveLength(6);
+    expect(four.match(/<polygon /g)).toHaveLength(8);
+    expect(three).not.toContain('stroke');
+    expect(three).toContain('<circle cx="18" cy="18" r="17" fill="#ffffff"/>');
+    expect(three).not.toBe(four);
+    expect(routeHexSvg(mark, 1)).toBe(routeHexSvg(mark));
+    expect(farthestVertex(routeHexSvg(mark, 2))).toBeLessThanOrEqual(12.6);
+    expect(farthestVertex(routeHexSvg(mark, 3))).toBeLessThanOrEqual(12.6);
+    expect(farthestVertex(routeHexSvg(mark, 7))).toBeLessThanOrEqual(12.6);
+    expect(farthestVertex(routeHexSvg(mark, 19))).toBeLessThanOrEqual(12.6);
+    expect(drawnHexRadius(routeHexSvg(mark, 2))).toBeGreaterThan(drawnHexRadius(routeHexSvg(mark, 7)));
+    expect(drawnHexRadius(routeHexSvg(mark, 7))).toBeGreaterThan(drawnHexRadius(routeHexSvg(mark, 19)));
+  });
+
   it('picks a color and size when the route has neither', () => {
     const mark = routeHex('pasted-replay');
     expect(mark.color).toMatch(/^#[0-9a-f]{6}$/);
@@ -72,3 +99,19 @@ describe('route hex', () => {
     expect(mark.size).toBeLessThanOrEqual(21);
   });
 });
+
+function farthestVertex(svg: string): number {
+  let max = 0;
+  for (const match of svg.matchAll(/(\d+\.\d+),(\d+\.\d+)/g)) {
+    const x = Number(match[1]) - 18;
+    const y = Number(match[2]) - 18;
+    max = Math.max(max, Math.hypot(x, y));
+  }
+  return max;
+}
+
+function drawnHexRadius(svg: string): number {
+  const match = svg.match(/polygon points="([\d.]+),([\d.]+) ([\d.]+),([\d.]+)/);
+  if (!match) throw new Error('missing hex');
+  return Math.hypot(Number(match[3]) - Number(match[1]), Number(match[4]) - Number(match[2]));
+}

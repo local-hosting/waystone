@@ -55,6 +55,24 @@ describe('map scroll zoom follows selection', () => {
     expect(wheelReachedCanvas).toBe(true);
   });
 
+  it('selects the map when the canvas is pressed, even if the canvas stops the event', () => {
+    const host = document.createElement('div');
+    const canvas = document.createElement('canvas');
+    host.appendChild(canvas);
+    document.body.appendChild(host);
+    const map = fakeMap();
+    bindMapScrollZoom(host, map);
+    host.focus = () => {};
+    canvas.addEventListener('pointerdown', (event) => {
+      event.stopPropagation();
+    });
+
+    canvas.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+
+    expect(host.classList.contains('ws-selected')).toBe(true);
+    expect(map.state.enabled).toBe(true);
+  });
+
   it('drops selection when focus leaves the map', () => {
     const host = document.createElement('div');
     const button = document.createElement('button');

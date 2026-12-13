@@ -165,20 +165,27 @@ export class MapPublicNav extends MapControlsState {
     return map?.getCenter?.();
   }
 
+  public jumpTo(lat: number, lng: number, zoom?: number): void {
+    this.moveCamera('jump', lat, lng, zoom);
+  }
+
   public flyTo(lat: number, lng: number, zoom?: number): void {
+    this.moveCamera('fly', lat, lng, zoom);
+  }
+
+  private moveCamera(motion: 'jump' | 'fly', lat: number, lng: number, zoom?: number): void {
     if (!this.map) return;
 
     const map = this.map as {
       flyTo?: (options: { center: [number, number]; zoom: number }) => void;
+      jumpTo?: (options: { center: [number, number]; zoom: number }) => void;
       getZoom?: () => number;
-      loaded?: () => boolean;
     };
 
-    if (!map.flyTo) return;
-    if (typeof map.loaded === 'function' && !map.loaded()) return;
-
+    const move = motion === 'jump' ? map.jumpTo : map.flyTo;
+    if (!move) return;
     const targetZoom = zoom !== undefined ? zoom : (map.getZoom?.() ?? 10);
-    map.flyTo({
+    move.call(map, {
       center: [lng, lat],
       zoom: targetZoom,
     });

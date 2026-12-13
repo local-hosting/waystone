@@ -445,8 +445,11 @@ describe('map replay', () => {
     });
     const encoded = encodeMapReplayTrack(track);
     const url = toMapUrl(encoded, track.frames);
-    const [cell, token] = url.slice('map://'.length).split('/');
-    expect(cell).toMatch(/^[0-9a-e]+$/);
+    expect(url.startsWith('map://ny.us/')).toBe(true);
+    const token = url.slice('map://ny.us/'.length);
+    expect(token.includes('/')).toBe(false);
+    expect(() => decodeMapReplayPlayback(`map://ks.us/${token}`)).toThrow('Replay playback encoding is invalid');
+    expect(decodeMapReplayPlayback(`map://us/ny/${token}`)).toEqual(decodeMapReplayPlayback(encoded));
     expect(token?.length).toBeGreaterThan(0);
     expect(url.includes('wsr')).toBe(false);
     expect(decodeMapReplayPlayback(url)).toEqual(decodeMapReplayPlayback(encoded));

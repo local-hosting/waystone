@@ -15,18 +15,30 @@ const MAKI_PATHS: Record<string, string> = {
   'warehouse': 'M13.5,5c-0.0762,0.0003-0.1514-0.0168-0.22-0.05L7.5,2L1.72,4.93C1.4632,5.0515,1.1565,4.9418,1.035,4.685 &#x9;S1.0232,4.1215,1.28,4L7.5,0.92L13.72,4c0.2761,0.0608,0.4508,0.3339,0.39,0.61C14.0492,4.8861,13.7761,5.0608,13.5,5z M5,10H2v3h3 &#x9;V10z M9,10H6v3h3V10z M13,10h-3v3h3V10z M11,6H8v3h3V6z M7,6H4v3h3V6z',
 };
 
-export function makiImageId(name: string): string {
-  return `ws-maki-${name}`;
+/** Sprite prefix for one ink, so a theme change does not reuse the previous bitmap. */
+export function makiImagePrefix(color: string): string {
+  return `ws-maki-${makiInk(color)}-`;
 }
 
-export function makiSvg(name: string, size = 15): string {
+export function makiImageId(name: string, color = '#000000'): string {
+  return `${makiImagePrefix(color)}${name}`;
+}
+
+export function makiSvg(name: string, size = 15, color = '#000000'): string {
   const path = MAKI_PATHS[name];
   if (!path) return '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 15 15" aria-hidden="true"><path fill="currentColor" d="${path}"/></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 15 15" aria-hidden="true"><path fill="#${makiInk(color)}" d="${path}"/></svg>`;
 }
 
-export function makiDataUrl(name: string): string {
-  const svg = makiSvg(name);
+export function makiDataUrl(name: string, color = '#000000'): string {
+  const svg = makiSvg(name, 15, color);
   if (!svg) return '';
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
+function makiInk(color: string): string {
+  const match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(color.trim());
+  if (!match) return '000000';
+  const hex = match[1];
+  return (hex.length === 3 ? hex.replace(/./g, (channel) => channel + channel) : hex).toLowerCase();
 }

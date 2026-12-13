@@ -13,7 +13,7 @@ type MapWithScrollZoom = {
 
 type ScrollSelectBinding = {
   map: MapWithScrollZoom | null;
-  onPointerDown: () => void;
+  onPointerDown: (event: PointerEvent) => void;
   onFocusIn: () => void;
   onFocusOut: (event: FocusEvent) => void;
   onWheel: (event: WheelEvent) => void;
@@ -39,7 +39,11 @@ export function bindMapScrollZoom(host: HTMLElement, map: MapWithScrollZoom | nu
   if (!binding) {
     binding = {
       map,
-      onPointerDown: () => {
+      onPointerDown: (event: PointerEvent) => {
+        host.classList.add(SELECTED_CLASS);
+        applyScrollZoom(host, bindings.get(host)?.map ?? null);
+        const target = event.target;
+        if (target instanceof Element && target.closest('button, a, input, select, textarea')) return;
         host.focus({ preventScroll: true });
       },
       onFocusIn: () => {
@@ -59,7 +63,8 @@ export function bindMapScrollZoom(host: HTMLElement, map: MapWithScrollZoom | nu
     };
     bindings.set(host, binding);
     if (host.tabIndex < 0) host.tabIndex = 0;
-    host.addEventListener('pointerdown', binding.onPointerDown);
+    // Capture: the canvas stops pointer events before they bubble.
+    host.addEventListener('pointerdown', binding.onPointerDown, true);
     // Capture: map handlers stop focus events before they bubble.
     host.addEventListener('focusin', binding.onFocusIn, true);
     host.addEventListener('focusout', binding.onFocusOut, true);
@@ -74,7 +79,7 @@ export function unbindMapScrollZoom(host: HTMLElement): void {
   const binding = bindings.get(host);
   host.classList.remove(SELECTED_CLASS);
   if (!binding) return;
-  host.removeEventListener('pointerdown', binding.onPointerDown);
+  host.removeEventListener('pointerdown', binding.onPointerDown, true);
   host.removeEventListener('focusin', binding.onFocusIn, true);
   host.removeEventListener('focusout', binding.onFocusOut, true);
   host.removeEventListener('wheel', binding.onWheel, { capture: true });

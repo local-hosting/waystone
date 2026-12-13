@@ -13,6 +13,7 @@ import type { BaseUIProvider, MapInstance, MapEvent } from '../providers/types';
 import type { ServiceCapability } from '@local-hosting/waystone/service/types';
 import {
   addControlToMapInstance,
+  mapControlSurfaceReady,
   mapSupportsAddControl,
   removeControlFromMap,
 } from './map-control-ops';
@@ -524,13 +525,7 @@ export class BaseElement extends HTMLElement {
 
     // Safety check: Verify map's transform/projection is ready (MapTiler SDK requirement)
     // This prevents "Cannot read properties of null (reading 'getProjection')" errors
-    const mapAny = this.map as any;
-    const styleReady = typeof mapAny.isStyleLoaded === 'function' && mapAny.isStyleLoaded();
-    const isTransformReady =
-      styleReady ||
-      mapAny._transform ||
-      mapAny.transform ||
-      (mapAny._map && (mapAny._map._transform || mapAny._map.transform));
+    const isTransformReady = mapControlSurfaceReady(this.map);
 
     // If transform is not ready, wait for idle event before adding control
     // Use flag to prevent multiple simultaneous waits

@@ -102,6 +102,28 @@ describe('preserveCustomStyleOverlays', () => {
     expect(setStyle.mock.calls[0]?.[1]).toMatchObject({ diff: false })
   })
 
+  it('replaces a parsed style immediately when sources never finish loading', () => {
+    const setStyle = vi.fn()
+    const map = {
+      getStyle: () => ({
+        sources: {},
+        layers: [{ id: 'background', type: 'background', paint: { 'background-color': '#f8f4f0' } }],
+      }),
+      isStyleLoaded: () => false,
+      once: vi.fn(),
+      setStyle,
+    }
+
+    setMapStyleOnceReady(map, {
+      version: 8,
+      sources: {},
+      layers: [{ id: 'background', type: 'background', paint: { 'background-color': '#0c0c0c' } }],
+    })
+
+    expect(setStyle).toHaveBeenCalledTimes(1)
+    expect(map.once).not.toHaveBeenCalled()
+  })
+
   it('exposes transformStyle options for setStyle theme swaps', () => {
     const opts = mapStyleSwapOptions()
     const previous = {

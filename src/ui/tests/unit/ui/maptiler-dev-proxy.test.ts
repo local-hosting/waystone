@@ -1,10 +1,41 @@
 import { describe, expect, it, vi, afterEach } from 'vitest';
 import {
   createMapTilerDevTransformRequest,
+  httpUrlFromMainThreadGeoProxy,
   inlineMapTilerTileJsonSources,
   rewriteMapTilerStyleResourceUrls,
   rewriteMapTilerUrl,
+  toMainThreadGeoProxyUrl,
 } from '../../../dev-proxy/maptiler-dev-proxy';
+
+describe('toMainThreadGeoProxyUrl', () => {
+  const origin = 'http://localhost:3020';
+
+  it('sends same-origin proxy tiles through the main-thread scheme', () => {
+    expect(toMainThreadGeoProxyUrl('/__geo/maptiler-api/tiles/v3/1/2/3.pbf?key=x', origin)).toBe(
+      'localgeo://localhost:3020/__geo/maptiler-api/tiles/v3/1/2/3.pbf?key=x'
+    );
+    expect(
+      toMainThreadGeoProxyUrl('http://localhost:3020/__geo/maptiler-cdn/sprite.json', origin)
+    ).toBe('localgeo://localhost:3020/__geo/maptiler-cdn/sprite.json');
+  });
+
+  it('leaves direct MapTiler URLs and other hosts alone', () => {
+    expect(toMainThreadGeoProxyUrl('https://api.maptiler.com/tiles/v3/1/2/3.pbf', origin)).toBe(
+      'https://api.maptiler.com/tiles/v3/1/2/3.pbf'
+    );
+    expect(toMainThreadGeoProxyUrl('http://example.com/__geo/maptiler-api/tiles/1', origin)).toBe(
+      'http://example.com/__geo/maptiler-api/tiles/1'
+    );
+  });
+
+  it('round-trips to an http URL on the page protocol', () => {
+    const proxied = toMainThreadGeoProxyUrl('/__geo/maptiler-api/tiles/1', origin);
+    expect(httpUrlFromMainThreadGeoProxy(proxied, 'http:')).toBe(
+      'http://localhost:3020/__geo/maptiler-api/tiles/1'
+    );
+  });
+});
 
 describe('rewriteMapTilerUrl', () => {
   it('rewrites api and cdn URLs when enabled', () => {
@@ -47,7 +78,7 @@ describe('rewriteMapTilerStyleResourceUrls', () => {
       '/__geo/maptiler-api/tiles/land/tiles.json?key=x'
     );
     expect((style.sources as Record<string, { tiles: string[] }>).dem.tiles[0]).toBe(
-      '/__geo/maptiler-api/tiles/dem/{z}/{x}/{y}.png?key=x'
+      `localgeo://${location.host}/__geo/maptiler-api/tiles/dem/{z}/{x}/{y}.png?key=x`
     );
     expect(style.sprite).toBe('/__geo/maptiler-api/maps/backdrop-dark/sprite?key=x');
     expect(style.glyphs).toBe('/__geo/maptiler-api/fonts/{fontstack}/{range}.pbf?key=x');

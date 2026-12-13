@@ -25,6 +25,17 @@ function writeSource(map: MapChildElement['map'], sourceId: string, data: unknow
   source?.setData?.(data);
 }
 
+/** The last stop flips to a colored disk and a white icon once the vehicle arrives. */
+export function routeStopInk(
+  index: number,
+  count: number,
+  progress: number,
+  color: string,
+): { fill: string; icon: string } {
+  const arrived = progress >= 1 && count > 0 && index === count - 1;
+  return { fill: arrived ? color : '#ffffff', icon: arrived ? '#ffffff' : color };
+}
+
 export class RouteElement extends MapChildElement {
   static observedAttributes = ['points', 'color', 'progress', 'width', 'marker', 'visible'];
 
@@ -265,7 +276,7 @@ export class RouteElement extends MapChildElement {
         type: 'circle',
         source: this.pointSourceId,
         paint: {
-          'circle-color': '#ffffff',
+          'circle-color': ['get', 'fill'],
           'circle-radius': ['case', ['==', ['get', 'active'], 1], 13, 10],
           'circle-opacity': 0.95,
           'circle-stroke-width': 1.5,
@@ -279,7 +290,7 @@ export class RouteElement extends MapChildElement {
         type: 'symbol',
         source: this.pointSourceId,
         layout: {
-          'icon-image': ['concat', 'ws-maki-', ['get', 'maki']],
+          'icon-image': ['get', 'glyph'],
           'icon-size': ['case', ['==', ['get', 'active'], 1], 1.15, 0.9],
           'icon-allow-overlap': true,
           'icon-ignore-placement': true,
@@ -371,35 +382,54 @@ export class RouteElement extends MapChildElement {
 
   private paintMarks(line: [number, number][]): void {
     const marks = pointsAlongLine(line, ROUTE_STOP_SPACING_METERS);
-    const active = Math.round(this.progress * Math.max(0, marks.length - 1));
+    const count = marks.length;
+    const active = Math.round(this.progress * Math.max(0, count - 1));
+    const arrived = this.progress >= 1 && count > 0;
+    const color = this.color;
     writeSource(this.map, this.pointSourceId, {
       type: 'FeatureCollection',
-      features: marks.map((coordinates, index) => ({
-        type: 'Feature',
-        properties: {
-          active: index === active ? 1 : 0,
-          maki: geotypeForStop(index, marks.length).maki,
-        },
-        geometry: { type: 'Point', coordinates },
-      })),
+      features: marks.map((coordinates, index) => {
+        const name = geotypeForStop(index, count).maki;
+        const ink = routeStopInk(index, count, this.progress, color);
+        return {
+          type: 'Feature',
+          properties: {
+            active: index === active ? 1 : 0,
+            fill: ink.fill,
+            glyph: makiImageId(name, ink.icon),
+          },
+          geometry: { type: 'Point', coordinates },
+        };
+      }),
     });
-    this.ensureMakiIcons(marks.map((_, index) => geotypeForStop(index, marks.length).maki));
-    this.map?.setPaintProperty?.(this.pointLayerId, 'circle-stroke-color', this.color);
+    const names = marks.map((_, index) => geotypeForStop(index, count).maki);
+    this.ensureMakiIcons(names, color);
+    if (arrived) this.ensureMakiIcons([names[count - 1] ?? ''], '#ffffff');
+    const map = this.map;
+    map?.setLayoutProperty?.(this.pointIconLayerId, 'icon-image', ['get', 'glyph']);
+    map?.setPaintProperty?.(this.pointLayerId, 'circle-color', ['get', 'fill']);
+    map?.setPaintProperty?.(this.pointLayerId, 'circle-stroke-color', color);
   }
 
-  private ensureMakiIcons(names: readonly string[]): void {
+  private ensureMakiIcons(names: readonly string[], color: string): void {
     const map = this.map;
     if (!map?.addImage) return;
     for (const name of new Set(names)) {
-      if (!name || this.loadedMaki.has(name)) continue;
-      const url = makiDataUrl(name);
+      if (!name) continue;
+      const id = makiImageId(name, color);
+      if (this.loadedMaki.has(id)) continue;
+      const url = makiDataUrl(name, color);
       if (!url) continue;
-      this.loadedMaki.add(name);
-      void decodeHtmlImageAndAdd(map, makiImageId(name), url, { pixelRatio: 128 / 15 });
+      this.loadedMaki.add(id);
+      void decodeHtmlImageAndAdd(map, id, url, { pixelRatio: 128 / 15 });
     }
   }
 
   private paintVehicle(line: [number, number][]): void {
+    if (this.progress >= 1) {
+      writeSource(this.map, this.vehicleSourceId, { type: 'FeatureCollection', features: [] });
+      return;
+    }
     const here = pointAlongLine(line, this.progress);
     if (!here) return;
     this.bearing = headingAlongLine(line, this.progress);

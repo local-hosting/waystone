@@ -10,10 +10,28 @@ export type MapWithControls = {
   /** MapLibre internal list. Used when `hasControl` is missing. */
   _controls?: unknown[];
   getRoll?: () => number;
+  getCanvas?: () => unknown;
+  isStyleLoaded?: () => boolean | void;
+  _transform?: unknown;
+  transform?: unknown;
+  _map?: { _transform?: unknown; transform?: unknown };
 };
 
 export function mapSupportsAddControl(map: MapWithControls): boolean {
   return typeof map.addControl === 'function';
+}
+
+/**
+ * MapTiler controls need a live transform. MapLibre keeps transform private and
+ * still accepts controls once the canvas exists, including while the camera moves.
+ */
+export function mapControlSurfaceReady(map: MapWithControls): boolean {
+  if (typeof map.isStyleLoaded === 'function' && map.isStyleLoaded() === true) return true;
+  const nested = map._map;
+  const transform = map._transform || map.transform || nested?._transform || nested?.transform;
+  if (transform) return true;
+  const hidesTransform = !('_transform' in map) && !('transform' in map);
+  return hidesTransform && typeof map.getCanvas === 'function' && !!map.getCanvas();
 }
 
 export function controlIsCompatibleWithMap(

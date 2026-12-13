@@ -1,7 +1,7 @@
 /**
  * A pointy hexagon mark for a route.
- * The white circle is always the same size. A longer route draws a larger hex inside it.
- * The same seed always draws the same mark.
+ * The white circle is always the same size, with a white ring inside it.
+ * One point draws one hex. More points draw smaller hexes so that ring stays.
  */
 
 import { mixHexColors } from '../color/index';
@@ -16,6 +16,17 @@ const SIZE_MIN = 11;
 const SIZE_MAX = 22;
 const SPAN_MIN_KM = 180;
 const SPAN_MAX_KM = 650;
+/** Hexes overlap shared edges so the cluster has no white gaps. */
+const CLUSTER_OVERLAP = 1.08;
+const MAX_POINTS = 19;
+const AXIAL_NEIGHBORS: ReadonlyArray<readonly [number, number]> = [
+  [1, 0],
+  [1, -1],
+  [0, -1],
+  [-1, 0],
+  [-1, 1],
+  [0, 1],
+];
 
 export type RouteHexOptions = {
   /** Route color. A missing or invalid value is generated from the seed. */
@@ -44,13 +55,16 @@ export function routeHex(seed: string, options: RouteHexOptions = {}): RouteHex 
   };
 }
 
-export function routeHexSvg(mark: RouteHex): string {
-  const light = mixHexColors(mark.color, '#ffffff', 0.5);
-  const radius = hexRadius(mark.size);
-  const ring = `<circle cx="${CENTER}" cy="${CENTER}" r="${RING}" fill="#ffffff"/>`;
-  const body = polygon(hexPoints(radius), mark.color);
-  const band = polygon(bandPoints(mark.turn, mark.band, radius), light);
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${CIRCLE_PX}" height="${CIRCLE_PX}" viewBox="0 0 ${VIEW} ${VIEW}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${ring}${body}${band}</svg>`;
+/** `points` is how many stops the map URL holds. One stop keeps the single hex. */
+export function routeHexSvg(mark: RouteHex, points = 1, plate = '#ffffff'): string {
+  const count = pointCount(points);
+  const light = mixHexColors(mark.color, plate, 0.5);
+  const ring = `<circle cx="${CENTER}" cy="${CENTER}" r="${RING}" fill="${plate}"/>`;
+  const cells = count === 1
+    ? [{ x: CENTER, y: CENTER, radius: hexRadius(mark.size) }]
+    : placeHexes(count);
+  const shapes = cells.map((cell, index) => hexShape(mark, light, cell.x, cell.y, cell.radius, index)).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${CIRCLE_PX}" height="${CIRCLE_PX}" viewBox="0 0 ${VIEW} ${VIEW}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${ring}${shapes}</svg>`;
 }
 
 function sizeForRoute(hash: number, spanKm: number | undefined): number {
@@ -79,19 +93,70 @@ function hexRadius(size: number): number {
   return HEX_MIN + t * (HEX_MAX - HEX_MIN);
 }
 
-function hexPoints(radius: number): [number, number][] {
-  return Array.from({ length: 6 }, (_, index) => vertex(index, radius));
+function pointCount(points: number): number {
+  if (!Number.isFinite(points)) return 1;
+  const count = Math.floor(points);
+  if (count < 1) return 1;
+  return Math.min(count, MAX_POINTS);
 }
 
-function bandPoints(turn: number, band: number, radius: number): [number, number][] {
-  const points: [number, number][] = [[CENTER, CENTER]];
-  for (let step = 0; step <= band; step += 1) points.push(vertex(turn + step, radius));
+function hexShape(mark: RouteHex, light: string, cx: number, cy: number, radius: number, index: number): string {
+  const body = polygon(hexPoints(radius, cx, cy), mark.color);
+  const band = polygon(bandPoints((mark.turn + index) % 6, mark.band, radius, cx, cy), light);
+  return `${body}${band}`;
+}
+
+function placeHexes(count: number): { x: number; y: number; radius: number }[] {
+  const raw = spiral(count).map(([q, r]) => ({
+    x: Math.sqrt(3) * (q + r / 2),
+    y: 1.5 * r,
+  }));
+  const originX = raw.reduce((sum, cell) => sum + cell.x, 0) / raw.length;
+  const originY = raw.reduce((sum, cell) => sum + cell.y, 0) / raw.length;
+  const reach = raw.reduce((max, cell) => Math.max(max, Math.hypot(cell.x - originX, cell.y - originY)), 0);
+  // Raw circumradius is 1. Overlap pushes each vertex to CLUSTER_OVERLAP.
+  // Scale so the farthest vertex stays on the largest single hex.
+  const scale = HEX_MAX / (reach + CLUSTER_OVERLAP);
+  const radius = scale * CLUSTER_OVERLAP;
+  return raw.map((cell) => ({
+    x: CENTER + (cell.x - originX) * scale,
+    y: CENTER + (cell.y - originY) * scale,
+    radius,
+  }));
+}
+
+function spiral(count: number): [number, number][] {
+  const cells: [number, number][] = [[0, 0]];
+  let ring = 1;
+  while (cells.length < count) {
+    let q = AXIAL_NEIGHBORS[4][0] * ring;
+    let r = AXIAL_NEIGHBORS[4][1] * ring;
+    for (let side = 0; side < 6; side += 1) {
+      for (let step = 0; step < ring; step += 1) {
+        cells.push([q, r]);
+        if (cells.length >= count) return cells;
+        q += AXIAL_NEIGHBORS[side][0];
+        r += AXIAL_NEIGHBORS[side][1];
+      }
+    }
+    ring += 1;
+  }
+  return cells;
+}
+
+function hexPoints(radius: number, cx = CENTER, cy = CENTER): [number, number][] {
+  return Array.from({ length: 6 }, (_, index) => vertex(index, radius, cx, cy));
+}
+
+function bandPoints(turn: number, band: number, radius: number, cx = CENTER, cy = CENTER): [number, number][] {
+  const points: [number, number][] = [[cx, cy]];
+  for (let step = 0; step <= band; step += 1) points.push(vertex(turn + step, radius, cx, cy));
   return points;
 }
 
-function vertex(index: number, radius: number): [number, number] {
+function vertex(index: number, radius: number, cx = CENTER, cy = CENTER): [number, number] {
   const angle = (Math.PI / 3) * index - Math.PI / 2;
-  return [CENTER + radius * Math.cos(angle), CENTER + radius * Math.sin(angle)];
+  return [cx + radius * Math.cos(angle), cy + radius * Math.sin(angle)];
 }
 
 function polygon(points: readonly [number, number][], fill: string): string {

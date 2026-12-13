@@ -10,6 +10,7 @@
 import { buildMaptilerStyleUrl } from '@local-hosting/waystone/ui/config/tile-cdn';
 import {
   inlineMapTilerTileJsonSources,
+  installMainThreadGeoProxyProtocol,
   rewriteMapTilerStyleResourceUrls,
 } from '../config/maptiler-dev-proxy';
 import { mapGpuCreateOptions } from '../utils/map-surface/map-gpu-budget';
@@ -339,6 +340,7 @@ export class MapTilerUIProvider extends BaseUIProvider {
       mapOptions.apiKey = apiKey;
     }
     if (typeof transformRequest === 'function') {
+      await installMainThreadGeoProxyProtocol();
       mapOptions.transformRequest = transformRequest;
     }
 

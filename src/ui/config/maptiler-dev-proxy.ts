@@ -7,6 +7,7 @@ import {
   GEO_MAPTILER_API_PROXY,
   GEO_MAPTILER_CDN_PROXY,
   absolutizeSameOriginGeoProxyPath,
+  isSameOriginGeoProxyPath,
 } from './geo-proxy';
 
 export type MapTilerTransformRequest = (url: string, resourceType?: string) => { url: string };
@@ -21,6 +22,74 @@ export type MapTilerDevProxyOptions = {
 
 const DEFAULT_API_PREFIX = 'https://api.maptiler.com/';
 const DEFAULT_CDN_PREFIX = 'https://cdn.maptiler.com/';
+
+/**
+ * Custom scheme for proxied tiles. MapLibre workers fetch `http:` themselves, and that
+ * fetch never settles here. A non-http scheme is handed back to the main thread.
+ */
+export const MAP_TILE_MAIN_THREAD_PROTOCOL = 'localgeo';
+
+type MainThreadTileRequest = {
+  url: string;
+  type?: string;
+};
+
+/** Turn a same-origin `/__geo/` URL into `localgeo://host/__geo/…`. Other URLs pass through. */
+export function toMainThreadGeoProxyUrl(url: string, pageOrigin?: string): string {
+  const origin = pageOrigin ?? (typeof location !== 'undefined' ? location.origin : '');
+  if (!origin || origin === 'null' || typeof url !== 'string') return url;
+  const absolute = url.startsWith('/') ? `${origin}${url}` : url;
+  if (!absolute.startsWith(`${origin}/`)) return url;
+  const path = absolute.slice(origin.length);
+  if (!isSameOriginGeoProxyPath(path)) return url;
+  const host = origin.slice(origin.indexOf('://') + 3);
+  return `${MAP_TILE_MAIN_THREAD_PROTOCOL}://${host}${path}`;
+}
+
+/** `localgeo://host/path` → `http(s)://host/path` for a main-thread fetch. */
+export function httpUrlFromMainThreadGeoProxy(url: string, pageProtocol?: string): string {
+  const protocol = pageProtocol ?? (typeof location !== 'undefined' ? location.protocol : 'http:');
+  const prefix = `${MAP_TILE_MAIN_THREAD_PROTOCOL}://`;
+  if (!url.startsWith(prefix)) return url;
+  return `${protocol}//${url.slice(prefix.length)}`;
+}
+
+export async function loadMainThreadGeoProxy(
+  params: MainThreadTileRequest,
+  abortController: AbortController
+): Promise<{ data: ArrayBuffer | unknown }> {
+  const httpUrl = httpUrlFromMainThreadGeoProxy(params.url);
+  const allowed = `${location.protocol}//${location.host}/`;
+  if (!httpUrl.startsWith(allowed) || !isSameOriginGeoProxyPath(httpUrl.slice(allowed.length - 1))) {
+    throw new Error('Rejected map tile URL');
+  }
+  const response = await fetch(httpUrl, { signal: abortController.signal });
+  if (!response.ok) {
+    throw new Error(`Tile request failed (${response.status})`);
+  }
+  if (params.type === 'json') return { data: await response.json() };
+  if (params.type === 'image') {
+    const blob = await response.blob();
+    return { data: await createImageBitmap(blob) };
+  }
+  return { data: await response.arrayBuffer() };
+}
+
+let mainThreadProtocolInstalled = false;
+
+/** Register `localgeo:` on the maplibre instance that owns the map. */
+export async function installMainThreadGeoProxyProtocol(): Promise<void> {
+  if (mainThreadProtocolInstalled || typeof window === 'undefined') return;
+  // Loaded only when a dev proxy is in use so provider unit tests do not pull maplibre.
+  const maplibre = (await import('maplibre-gl')) as {
+    addProtocol: (
+      scheme: string,
+      load: (params: MainThreadTileRequest, abortController: AbortController) => Promise<{ data: unknown }>
+    ) => void;
+  };
+  maplibre.addProtocol(MAP_TILE_MAIN_THREAD_PROTOCOL, loadMainThreadGeoProxy);
+  mainThreadProtocolInstalled = true;
+}
 
 function rewriteWithPrefixes(url: string, fromPrefix: string, toPrefix: string): string | null {
   if (url.startsWith(fromPrefix)) {
@@ -54,7 +123,13 @@ export function rewriteMapTilerUrl(url: string, options: MapTilerDevProxyOptions
 export function createMapTilerDevTransformRequest(
   options: MapTilerDevProxyOptions
 ): MapTilerTransformRequest {
-  return (url) => ({ url: rewriteMapTilerUrl(url, options) });
+  return (url, resourceType) => {
+    const rewritten = rewriteMapTilerUrl(url, options);
+    if (resourceType === 'Tile') {
+      return { url: toMainThreadGeoProxyUrl(rewritten) };
+    }
+    return { url: rewritten };
+  };
 }
 
 /** Rewrite embedded style.json resource URLs (sources, sprite, glyphs) for dev proxy. */

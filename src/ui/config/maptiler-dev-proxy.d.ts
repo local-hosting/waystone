@@ -12,6 +12,20 @@ export type MapTilerDevProxyOptions = {
     proxyApiPrefix?: string;
     proxyCdnPrefix?: string;
 };
+/** Custom scheme so MapLibre workers ask the main thread to fetch proxied tiles. */
+export declare const MAP_TILE_MAIN_THREAD_PROTOCOL = "localgeo";
+/** Turn a same-origin `/__geo/` URL into `localgeo://host/__geo/…`. Other URLs pass through. */
+export declare function toMainThreadGeoProxyUrl(url: string, pageOrigin?: string): string;
+/** `localgeo://host/path` → `http(s)://host/path` for a main-thread fetch. */
+export declare function httpUrlFromMainThreadGeoProxy(url: string, pageProtocol?: string): string;
+export declare function loadMainThreadGeoProxy(params: {
+    url: string;
+    type?: string;
+}, abortController: AbortController): Promise<{
+    data: ArrayBuffer | unknown;
+}>;
+/** Register `localgeo:` on the maplibre instance that owns the map. */
+export declare function installMainThreadGeoProxyProtocol(): Promise<void>;
 /** Rewrite MapTiler HTTPS URLs to same-origin dev proxy paths. */
 export declare function rewriteMapTilerUrl(url: string, options: MapTilerDevProxyOptions): string;
 export declare function createMapTilerDevTransformRequest(options: MapTilerDevProxyOptions): MapTilerTransformRequest;

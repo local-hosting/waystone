@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   addControlToMapInstance,
   controlIsCompatibleWithMap,
+  mapControlSurfaceReady,
   mapHasControl,
   mapSupportsAddControl,
   removeControlFromMap,
@@ -30,6 +31,29 @@ function createStrictMap() {
 }
 
 describe('map-control-ops', () => {
+  it('mounts MapLibre controls from the canvas while the style is still settling', () => {
+    const map = {
+      isStyleLoaded: () => false,
+      getCanvas: () => ({}),
+    };
+    expect(mapControlSurfaceReady(map)).toBe(true);
+  });
+
+  it('waits for a MapTiler transform when the style is not loaded', () => {
+    const map: {
+      isStyleLoaded: () => boolean;
+      transform: { getProjection: () => object } | null;
+      getCanvas: () => object;
+    } = {
+      isStyleLoaded: () => false,
+      transform: null,
+      getCanvas: () => ({}),
+    };
+    expect(mapControlSurfaceReady(map)).toBe(false);
+    map.transform = { getProjection: () => ({}) };
+    expect(mapControlSurfaceReady(map)).toBe(true);
+  });
+
   it('mapSupportsAddControl detects addControl', () => {
     expect(mapSupportsAddControl(createStrictMap())).toBe(true);
     expect(mapSupportsAddControl({})).toBe(false);
