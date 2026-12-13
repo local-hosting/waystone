@@ -24,22 +24,28 @@ describe('MapLibre style provider presets', () => {
     );
   });
 
-  it('coalesces nullable MapLibre filter and sort-key expressions', () => {
+  it('coalesces a missing ref length outside the shield sprite range', () => {
     const style = sanitizeMapLibreStyleObject({
       version: 8,
       layers: [{
-        id: 'road_shield_us',
+        id: 'highway-shield-non-us',
         filter: ['all', ['<=', ['get', 'ref_length'], 6]],
         layout: {
+          'icon-image': ['concat', 'road_', ['get', 'ref_length']],
           'symbol-sort-key': ['get', 'sort_key'],
         },
       }],
     });
     expect(style).toMatchObject({
       layers: [{
-        id: 'road_shield_us',
-        filter: ['all', ['<=', ['coalesce', ['get', 'ref_length'], 0], 6]],
+        id: 'highway-shield-non-us',
+        filter: [
+          'all',
+          ['<=', ['coalesce', ['get', 'ref_length'], 7], 6],
+          ['>=', ['coalesce', ['get', 'ref_length'], 7], 1],
+        ],
         layout: {
+          'icon-image': ['concat', 'road_', ['coalesce', ['get', 'ref_length'], 7]],
           'symbol-sort-key': ['coalesce', ['get', 'sort_key'], 0],
         },
       }],

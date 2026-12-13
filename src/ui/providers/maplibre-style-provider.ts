@@ -27,6 +27,28 @@ function decodeStyleTemplateBraces(value: string): string {
   return value.split('%7B').join('{').split('%7D').join('}');
 }
 
+const REF_LENGTH_IN_SHIELD_SPRITE = ['>=', ['coalesce', ['get', 'ref_length'], 7], 1];
+
+function expressionMentionsRefLength(value: unknown): boolean {
+  if (Array.isArray(value)) return value.some(expressionMentionsRefLength);
+  if (value === 'ref_length') return true;
+  if (value && typeof value === 'object') {
+    return Object.values(value as Record<string, unknown>).some(expressionMentionsRefLength);
+  }
+  return false;
+}
+
+function keepRefLengthInShieldSprite(filter: unknown): unknown {
+  if (Array.isArray(filter) && filter[0] === 'all') {
+    const hasFloor = filter.some((clause) =>
+      Array.isArray(clause) && clause[0] === '>=' && expressionMentionsRefLength(clause)
+    );
+    return hasFloor ? filter : [...filter, REF_LENGTH_IN_SHIELD_SPRITE];
+  }
+  if (filter == null) return ['all', REF_LENGTH_IN_SHIELD_SPRITE];
+  return ['all', filter, REF_LENGTH_IN_SHIELD_SPRITE];
+}
+
 export function sanitizeMapLibreStyleObject(
   style: unknown,
 ): Record<string, unknown> {
@@ -39,7 +61,8 @@ export function sanitizeMapLibreStyleObject(
         value[0] === 'get' &&
         value[1] === 'ref_length'
       ) {
-        return ['coalesce', ['get', 'ref_length'], 0];
+        // Shield sprites start at road_1. A 0 fallback asks for a missing "road_0".
+        return ['coalesce', ['get', 'ref_length'], 7];
       }
       return value.map(sanitizeExpression);
     }
@@ -65,6 +88,9 @@ export function sanitizeMapLibreStyleObject(
           ? layerRecord.layout as Record<string, unknown>
           : null;
       if (!layout) return layerRecord;
+      if (expressionMentionsRefLength(layout['icon-image'])) {
+        layerRecord.filter = keepRefLengthInShieldSprite(layerRecord.filter);
+      }
       const sortKey = layout['symbol-sort-key'];
       if (Array.isArray(sortKey) && sortKey[0] !== 'coalesce') {
         layout['symbol-sort-key'] = ['coalesce', sortKey, 0];
