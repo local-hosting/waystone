@@ -1,14 +1,14 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
-import { serviceVitestAliases } from './vitest.aliases';
+import { serviceVitestAliases, vitestAliasEntries } from './vitest.aliases';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const coreRoot = path.join(repoRoot, 'src/core');
 
 export default defineConfig({
   resolve: {
-    alias: serviceVitestAliases(repoRoot),
+    alias: vitestAliasEntries(serviceVitestAliases(repoRoot)),
   },
   test: {
     root: process.cwd(),

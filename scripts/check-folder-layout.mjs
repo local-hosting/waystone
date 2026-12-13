@@ -28,6 +28,7 @@ const waystoneRequired = [
   'src/core/utils/selection',
   'src/core/utils/isochrone',
   'src/core/utils/timeline',
+  'src/core/utils/replay',
   'src/core/utils/csv',
   'src/core/contract',
   'src/h3/src',

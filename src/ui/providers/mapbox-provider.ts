@@ -203,7 +203,7 @@ export class MapboxUIProvider extends BaseUIProvider {
         return new sdk.NavigationControl!({
           showCompass,
           showZoom: options.showZoom !== false,
-          visualizePitch: showCompass,
+          visualizePitch: false,
         });
       }
 

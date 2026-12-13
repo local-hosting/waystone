@@ -379,17 +379,17 @@ export function cleanupTerrain(map: MapInstance | null, handler: (() => void) | 
  * Create zoom handler that toggles 3D buildings. Caller must attach to map.on('zoom', handler) and store handler for cleanup.
  */
 export function createBuildingsZoomHandler(ctx: MapTerrainContext): (() => void) | null {
-  if (!ctx.map || !waystoneMapSupports(ctx.map, 'buildings3d', ctx)) return null;
   const minZoomAttr = ctx.getAttribute('buildings-min-zoom');
-  if (minZoomAttr === null || minZoomAttr === '') return null;
+  if (!ctx.map || minZoomAttr === null || minZoomAttr === '') return null;
 
   const minZoom = parseFloat(minZoomAttr);
-  if (!Number.isFinite(minZoom) || !ctx.map) return null;
+  if (!Number.isFinite(minZoom)) return null;
 
   const map = ctx.map as any;
-  if (!map.getStyle || !map.setLayoutProperty) return null;
+  if (!map.getStyle || !map.setLayoutProperty || !map.on) return null;
 
   const updateBuildings = (): void => {
+    if (!waystoneMapSupports(ctx.map!, 'buildings3d', ctx)) return;
     try {
       const toggleEnabled =
         ctx.getAttribute('buildings-enabled') !== null &&
@@ -487,6 +487,7 @@ export function createBuildingsZoomHandler(ctx: MapTerrainContext): (() => void)
   };
 
   map.on('zoom', updateBuildings);
+  map.on('style.load', updateBuildings);
   updateBuildings();
   return updateBuildings;
 }
@@ -501,6 +502,7 @@ export function cleanup3DBuildings(map: MapInstance | null, handler: (() => void
   if (m.off && handler) {
     try {
       m.off('zoom', handler);
+      m.off('style.load', handler);
     } catch {
       // ignore
     }

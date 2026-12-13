@@ -1,6 +1,6 @@
 /**
  * Map GPU / memory budget helpers.
- * Cap framebuffer DPR, lean create options, and soft-pause render when covered/hidden.
+ * Cap framebuffer DPR, lean create options, and soft-pause render on request.
  */
 /** Cap canvas backing-store DPR (Retina 2–3× otherwise multiplies GPU memory). */
 export declare const MAX_MAP_PIXEL_RATIO = 1.5;
@@ -26,8 +26,6 @@ export declare function resolveMapPixelRatio(devicePixelRatio: number): number;
 export declare function mapGpuCreateOptions(devicePixelRatio?: number): MapGpuCreateOptions;
 /**
  * Soft-pause GPU render without destroying the WebGL context.
- * Refcounted so tab-hidden + covered-overlay can nest; restores on final resume.
+ * Refcounted so pause reasons can nest; restores on final resume.
  */
 export declare function setMapGpuPaused(map: MapGpuPauseTarget | null | undefined, paused: boolean): void;
-/** Pause map GPU while the browser tab is hidden; returns unbind. */
-export declare function bindMapDocumentVisibilityGpu(map: MapGpuPauseTarget): () => void;

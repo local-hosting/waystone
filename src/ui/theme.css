@@ -85,6 +85,8 @@
   --ws-isochrone-color: var(--ws-key-color);
   --ws-isochrone-stroke-color: #0e7490;
   --ws-marker-color: var(--ws-key-color);
+  --ws-map-selected-border: #c8c8c8;
+  --ws-map-selected-radius: 8px;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -270,14 +272,14 @@ ws-map .mapboxgl-ctrl button.ws-ctrl-action {
   color: var(--ws-control-text) !important;
 }
 
+/* Stacked ctrl-group buttons. border-top (not border-left) so the rule
+   spans the full button width and sits flush on the shared edge. */
 ws-map .maplibregl-ctrl button.ws-ctrl-action + button.ws-ctrl-action,
-ws-map .mapboxgl-ctrl button.ws-ctrl-action + button.ws-ctrl-action {
-  border-left: 1px solid var(--ws-control-border) !important;
-}
-
+ws-map .mapboxgl-ctrl button.ws-ctrl-action + button.ws-ctrl-action,
 ws-map .maplibregl-ctrl button.ws-ctrl-action-icon + button.ws-ctrl-action-icon,
 ws-map .mapboxgl-ctrl button.ws-ctrl-action-icon + button.ws-ctrl-action-icon {
-  border-left: 1px solid var(--ws-control-border) !important;
+  border-top: 1px solid var(--ws-control-border) !important;
+  border-left: 0 !important;
 }
 
 /* Same chrome as MapLibre terrain/zoom: filled #333 SVG background-image + --ws-control-icon-filter. */
@@ -329,34 +331,6 @@ ws-map button.ws-ctrl-saved-scope-enabled .mapboxgl-ctrl-icon {
   background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='%23333' stroke='%23333' stroke-width='2.25'%3E%3Cpath d='M12 3 20 7.5v9L12 21 4 16.5v-9L12 3z'/%3E%3C/svg%3E");
 }
 
-ws-map button.ws-ctrl-inner-h3 .maplibregl-ctrl-icon,
-ws-map button.ws-ctrl-inner-h3 .mapboxgl-ctrl-icon,
-ws-map button.ws-ctrl-inner-h3-enabled .maplibregl-ctrl-icon,
-ws-map button.ws-ctrl-inner-h3-enabled .mapboxgl-ctrl-icon {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background-color: transparent;
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: 15px 15px;
-  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='%232563eb' fill-opacity='.18' stroke='%232563eb' stroke-width='2.25'%3E%3Cpath d='M12 3 20 7.5v9L12 21 4 16.5v-9L12 3z'/%3E%3C/svg%3E");
-}
-
-ws-map button.ws-ctrl-outer-h3 .maplibregl-ctrl-icon,
-ws-map button.ws-ctrl-outer-h3 .mapboxgl-ctrl-icon,
-ws-map button.ws-ctrl-outer-h3-enabled .maplibregl-ctrl-icon,
-ws-map button.ws-ctrl-outer-h3-enabled .mapboxgl-ctrl-icon {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background-color: transparent;
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: 15px 15px;
-  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='%23ea580c' fill-opacity='.12' stroke='%23ea580c' stroke-width='2.25'%3E%3Cpath d='M12 3 20 7.5v9L12 21 4 16.5v-9L12 3z'/%3E%3C/svg%3E");
-}
-
 /* Terrain mountain — MapTiler SDK twin-peak glyph, #333 on/off (pressed via aria; no cyan).
    Size without maplibre-gl.css — otherwise the span is inline/auto and invisible. */
 ws-map button.maplibregl-ctrl-terrain .maplibregl-ctrl-icon,
@@ -382,6 +356,14 @@ ws-map button.maplibregl-ctrl-zoom-in .maplibregl-ctrl-icon {
 ws-map button.mapboxgl-ctrl-zoom-out .mapboxgl-ctrl-icon,
 ws-map button.maplibregl-ctrl-zoom-out .maplibregl-ctrl-icon {
   background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 29 29' fill='%23333'%3E%3Cpath fill-rule='evenodd' d='M14.5 3.25a11.25 11.25 0 1 0 0 22.5 11.25 11.25 0 1 0 0-22.5zm-5.75 8.75h11.5v3.5h-11.5z'/%3E%3C/svg%3E");
+}
+
+/* Fullscreen artwork is a 29px SVG, the same size as the button, so the arrows touch the edges. */
+ws-map button.maplibregl-ctrl-fullscreen .maplibregl-ctrl-icon,
+ws-map button.maplibregl-ctrl-shrink .maplibregl-ctrl-icon,
+ws-map button.mapboxgl-ctrl-fullscreen .mapboxgl-ctrl-icon,
+ws-map button.mapboxgl-ctrl-shrink .mapboxgl-ctrl-icon {
+  background-size: 18px 18px;
 }
 
 ws-map .maplibregl-ctrl button:hover,
@@ -458,4 +440,107 @@ ws-map canvas.mapboxgl-canvas {
   display: block !important;
   width: 100% !important;
   height: 100% !important;
+}
+
+/* Selected maps: light rounded grey border, then 1px of the page showing through. */
+ws-map.ws-selected,
+ws-map.ws-selected:focus,
+ws-map.ws-selected:focus-visible {
+  outline: none;
+  border: 1px solid var(--ws-map-selected-border, #c8c8c8);
+  border-radius: var(--ws-map-selected-radius, 8px);
+  background: transparent;
+}
+
+ws-map.ws-selected .maplibregl-canvas-container,
+ws-map.ws-selected .mapboxgl-canvas-container {
+  background: transparent !important;
+  clip-path: inset(1px round 7px);
+}
+
+ws-map:not(.ws-selected) .maplibregl-ctrl-group,
+ws-map:not(.ws-selected) .mapboxgl-ctrl-group {
+  display: none !important;
+}
+
+ws-map .ws-clock.maplibregl-ctrl-group {
+  padding: 8px 12px 0;
+  min-width: 148px;
+  color: var(--ws-control-text);
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+ws-map .ws-clock-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ws-clock-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+}
+
+.ws-clock-ring {
+  position: absolute;
+  inset: 0;
+  width: 24px;
+  height: 24px;
+  transform: rotate(-90deg);
+}
+
+.ws-clock-ring-track,
+.ws-clock-ring-value {
+  fill: none;
+  stroke-width: 1.75;
+}
+
+.ws-clock-ring-track {
+  stroke: color-mix(in srgb, currentColor 28%, white);
+}
+
+.ws-clock-ring-value {
+  stroke-linecap: round;
+}
+
+.ws-clock-glyph {
+  display: flex;
+  position: relative;
+}
+
+.ws-clock-glyph svg {
+  display: block;
+  width: 11px;
+  height: 11px;
+}
+
+ws-map .ws-clock-time {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  min-width: 44px;
+}
+
+ws-map .ws-clock-rate {
+  margin-left: auto;
+  border: 1px solid var(--ws-control-border);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ws-control-text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 4px;
+  cursor: pointer;
+}
+
+ws-map .ws-daylight {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
 }

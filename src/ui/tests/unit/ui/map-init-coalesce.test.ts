@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as mapFreeze from '../../../components/elements/map/lifecycle/map-freeze';
+import '../../../components/controls/clock-control';
 import '../../../components/elements/map/map';
 
 type InitMapElement = HTMLElement & {
@@ -7,6 +8,15 @@ type InitMapElement = HTMLElement & {
 };
 
 describe('ws-map initializeMap coalescing', () => {
+  it('does not add a clock control', () => {
+    const el = document.createElement('ws-map');
+    el.setAttribute('data-pool-managed', '');
+    document.body.appendChild(el);
+
+    expect(customElements.get('ws-control-clock')).toBeTypeOf('function');
+    expect(el.querySelector('ws-control-clock')).toBeNull();
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
     document.body.innerHTML = '';

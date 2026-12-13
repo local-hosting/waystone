@@ -199,6 +199,41 @@ export {
   type MapTimelinePlaybackTick,
 } from './utils/timeline';
 
+// Replay utilities
+export {
+  MAP_REPLAY_ENCODING_PREFIX,
+  MAP_REPLAY_PACKED_PREFIX,
+  MAP_REPLAY_PATH_PREFIX,
+  MAP_REPLAY_TRACK_VERSION,
+  applyMapReplayFrame,
+  bindMapSessionReplay,
+  createMapReplay,
+  createSystemMapReplayClock,
+  decodeMapReplayPlayback,
+  encodeMapReplayTrack,
+  parseMapReplayTrack,
+  readMapReplaySource,
+  readMapReplayTrack,
+  serializeMapReplayTrack,
+  trackAlongLine,
+} from './utils/replay';
+export type {
+  BindMapSessionReplayOptions,
+  CreateMapReplayOptions,
+  MapReplay,
+  MapReplayClock,
+  MapReplayFrame,
+  MapReplayInput,
+  MapReplayPlayOptions,
+  MapReplayPlayback,
+  MapReplaySource,
+  MapReplaySourceOptions,
+  MapReplayStop,
+  MapReplayTrack,
+  MapSessionReplayBinding,
+  TrackAlongLineOptions,
+} from './utils/replay';
+
 // CSV utilities
 export {
   csvEscape,
@@ -248,10 +283,29 @@ export {
   DEFAULT_ISOCHRONE_TIME_MINUTES,
   DEFAULT_ISOCHRONE_H3_RESOLUTION,
   parseIsochroneDrawParams,
+  coordinateInIsochrone,
   type IsochroneTravelMode,
   type IsochroneRenderMode,
   type IsochroneDrawParams,
 } from './utils/isochrone';
+
+// Provider-neutral map session (MVVM view-model)
+export {
+  createMapSession,
+  createMemoryMapPersistPort,
+  createMemoryMapSelectionPort,
+  createMemoryMapUrlPort,
+  createHashMapUrlPort,
+  type CreateMapSessionOptions,
+  type MapPersistPort,
+  type MapSelectionPort,
+  type MapSession,
+  type MapSessionIntent,
+  type MapSessionPorts,
+  type MapSessionState,
+  type MapSessionView,
+  type MapUrlPort,
+} from './utils/map-session';
 
 // Provider-neutral map runtime
 export {
@@ -341,6 +395,10 @@ export {
   pointToPolylineDistanceMeters,
   type PointToLineDistanceOptions,
   type PointToLineDistanceUnits,
+  headingAlongLine,
+  pointAlongLine,
+  pointsAlongLine,
+  sliceAlongLine,
   resample,
 } from './utils/interpolation';
 
@@ -440,6 +498,54 @@ export {
   estimateTravelRadiusMeters,
   estimateTravelRadiusMiles,
 } from './utils/logistics/travel-radius';
+export {
+  CYCLING,
+  DRIVING,
+  WALKING,
+  isTravelerMode,
+  travelerFor,
+} from './utils/logistics/traveler';
+export type { Traveler, TravelerMode } from './utils/logistics/traveler';
+export type { RouteVehicle, RouteVehicleOptions, RouteVehiclePlace } from './utils/logistics/route-vehicle';
+export { createRouteVehicle } from './utils/logistics/route-vehicle';
+export type {
+  RouteLeg,
+  RoutePresence,
+  RoutePresenceHandle,
+  RouteStop,
+} from './utils/logistics/route-presence';
+export {
+  ROUTE_STOP_SPACING_METERS,
+  ROUTE_STOP_VISIT_METERS,
+  createRoutePresence,
+  presenceAlong,
+  routePresenceFor,
+  stopsAlongLine,
+} from './utils/logistics/route-presence';
+export { geotypeForStop, type StopGeotype } from './utils/logistics/stop-geotype';
+export { ROUTE_HEX_SIZE_MAX, routeHex, routeHexSvg } from './utils/logistics/route-hex';
+export type { RouteHex, RouteHexOptions } from './utils/logistics/route-hex';
+export type {
+  DaylightIcon,
+  DaylightView,
+  MapCalendar,
+  MapCalendarHandle,
+  MapClock,
+  MapDay,
+  TimeOfDayPhase,
+} from './utils/calendar';
+export {
+  MAP_DAY_START_MINUTES,
+  advanceMapCalendar,
+  calendarFor,
+  clockHour,
+  createMapCalendar,
+  createMapCalendarHandle,
+  daylightIcon,
+  daylightView,
+  formatMapClock,
+  timeOfDayPhase,
+} from './utils/calendar';
 export type { ReachSpec } from './utils/logistics/reach-polygon';
 export { reachPolygon } from './utils/logistics/reach-polygon';
 

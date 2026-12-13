@@ -31,6 +31,31 @@ describe('h3-grid-layer-controller', () => {
     expect(addLayer).not.toHaveBeenCalled();
   });
 
+  it('retries ensureLayers on idle when the style is still loading', () => {
+    const controller = createController();
+    const addSource = vi.fn();
+    const addLayer = vi.fn();
+    let styleLoaded = false;
+    let idle: (() => void) | undefined;
+    const map = {
+      isStyleLoaded: () => styleLoaded,
+      once: (_event: string, handler: () => void) => {
+        idle = handler;
+      },
+      getSource: () => undefined,
+      addSource,
+      getLayer: () => undefined,
+      addLayer,
+    };
+
+    controller.ensureLayers(map);
+    expect(addSource).not.toHaveBeenCalled();
+    styleLoaded = true;
+    idle?.();
+    expect(addSource).toHaveBeenCalledOnce();
+    expect(addLayer).toHaveBeenCalledOnce();
+  });
+
   it('adds source and fill layer after style load', () => {
     const controller = createController();
     const addSource = vi.fn();

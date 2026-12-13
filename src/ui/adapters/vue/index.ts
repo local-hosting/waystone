@@ -46,4 +46,5 @@ export {
   type WsMapDisplayTheme,
 } from '../../map-display';
 export { useWsMapDisplayAttrs } from './useWsMapDisplayAttrs';
+export { useWsMapSession, type UseWsMapSessionReturn } from './useWsMapSession';
 

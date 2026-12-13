@@ -13,6 +13,7 @@ import type { BaseUIProvider, MapInstance, MapEvent } from '../providers/types';
 import type { ServiceCapability } from '@local-hosting/waystone/service/types';
 import {
   addControlToMapInstance,
+  mapControlSurfaceReady,
   mapSupportsAddControl,
   removeControlFromMap,
 } from './map-control-ops';
@@ -136,8 +137,14 @@ export class BaseElement extends HTMLElement {
         ? isStyleLoaded.call(this.map)
         : false;
 
-    if (styleLoaded) {
-      // Defer by one frame to avoid MapTiler coalesceChanges during render
+    const mapLoaded = (this.map as { loaded?: () => boolean }).loaded;
+    const initialLoadFinished =
+      typeof mapLoaded === 'function' ? mapLoaded.call(this.map) === true : false;
+
+    if (styleLoaded || initialLoadFinished) {
+      // Defer by one frame to avoid MapTiler coalesceChanges during render.
+      // loaded() covers children added after style.load, when isStyleLoaded()
+      // is briefly false and the load listeners have already fired.
       requestAnimationFrame(() => {
         if (this.map) {
           callback();
@@ -518,11 +525,7 @@ export class BaseElement extends HTMLElement {
 
     // Safety check: Verify map's transform/projection is ready (MapTiler SDK requirement)
     // This prevents "Cannot read properties of null (reading 'getProjection')" errors
-    const mapAny = this.map as any;
-    const isTransformReady =
-      mapAny._transform ||
-      mapAny.transform ||
-      (mapAny._map && (mapAny._map._transform || mapAny._map.transform));
+    const isTransformReady = mapControlSurfaceReady(this.map);
 
     // If transform is not ready, wait for idle event before adding control
     // Use flag to prevent multiple simultaneous waits

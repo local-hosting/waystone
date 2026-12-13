@@ -10,6 +10,7 @@ export { PolygonElement } from './polygon';
 export { PointElement } from './point/point';
 export { PointLayerElement, type PointLayerOptions } from './point/point-layer';
 export { PolylineElement } from './polyline';
+export { RouteElement } from './route';
 export {
   LayerElement,
   type LayerOptions,

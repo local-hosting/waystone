@@ -22,7 +22,7 @@ const SAVED_SCOPE_SPEC = {
   onClass: 'ws-ctrl-saved-scope-enabled',
 };
 
-/** Terrain + saved database H3 region (inner + outer) in one MapLibre ctrl-group. */
+/** Terrain + saved H3 region in one MapLibre ctrl-group. */
 export function createLayerTogglesControl(options: LayerTogglesControlOptions): MapAttributeToggleControl {
   return createStackedMapAttributeTogglesControl({
     getMapElement: options.getMapElement,

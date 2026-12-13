@@ -1,9 +1,12 @@
 import { defineConfig, loadEnv } from 'vite';
+import { createReadStream, existsSync } from 'fs';
 import { dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { ensureWaystoneSelfLink } from './scripts/link-self-for-dev.mjs';
 
 const repoRoot = dirname(fileURLToPath(import.meta.url));
+const MAPLIBRE_DIST_PATH = '/node_modules/maplibre-gl/dist';
+const maplibreDist = resolve(repoRoot, `.${MAPLIBRE_DIST_PATH}`);
 ensureWaystoneSelfLink();
 
 export default defineConfig(({ mode }) => {
@@ -22,9 +25,22 @@ export default defineConfig(({ mode }) => {
 
   return {
     root: resolve(repoRoot, 'demo'),
+    base: process.env.WAYSTONE_DEMO_BASE || '/',
+    build: {
+      outDir: resolve(repoRoot, 'demo-dist'),
+      emptyOutDir: true,
+    },
     plugins: [{
       name: 'waystone-demo-env',
       configureServer(server) {
+        // The demo root is demo/, so /node_modules is not served; hand MapLibre its worker files from the repo install.
+        server.middlewares.use(MAPLIBRE_DIST_PATH, (request, response, next) => {
+          const name = (request.url ?? '').split('?')[0].replace(/^\/+/, '');
+          const file = resolve(maplibreDist, name);
+          if (!/^[\w.-]+\.mjs$/.test(name) || !existsSync(file)) return next();
+          response.setHeader('Content-Type', 'text/javascript');
+          createReadStream(file).pipe(response);
+        });
         server.middlewares.use('/__waystone-env', (_request, response) => {
           const runtimeEnv = loadEnv(mode, repoRoot, '');
           const maptilerKey =
@@ -49,6 +65,7 @@ export default defineConfig(({ mode }) => {
             tomtomKey: readKey('TOMTOM_API_KEY', 'TOMTOM_KEY', 'WAYSTONE_TOMTOM_KEY'),
             azureKey: readKey('AZURE_MAPS_KEY', 'AZURE_MAPS_API_KEY', 'AZURE_SUBSCRIPTION_KEY', 'WAYSTONE_AZURE_MAPS_KEY'),
             esriKey: readKey('ESRI_API_KEY', 'WAYSTONE_ESRI_API_KEY'),
+            protomapsKey: readKey('PROTOMAPS_KEY', 'WAYSTONE_PROTOMAPS_KEY'),
             protomapsPmtilesUrl: readKey('PROTOMAPS_PMTILES_URL', 'WAYSTONE_PROTOMAPS_PMTILES_URL'),
           }));
         });

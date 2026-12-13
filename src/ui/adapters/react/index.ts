@@ -1,4 +1,5 @@
 export { useWsMap, type UseWsMapOptions, type UseWsMapReturn } from './useWsMap';
+export { useWsMapSession, type UseWsMapSessionReturn } from './useWsMapSession';
 export { useWsMapEvents, type UseWsMapEventsOptions } from './useWsMapEvents';
 export { useWsMapMount, type UseWsMapMountOptions } from './useWsMapMount';
 export { useWsMapContainer } from './useWsMapContainer';

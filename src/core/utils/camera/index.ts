@@ -1,3 +1,7 @@
+import { easeInCubic, easeLinear, easeOutCubic } from '../easing';
+
+export type MapCameraMotion = 'linear' | 'in' | 'out';
+
 export type MapCamera = {
   center: [number, number];
   zoom: number;
@@ -21,7 +25,7 @@ export type CameraMap = {
 export type ApplyMapCameraOptions = {
   immediate?: boolean;
   duration?: number;
-  easing?: (time: number) => number;
+  easing?: ((time: number) => number) | MapCameraMotion;
   essential?: boolean;
 };
 
@@ -85,9 +89,29 @@ export function applyMapCamera(
   move?.call(map, {
     ...moveOptions,
     duration: options.duration ?? DEFAULT_MAP_CAMERA_APPLY_DURATION_MS,
-    easing: options.easing ?? cameraEasingInOutCubic,
+    easing: resolveMapCameraEasing(options.easing),
     essential: options.essential ?? true,
   });
+}
+
+function resolveMapCameraEasing(
+  easing: ApplyMapCameraOptions['easing'],
+): (time: number) => number {
+  if (typeof easing === 'function') return easing;
+  switch (easing) {
+    case 'linear':
+      return easeLinear;
+    case 'in':
+      return easeInCubic;
+    case 'out':
+      return easeOutCubic;
+    case undefined:
+      return cameraEasingInOutCubic;
+    default: {
+      const unreachable: never = easing;
+      return unreachable;
+    }
+  }
 }
 
 export function isSameMapCamera(

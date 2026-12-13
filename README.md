@@ -58,6 +58,10 @@ corepack yarn dev
 
 This installs dependencies from the lockfile and starts the Vite demo at http://localhost:3001.
 
+The same demo is published at [local-hosting.github.io/waystone](https://local-hosting.github.io/waystone/).
+
+![Waystone demo: map providers, routes, chat, and the San Francisco street descent](docs/assets/waystone-demo.gif)
+
 ## Quick start
 
 ```ts

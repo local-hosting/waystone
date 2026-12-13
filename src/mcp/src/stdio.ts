@@ -1,9 +1,5 @@
-import { McpFeatureRegistry } from './registry';
+import { createWaystoneMcpRegistry } from './bootstrap';
 import { WaystoneMcpServer } from './server';
-import { createWaystoneGeoMcpPlugin } from './geo-plugin';
 
-const registry = new McpFeatureRegistry();
-registry.register(createWaystoneGeoMcpPlugin({}));
-
-const server = new WaystoneMcpServer(registry);
+const server = new WaystoneMcpServer(createWaystoneMcpRegistry());
 server.serveStdio(process.stdin, process.stdout);

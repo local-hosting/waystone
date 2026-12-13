@@ -44,8 +44,7 @@
     "build:publish": "node scripts/build-publish-dist.mjs",
     "prepare:publish": "node scripts/prepare-publish.mjs",
     "test": "node scripts/run-tests-with-badges.mjs",
-    "test:suites": "yarn test:core && yarn test:crosswalk && yarn test:ui && yarn test:service && yarn test:h3 && yarn test:env && yarn test:mcp && yarn test:providers && yarn test:demo-browser && yarn validate:exports",
-    "test:demo-browser": "yarn link-self && node --test scripts/tests/demo-select.browser.test.mjs",
+    "test:suites": "yarn test:core && yarn test:crosswalk && yarn test:ui && yarn test:service && yarn test:h3 && yarn test:env && yarn test:mcp && yarn test:providers && yarn validate:exports",
     "badges": "node scripts/update-readme-badges.mjs",
     "check": "yarn verify:toolchain && node scripts/check-folder-layout.mjs && node scripts/check-browser-subpaths.mjs && node scripts/check-turf-deps.mjs && node scripts/check-map-provider-deps.mjs && node scripts/check-vendor-neutral.mjs && node scripts/check-logger-install.mjs && node scripts/check-no-retired-scopes-in-dist.mjs && node scripts/check-publish-pack.mjs && yarn generate:tsconfig-paths && yarn typecheck && yarn lint && yarn test",
     "pretest": "yarn link-self && yarn generate:dev-config",
@@ -78,6 +77,8 @@
     "lint:ui": "node scripts/run-in-slice.mjs src/ui eslint --config config/eslint.config.mjs . tests --max-warnings 0",
     "pretypecheck": "yarn generate:tsconfig-paths",
     "demo": "yarn link-self && vite --config vite.demo.config.js",
+    "build:demo": "yarn link-self && vite build --config vite.demo.config.js",
+    "test:demo": "tsx src/core/tests/integration/demo-pages.ts",
     "dev": "yarn install --immutable && yarn demo",
     "publish:package": "npm publish --access public --registry=https://npm.pkg.github.com",
     "publish:npmjs": "npm publish --access public --registry=https://registry.npmjs.org",
@@ -129,6 +130,12 @@
       "require": "./src/core/dist/cjs/utils/timeline/index.cjs",
       "default": "./src/core/dist/esm/utils/timeline/index.js"
     },
+    "./core/replay": {
+      "types": "./src/core/dist/esm/utils/replay/index.d.ts",
+      "import": "./src/core/dist/esm/utils/replay/index.js",
+      "require": "./src/core/dist/cjs/utils/replay/index.cjs",
+      "default": "./src/core/dist/esm/utils/replay/index.js"
+    },
     "./core/csv": {
       "types": "./src/core/dist/esm/utils/csv/index.d.ts",
       "import": "./src/core/dist/esm/utils/csv/index.js",
@@ -146,6 +153,12 @@
       "import": "./src/core/dist/esm/utils/map-runtime/index.js",
       "require": "./src/core/dist/cjs/utils/map-runtime/index.cjs",
       "default": "./src/core/dist/esm/utils/map-runtime/index.js"
+    },
+    "./core/map-session": {
+      "types": "./src/core/dist/esm/utils/map-session/index.d.ts",
+      "import": "./src/core/dist/esm/utils/map-session/index.js",
+      "require": "./src/core/dist/cjs/utils/map-session/index.cjs",
+      "default": "./src/core/dist/esm/utils/map-session/index.js"
     },
     "./core/selection": {
       "types": "./src/core/dist/esm/utils/selection/index.d.ts",
@@ -564,6 +577,12 @@
       "import": "./src/ui/dist/esm/runtime.js",
       "require": "./src/ui/dist/cjs/runtime.cjs",
       "default": "./src/ui/dist/esm/runtime.js"
+    },
+    "./ui/map-session": {
+      "types": "./src/ui/dist/esm/map-session/index.d.ts",
+      "import": "./src/ui/dist/esm/map-session/index.js",
+      "require": "./src/ui/dist/cjs/map-session/index.cjs",
+      "default": "./src/ui/dist/esm/map-session/index.js"
     },
     "./ui/isochrone-prefetch": {
       "types": "./src/ui/dist/esm/utils/isochrone-prefetch.d.ts",
@@ -1062,6 +1081,7 @@
     "CHANGELOG.md",
     "README.md",
     "docs/assets/*.png",
+    "docs/assets/*.gif",
     "docs/badges/*.svg",
     "src/core/dist",
     "src/crosswalk/dist",

@@ -102,6 +102,23 @@ function createViewAdapter(
         }
       }
 
+      const layerMap = map as unknown as {
+        setLayoutProperty?: (layerId: string, name: string, value: unknown) => void;
+        getLayer?: (layerId: string) => unknown;
+      };
+      for (const layer of Object.values(document.layers)) {
+        try {
+          if (layerMap.getLayer && !layerMap.getLayer(layer.id)) continue;
+          layerMap.setLayoutProperty?.(
+            layer.id,
+            'visibility',
+            layer.visible ? 'visible' : 'none',
+          );
+        } catch {
+          // Style may be mid-swap.
+        }
+      }
+
       if (document.theme) {
         const styleName = String(document.theme);
         let style: string | Record<string, unknown> | null = null;

@@ -89,6 +89,22 @@ import {
 
 import { MapFreezeRuntime } from './map-freeze-runtime';
 
+/** cameraForBounds returns a LngLat, not a coordinate pair. */
+function frameCenter(center: unknown): [number, number] | null {
+  if (Array.isArray(center) && center.length >= 2) {
+    const lng = Number(center[0]);
+    const lat = Number(center[1]);
+    return Number.isFinite(lng) && Number.isFinite(lat) ? [lng, lat] : null;
+  }
+  if (center && typeof center === 'object' && 'lng' in center && 'lat' in center) {
+    const point = center as { lng: unknown; lat: unknown };
+    const lng = Number(point.lng);
+    const lat = Number(point.lat);
+    return Number.isFinite(lng) && Number.isFinite(lat) ? [lng, lat] : null;
+  }
+  return null;
+}
+
 export class MapBoundsFlyto extends MapFreezeRuntime {
 
   /**
@@ -200,21 +216,18 @@ export class MapBoundsFlyto extends MapFreezeRuntime {
         padding: paddingObj,
         maxZoom: options.maxZoom ?? 18,
       });
-      if (
-        camera?.center?.length === 2 &&
-        camera.center.every(Number.isFinite) &&
-        Number.isFinite(camera.zoom)
-      ) {
+      const center = frameCenter(camera?.center);
+      if (center && Number.isFinite(camera?.zoom)) {
         const cameraOptions = {
-          center: camera.center,
+          center,
           zoom: camera.zoom,
           bearing: camera.bearing ?? bearing,
           pitch: camera.pitch ?? pitch,
-          duration,
         };
         if (duration > 0) {
           const animated = {
             ...cameraOptions,
+            duration,
             essential: true,
             ...(duration >= 1000 ? { curve: 1.42 } : {}),
           };

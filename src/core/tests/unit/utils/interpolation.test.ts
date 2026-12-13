@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   interpolate,
   interpolateMeters,
+  headingAlongLine,
   nearestPointOnLine,
   nearestPointOnPolyline,
   pointToLineDistanceMeters,
@@ -304,6 +305,12 @@ describe('interpolation', () => {
         40.72, -74.0,
       ]);
       expect(distance).toBeGreaterThan(0);
+    });
+
+    it('keeps the heading of the segment the vehicle is on', () => {
+      const northThenEast: [number, number][] = [[0, 0], [0, 0.01], [0.01, 0.01]];
+      expect(headingAlongLine(northThenEast, 0.25)).toBeCloseTo(0, 0);
+      expect(headingAlongLine(northThenEast, 0.75)).toBeCloseTo(90, 0);
     });
 
     it('measures minimum distance to a polyline', () => {
