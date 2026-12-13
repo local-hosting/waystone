@@ -9,15 +9,16 @@ const themeCss = readFileSync(
 )
 
 describe('ws-ctrl-saved-scope theme', () => {
-  it('uses #333 outline when off and filled hex when on (no orange)', () => {
+  it('uses #333 outline when off and #333 fill+stroke when on (same chrome as terrain/snap)', () => {
     expect(themeCss).toMatch(
       /ws-ctrl-saved-scope \.maplibregl-ctrl-icon[\s\S]*?fill='none' stroke='%23333'/,
     )
     expect(themeCss).toMatch(
-      /ws-ctrl-saved-scope-enabled \.maplibregl-ctrl-icon[\s\S]*?fill='%23d4d4d4' stroke='%23333'/,
+      /ws-ctrl-saved-scope-enabled \.maplibregl-ctrl-icon[\s\S]*?fill='%23333' stroke='%23333'/,
     )
     expect(themeCss).not.toMatch(/ws-ctrl-saved-scope-enabled[\s\S]{0,400}%23fb923c/)
     expect(themeCss).not.toMatch(/ws-ctrl-saved-scope-enabled[\s\S]{0,400}%23ea580c/)
+    expect(themeCss).not.toMatch(/ws-ctrl-saved-scope-enabled[\s\S]{0,400}%232563eb/)
   })
 
   it('renders the glyph slightly smaller than terrain for visual balance', () => {

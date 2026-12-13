@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createLayerTogglesControl } from '../../../components/controls/create-layer-toggles-control';
 
 describe('createLayerTogglesControl', () => {
-  it('stacks terrain and one H3 toggle in one ctrl-group', () => {
+  it('stacks terrain and the saved H3 region in one ctrl-group', () => {
     const mapEl = document.createElement('div');
     const control = createLayerTogglesControl({ getMapElement: () => mapEl });
     const root = control.onAdd({});
@@ -13,7 +13,7 @@ describe('createLayerTogglesControl', () => {
     const buttons = [...root.querySelectorAll('button')] as HTMLButtonElement[];
     expect(buttons[0]?.classList.contains('maplibregl-ctrl-terrain')).toBe(true);
     expect(buttons[1]?.classList.contains('ws-ctrl-saved-scope')).toBe(true);
-    expect(buttons[1]?.getAttribute('aria-label')).toBe('H3 cells');
+    expect(buttons[1]?.getAttribute('aria-label')).toBe('Saved H3 region');
   });
 
   it('dispatches toggle ids independently', () => {

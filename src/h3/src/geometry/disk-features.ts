@@ -1,11 +1,20 @@
 import type { Feature, FeatureCollection, Polygon } from 'geojson';
 import { h3ToPolygon } from '../geometry/boundary';
 import { h3Neighbors } from '../adjacency/neighbors';
+import { h3SetToMultiPolygon } from '../geometry/polygon';
 
 export type H3DiskToFeatureCollectionOptions = {
   /** Merged into every feature's properties. */
   properties?: Record<string, unknown>;
 };
+
+const WORLD_MASK_RING: number[][] = [
+  [-180, -85],
+  [180, -85],
+  [180, 85],
+  [-180, 85],
+  [-180, -85],
+];
 
 /**
  * Build a GeoJSON FeatureCollection for an H3 cell and its k-ring (`gridDisk`).
@@ -53,4 +62,39 @@ export function h3DiskToFeatureCollection(
     type: 'FeatureCollection',
     features,
   };
+}
+
+/**
+ * World polygon with holes for an H3 cell and optional `gridDisk` neighbors.
+ * Used by `ws-h3` `mask-outside` so the clear region can include a border ring.
+ */
+export function h3OutsideMaskFeatureCollection(
+  h3Index: string,
+  k: number = 0,
+): FeatureCollection<Polygon> | null {
+  try {
+    const ringK = Math.max(0, k);
+    const cells = ringK === 0 ? [h3Index] : h3Neighbors(h3Index, ringK);
+    const multipoly = h3SetToMultiPolygon(cells);
+    const holes = multipoly.coordinates
+      .map((poly) => poly[0])
+      .filter((ring): ring is number[][] => Array.isArray(ring) && ring.length >= 4);
+    if (holes.length === 0) return null;
+
+    return {
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          properties: { type: 'h3-outside-mask' },
+          geometry: {
+            type: 'Polygon',
+            coordinates: [WORLD_MASK_RING, ...holes],
+          },
+        },
+      ],
+    };
+  } catch {
+    return null;
+  }
 }

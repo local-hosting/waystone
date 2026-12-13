@@ -17,6 +17,11 @@ describe('ws-h3 live index updates', () => {
     expect(h3Source).toMatch(/setData\(geojson\)/);
   });
 
+  it('builds the outside mask from the center cell plus ring-k neighbors', () => {
+    expect(h3Source).toMatch(/h3OutsideMaskFeatureCollection/);
+    expect(h3Source).toMatch(/buildOutsideMask\(h3Index,\s*ringK\)/);
+  });
+
   it('invalidates in-flight renders on disconnect', () => {
     expect(h3Source).toMatch(/disconnectedCallback/);
     expect(h3Source).toMatch(/renderH3Generation \+= 1/);

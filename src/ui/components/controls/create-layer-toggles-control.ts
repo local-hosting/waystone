@@ -16,13 +16,13 @@ const TERRAIN_SPEC = {
 
 const SAVED_SCOPE_SPEC = {
   id: 'savedScope',
-  label: 'H3 cells',
+  label: 'Saved H3 region',
   attributes: ['saved-scope-enabled'] as const,
   offClass: 'ws-ctrl-saved-scope',
   onClass: 'ws-ctrl-saved-scope-enabled',
 };
 
-/** Terrain + one H3 toggle in one MapLibre ctrl-group. */
+/** Terrain + saved H3 region in one MapLibre ctrl-group. */
 export function createLayerTogglesControl(options: LayerTogglesControlOptions): MapAttributeToggleControl {
   return createStackedMapAttributeTogglesControl({
     getMapElement: options.getMapElement,

@@ -1,5 +1,5 @@
 /**
- * Combined bottom-left map toggles: 3D terrain (top) + saved scope hex (bottom).
+ * Combined bottom-left map toggles: 3D terrain + saved database H3 region.
  *
  * <ws-control-layer-toggles position="bottom-left"></ws-control-layer-toggles>
  *

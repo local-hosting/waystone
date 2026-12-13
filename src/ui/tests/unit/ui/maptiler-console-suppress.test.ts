@@ -40,6 +40,25 @@ describe('maptiler-console-suppress', () => {
     warnSpy.mockRestore();
   });
 
+  it('forwards warnings whose arguments cannot convert to a primitive', async () => {
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const opaque = Object.create(null) as Record<string, unknown>;
+
+    await withSuppressedMaptilerConsole(
+      async () => {
+        expect(() => {
+          console.warn('keep this warn', opaque);
+        }).not.toThrow();
+      },
+      { suppressApiKeyWarning: true },
+    );
+
+    expect(warnSpy).toHaveBeenCalledTimes(1);
+    expect(warnSpy.mock.calls[0]?.[0]).toBe('keep this warn');
+    expect(warnSpy.mock.calls[0]?.[1]).toBe(opaque);
+    warnSpy.mockRestore();
+  });
+
   it('restores native console methods after scoped suppression', async () => {
     const beforeLog = console.log;
     const beforeInfo = console.info;
