@@ -27,7 +27,8 @@ export async function selectMapLibreWorkerUrl(input: {
 async function probeWorkerUrl(url: string): Promise<boolean> {
   try {
     const response = await fetch(url, { method: 'HEAD' });
-    return response.ok;
+    // A dev server's SPA fallback answers a missing file with 200 and the HTML page.
+    return response.ok && /javascript/i.test(response.headers.get('content-type') ?? '');
   } catch {
     return false;
   }

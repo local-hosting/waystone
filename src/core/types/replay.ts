@@ -8,13 +8,13 @@ import type { ViewportBounds } from '../utils/viewport';
 
 export const MAP_REPLAY_TRACK_VERSION = 1;
 
-export const MAP_REPLAY_ENCODING_PREFIX = 'wsr2.';
+export const MAP_REPLAY_ENCODING_PREFIX = 'tm2.';
 
-/** Discrete H3 cell walk. Smaller than `wsr2` when only the camera path changes. */
-export const MAP_REPLAY_PATH_PREFIX = 'wsr3.';
+/** Discrete H3 cell walk. Smaller than `tm2` when only the camera path changes. */
+export const MAP_REPLAY_PATH_PREFIX = 'tm3.';
 
-/** Packed camera deltas. Smaller than `wsr2` on a long cruise with a steady pose. */
-export const MAP_REPLAY_PACKED_PREFIX = 'wsr4.';
+/** Packed camera deltas. Smaller than `tm2` on a long cruise with a steady pose. */
+export const MAP_REPLAY_PACKED_PREFIX = 'tm4.';
 
 export type MapReplayFrame = {
   at: number;
@@ -41,7 +41,61 @@ export type MapReplayClock = {
   schedule: (callback: () => void, delayMs: number) => () => void;
 };
 
-export type MapReplayInput = MapReplayTrack | string;
+/** `[lng, lat]` in degrees. */
+export type MapReplayPosition = [number, number];
+
+/** Camera pose for one stop. Options fill in anything left out. */
+export type MapReplayStopView = {
+  zoom?: number;
+  pitch?: number;
+  bearing?: number;
+};
+
+/** A marker or waypoint the camera visits. `at` is milliseconds from the start. */
+export type MapReplayStop = {
+  position: MapReplayPosition;
+  at?: number;
+  view?: MapReplayStopView;
+};
+
+export type MapReplayPointLike =
+  | { lng: number; lat: number; at?: number }
+  | { lon: number; lat: number; at?: number }
+  | { longitude: number; latitude: number; at?: number };
+
+export type MapReplayCameraStop = MapReplayStopView & { center: MapReplayPosition; at?: number };
+
+export type MapReplayGeometry =
+  | { type: 'Point'; coordinates: number[] }
+  | { type: 'MultiPoint' | 'LineString'; coordinates: number[][] }
+  | { type: 'MultiLineString'; coordinates: number[][][] }
+  | { type: 'GeometryCollection'; geometries: MapReplayGeometry[] };
+
+/** `properties.at`, `zoom`, `pitch`, and `bearing` apply to the feature's stops. */
+export type MapReplayFeature = {
+  type: 'Feature';
+  geometry: MapReplayGeometry | null;
+  properties?: Record<string, unknown> | null;
+};
+
+export type MapReplayFeatureCollection = { type: 'FeatureCollection'; features: MapReplayFeature[] };
+
+/**
+ * Any route or marker a replay can follow. A list of positions is one route line;
+ * a list of anything else visits each item in order.
+ */
+export type MapReplaySource =
+  | MapReplayStop
+  | MapReplayPosition
+  | MapReplayPointLike
+  | MapReplayCameraStop
+  | MapReplayGeometry
+  | MapReplayFeature
+  | MapReplayFeatureCollection
+  | readonly MapReplaySource[];
+
+/** A recorded track, a `tm` encoding, JSON text, or any route or marker source. */
+export type MapReplayInput = MapReplayTrack | string | MapReplaySource;
 
 export type CreateMapReplayOptions = {
   mapId?: string;

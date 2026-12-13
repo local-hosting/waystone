@@ -12,7 +12,6 @@ import {
   encodeMapReplayPacked,
   replayRouteMarks,
   encodeMapReplayTrack,
-  toMapUrl,
   parseMapReplayTrack,
   readMapReplayTrack,
   serializeMapReplayTrack,
@@ -341,7 +340,7 @@ describe('map replay', () => {
     recording.stop();
 
     const encoded = replay.encode();
-    expect(encoded.startsWith('wsr2.')).toBe(true);
+    expect(encoded.startsWith('tm2.')).toBe(true);
     expect(encoded.length).toBeLessThan(serializeMapReplayTrack(replay.getTrack()).length);
     expect(decodeMapReplayPlayback(encoded).frames).toHaveLength(2);
 
@@ -376,15 +375,15 @@ describe('map replay', () => {
     await flush();
     expect(seen).toEqual([0]);
     expect(autoplay.getPlayback()).toBe('playing');
-    expect(() => decodeMapReplayPlayback('wsr1.%%%')).toThrow('Replay playback encoding is invalid');
     expect(() => decodeMapReplayPlayback('wsr2.%%%')).toThrow('Replay playback encoding is invalid');
+    expect(() => decodeMapReplayPlayback('tm2.%%%')).toThrow('Replay playback encoding is invalid');
 
     autoplay.stop();
     recording.unbind();
     session.dispose();
   });
 
-  it('packs steps into a smaller binary track and still reads the json encoding', () => {
+  it('packs steps into a smaller binary track and still reads json text', () => {
     const track = readMapReplayTrack({
       version: 1,
       mapId: 'demo',
@@ -414,15 +413,14 @@ describe('map replay', () => {
     });
     const encoded = encodeMapReplayTrack(track);
     const json = serializeMapReplayTrack(track);
-    expect(encoded.startsWith('wsr2.')).toBe(true);
+    expect(encoded.startsWith('tm2.')).toBe(true);
     expect(encoded.length).toBeLessThan(json.length);
     expect(decodeMapReplayPlayback(encoded)).toEqual(track);
-    const legacy = `wsr1.${btoa(json).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '')}`;
-    expect(decodeMapReplayPlayback(legacy)).toEqual(track);
+    expect(decodeMapReplayPlayback(json)).toEqual(track);
 
     const packed = encodeMapReplayPacked(track);
     const decoded = decodeMapReplayPlayback(packed);
-    expect(packed.startsWith('wsr4.')).toBe(true);
+    expect(packed.startsWith('tm4.')).toBe(true);
     expect(decoded.frames[0]?.selection).toEqual(track.frames[0]?.selection);
     expect(decoded.frames[0]?.layers).toEqual(track.frames[0]?.layers);
     expect(decoded.frames[0]?.camera.zoom).toBe(12);
@@ -430,7 +428,7 @@ describe('map replay', () => {
     expect(decoded.frames[0]?.viewport?.west).toBeCloseTo(-75, 5);
   });
 
-  it('reads a map:// url as the same track', () => {
+  it('rejects map:// links as replay encodings', () => {
     const track = readMapReplayTrack({
       version: 1,
       mapId: 'demo',
@@ -444,51 +442,18 @@ describe('map replay', () => {
       }],
     });
     const encoded = encodeMapReplayTrack(track);
-    const url = toMapUrl(encoded, track.frames);
-    expect(url.startsWith('map://ny.us/')).toBe(true);
-    const token = url.slice('map://ny.us/'.length);
-    expect(token.includes('/')).toBe(false);
-    expect(() => decodeMapReplayPlayback(`map://ks.us/${token}`)).toThrow('Replay playback encoding is invalid');
-    expect(decodeMapReplayPlayback(`map://us/ny/${token}`)).toEqual(decodeMapReplayPlayback(encoded));
-    expect(token?.length).toBeGreaterThan(0);
-    expect(url.includes('wsr')).toBe(false);
-    expect(decodeMapReplayPlayback(url)).toEqual(decodeMapReplayPlayback(encoded));
-    expect(decodeMapReplayPlayback(`map://replay/${encoded}`)).toEqual(decodeMapReplayPlayback(encoded));
-    expect(() => decodeMapReplayPlayback(`map://832a11/${token}`)).toThrow('Replay playback encoding is invalid');
-    expect(() => decodeMapReplayPlayback('map://other/wsr2.abc')).toThrow('Replay playback encoding is invalid');
+    expect(decodeMapReplayPlayback(` ${encoded} `)).toEqual(decodeMapReplayPlayback(encoded));
+    expect(() => decodeMapReplayPlayback(`map://replay/${encoded}`)).toThrow();
+    expect(() => decodeMapReplayPlayback('map://ny.us/abc')).toThrow();
   });
 
-  it('opens every scoped map:// url it writes', () => {
-    const walks: [number, number][][] = [
-      [[111.5, 52.5], [111.44768, 52.47132], [111.39612, 52.45436], [111.34065, 52.44911], [111.26837, 52.46225], [111.20574, 52.45879]],
-      [[-99.5, 19.5], [-99.496, 19.48544], [-99.50136, 19.46572], [-99.51, 19.45544], [-99.52606, 19.44536]],
-      [[14.5, -6.5], [14.52125, -6.47389]],
-      [[33.5, -13.5], [33.47844, -13.52902], [33.47323, -13.57198]],
-    ];
-    for (const walk of walks) {
-      for (const zoom of [12, 13, 14, 15]) {
-        const frames = walk.map((center, index) => ({
-          at: index * 800,
-          camera: { center, zoom, pitch: 0, bearing: 0 },
-          viewport: null,
-          selection: null,
-          layers: {},
-          theme: 'light',
-        }));
-        const track = readMapReplayTrack({ version: 1, mapId: 'walk', frames });
-        const url = toMapUrl(encodeMapReplayTrack(track), track.frames);
-        expect(decodeMapReplayPlayback(url).frames.length, url).toBe(walk.length);
-      }
-    }
-  });
-
-  it('packs a long cruise into a shorter wsr4 string', () => {
-    const source = 'wsr2.CAESBGRlbW8aJAiI8bC0pjQQg-zorAgYyMz-vgIgoIMBKIBLMM9LWgVsaWdodBoMCKABELuHiwEY3u0RGgwIoAEQraydARiVpwYaDAigARDjuoIBGLz3GhoMCKABEOTnBhjmn4MBGgsIoAEQ6IkHGLrHeRoLCKABEJG6cxjcl1oaCwigARCHunQYnKlZGgsIoAEQgYpbGIS2ZhoLCKABEM-_YRjU-F8aCwigARD_xH4Y9oNOGgsIoAEQy-B5GNTjVBoLCKABEK-WehikylMaCwigARC9qEIY2Kd2GgsIoAEQ_55gGNrfZhoLCKABENXGcRiKpVcaDAigARCB8IcBGKbBOxoLCKABEKvBZRiI-VYaCwigARDrgGsYpNJbGgsIoAEQv8g5GNTRdhoMCKABEJ2RGhjUr4ABGgsIoAEQnaYmGLKqfxoMCKABEKiSBBighoMBGgsIoAEQ3eolGIz3dxoMCKABEKGSlgEYvKsmGgwIoAEQmZCeARje_xMaDAigARDZ5pABGOWdCxoLCKABEO__bhj41kkaCwigARC3nFIY4q5xGgsIoAEQtfVRGJjHcRoLCKABEIuvTxiE5nIaCwigARCfo1MY-MNwGgsIoAEQraVLGLq9cxoLCKABENusTRjmh3MaCwigARCdgV0Y_rVnGgsIoAEQkapfGJbHYRoLCKABEPeTchi6tQgaCwigARCnl1wYv7c9GgsIoAEQt7F0GKrzSRoLCKABEIPCXxiStGQaCwigARCX4kIYhJRoGgsIoAEQz-0tGPLHAhoLCN4zEISjMxjr-woaJQirARCDozMY7PsKQhgIj5zD2ggQhpH40gIYy_q-wggg0vXq5QIaKQiBjxwQwbdrGJaqGiCrBEIYCO-W794IEPC07tECGOed3MEIIL6T4OgCGiAIlgsgzw9CGAj5oOvyCBC2i8HKAhjprsW4CCDklYL4Ag';
+  it('packs a long cruise into a shorter tm4 string', () => {
+    const source = 'tm2.CAESBGRlbW8aJAiI8bC0pjQQg-zorAgYyMz-vgIgoIMBKIBLMM9LWgVsaWdodBoMCKABELuHiwEY3u0RGgwIoAEQraydARiVpwYaDAigARDjuoIBGLz3GhoMCKABEOTnBhjmn4MBGgsIoAEQ6IkHGLrHeRoLCKABEJG6cxjcl1oaCwigARCHunQYnKlZGgsIoAEQgYpbGIS2ZhoLCKABEM-_YRjU-F8aCwigARD_xH4Y9oNOGgsIoAEQy-B5GNTjVBoLCKABEK-WehikylMaCwigARC9qEIY2Kd2GgsIoAEQ_55gGNrfZhoLCKABENXGcRiKpVcaDAigARCB8IcBGKbBOxoLCKABEKvBZRiI-VYaCwigARDrgGsYpNJbGgsIoAEQv8g5GNTRdhoMCKABEJ2RGhjUr4ABGgsIoAEQnaYmGLKqfxoMCKABEKiSBBighoMBGgsIoAEQ3eolGIz3dxoMCKABEKGSlgEYvKsmGgwIoAEQmZCeARje_xMaDAigARDZ5pABGOWdCxoLCKABEO__bhj41kkaCwigARC3nFIY4q5xGgsIoAEQtfVRGJjHcRoLCKABEIuvTxiE5nIaCwigARCfo1MY-MNwGgsIoAEQraVLGLq9cxoLCKABENusTRjmh3MaCwigARCdgV0Y_rVnGgsIoAEQkapfGJbHYRoLCKABEPeTchi6tQgaCwigARCnl1wYv7c9GgsIoAEQt7F0GKrzSRoLCKABEIPCXxiStGQaCwigARCX4kIYhJRoGgsIoAEQz-0tGPLHAhoLCN4zEISjMxjr-woaJQirARCDozMY7PsKQhgIj5zD2ggQhpH40gIYy_q-wggg0vXq5QIaKQiBjxwQwbdrGJaqGiCrBEIYCO-W794IEPC07tECGOed3MEIIL6T4OgCGiAIlgsgzw9CGAj5oOvyCBC2i8HKAhjprsW4CCDklYL4Ag';
     const track = decodeMapReplayPlayback(source);
     const replay = createMapReplay();
     replay.load(source);
     const encoded = replay.encode();
-    expect(encoded.startsWith('wsr4.')).toBe(true);
+    expect(encoded.startsWith('tm4.')).toBe(true);
     expect(encoded.length).toBeLessThan(source.length / 2);
     const decoded = decodeMapReplayPlayback(encoded);
     expect(decoded.mapId).toBe('demo');
@@ -509,7 +474,7 @@ describe('map replay', () => {
         expect(frame.viewport).toBeNull();
       }
     });
-    expect(() => decodeMapReplayPlayback('wsr4.%%%')).toThrow('Replay playback encoding is invalid');
+    expect(() => decodeMapReplayPlayback('tm4.%%%')).toThrow('Replay playback encoding is invalid');
   });
 
   it('flies the camera between storyboard beats', async () => {
@@ -658,7 +623,7 @@ describe('map replay', () => {
     const track = readMapReplayTrack({ version: 1, mapId: 'demo', frames });
     const path = encodeMapReplayPath(track);
     const snapshot = encodeMapReplayTrack(track);
-    expect(path?.startsWith('wsr3.')).toBe(true);
+    expect(path?.startsWith('tm3.')).toBe(true);
     expect(path!.length).toBeLessThan(snapshot.length);
     const decoded = decodeMapReplayPlayback(path!);
     expect(decoded.mapId).toBe('demo');
@@ -689,7 +654,7 @@ describe('map replay', () => {
     expect(Math.min(...gaps)).toBeGreaterThanOrEqual(50);
     const replay = createMapReplay();
     replay.load(path!);
-    expect(replay.encode().startsWith('wsr3.')).toBe(true);
+    expect(replay.encode().startsWith('tm3.')).toBe(true);
     expect(replay.encode().length).toBeLessThan(snapshot.length);
     expect(replay.getTrack().frames.map((frame) => frame.camera.center)).toEqual(
       decoded.frames.map((frame) => frame.camera.center),
@@ -701,6 +666,6 @@ describe('map replay', () => {
         camera: { ...frame.camera, zoom: frame.camera.zoom + index },
       })),
     })).toBeNull();
-    expect(() => decodeMapReplayPlayback('wsr3.%%%')).toThrow('Replay playback encoding is invalid');
+    expect(() => decodeMapReplayPlayback('tm3.%%%')).toThrow('Replay playback encoding is invalid');
   });
 });

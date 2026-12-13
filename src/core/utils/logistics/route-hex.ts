@@ -14,6 +14,8 @@ const HEX_MIN = 8;
 const HEX_MAX = 12.5;
 const SIZE_MIN = 11;
 const SIZE_MAX = 22;
+/** Largest `RouteHex.size`. A lone place uses it so it fills the ring like a route cluster. */
+export const ROUTE_HEX_SIZE_MAX = SIZE_MAX;
 const SPAN_MIN_KM = 180;
 const SPAN_MAX_KM = 650;
 /** Hexes overlap shared edges so the cluster has no white gaps. */

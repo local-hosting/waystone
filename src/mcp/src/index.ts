@@ -21,6 +21,7 @@ export type {
 export type {
   WaystoneMcpReplayContext,
   WaystoneMcpReplayControl,
+  WaystoneMcpReplayLoad,
   WaystoneMcpReplayStatus,
 } from './replay-plugin';
 export type {

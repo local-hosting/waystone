@@ -211,8 +211,8 @@ export {
   createSystemMapReplayClock,
   decodeMapReplayPlayback,
   encodeMapReplayTrack,
-  toMapUrl,
   parseMapReplayTrack,
+  readMapReplaySource,
   readMapReplayTrack,
   serializeMapReplayTrack,
   trackAlongLine,
@@ -226,6 +226,9 @@ export type {
   MapReplayInput,
   MapReplayPlayOptions,
   MapReplayPlayback,
+  MapReplaySource,
+  MapReplaySourceOptions,
+  MapReplayStop,
   MapReplayTrack,
   MapSessionReplayBinding,
   TrackAlongLineOptions,
@@ -520,6 +523,8 @@ export {
   stopsAlongLine,
 } from './utils/logistics/route-presence';
 export { geotypeForStop, type StopGeotype } from './utils/logistics/stop-geotype';
+export { ROUTE_HEX_SIZE_MAX, routeHex, routeHexSvg } from './utils/logistics/route-hex';
+export type { RouteHex, RouteHexOptions } from './utils/logistics/route-hex';
 export type {
   DaylightIcon,
   DaylightView,

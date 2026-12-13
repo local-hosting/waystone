@@ -1,5 +1,8 @@
 import type { McpFeaturePlugin, McpQueryEnvelope } from './types';
 
+/** An encoding string, or any route or marker replay source the map's `load` accepts. */
+export type WaystoneMcpReplayLoad = string | Record<string, unknown> | readonly unknown[];
+
 export type WaystoneMcpReplayStatus = {
   recording: boolean;
   playback: string;
@@ -12,7 +15,7 @@ export type WaystoneMcpReplayControl = {
   stop: () => void;
   play: () => void;
   pause: () => void;
-  load: (encoding: string) => void;
+  load: (input: WaystoneMcpReplayLoad) => void;
   status: () => WaystoneMcpReplayStatus;
 };
 
@@ -90,21 +93,23 @@ export function createWaystoneReplayMcpPlugin(
       },
       {
         name: 'map.replay.load',
-        description: 'Load a Waystone map replay from a wsr1, wsr2, wsr3, wsr4, or JSON encoding',
+        description:
+          'Load a Waystone map replay from a tm2–tm4 encoding, or from a route or marker source: a route line, GeoJSON, or { lng, lat } markers',
         inputSchema: {
           type: 'object',
           properties: {
             mapId: { type: 'string', default: 'default' },
             encoding: { type: 'string' },
+            source: {
+              description: 'Route line, GeoJSON geometry or feature, marker, or list of these',
+              oneOf: [{ type: 'object' }, { type: 'array' }],
+            },
           },
-          required: ['encoding'],
         },
         handler: (args) => {
-          if (typeof args.encoding !== 'string' || !args.encoding.trim()) {
-            throw new Error('map.replay.load requires encoding');
-          }
+          const input = readLoadInput(args);
           const replay = replayFor(args);
-          replay.load(args.encoding.trim());
+          replay.load(input);
           return mapEnvelope([replay.status()], 'waystone-map-replay');
         },
       },
@@ -119,4 +124,12 @@ export function createWaystoneReplayMcpPlugin(
       },
     ],
   };
+}
+
+function readLoadInput(args: Record<string, unknown>): WaystoneMcpReplayLoad {
+  if (typeof args.encoding === 'string' && args.encoding.trim()) return args.encoding.trim();
+  const { source } = args;
+  if (Array.isArray(source)) return source;
+  if (typeof source === 'object' && source !== null) return source as Record<string, unknown>;
+  throw new Error('map.replay.load requires encoding or source');
 }

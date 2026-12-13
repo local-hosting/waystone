@@ -1,9 +1,12 @@
 import { defineConfig, loadEnv } from 'vite';
+import { createReadStream, existsSync } from 'fs';
 import { dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { ensureWaystoneSelfLink } from './scripts/link-self-for-dev.mjs';
 
 const repoRoot = dirname(fileURLToPath(import.meta.url));
+const MAPLIBRE_DIST_PATH = '/node_modules/maplibre-gl/dist';
+const maplibreDist = resolve(repoRoot, `.${MAPLIBRE_DIST_PATH}`);
 ensureWaystoneSelfLink();
 
 export default defineConfig(({ mode }) => {
@@ -25,6 +28,14 @@ export default defineConfig(({ mode }) => {
     plugins: [{
       name: 'waystone-demo-env',
       configureServer(server) {
+        // The demo root is demo/, so /node_modules is not served; hand MapLibre its worker files from the repo install.
+        server.middlewares.use(MAPLIBRE_DIST_PATH, (request, response, next) => {
+          const name = (request.url ?? '').split('?')[0].replace(/^\/+/, '');
+          const file = resolve(maplibreDist, name);
+          if (!/^[\w.-]+\.mjs$/.test(name) || !existsSync(file)) return next();
+          response.setHeader('Content-Type', 'text/javascript');
+          createReadStream(file).pipe(response);
+        });
         server.middlewares.use('/__waystone-env', (_request, response) => {
           const runtimeEnv = loadEnv(mode, repoRoot, '');
           const maptilerKey =

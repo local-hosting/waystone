@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createWaystoneReplayMcpPlugin, type WaystoneMcpReplayControl } from '../src/replay-plugin';
+import {
+  createWaystoneReplayMcpPlugin,
+  type WaystoneMcpReplayControl,
+  type WaystoneMcpReplayLoad,
+} from '../src/replay-plugin';
 import { McpFeatureRegistry } from '../src/registry';
 import { WaystoneMcpServer } from '../src/server';
 
@@ -8,7 +12,7 @@ function control(): WaystoneMcpReplayControl {
     recording: false,
     playback: 'idle',
     frames: 2,
-    encoding: 'wsr1.example',
+    encoding: 'tm2.example',
   };
   return {
     record: vi.fn(() => {
@@ -23,8 +27,8 @@ function control(): WaystoneMcpReplayControl {
     pause: vi.fn(() => {
       status.playback = 'paused';
     }),
-    load: vi.fn((encoding: string) => {
-      status.encoding = encoding;
+    load: vi.fn((input: WaystoneMcpReplayLoad) => {
+      status.encoding = typeof input === 'string' ? input : JSON.stringify(input);
       status.playback = 'idle';
     }),
     status: () => status,
@@ -73,10 +77,26 @@ describe('replay mcp plugin', () => {
       jsonrpc: '2.0',
       id: 4,
       method: 'tools/call',
-      params: { name: 'map.replay.load', arguments: { mapId: 'main', encoding: 'wsr2.example' } },
+      params: { name: 'map.replay.load', arguments: { mapId: 'main', encoding: 'tm2.example' } },
     });
-    expect(replay.load).toHaveBeenCalledWith('wsr2.example');
-    expect(replay.status().encoding).toBe('wsr2.example');
+    expect(replay.load).toHaveBeenCalledWith('tm2.example');
+    expect(replay.status().encoding).toBe('tm2.example');
+
+    const route = [[-74, 40.7], [-73.9, 40.8]];
+    await server.handle({
+      jsonrpc: '2.0',
+      id: 5,
+      method: 'tools/call',
+      params: { name: 'map.replay.load', arguments: { mapId: 'main', source: route } },
+    });
+    expect(replay.load).toHaveBeenCalledWith(route);
+
+    await expect(server.handle({
+      jsonrpc: '2.0',
+      id: 6,
+      method: 'tools/call',
+      params: { name: 'map.replay.load', arguments: { mapId: 'main' } },
+    })).rejects.toThrow('requires encoding or source');
   });
 
   it('rejects a map with no replay control', async () => {

@@ -12,18 +12,16 @@ export {
 export { bindMapSessionReplay } from './bind-map-session-replay';
 export { frameFromMapSessionState } from './frame';
 export { createSystemMapReplayClock } from './play-map-replay';
-export { isMapReplayUrl, replayEncodingFromMapUrl, toMapUrl } from './map-url';
 export { encodeMapReplayPath } from './h3-path';
 export { encodeMapReplayPacked } from './packed';
 export {
-  decodeMapReplayPlayback,
   encodeMapReplayTrack,
   parseMapReplayTrack,
   readMapReplayTrack,
   serializeMapReplayTrack,
-  trackAlongLine,
 } from './track';
-export type { TrackAlongLineOptions } from './track';
+export { decodeMapReplayPlayback, readMapReplaySource, trackAlongLine } from './source';
+export type { MapReplaySourceOptions, TrackAlongLineOptions } from './source';
 export {
   MAP_REPLAY_ENCODING_PREFIX,
   MAP_REPLAY_PACKED_PREFIX,
@@ -40,6 +38,10 @@ export type {
   MapReplayInput,
   MapReplayPlayOptions,
   MapReplayPlayback,
+  MapReplayPosition,
+  MapReplaySource,
+  MapReplayStop,
+  MapReplayStopView,
   MapReplayTrack,
   MapSessionReplayBinding,
 } from '../../types/replay';

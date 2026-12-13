@@ -14,7 +14,7 @@ describe('united states route paths', () => {
     const track = usRouteTrack(route);
     const path = encodeMapReplayPath(track);
     const snapshot = encodeMapReplayTrack(track);
-    expect(path?.startsWith('wsr3.')).toBe(true);
+    expect(path?.startsWith('tm3.')).toBe(true);
     expect(path!.length).toBeLessThan(snapshot.length);
 
     const decoded = decodeMapReplayPlayback(path!);

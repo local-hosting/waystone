@@ -1,16 +1,9 @@
-import { geodesicMeters, pointsAlongLine } from '../interpolation/resample';
-import type { Traveler } from '../logistics/traveler';
-import type { MapReplayFrame, MapReplayInput, MapReplayTrack } from '../../types/replay';
+import type { MapReplayFrame, MapReplayTrack } from '../../types/replay';
 import { MAP_REPLAY_ENCODING_PREFIX, MAP_REPLAY_PACKED_PREFIX, MAP_REPLAY_PATH_PREFIX, MAP_REPLAY_TRACK_VERSION } from '../../types/replay';
 import { decodeReplayTrackBytes, encodeReplayTrackBytes } from './binary';
 import { cloneMapReplayFrame } from './frame';
 import { decodeMapReplayPath } from './h3-path';
-import { replayEncodingFromMapUrl } from './map-url';
-import { scopeCellCovers } from './map-scope';
-import { framesUseRegion } from './region-table';
 import { decodeMapReplayPacked } from './packed';
-
-const MAP_REPLAY_JSON_ENCODING_PREFIX = 'wsr1.';
 
 export function emptyMapReplayTrack(mapId = ''): MapReplayTrack {
   return { version: MAP_REPLAY_TRACK_VERSION, mapId, frames: [] };
@@ -93,24 +86,14 @@ export function encodeMapReplayTrack(track: MapReplayTrack): string {
   return MAP_REPLAY_ENCODING_PREFIX + encodeBase64Url(encodeReplayTrackBytes(readMapReplayTrack(track)));
 }
 
-export function decodeMapReplayPlayback(input: MapReplayInput): MapReplayTrack {
+/** Decode a recorded track or a `tm` encoding string. */
+export function decodeMapReplayEncoding(input: MapReplayTrack | string): MapReplayTrack {
   if (typeof input !== 'string') return readMapReplayTrack(input);
-  const parsed = replayEncodingFromMapUrl(input);
-  const track = decodeReplayEncoding(parsed.code);
-  if (parsed.country && parsed.region && !framesUseRegion(parsed.country, parsed.region, track.frames)) {
-    throw new Error('Replay playback encoding is invalid');
-  }
-  if (parsed.scope && !scopeCellCovers(parsed.scope, track.frames)) {
-    throw new Error('Replay playback encoding is invalid');
-  }
-  return track;
+  return decodeReplayEncoding(input.trim());
 }
 
 function decodeReplayEncoding(text: string): MapReplayTrack {
   if (text.startsWith('{')) return parseMapReplayTrack(text);
-  if (text.startsWith(MAP_REPLAY_JSON_ENCODING_PREFIX)) {
-    return decodeJsonPayload(text.slice(MAP_REPLAY_JSON_ENCODING_PREFIX.length));
-  }
   if (text.startsWith(MAP_REPLAY_PATH_PREFIX)) {
     try {
       return decodeMapReplayPath(text);
@@ -243,73 +226,6 @@ function encodeBase64Url(bytes: Uint8Array): string {
   let binary = '';
   for (const byte of bytes) binary += String.fromCharCode(byte);
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
-}
-
-export type TrackAlongLineOptions = {
-  mapId?: string;
-  spacingMeters?: number;
-  stepMs?: number;
-  /** When set, each frame's clock follows this person's ground speed. */
-  traveler?: Traveler;
-  zoom?: number;
-  pitch?: number;
-  bearing?: number;
-  theme?: string;
-};
-
-/** Build a replay whose camera centers follow a road line instead of a straight chord. */
-export function trackAlongLine(
-  line: readonly [number, number][],
-  options: TrackAlongLineOptions = {},
-): MapReplayTrack {
-  const spacingMeters = options.spacingMeters ?? 12_000;
-  const stepMs = options.stepMs ?? 160;
-  const zoom = options.zoom ?? 8.4;
-  const pitch = options.pitch ?? 48;
-  const theme = options.theme ?? 'light';
-  const samples = pointsAlongLine(line, spacingMeters);
-  const bearing = options.bearing ?? lineBearing(samples);
-  const times = options.traveler
-    ? sampleTimes(samples, options.traveler.metersPerSecond)
-    : samples.map((_, index) => index * stepMs);
-  const frames = samples.map((center, index) => {
-    const at = times[index] ?? 0;
-    return {
-      at,
-      camera: { center, zoom, pitch, bearing, at },
-      viewport: null,
-      selection: null,
-      layers: {},
-      theme,
-    };
-  });
-  return readMapReplayTrack({
-    version: MAP_REPLAY_TRACK_VERSION,
-    mapId: options.mapId ?? '',
-    frames,
-  });
-}
-
-function sampleTimes(samples: readonly [number, number][], metersPerSecond: number): number[] {
-  const speed = metersPerSecond > 0 ? metersPerSecond : 1;
-  const times = [0];
-  let traveled = 0;
-  for (let index = 1; index < samples.length; index += 1) {
-    const origin = samples[index - 1];
-    const dest = samples[index];
-    if (origin && dest) traveled += geodesicMeters(origin, dest);
-    times.push(Math.round((traveled / speed) * 1000));
-  }
-  return times;
-}
-
-function lineBearing(line: readonly [number, number][]): number {
-  const from = line[0];
-  const to = line[line.length - 1];
-  if (!from || !to) return 0;
-  const east = to[0] - from[0];
-  const north = to[1] - from[1];
-  return Math.round(Math.atan2(east, north) * (180 / Math.PI) * 10) / 10;
 }
 
 function decodeBase64Url(value: string): Uint8Array {

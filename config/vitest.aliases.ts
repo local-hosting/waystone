@@ -102,8 +102,12 @@ export function loadWaystoneVitestAliases(repoRoot = defaultRepoRoot): Record<st
   return buildWaystoneVitestAliases(repoRoot);
 }
 
+/** Exact-match entries, so a shorter alias such as `…/service` never swallows `…/service/types`. */
 export function vitestAliasEntries(aliases: Record<string, string>) {
   return Object.entries(aliases)
     .sort((a, b) => b[0].length - a[0].length)
-    .map(([find, replacement]) => ({ find, replacement }));
+    .map(([find, replacement]) => ({
+      find: new RegExp(`^${find.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`),
+      replacement,
+    }));
 }

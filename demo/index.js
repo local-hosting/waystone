@@ -29,8 +29,6 @@ import {
   encodeMapReplayPath,
   encodeMapReplayTrack,
   replayRouteMarks,
-  isMapReplayUrl,
-  toMapUrl,
   trackAlongLine,
 } from '../src/core/utils/replay/index.ts';
 import { polylineLengthMeters } from '../src/core/utils/interpolation/index.ts';
@@ -39,7 +37,6 @@ import { createRouteVehicle } from '../src/core/utils/logistics/route-vehicle.ts
 import { calendarFor } from '../src/core/utils/calendar/index.ts';
 import { routePresenceFor, stopsAlongLine } from '../src/core/utils/logistics/route-presence.ts';
 import { makiSvg } from '../src/ui/icons/maki.ts';
-import { routeHex, routeHexSvg } from '../src/core/utils/logistics/route-hex.ts';
 import { STREET_DIP_ROUTE, streetDipTrack, US_ROUTES, usRouteTrack } from '../src/core/tests/unit/us-route-fixtures.ts';
 import {
   DRIVE_ISOCHRONE_ROUTE,
@@ -812,156 +809,6 @@ function logReplayMovements(phase, frame, index, previous) {
   }
 }
 
-function replayInputElement() {
-  const element = document.getElementById('ws-replay-input');
-  return element instanceof HTMLInputElement ? element : null;
-}
-
-function replayLinkBytes(value) {
-  return new TextEncoder().encode(value).length;
-}
-
-let copiedReplayText = '';
-let copiedReplayHold = false;
-let copiedReplayTimer = 0;
-
-function renderReplayCopyState() {
-  const button = document.getElementById('ws-replay-paste');
-  const input = replayInputElement();
-  if (!(button instanceof HTMLButtonElement) || !input) return;
-  const copied = copiedReplayHold || (copiedReplayText.length > 0 && input.value === copiedReplayText);
-  button.classList.toggle('is-copied', copied);
-  button.title = copied ? 'Copied' : 'Copy';
-  button.setAttribute('aria-label', copied ? 'Replay link copied' : 'Copy replay link');
-}
-
-function renderReplayLinkBytes() {
-  const input = replayInputElement();
-  const label = document.getElementById('ws-replay-bytes');
-  if (!input || !label) return;
-  label.textContent = `${replayLinkBytes(input.value)} B`;
-  renderReplayCopyState();
-  paintReplayMark();
-}
-
-let replayMarkStyle = { color: '', spanKm: 0 };
-let paintedReplaySvg = '';
-
-function clearReplayMark() {
-  replayMarkStyle = { color: '', spanKm: 0 };
-  paintedReplaySvg = '';
-}
-
-function setReplayMark(color = '', spanKm = 0) {
-  replayMarkStyle = {
-    color,
-    spanKm: Number.isFinite(spanKm) && spanKm > 0 ? spanKm : 0,
-  };
-  paintedReplaySvg = '';
-  paintReplayMark();
-}
-
-function paintReplayMark() {
-  const host = document.getElementById('ws-replay-mark');
-  const input = replayInputElement();
-  if (!host || !input) return;
-  const code = input.value.trim();
-  if (!code) {
-    host.hidden = true;
-    host.replaceChildren();
-    host.removeAttribute('title');
-    input.classList.remove('has-mark');
-    paintedReplaySvg = '';
-    return;
-  }
-  const mark = routeHex(code, {
-    ...(replayMarkStyle.color ? { color: replayMarkStyle.color } : {}),
-    ...(replayMarkStyle.spanKm > 0 ? { spanKm: replayMarkStyle.spanKm } : {}),
-  });
-  const svg = routeHexSvg(mark);
-  host.hidden = false;
-  host.title = 'Replay';
-  input.classList.add('has-mark');
-  if (svg === paintedReplaySvg) return;
-  paintedReplaySvg = svg;
-  host.innerHTML = svg;
-}
-
-function replayLinkText() {
-  const input = replayInputElement();
-  const value = input?.value ?? '';
-  return value.length > 0 ? value : toMapUrl(replay.encode(), replay.getTrack().frames);
-}
-
-function copyReplayTextSync(text) {
-  const input = replayInputElement();
-  if (!input) return false;
-  if (input.value !== text) input.value = text;
-  const start = input.selectionStart;
-  const end = input.selectionEnd;
-  const scrollLeft = input.scrollLeft;
-  input.focus();
-  input.select();
-  let copied = false;
-  try {
-    copied = document.execCommand('copy');
-  } catch {
-    copied = false;
-  }
-  if (typeof start === 'number' && typeof end === 'number') input.setSelectionRange(start, end);
-  input.scrollLeft = scrollLeft;
-  const button = document.getElementById('ws-replay-paste');
-  if (button instanceof HTMLButtonElement) button.focus();
-  return copied;
-}
-
-function showReplayCopied(text) {
-  copiedReplayText = text;
-  copiedReplayHold = true;
-  window.clearTimeout(copiedReplayTimer);
-  copiedReplayTimer = window.setTimeout(() => {
-    copiedReplayHold = false;
-    renderReplayCopyState();
-  }, 2000);
-  renderReplayLinkBytes();
-}
-
-async function copyReplayLink() {
-  const text = replayLinkText();
-  const pending = navigator.clipboard?.writeText
-    ? navigator.clipboard.writeText(text)
-    : Promise.reject(new Error('Clipboard API unavailable'));
-  const copiedNow = copyReplayTextSync(text);
-  if (copiedNow) showReplayCopied(text);
-  try {
-    await pending;
-    if (!copiedNow) showReplayCopied(text);
-  } catch (error) {
-    if (!copiedNow) {
-      demoLog.warn('Clipboard write failed', error instanceof Error ? error.message : String(error));
-      throw error instanceof Error ? error : new Error('Replay link was not copied');
-    }
-  }
-  publishReplay('copy');
-}
-
-let shownReplayEncoding = '';
-
-function syncReplayInput() {
-  const input = replayInputElement();
-  if (!input) return;
-  const encoding = toMapUrl(replay.encode(), replay.getTrack().frames);
-  const editing = document.activeElement === input
-    && input.value !== shownReplayEncoding
-    && input.value !== encoding;
-  if (!editing) {
-    if (input.value !== encoding) input.value = encoding;
-    shownReplayEncoding = encoding;
-    input.scrollLeft = input.scrollWidth;
-  }
-  renderReplayLinkBytes();
-}
-
 function logNewReplaySamples() {
   const frames = replay.getTrack().frames;
   while (loggedReplayFrames < frames.length) {
@@ -969,7 +816,6 @@ function logNewReplaySamples() {
     logReplayMovements('record', frames[index], index, frames[index - 1] ?? null);
     loggedReplayFrames += 1;
   }
-  syncReplayInput();
 }
 
 function recordReplay() {
@@ -995,7 +841,6 @@ function stopReplay() {
   replayIndex = -1;
   clearReplayMarks();
   publishReplay('stop');
-  syncReplayInput();
 }
 
 let followReplayInteraction = true;
@@ -1243,7 +1088,7 @@ function alignReplayClock() {
 
 function isReplayEncoding(value) {
   const text = value.trim();
-  return text.startsWith('{') || /^wsr\d+\./.test(text) || isMapReplayUrl(text);
+  return text.startsWith('{') || /^tm[2-4]\./.test(text);
 }
 
 function loadReplayEncoding(value, keepRoad = false) {
@@ -1268,33 +1113,6 @@ function loadReplayEncoding(value, keepRoad = false) {
   replayIndex = -1;
   replayTickCount = -1;
   publishReplay('load');
-  syncReplayInput();
-}
-
-function applyPastedReplay(value) {
-  const text = value.trim();
-  if (!text) return;
-  clearReplayMark();
-  const input = replayInputElement();
-  if (input) input.value = text;
-  renderReplayLinkBytes();
-  loadReplayEncoding(text);
-  publishReplay('paste');
-}
-
-async function readReplayClipboard() {
-  if (navigator.clipboard?.readText) {
-    try {
-      return await navigator.clipboard.readText();
-    } catch (error) {
-      demoLog.warn('Clipboard read failed', error instanceof Error ? error.message : String(error));
-    }
-  }
-  return '';
-}
-
-async function pasteReplay() {
-  applyPastedReplay(await readReplayClipboard());
 }
 
 let replayEase = 'smooth';
@@ -1329,7 +1147,6 @@ if (replayRoutesElement instanceof HTMLSelectElement) {
       showRoad(null);
       followRoad = false;
       stopReplay();
-      setReplayMark('#2563eb');
       await startDriveIsochroneRoute(mapElement, {
         mapboxToken: demoConfig.mapboxToken,
         onStatus: pushToolNote,
@@ -1349,7 +1166,6 @@ if (replayRoutesElement instanceof HTMLSelectElement) {
         : usRouteTrack(route);
       const path = line ?? [route.from, route.to];
       const storyMs = driven?.durationMs > 0 ? driven.durationMs : DRIVING.durationMs(polylineLengthMeters(path));
-      setReplayMark(route.color, polylineLengthMeters(path) / 1000);
       routeLeg = routeStops(route.name, path);
       showRoad(path, route.color, null, storyMs);
       syncRoutePresence(0);
@@ -1359,8 +1175,6 @@ if (replayRoutesElement instanceof HTMLSelectElement) {
       showRoad(null);
       followRoad = false;
       track = streetDipTrack();
-      const dipLine = track.frames.map((frame) => frame.camera.center);
-      setReplayMark('', polylineLengthMeters(dipLine) / 1000);
     }
     if (request !== routeRequest) return;
     const encoding = followRoad
@@ -1557,7 +1371,6 @@ async function travelInsideIsochrone(from, to, isCurrent) {
   if (!isCurrent()) return;
   const path = driven?.path ?? [from, to];
   showRoad(path, '#1d4ed8', DRIVING);
-  setReplayMark('#1d4ed8', polylineLengthMeters(path) / 1000);
   stopReplay();
   const routedMs = driven?.durationMs ?? 0;
   const routed = routedMs > 0 ? createRouteVehicle(DRIVING, path, { durationMs: routedMs }) : null;
@@ -1620,45 +1433,11 @@ replayScrubElement?.addEventListener('input', () => {
   paintReplayScrub(replayScrubElement);
   void seekReplay(Number(replayScrubElement.value));
 });
-document.getElementById('ws-replay-paste')?.addEventListener('click', () => {
-  void copyReplayLink().catch((error) => {
-    demoLog.warn('Replay copy failed', error instanceof Error ? error.message : String(error));
-  });
-});
-document.getElementById('ws-replay-input')?.addEventListener('input', renderReplayLinkBytes);
-document.getElementById('ws-replay-input')?.addEventListener('paste', (event) => {
-  const text = event.clipboardData?.getData('text') ?? '';
-  if (!text.trim()) {
-    void pasteReplay().catch((error) => {
-      demoLog.warn('Replay paste failed', error instanceof Error ? error.message : String(error));
-    });
-    return;
-  }
-  event.preventDefault();
-  try {
-    applyPastedReplay(text);
-  } catch {
-    // loadReplayEncoding already reports the invalid encoding
-  }
-});
-document.getElementById('ws-replay-input')?.addEventListener('keydown', (event) => {
-  if (event.key !== 'Enter' || !(event.currentTarget instanceof HTMLInputElement)) return;
-  event.preventDefault();
-  try {
-    loadReplayEncoding(event.currentTarget.value);
-  } catch {
-    return;
-  }
-  playReplay();
-});
 mapSession.subscribe(() => {
   if (replaySeeking || !followReplayInteraction || replay.getPlayback() === 'playing') return;
   if (!replayBinding.isRecording()) replayBinding.start();
   renderReplayStatus();
   logNewReplaySamples();
-});
-replayInputElement()?.addEventListener('blur', () => {
-  window.setTimeout(syncReplayInput, 0);
 });
 recordReplay();
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { trackAlongLine } from '../../../utils/replay/track';
+import { trackAlongLine } from '../../../utils/replay';
 import { CYCLING, DRIVING, WALKING, travelerFor } from '../../../utils/logistics/traveler';
 
 describe('travelers', () => {

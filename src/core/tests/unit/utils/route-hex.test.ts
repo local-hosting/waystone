@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { haversineKm } from '../../../utils/distance';
-import { routeHex, routeHexSvg } from '../../../utils/logistics/route-hex';
+import { ROUTE_HEX_SIZE_MAX, routeHex, routeHexSvg } from '../../../utils/logistics/route-hex';
 import { STREET_DIP_ROUTE, US_ROUTES } from '../us-route-fixtures';
 
 const AUSTIN_DRIVE = 'Austin · 20 min drive';
@@ -90,6 +90,13 @@ describe('route hex', () => {
     expect(farthestVertex(routeHexSvg(mark, 19))).toBeLessThanOrEqual(12.6);
     expect(drawnHexRadius(routeHexSvg(mark, 2))).toBeGreaterThan(drawnHexRadius(routeHexSvg(mark, 7)));
     expect(drawnHexRadius(routeHexSvg(mark, 7))).toBeGreaterThan(drawnHexRadius(routeHexSvg(mark, 19)));
+  });
+
+  it('draws a lone place at full size, larger than any route cluster hex', () => {
+    const mark = { ...routeHex('one place'), size: ROUTE_HEX_SIZE_MAX };
+    const place = routeHexSvg(mark, 1);
+    expect(farthestVertex(place)).toBeCloseTo(12.5, 1);
+    expect(drawnHexRadius(place)).toBeGreaterThan(drawnHexRadius(routeHexSvg(mark, 2)));
   });
 
   it('picks a color and size when the route has neither', () => {

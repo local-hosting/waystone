@@ -195,7 +195,7 @@ export function createMcpChatController({
 
   function commandIdea(normalized) {
     if (normalized.includes('fit') && normalized.includes('us')) return { idea: 'fit', subject: 'region' };
-    if (normalized.startsWith('wsr1.') || normalized.startsWith('wsr2.') || normalized.startsWith('wsr3.') || normalized.startsWith('{')) {
+    if (normalized.startsWith('tm2.') || normalized.startsWith('tm3.') || normalized.startsWith('tm4.') || normalized.startsWith('{')) {
       return { idea: 'load' };
     }
     if (normalized === 'record' || normalized.startsWith('record')) return { idea: 'record' };
@@ -284,7 +284,7 @@ export function createMcpChatController({
     let toolName;
     let argumentsValue = {};
 
-    if (text.startsWith('wsr1.') || text.startsWith('wsr2.') || text.startsWith('wsr3.') || text.startsWith('{')) {
+    if (text.startsWith('tm2.') || text.startsWith('tm3.') || text.startsWith('tm4.') || text.startsWith('{')) {
       toolName = 'map.replay.load';
       argumentsValue = { encoding: text };
     } else if (normalized === 'record' || normalized.startsWith('record')) {

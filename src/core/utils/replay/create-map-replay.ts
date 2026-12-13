@@ -9,10 +9,10 @@ import {
 import { createMapReplayPlayer, createSystemMapReplayClock, readAutoplay } from './play-map-replay';
 import { encodeMapReplayPath } from './h3-path';
 import { encodeMapReplayPacked } from './packed';
+import { decodeMapReplayPlayback } from './source';
 import {
   appendMapReplayFrame,
   cloneMapReplayTrack,
-  decodeMapReplayPlayback,
   emptyMapReplayTrack,
   encodeMapReplayTrack,
   mapReplayFrameAt,
@@ -24,7 +24,7 @@ export function createMapReplay(options: CreateMapReplayOptions = {}): MapReplay
   const maxFrames = readMaxFrames(options.maxFrames);
   let track = options.playback == null
     ? emptyMapReplayTrack(options.mapId ?? '')
-    : cloneMapReplayTrack(decodeMapReplayPlayback(options.playback));
+    : cloneMapReplayTrack(decodeMapReplayPlayback(options.playback, { mapId: options.mapId }));
   const player = createMapReplayPlayer({
     clock,
     readFrames: () => track.frames,
@@ -64,7 +64,7 @@ export function createMapReplay(options: CreateMapReplayOptions = {}): MapReplay
     encode: () => encodeReplay(track),
     load(playback) {
       player.stop();
-      track = cloneMapReplayTrack(decodeMapReplayPlayback(playback));
+      track = cloneMapReplayTrack(decodeMapReplayPlayback(playback, { mapId: track.mapId }));
     },
     clear() {
       player.stop();
