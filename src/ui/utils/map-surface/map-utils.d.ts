@@ -20,7 +20,7 @@
 import type { MapInstance } from '../../providers/types';
 import type { Feature } from '@local-hosting/waystone/core/types';
 import { type MapGpuPauseTarget } from './map-gpu-budget';
-export { DEFAULT_MAP_MAX_TILE_CACHE_SIZE, MAX_MAP_PIXEL_RATIO, bindMapDocumentVisibilityGpu, mapGpuCreateOptions, resolveMapPixelRatio, setMapGpuPaused, } from './map-gpu-budget';
+export { DEFAULT_MAP_MAX_TILE_CACHE_SIZE, MAX_MAP_PIXEL_RATIO, mapGpuCreateOptions, resolveMapPixelRatio, setMapGpuPaused, } from './map-gpu-budget';
 export type { MapGpuCreateOptions, MapGpuPauseTarget } from './map-gpu-budget';
 /**
  * Get map instance from a ws-map element

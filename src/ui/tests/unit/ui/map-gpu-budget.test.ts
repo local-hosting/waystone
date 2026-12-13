@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   DEFAULT_MAP_MAX_TILE_CACHE_SIZE,
   MAX_MAP_PIXEL_RATIO,
-  bindMapDocumentVisibilityGpu,
   mapGpuCreateOptions,
   resolveMapPixelRatio,
   setMapGpuPaused,
@@ -67,24 +66,5 @@ describe('map GPU / memory budget', () => {
     setMapGpuPaused(map, false);
     map._render();
     expect(render).toHaveBeenCalledOnce();
-  });
-
-  it('bindMapDocumentVisibilityGpu pauses while the document is hidden', () => {
-    const render = vi.fn();
-    const map = { _render: render, triggerRepaint: vi.fn(), stop: vi.fn() };
-    Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
-
-    const unbind = bindMapDocumentVisibilityGpu(map);
-    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
-    document.dispatchEvent(new Event('visibilitychange'));
-    map._render();
-    expect(render).not.toHaveBeenCalled();
-
-    Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
-    document.dispatchEvent(new Event('visibilitychange'));
-    map._render();
-    expect(render).toHaveBeenCalledOnce();
-
-    unbind();
   });
 });
