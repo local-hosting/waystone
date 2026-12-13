@@ -3,10 +3,24 @@ import {
   createMapTilerDevTransformRequest,
   httpUrlFromMainThreadGeoProxy,
   inlineMapTilerTileJsonSources,
+  installMainThreadGeoProxyProtocol,
   rewriteMapTilerStyleResourceUrls,
   rewriteMapTilerUrl,
   toMainThreadGeoProxyUrl,
 } from '../../../dev-proxy/maptiler-dev-proxy';
+
+describe('installMainThreadGeoProxyProtocol', () => {
+  it('registers on the map library it is given, once per library', () => {
+    const sdk = { addProtocol: vi.fn() };
+    const other = { addProtocol: vi.fn() };
+    installMainThreadGeoProxyProtocol(sdk);
+    installMainThreadGeoProxyProtocol(sdk);
+    installMainThreadGeoProxyProtocol(other);
+    expect(sdk.addProtocol).toHaveBeenCalledTimes(1);
+    expect(sdk.addProtocol).toHaveBeenCalledWith('localgeo', expect.any(Function));
+    expect(other.addProtocol).toHaveBeenCalledTimes(1);
+  });
+});
 
 describe('toMainThreadGeoProxyUrl', () => {
   const origin = 'http://localhost:3020';

@@ -340,7 +340,7 @@ export class MapTilerUIProvider extends BaseUIProvider {
       mapOptions.apiKey = apiKey;
     }
     if (typeof transformRequest === 'function') {
-      await installMainThreadGeoProxyProtocol();
+      installMainThreadGeoProxyProtocol(this.sdk);
       mapOptions.transformRequest = transformRequest;
     }
 

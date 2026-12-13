@@ -24,8 +24,16 @@ export declare function loadMainThreadGeoProxy(params: {
 }, abortController: AbortController): Promise<{
     data: ArrayBuffer | unknown;
 }>;
-/** Register `localgeo:` on the maplibre instance that owns the map. */
-export declare function installMainThreadGeoProxyProtocol(): Promise<void>;
+export type MainThreadProtocolHost = {
+    addProtocol: (scheme: string, load: (params: {
+        url: string;
+        type?: string;
+    }, abortController: AbortController) => Promise<{
+        data: unknown;
+    }>) => void;
+};
+/** Register `localgeo:` on the map library that creates the map. */
+export declare function installMainThreadGeoProxyProtocol(host: MainThreadProtocolHost): void;
 /** Rewrite MapTiler HTTPS URLs to same-origin dev proxy paths. */
 export declare function rewriteMapTilerUrl(url: string, options: MapTilerDevProxyOptions): string;
 export declare function createMapTilerDevTransformRequest(options: MapTilerDevProxyOptions): MapTilerTransformRequest;

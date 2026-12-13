@@ -75,20 +75,24 @@ export async function loadMainThreadGeoProxy(
   return { data: await response.arrayBuffer() };
 }
 
-let mainThreadProtocolInstalled = false;
+export type MainThreadProtocolHost = {
+  addProtocol: (
+    scheme: string,
+    load: (params: MainThreadTileRequest, abortController: AbortController) => Promise<{ data: unknown }>
+  ) => void;
+};
 
-/** Register `localgeo:` on the maplibre instance that owns the map. */
-export async function installMainThreadGeoProxyProtocol(): Promise<void> {
-  if (mainThreadProtocolInstalled || typeof window === 'undefined') return;
-  // Loaded only when a dev proxy is in use so provider unit tests do not pull maplibre.
-  const maplibre = (await import('maplibre-gl')) as {
-    addProtocol: (
-      scheme: string,
-      load: (params: MainThreadTileRequest, abortController: AbortController) => Promise<{ data: unknown }>
-    ) => void;
-  };
-  maplibre.addProtocol(MAP_TILE_MAIN_THREAD_PROTOCOL, loadMainThreadGeoProxy);
-  mainThreadProtocolInstalled = true;
+const protocolHosts = new WeakSet<MainThreadProtocolHost>();
+
+/**
+ * Register `localgeo:` on the map library that creates the map.
+ * SDKs that bundle maplibre (e.g. `@maptiler/sdk`) keep their own protocol table,
+ * so a separate `maplibre-gl` import would register on a copy the map never reads.
+ */
+export function installMainThreadGeoProxyProtocol(host: MainThreadProtocolHost): void {
+  if (typeof window === 'undefined' || protocolHosts.has(host)) return;
+  host.addProtocol(MAP_TILE_MAIN_THREAD_PROTOCOL, loadMainThreadGeoProxy);
+  protocolHosts.add(host);
 }
 
 function rewriteWithPrefixes(url: string, fromPrefix: string, toPrefix: string): string | null {
