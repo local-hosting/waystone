@@ -38,6 +38,7 @@ import { calendarFor } from '../src/core/utils/calendar/index.ts';
 import { routePresenceFor, stopsAlongLine } from '../src/core/utils/logistics/route-presence.ts';
 import { makiSvg } from '../src/ui/icons/maki.ts';
 import { STREET_DIP_ROUTE, streetDipTrack, US_ROUTES, usRouteTrack } from '../src/core/tests/unit/us-route-fixtures.ts';
+import { registerOvertureLayerDatasets } from '@local-hosting/waystone/ui/geojson-loader';
 import {
   DRIVE_ISOCHRONE_ROUTE,
   pickDriveIsochrone,
@@ -47,6 +48,8 @@ import {
 const demoLog = waystoneNotify('demo');
 
 const demoConfig = await setupMapsDemo({ useFullUi: true });
+const OVERTURE_RELEASE = '2026-11-18.0';
+registerOvertureLayerDatasets({ release: OVERTURE_RELEASE });
 
 const mapSession = createMapSession({
   document: {
@@ -1603,6 +1606,7 @@ const providerModes = {
   tomtom: { provider: 'tomtom' },
   azure: { provider: 'azure' },
   osm: { provider: 'osm' },
+  overture: { provider: 'overture' },
   maptiler: { provider: 'maptiler', styleUrls: { light: 'dataviz', dark: 'dataviz-dark' } },
   mapbox: {
     provider: 'mapbox',
@@ -1635,7 +1639,7 @@ if (providerTabs) {
   const enabled = providerButtons.filter((button) => !button.disabled);
   const disabled = providerButtons.filter((button) => button.disabled);
   for (const button of [...enabled, ...disabled]) {
-    providerTabs.appendChild(button);
+    providerTabs.append(button);
   }
 }
 
@@ -1732,6 +1736,43 @@ document.querySelectorAll('[data-provider]').forEach((button) => {
   button.addEventListener('click', () => {
     void applyProviderMode(button.dataset.provider ?? 'open-maps');
   });
+});
+
+const overtureToggles = document.getElementById('ws-overture-toggles');
+
+function overtureLayersSupported() {
+  return mapElement.getAttribute('provider') !== 'mapbox';
+}
+
+function syncOvertureLayers() {
+  const supported = overtureLayersSupported();
+  overtureToggles?.querySelectorAll('[data-overture]').forEach((button) => {
+    button.disabled = !supported;
+    const theme = button.dataset.overture;
+    const pressed = supported && button.getAttribute('aria-pressed') === 'true';
+    const existing = mapElement.querySelector(`ws-layer[data-overture-theme="${theme}"]`);
+    if (pressed && !existing) {
+      const layer = document.createElement('ws-layer');
+      layer.setAttribute('dataset', `overture-${theme}`);
+      layer.setAttribute('release', OVERTURE_RELEASE);
+      layer.dataset.overtureTheme = theme;
+      mapElement.append(layer);
+    } else if (!pressed && existing) {
+      existing.remove();
+    }
+  });
+}
+
+overtureToggles?.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-overture]');
+  if (!button || button.disabled) return;
+  const pressed = button.getAttribute('aria-pressed') === 'true';
+  button.setAttribute('aria-pressed', pressed ? 'false' : 'true');
+  syncOvertureLayers();
+});
+
+mapElement.addEventListener('ws-map-provider-change', () => {
+  syncOvertureLayers();
 });
 
 const params = new URLSearchParams(window.location.search);

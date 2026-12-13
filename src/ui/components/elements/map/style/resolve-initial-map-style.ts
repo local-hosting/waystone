@@ -6,7 +6,7 @@
  * Open Maps and Protomaps keep their own tile styles. MapTiler names such as
  * `dataviz` are not forwarded to those providers.
  */
-const PROVIDERS_WITH_OWN_STYLES = new Set(['open-maps', 'openfreemap', 'protomaps']);
+const PROVIDERS_WITH_OWN_STYLES = new Set(['open-maps', 'openfreemap', 'protomaps', 'overture']);
 
 export function resolveInitialMapStyle(options: {
   styleUrl?: string | null;

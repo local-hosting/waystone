@@ -58,7 +58,7 @@ npm ships **one** dependency: `@local-hosting/waystone` (built slices under `src
 
 **Capability-specific helpers**: `ensureGeocodingRouterReady()`, `ensureIsochroneRouterReady()`.
 
-**Opt-in**: HERE, OSM, Esri — register explicitly.
+**Opt-in**: HERE, OSM, Esri, and Overture places — register explicitly. The Overture basemap is the `overture` map provider. Theme overlays still register with `registerOvertureLayerDatasets({ release })` from `@local-hosting/waystone/ui/geojson-loader`.
 
 ```typescript
 import {

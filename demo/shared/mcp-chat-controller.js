@@ -69,6 +69,7 @@ export function createMcpChatController({
       'protomaps',
       'carto',
       'osm',
+      'overture',
       'stadia',
       'esri',
       'here',

@@ -84,7 +84,7 @@ export function slotHasBasemapCredentials(input: SlotCredentialInput): boolean {
   });
 
   const provider = (input.slotProvider ?? ensured.provider)?.trim();
-  if (provider && ['carto', 'open-maps', 'openfreemap', 'osm'].includes(provider)) return true;
+  if (provider && ['carto', 'open-maps', 'openfreemap', 'osm', 'overture'].includes(provider)) return true;
   if (provider === 'mapbox') {
     return Boolean(
       trimmed(input.slotAccessToken ?? undefined) ??

@@ -31,6 +31,13 @@ describe('resolveInitialMapStyle', () => {
     ).toBe('dark');
     expect(
       resolveInitialMapStyle({
+        provider: 'overture',
+        themeName: 'dark',
+        themeMapStyle: 'dataviz-dark',
+      })
+    ).toBe('dark');
+    expect(
+      resolveInitialMapStyle({
         provider: 'protomaps',
         styleUrl: 'pmtiles://https://example.test/basemap.pmtiles',
         themeName: 'light',

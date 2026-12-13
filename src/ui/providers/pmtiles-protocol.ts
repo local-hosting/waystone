@@ -19,8 +19,23 @@ export function pmtilesSourceUrl(archiveUrl: string): string {
   return `pmtiles://${trimmed}`;
 }
 
+/**
+ * WHATWG URL parsing reads `pmtiles://https://host/x` as host `https` with an empty port and
+ * serializes it as `pmtiles://https//host/x`. MapTiler round-trips request URLs that way.
+ */
+export function repairPmtilesUrl(url: string): string {
+  return url.replace(/^pmtiles:\/\/(https?)\/\/(?!\/)/, 'pmtiles://$1://');
+}
+
 export function supportsPmtilesProtocol(sdk: unknown): sdk is PmtilesProtocolHost {
   return Boolean(sdk) && typeof (sdk as PmtilesProtocolHost).addProtocol === 'function';
+}
+
+function repairedRequest(params: unknown): unknown {
+  if (!params || typeof params !== 'object') return params;
+  const url = (params as { url?: unknown }).url;
+  if (typeof url !== 'string') return params;
+  return { ...params, url: repairPmtilesUrl(url) };
 }
 
 export async function ensurePmtilesProtocol(sdk: PmtilesProtocolHost): Promise<void> {
@@ -32,7 +47,10 @@ export async function ensurePmtilesProtocol(sdk: PmtilesProtocolHost): Promise<v
       if (typeof sdk.addProtocol !== 'function') {
         throw new Error('addProtocol is unavailable on this map SDK');
       }
-      sdk.addProtocol('pmtiles', protocol.tile as ProtocolTile);
+      const tile = protocol.tile as ProtocolTile;
+      sdk.addProtocol('pmtiles', (params, abortController) =>
+        tile(repairedRequest(params), abortController)
+      );
     })().catch((error) => {
       protocolReady.delete(sdk);
       throw error;

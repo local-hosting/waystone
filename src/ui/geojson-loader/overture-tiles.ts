@@ -127,8 +127,20 @@ export function buildOvertureLayer(
   };
 }
 
+type MapProviderHost = HTMLElement & {
+  getUIProvider?: () => { getSDK?: () => unknown };
+};
+
 function mapProviderSdk(element: HTMLElement): unknown {
-  const providerName = element.closest('ws-map')?.getAttribute('provider');
+  const mapElement = element.closest('ws-map') as MapProviderHost | null;
+  try {
+    const sdk = mapElement?.getUIProvider?.()?.getSDK?.();
+    if (sdk) return sdk;
+  } catch {
+    // The live map element already holds the provider the registry lookup would miss.
+  }
+
+  const providerName = mapElement?.getAttribute('provider');
   const provider = (providerName && getUIProviderByName(providerName)) || getUIProvider();
   return provider.getSDK();
 }
@@ -180,7 +192,13 @@ function createOvertureMount(
       return null;
     }
 
-    const sdk = mapProviderSdk(ctx.element);
+    let sdk: unknown;
+    try {
+      sdk = mapProviderSdk(ctx.element);
+    } catch (error) {
+      console.warn(`[ws-layer] ${ctx.dataset} could not read the map provider`, error);
+      return null;
+    }
     if (!supportsPmtilesProtocol(sdk)) {
       console.warn(`[ws-layer] ${ctx.dataset} needs a MapLibre-based provider for pmtiles://`);
       return null;

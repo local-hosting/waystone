@@ -30,6 +30,7 @@ const MAP_UI_PROVIDER_IDS: readonly MapUiProviderId[] = [
   'tomtom',
   'azure',
   'osm',
+  'overture',
 ];
 
 function normalizeProviderHint(hint: string | undefined): MapUiProviderId | undefined {
@@ -134,6 +135,7 @@ export function resolveMapApiKeyFromEnv(
     case 'open-maps':
     case 'carto':
     case 'osm':
+    case 'overture':
       return generic ?? '';
     default: {
       const exhaustive: never = providerId;

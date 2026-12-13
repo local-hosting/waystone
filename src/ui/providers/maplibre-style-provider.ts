@@ -1,6 +1,7 @@
 import { mapGpuCreateOptions } from '../utils/map-surface/map-gpu-budget';
 import { wrapMapResize } from '../utils/map-utils';
 import { loadMapLibreModule } from './maplibre-gl-runtime';
+import { ensurePmtilesProtocol, type PmtilesProtocolHost } from './pmtiles-protocol';
 import { getProviderConfig } from './registry';
 import { presetForProvider, resolvePresetStyle } from './provider-presets';
 import { BaseUIProvider } from './types';
@@ -13,7 +14,7 @@ import type {
   UIProviderConfig,
 } from './types';
 
-type MapLibreModule = {
+type MapLibreModule = PmtilesProtocolHost & {
   Map: new (options: Record<string, unknown>) => { resize?: () => void };
   NavigationControl: new (options: Record<string, unknown>) => unknown;
   ScaleControl: new (options: Record<string, unknown>) => unknown;
@@ -232,6 +233,9 @@ export class MapLibreStyleUIProvider extends BaseUIProvider {
         return sdk;
       });
       await this.sdkLoadPromise;
+    }
+    if (this.providerId === 'overture' && this.maplibre) {
+      await ensurePmtilesProtocol(this.maplibre);
     }
   }
 

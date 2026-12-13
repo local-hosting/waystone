@@ -142,6 +142,26 @@ describe('overture tiles', () => {
     );
   });
 
+  it('uses the map element provider when this registry has no default', async () => {
+    _resetRegistries();
+    registerOvertureLayerDatasets({ release: '2026-11-18.0' });
+    const map = fakeMap();
+    const mapEl = document.createElement('ws-map') as HTMLElement & {
+      getUIProvider: () => { getSDK: () => { addProtocol: typeof addProtocol } };
+    };
+    mapEl.setAttribute('provider', 'open-maps');
+    mapEl.getUIProvider = () => ({ getSDK: () => ({ addProtocol }) });
+    const layerEl = document.createElement('ws-layer');
+    mapEl.appendChild(layerEl);
+
+    const handle = await resolveLayerDatasetMount('overture-buildings')!(
+      context('overture-buildings', map, { element: layerEl })
+    );
+
+    expect(handle?.sourceId).toBe('ws-dataset-overture-buildings');
+    expect(addProtocol).toHaveBeenCalledWith('pmtiles', expect.any(Function));
+  });
+
   it('skips mounting without a release or on a provider without addProtocol', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     registerOvertureLayerDatasets();
