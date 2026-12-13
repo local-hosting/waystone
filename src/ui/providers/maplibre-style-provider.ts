@@ -1,5 +1,6 @@
 import { mapGpuCreateOptions } from '../utils/map-surface/map-gpu-budget';
 import { wrapMapResize } from '../utils/map-utils';
+import { pointMapLibreWorker } from './maplibre-gl-runtime';
 import { getProviderConfig } from './registry';
 import { presetForProvider, resolvePresetStyle } from './provider-presets';
 import { BaseUIProvider } from './types';
@@ -232,7 +233,11 @@ export class MapLibreStyleUIProvider extends BaseUIProvider {
     if (this.sdkLoadPromise) {
       await this.sdkLoadPromise;
     } else if (!this.maplibre) {
-      this.sdkLoadPromise = import('maplibre-gl').then((mod) => {
+      this.sdkLoadPromise = import('maplibre-gl').then(async (mod) => {
+        await pointMapLibreWorker(mod as {
+          setWorkerUrl?: (url: string) => void;
+          getWorkerUrl?: () => string;
+        });
         const sdk = mapLibreFromModule(mod);
         this.maplibre = sdk;
         this.sdk = sdk;

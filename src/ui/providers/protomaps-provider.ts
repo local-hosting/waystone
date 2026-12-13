@@ -9,6 +9,7 @@
 import { consoleArgsMessage } from '../utils/console-args-message';
 import { mapGpuCreateOptions } from '../utils/map-surface/map-gpu-budget';
 import { wrapMapResize } from '../utils/map-utils';
+import { pointMapLibreWorker } from './maplibre-gl-runtime';
 import { getProviderConfig } from './registry';
 import { BaseUIProvider } from './types';
 import type {
@@ -278,7 +279,11 @@ export class ProtomapsUIProvider extends BaseUIProvider {
     if (this.sdkLoadPromise) {
       await this.sdkLoadPromise;
     } else if (!this.maplibre) {
-      this.sdkLoadPromise = import('maplibre-gl').then((mod) => {
+      this.sdkLoadPromise = import('maplibre-gl').then(async (mod) => {
+        await pointMapLibreWorker(mod as {
+          setWorkerUrl?: (url: string) => void;
+          getWorkerUrl?: () => string;
+        });
         const sdk = mapLibreFromModule(mod);
         if (typeof window !== 'undefined') {
           (window as unknown as { maplibregl?: MapLibreModule }).maplibregl = sdk;
