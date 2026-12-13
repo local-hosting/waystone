@@ -15,6 +15,17 @@ export {
   type LayerDatasetMountFn,
 } from './registry';
 export {
+  OVERTURE_THEME_LAYERS,
+  OVERTURE_TILES_BASE_URL,
+  buildOvertureArchiveUrl,
+  buildOvertureLayer,
+  overtureDatasetId,
+  registerOvertureLayerDatasets,
+  unregisterOvertureLayerDatasets,
+  type OvertureLayerDatasetsOptions,
+  type OvertureTileTheme,
+} from './overture-tiles';
+export {
   h3CellIdsForViewportLoad,
   loadFeatureCollectionShardsForH3Cells,
   normalizeLoadedCellId,
