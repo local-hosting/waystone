@@ -458,6 +458,30 @@ describe('map replay', () => {
     expect(() => decodeMapReplayPlayback('map://other/wsr2.abc')).toThrow('Replay playback encoding is invalid');
   });
 
+  it('opens every scoped map:// url it writes', () => {
+    const walks: [number, number][][] = [
+      [[111.5, 52.5], [111.44768, 52.47132], [111.39612, 52.45436], [111.34065, 52.44911], [111.26837, 52.46225], [111.20574, 52.45879]],
+      [[-99.5, 19.5], [-99.496, 19.48544], [-99.50136, 19.46572], [-99.51, 19.45544], [-99.52606, 19.44536]],
+      [[14.5, -6.5], [14.52125, -6.47389]],
+      [[33.5, -13.5], [33.47844, -13.52902], [33.47323, -13.57198]],
+    ];
+    for (const walk of walks) {
+      for (const zoom of [12, 13, 14, 15]) {
+        const frames = walk.map((center, index) => ({
+          at: index * 800,
+          camera: { center, zoom, pitch: 0, bearing: 0 },
+          viewport: null,
+          selection: null,
+          layers: {},
+          theme: 'light',
+        }));
+        const track = readMapReplayTrack({ version: 1, mapId: 'walk', frames });
+        const url = toMapUrl(encodeMapReplayTrack(track), track.frames);
+        expect(decodeMapReplayPlayback(url).frames.length, url).toBe(walk.length);
+      }
+    }
+  });
+
   it('packs a long cruise into a shorter wsr4 string', () => {
     const source = 'wsr2.CAESBGRlbW8aJAiI8bC0pjQQg-zorAgYyMz-vgIgoIMBKIBLMM9LWgVsaWdodBoMCKABELuHiwEY3u0RGgwIoAEQraydARiVpwYaDAigARDjuoIBGLz3GhoMCKABEOTnBhjmn4MBGgsIoAEQ6IkHGLrHeRoLCKABEJG6cxjcl1oaCwigARCHunQYnKlZGgsIoAEQgYpbGIS2ZhoLCKABEM-_YRjU-F8aCwigARD_xH4Y9oNOGgsIoAEQy-B5GNTjVBoLCKABEK-WehikylMaCwigARC9qEIY2Kd2GgsIoAEQ_55gGNrfZhoLCKABENXGcRiKpVcaDAigARCB8IcBGKbBOxoLCKABEKvBZRiI-VYaCwigARDrgGsYpNJbGgsIoAEQv8g5GNTRdhoMCKABEJ2RGhjUr4ABGgsIoAEQnaYmGLKqfxoMCKABEKiSBBighoMBGgsIoAEQ3eolGIz3dxoMCKABEKGSlgEYvKsmGgwIoAEQmZCeARje_xMaDAigARDZ5pABGOWdCxoLCKABEO__bhj41kkaCwigARC3nFIY4q5xGgsIoAEQtfVRGJjHcRoLCKABEIuvTxiE5nIaCwigARCfo1MY-MNwGgsIoAEQraVLGLq9cxoLCKABENusTRjmh3MaCwigARCdgV0Y_rVnGgsIoAEQkapfGJbHYRoLCKABEPeTchi6tQgaCwigARCnl1wYv7c9GgsIoAEQt7F0GKrzSRoLCKABEIPCXxiStGQaCwigARCX4kIYhJRoGgsIoAEQz-0tGPLHAhoLCN4zEISjMxjr-woaJQirARCDozMY7PsKQhgIj5zD2ggQhpH40gIYy_q-wggg0vXq5QIaKQiBjxwQwbdrGJaqGiCrBEIYCO-W794IEPC07tECGOed3MEIIL6T4OgCGiAIlgsgzw9CGAj5oOvyCBC2i8HKAhjprsW4CCDklYL4Ag';
     const track = decodeMapReplayPlayback(source);
