@@ -517,6 +517,8 @@ export class MapConnectedInit extends MapBase {
       }
 
       bindMapScrollZoom(this, mapInstance);
+      // Camera events start with the map instance. Style load must not gate them.
+      mapEl(this).setupSemanticMapEvents();
 
       // Wrap queryRenderedFeatures so MapTiler SDK internal calls (e.g. mousemove) don't throw
       // "unknown feature value" when parsing vector tiles in Safari
