@@ -6,6 +6,7 @@ import { decodeReplayTrackBytes, encodeReplayTrackBytes } from './binary';
 import { cloneMapReplayFrame } from './frame';
 import { decodeMapReplayPath } from './h3-path';
 import { replayEncodingFromMapUrl } from './map-url';
+import { scopeCellCovers } from './map-scope';
 import { decodeMapReplayPacked } from './packed';
 
 const MAP_REPLAY_JSON_ENCODING_PREFIX = 'wsr1.';
@@ -93,7 +94,15 @@ export function encodeMapReplayTrack(track: MapReplayTrack): string {
 
 export function decodeMapReplayPlayback(input: MapReplayInput): MapReplayTrack {
   if (typeof input !== 'string') return readMapReplayTrack(input);
-  const text = replayEncodingFromMapUrl(input);
+  const parsed = replayEncodingFromMapUrl(input);
+  const track = decodeReplayEncoding(parsed.code);
+  if (parsed.scope && !scopeCellCovers(parsed.scope, track.frames)) {
+    throw new Error('Replay playback encoding is invalid');
+  }
+  return track;
+}
+
+function decodeReplayEncoding(text: string): MapReplayTrack {
   if (text.startsWith('{')) return parseMapReplayTrack(text);
   if (text.startsWith(MAP_REPLAY_JSON_ENCODING_PREFIX)) {
     return decodeJsonPayload(text.slice(MAP_REPLAY_JSON_ENCODING_PREFIX.length));

@@ -444,12 +444,14 @@ describe('map replay', () => {
       }],
     });
     const encoded = encodeMapReplayTrack(track);
-    const url = toMapUrl(encoded);
-    expect(url.startsWith('map://')).toBe(true);
-    expect(url.slice('map://'.length)).not.toMatch(/[/.]/);
+    const url = toMapUrl(encoded, track.frames);
+    const [cell, token] = url.slice('map://'.length).split('/');
+    expect(cell).toMatch(/^[0-9a-e]+$/);
+    expect(token?.length).toBeGreaterThan(0);
     expect(url.includes('wsr')).toBe(false);
     expect(decodeMapReplayPlayback(url)).toEqual(decodeMapReplayPlayback(encoded));
     expect(decodeMapReplayPlayback(`map://replay/${encoded}`)).toEqual(decodeMapReplayPlayback(encoded));
+    expect(() => decodeMapReplayPlayback(`map://832a11/${token}`)).toThrow('Replay playback encoding is invalid');
     expect(() => decodeMapReplayPlayback('map://other/wsr2.abc')).toThrow('Replay playback encoding is invalid');
   });
 

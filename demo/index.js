@@ -29,6 +29,7 @@ import {
   encodeMapReplayPath,
   encodeMapReplayTrack,
   replayRouteMarks,
+  isMapReplayUrl,
   toMapUrl,
   trackAlongLine,
 } from '../src/core/utils/replay/index.ts';
@@ -889,7 +890,7 @@ function paintReplayMark() {
 function replayLinkText() {
   const input = replayInputElement();
   const value = input?.value ?? '';
-  return value.length > 0 ? value : toMapUrl(replay.encode());
+  return value.length > 0 ? value : toMapUrl(replay.encode(), replay.getTrack().frames);
 }
 
 function copyReplayTextSync(text) {
@@ -949,7 +950,7 @@ let shownReplayEncoding = '';
 function syncReplayInput() {
   const input = replayInputElement();
   if (!input) return;
-  const encoding = toMapUrl(replay.encode());
+  const encoding = toMapUrl(replay.encode(), replay.getTrack().frames);
   const editing = document.activeElement === input
     && input.value !== shownReplayEncoding
     && input.value !== encoding;
@@ -1242,16 +1243,7 @@ function alignReplayClock() {
 
 function isReplayEncoding(value) {
   const text = value.trim();
-  if (text.startsWith('{') || /^wsr\d+\./.test(text)) return true;
-  if (!/^map:\/\//i.test(text)) return false;
-  try {
-    const url = new URL(text);
-    if (url.protocol !== 'map:') return false;
-    if (url.hostname === 'replay') return /^\/wsr[1-4]\./.test(url.pathname);
-    return url.pathname === '' && /^[A-Za-z0-9_-]+$/.test(url.hostname);
-  } catch {
-    return false;
-  }
+  return text.startsWith('{') || /^wsr\d+\./.test(text) || isMapReplayUrl(text);
 }
 
 function loadReplayEncoding(value, keepRoad = false) {
