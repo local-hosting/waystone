@@ -712,7 +712,16 @@ export class MapConnectedInit extends MapBase {
       } else {
         if (this.map) {
           void waitForMapStyleReady(this.map, 15000).then((ready) => {
-            if (ready) {
+            let styleReady = ready;
+            if (!styleReady && this.map && typeof (this.map as { getStyle?: () => unknown }).getStyle === 'function') {
+              try {
+                const style = (this.map as { getStyle: () => unknown }).getStyle();
+                styleReady = Boolean(style && typeof style === 'object' && 'version' in style);
+              } catch {
+                styleReady = false;
+              }
+            }
+            if (styleReady) {
               this.clearStyleLoadPoll();
               dispatchMapReady();
               return;
@@ -721,6 +730,13 @@ export class MapConnectedInit extends MapBase {
               this.clearStyleLoadPoll();
               return;
             }
+            const recoverReady = () => {
+              if (this.isInitialized || !this.map) return;
+              this.clearStyleLoadPoll();
+              dispatchMapReady();
+            };
+            this.map?.once?.('style.load', recoverReady);
+            this.map?.once?.('load', recoverReady);
             const kind = 'style-timeout' as const;
             console.error(
               '[ws-map]',
