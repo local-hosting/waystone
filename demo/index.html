@@ -120,16 +120,6 @@
       --ws-scrub-knob-edge: #fafafa;
     }
 
-    body.ws-map-workspace[data-theme="dark"] .ws-overture-toggles button {
-      background: #27272a;
-      color: #e4e4e7;
-    }
-
-    body.ws-map-workspace[data-theme="dark"] .ws-overture-toggles button[aria-pressed="true"] {
-      background: var(--ws-key-color);
-      color: #fff;
-    }
-
     body.ws-map-workspace[data-theme="dark"] .ws-timeline button[aria-pressed="true"] {
       background: #fafafa;
       color: #18181b;
@@ -533,40 +523,6 @@
       color: #fff;
     }
 
-    .ws-overture-toggles {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 4px;
-      margin-top: 8px;
-    }
-
-    .ws-overture-label {
-      color: #71717a;
-      font: 700 10px ui-sans-serif, system-ui, sans-serif;
-    }
-
-    .ws-overture-toggles button {
-      height: 24px;
-      border: 0;
-      border-radius: 999px;
-      background: #f4f4f5;
-      color: #3f3f46;
-      padding: 0 8px;
-      font: 700 10px ui-sans-serif, system-ui, sans-serif;
-      cursor: pointer;
-    }
-
-    .ws-overture-toggles button[aria-pressed="true"] {
-      background: var(--ws-key-color);
-      color: #fff;
-    }
-
-    .ws-overture-toggles button:disabled {
-      opacity: 0.38;
-      cursor: not-allowed;
-    }
-
     .ws-timeline[data-playback="playing"] #ws-replay-play,
     .ws-timeline:not([data-playback="playing"]) #ws-replay-pause {
       display: none;
@@ -902,14 +858,6 @@
             <option value="">Choose a route</option>
           </select>
           <p id="ws-route-presence" class="ws-route-presence" aria-live="polite">—</p>
-          <div id="ws-overture-toggles" class="ws-overture-toggles" role="group" aria-label="Overture tiles">
-            <span class="ws-overture-label">Overture</span>
-            <button type="button" data-overture="buildings" aria-pressed="false">Buildings</button>
-            <button type="button" data-overture="places" aria-pressed="false">Places</button>
-            <button type="button" data-overture="transportation" aria-pressed="false">Roads</button>
-            <button type="button" data-overture="divisions" aria-pressed="false">Divisions</button>
-            <button type="button" data-overture="addresses" aria-pressed="false">Addresses</button>
-          </div>
         </div>
         <div class="ws-map-inspector-section">
           <h2>Map Center</h2>
