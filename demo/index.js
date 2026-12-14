@@ -8,10 +8,12 @@ import { encodeGeohash, decodeGeohash, geohashBounds } from '../src/core/utils/g
 import { coordinatesToH3, h3ToCoordinates } from '../src/h3/src/geometry/core.ts';
 import { h3ResolutionFromZoom } from '../src/h3/src/geometry/resolution-from-zoom.ts';
 import { h3ToBoundary, h3ToPolygon } from '../src/h3/src/geometry/boundary.ts';
-import { h3CoveragePolygonCollection } from '../src/h3/src/viewport/viewport-coverage.ts';
-import { mapCameraScopeH3Cells, mapClickScopeH3Cells } from '../src/h3/src/viewport/map-camera-scope-cells.ts';
+import {
+  mapCameraScopeH3Cells,
+  mapClickScopeH3Cells,
+  mapFrameH3Cell,
+} from '../src/h3/src/viewport/map-camera-scope-cells.ts';
 import { readMapViewportSizePx } from '../src/h3/src/viewport/h3-pan-lock-resolution-containing-viewport.ts';
-import { createH3GridLayerController } from '../src/ui/utils/map-surface/h3-grid-layer-controller.ts';
 import { readMapCamera } from '../src/core/utils/camera/index.ts';
 import { createMapSession } from '../src/core/utils/map-session/index.ts';
 import { createMemoryMapPersistPort } from '../src/core/utils/map-session/ports/memory-map-ports.ts';
@@ -83,75 +85,29 @@ const geohashInputElement = document.getElementById('ws-map-geohash');
 const h3InputElement = document.getElementById('ws-map-h3');
 const outerGeohashInputElement = document.getElementById('ws-map-geohash-outer');
 const outerH3InputElement = document.getElementById('ws-map-h3-outer');
-const innerH3Grid = createH3GridLayerController({
-  sourceId: 'ws-map-inner-h3-grid-source',
-  fillLayerId: 'ws-map-inner-h3-grid-fill',
-  lineLayerId: 'ws-map-inner-h3-grid-line',
-  fillLayer: {
-    id: 'ws-map-inner-h3-grid-fill',
-    type: 'fill',
-    source: 'ws-map-inner-h3-grid-source',
-    paint: {
-      'fill-color': '#2563eb',
-      'fill-opacity': 0.12,
-    },
-  },
-  lineLayer: {
-    id: 'ws-map-inner-h3-grid-line',
-    type: 'line',
-    source: 'ws-map-inner-h3-grid-source',
-    paint: {
-      'line-color': '#2563eb',
-      'line-opacity': 0.9,
-      'line-width': 2,
-    },
-  },
-});
-const outerH3Grid = createH3GridLayerController({
-  sourceId: 'ws-map-outer-h3-grid-source',
-  fillLayerId: 'ws-map-outer-h3-grid-fill',
-  lineLayerId: 'ws-map-outer-h3-grid-line',
-  fillLayer: {
-    id: 'ws-map-outer-h3-grid-fill',
-    type: 'fill',
-    source: 'ws-map-outer-h3-grid-source',
-    paint: {
-      'fill-color': '#ea580c',
-      'fill-opacity': 0.08,
-    },
-  },
-  lineLayer: {
-    id: 'ws-map-outer-h3-grid-line',
-    type: 'line',
-    source: 'ws-map-outer-h3-grid-source',
-    paint: {
-      'line-color': '#ea580c',
-      'line-opacity': 0.95,
-      'line-width': 3,
-    },
-  },
-});
+const innerH3Element = document.getElementById('ws-map-inner-h3');
+const outerH3Element = document.getElementById('ws-map-outer-h3');
+const pointHeadingElement = document.getElementById('ws-map-point-heading');
 
 let clickedScopeCells = null;
+let clickedPoint = null;
 
 function syncClickedScopeH3(liveMap) {
   if (!liveMap) return;
   const enabled = mapElement.getAttribute('saved-scope-enabled') !== 'false';
-  if (!enabled || !clickedScopeCells) {
-    innerH3Grid.removeLayers(liveMap);
-    outerH3Grid.removeLayers(liveMap);
+  const show = enabled && clickedScopeCells;
+  setWsH3Cell(innerH3Element, show ? clickedScopeCells.inner : '', Boolean(show));
+  setWsH3Cell(outerH3Element, show ? clickedScopeCells.outer : '', Boolean(show));
+}
+
+function setWsH3Cell(element, cell, visible) {
+  if (!element) return;
+  if (!visible || !cell) {
+    element.setAttribute('visible', 'false');
     return;
   }
-  innerH3Grid.ensureLayers(liveMap);
-  innerH3Grid.setData(
-    liveMap,
-    h3CoveragePolygonCollection([clickedScopeCells.inner], { maxFeatures: 1 }),
-  );
-  outerH3Grid.ensureLayers(liveMap);
-  outerH3Grid.setData(
-    liveMap,
-    h3CoveragePolygonCollection([clickedScopeCells.outer], { maxFeatures: 1 }),
-  );
+  element.setAttribute('visible', 'true');
+  element.setAttribute('h3-index', cell);
 }
 
 function applyClickedScope(lng, lat) {
@@ -166,6 +122,7 @@ function applyClickedScope(lng, lat) {
     [lng, lat],
     readMapViewportSizePx(liveMap),
   );
+  clickedPoint = { lat, lng };
   writeClickedScopeInspector();
   syncClickedScopeH3(liveMap);
 }
@@ -173,6 +130,7 @@ function applyClickedScope(lng, lat) {
 function clearClickedScope() {
   if (!clickedScopeCells) return;
   clickedScopeCells = null;
+  clickedPoint = null;
   const liveMap = typeof mapElement.getMap === 'function' ? mapElement.getMap() : null;
   syncClickedScopeH3(liveMap);
   if (liveMap) syncMapInspector(liveMap);
@@ -187,10 +145,19 @@ function applyChatSelection(selection) {
   applyClickedScope(coordinates[0], coordinates[1]);
 }
 
+function writePointInspector(lat, lng, h3) {
+  if (pointHeadingElement) {
+    pointHeadingElement.textContent = clickedPoint ? 'Selected Point' : 'Map Center';
+  }
+  writeInspectorInput(latInputElement, lat.toFixed(3));
+  writeInspectorInput(lngInputElement, lng.toFixed(3));
+  writeInspectorInput(geohashInputElement, encodeDemoGeohash([lat, lng]));
+  if (h3) writeInspectorInput(h3InputElement, h3.replace(/f+$/, ''));
+}
+
 function writeClickedScopeInspector() {
-  const inner = clickedScopeCells?.inner ?? '';
   const outer = clickedScopeCells?.outer ?? '';
-  if (h3InputElement) h3InputElement.value = inner.replace(/f+$/, '');
+  if (clickedPoint) writePointInspector(clickedPoint.lat, clickedPoint.lng, clickedScopeCells?.inner);
   if (outerH3InputElement) outerH3InputElement.value = outer.replace(/f+$/, '');
   if (outerGeohashInputElement) {
     outerGeohashInputElement.value = outer ? (outerGeohashForH3Outer(outer) ?? '') : '';
@@ -421,14 +388,15 @@ function syncMapInspector(liveMap) {
   const zoom = liveMap.getZoom();
   const pitch = typeof liveMap.getPitch === 'function' ? liveMap.getPitch() : 0;
   const bearing = typeof liveMap.getBearing === 'function' ? liveMap.getBearing() : 0;
-  const innerGeohash = encodeDemoGeohash([lat, lng]);
 
-  writeInspectorInput(latInputElement, lat.toFixed(3));
-  writeInspectorInput(lngInputElement, lng.toFixed(3));
+  if (clickedPoint) {
+    writePointInspector(clickedPoint.lat, clickedPoint.lng, clickedScopeCells?.inner);
+  } else {
+    writePointInspector(lat, lng);
+  }
   writeInspectorInput(zoomInputElement, (Math.round(zoom * 100) / 100).toFixed(2));
   writeInspectorInput(pitchInputElement, (Math.round(pitch * 10) / 10).toFixed(1));
   writeInspectorInput(bearingInputElement, (Math.round(bearing * 10) / 10).toFixed(1));
-  writeInspectorInput(geohashInputElement, innerGeohash);
   writeCameraScopeInspector(liveMap, lng, lat, zoom);
 }
 
@@ -439,17 +407,33 @@ function writeInspectorInput(input, value) {
 
 function writeCameraScopeInspector(liveMap, lng, lat, zoom) {
   let scope;
+  let frame;
   try {
-    scope = mapCameraScopeH3Cells(
-      { center: [lng, lat], zoom },
-      readMapViewportSizePx(liveMap),
-    );
+    const viewport = { center: [lng, lat], zoom };
+    const size = readMapViewportSizePx(liveMap);
+    scope = mapCameraScopeH3Cells(viewport, size);
+    frame = mapFrameH3Cell(viewport, size);
   } catch {
     return;
   }
-  writeInspectorInput(h3InputElement, scope.inner.replace(/f+$/, ''));
-  writeInspectorInput(outerH3InputElement, scope.outer.replace(/f+$/, ''));
-  writeInspectorInput(outerGeohashInputElement, outerGeohashForH3Outer(scope.outer) ?? '');
+  if (!clickedPoint) {
+    writeInspectorInput(outerH3InputElement, frame.replace(/f+$/, ''));
+    writeInspectorInput(outerGeohashInputElement, outerGeohashForH3Outer(frame) ?? '');
+    writeInspectorInput(h3InputElement, scope.inner.replace(/f+$/, ''));
+    return;
+  }
+  const next = mapClickScopeH3Cells(
+    { center: [lng, lat], zoom },
+    [clickedPoint.lng, clickedPoint.lat],
+    readMapViewportSizePx(liveMap),
+  );
+  const unchanged =
+    next.inner === clickedScopeCells?.inner && next.outer === clickedScopeCells?.outer;
+  clickedScopeCells = next;
+  writeInspectorInput(outerH3InputElement, next.outer.replace(/f+$/, ''));
+  writeInspectorInput(outerGeohashInputElement, outerGeohashForH3Outer(next.outer) ?? '');
+  if (!unchanged) writeInspectorInput(h3InputElement, next.inner.replace(/f+$/, ''));
+  syncClickedScopeH3(liveMap);
 }
 
 function applyMapInspector(liveMap) {
