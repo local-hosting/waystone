@@ -1603,6 +1603,7 @@ const providerModes = {
   tomtom: { provider: 'tomtom' },
   azure: { provider: 'azure' },
   osm: { provider: 'osm' },
+  overture: { provider: 'overture' },
   maptiler: { provider: 'maptiler', styleUrls: { light: 'dataviz', dark: 'dataviz-dark' } },
   mapbox: {
     provider: 'mapbox',
@@ -1635,7 +1636,7 @@ if (providerTabs) {
   const enabled = providerButtons.filter((button) => !button.disabled);
   const disabled = providerButtons.filter((button) => button.disabled);
   for (const button of [...enabled, ...disabled]) {
-    providerTabs.appendChild(button);
+    providerTabs.append(button);
   }
 }
 

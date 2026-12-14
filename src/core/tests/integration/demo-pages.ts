@@ -92,6 +92,8 @@ async function exerciseDemo(page: Page): Promise<void> {
   await page.waitForFunction(() => new URL(location.href).searchParams.get('provider') === 'carto');
   await page.locator('[data-provider="osm"]').click();
   await page.waitForFunction(() => new URL(location.href).searchParams.get('provider') === 'osm');
+  await page.locator('[data-provider="overture"]').click();
+  await page.waitForFunction(() => new URL(location.href).searchParams.get('provider') === 'overture');
   await page.locator('[data-provider="open-maps"]').click();
   await page.waitForFunction(() => {
     const provider = new URL(location.href).searchParams.get('provider');

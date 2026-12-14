@@ -25,4 +25,11 @@ export {
   presetForProvider,
   resolvePresetStyle,
 } from './provider-presets';
+export {
+  OVERTURE_BASEMAP_RELEASE,
+  buildOvertureBasemapStyle,
+  overtureBasemapTheme,
+  type OvertureBasemapStyleOptions,
+  type OvertureBasemapTheme,
+} from './overture-basemap';
 

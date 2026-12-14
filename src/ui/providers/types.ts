@@ -15,8 +15,10 @@ export interface UIProviderConfig {
   rasterTileUrl?: string;
   /** Full MapLibre style.json URL — overrides built-in theme/style names. */
   styleUrl?: string;
-  /** Theme-keyed style URIs (e.g. Corio light/dark). Wins over stock theme names. */
+  /** Theme-keyed style URIs. Wins over stock theme names. */
   styleUrls?: { light?: string; dark?: string };
+  /** Overture tile release, e.g. `2026-11-18.0`. */
+  release?: string;
   /** Protomaps label language (`en` by default). Two-letter code used in hosted style URLs. */
   labelLanguage?: string;
   /** PMTiles archive URL. Used when the map should read a Protomaps basemap file instead of the hosted API. */
@@ -43,7 +45,8 @@ export type UIProviderId =
   | 'here'
   | 'tomtom'
   | 'azure'
-  | 'osm';
+  | 'osm'
+  | 'overture';
 
 export interface MapTilerUIProviderConfig extends UIProviderConfig {
   apiKey?: string;
@@ -85,6 +88,7 @@ export type UIProviderConfigById = {
   tomtom: MapLibreStyleUIProviderConfig;
   azure: MapLibreStyleUIProviderConfig;
   osm: MapLibreStyleUIProviderConfig;
+  overture: MapLibreStyleUIProviderConfig;
 };
 
 /**

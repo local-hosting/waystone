@@ -1,3 +1,4 @@
+import { buildOvertureBasemapStyle, overtureBasemapTheme } from './overture-basemap';
 import type { UIProviderConfig } from './types';
 
 export type MapLibrePreset = {
@@ -74,6 +75,14 @@ export function resolvePresetStyle(
 ): string | Record<string, unknown> | null {
   const configuredStyle = config.styleUrl?.trim();
   if (configuredStyle) return configuredStyle;
+
+  if (providerId === 'overture') {
+    const release = typeof config.release === 'string' ? config.release : undefined;
+    return buildOvertureBasemapStyle({
+      theme: overtureBasemapTheme(styleName),
+      release,
+    });
+  }
 
   if (config.rasterTileUrl?.trim()) {
     return {

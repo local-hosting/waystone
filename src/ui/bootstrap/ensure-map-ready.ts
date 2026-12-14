@@ -251,7 +251,7 @@ async function initMapProvider(options: EnsureMapReadyOptions): Promise<void> {
       await registerProtomaps(options.protomaps, false);
     }
   } else if (
-    ['openfreemap', 'open-maps', 'carto', 'stadia', 'esri', 'here', 'tomtom', 'azure', 'osm'].includes(providerId)
+    ['openfreemap', 'open-maps', 'carto', 'stadia', 'esri', 'here', 'tomtom', 'azure', 'osm', 'overture'].includes(providerId)
   ) {
     const { ensureMaplibreGlCss } = await import('../utils/map-provider-css');
     const { MapLibreStyleUIProvider } = await import('../providers/maplibre-style-provider');
