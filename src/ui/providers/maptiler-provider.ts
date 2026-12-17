@@ -13,6 +13,7 @@ import {
   installMainThreadGeoProxyProtocol,
   rewriteMapTilerStyleResourceUrls,
 } from '../config/maptiler-dev-proxy';
+import { resolveFullscreenContainer } from '../components/controls/resolve-fullscreen-container';
 import { mapGpuCreateOptions } from '../utils/map-surface/map-gpu-budget';
 import { BaseUIProvider } from './types';
 import { getProviderConfig } from './registry';
@@ -409,7 +410,7 @@ export class MapTilerUIProvider extends BaseUIProvider {
 
       case 'fullscreen':
         return new this.sdk.FullscreenControl({
-          container: options.container,
+          container: resolveFullscreenContainer(options.container),
         });
 
       case 'geolocate':

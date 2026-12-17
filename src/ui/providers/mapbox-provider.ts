@@ -5,6 +5,7 @@
  * Handles map rendering, controls, markers, and popups
  */
 
+import { resolveFullscreenContainer } from '../components/controls/resolve-fullscreen-container';
 import { consoleArgsMessage } from '../utils/console-args-message';
 import { mapGpuCreateOptions } from '../utils/map-surface/map-gpu-budget';
 import { ensureMapboxGlCss } from '../utils/map-provider-css';
@@ -203,7 +204,7 @@ export class MapboxUIProvider extends BaseUIProvider {
         return new sdk.NavigationControl!({
           showCompass,
           showZoom: options.showZoom !== false,
-          visualizePitch: false,
+          visualizePitch: options.visualizePitch !== false,
         });
       }
 
@@ -215,7 +216,7 @@ export class MapboxUIProvider extends BaseUIProvider {
 
       case 'fullscreen':
         return new sdk.FullscreenControl!({
-          container: options.container ? document.querySelector(options.container) : undefined,
+          container: resolveFullscreenContainer(options.container),
         });
 
       case 'geolocate':

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- `ws-control-fullscreen`: resolve `container` via closest/querySelector so hosts can target `.map-shell` for computer/display fullscreen.
+- `ws-control-fullscreen`: pop-out icon (rectangle + diagonal arrow) for display fullscreen; distinct from in-app expand.
+- Fullscreen pop icon: raise selector weight + `!important` so Mapbox stock sprites do not win.
+- `ws-map` `controls-always`: keep control chrome visible without click-to-select (expanded / display fullscreen hosts).
+- Navigation control: enable compass pitch visualization by default (bearing + pitch).
+- Fix Mapbox `NavigationControl` silently skipped — `_rotateCompassArrow` is shared with MapLibre and is not a cross-SDK reject signal.
 - Add a framework-neutral map session view-model, view binders, and Vue/React/Svelte adapters.
 - Remove the retired CDN application and ETL package from Waystone.
 - Add provider-neutral directions routing and MCP route/isochrone tools; share isochrone fetching, caching, and prefetching across UI consumers.

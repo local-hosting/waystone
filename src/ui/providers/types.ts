@@ -124,8 +124,11 @@ export interface ControlOptions {
   position?: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
   showCompass?: boolean;
   showZoom?: boolean;
+  /** Tilt the compass glyph with camera pitch (MapLibre/Mapbox NavigationControl). */
+  visualizePitch?: boolean;
   unit?: 'metric' | 'imperial' | 'nautical';
-  container?: string;
+  /** Fullscreen target: CSS selector string or resolved element. */
+  container?: string | HTMLElement;
   trackUserLocation?: boolean;
   showAccuracyCircle?: boolean;
   showUserHeading?: boolean;

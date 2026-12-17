@@ -6,6 +6,7 @@
  * or a PMTiles archive via the `pmtiles://` protocol.
  */
 
+import { resolveFullscreenContainer } from '../components/controls/resolve-fullscreen-container';
 import { consoleArgsMessage } from '../utils/console-args-message';
 import { mapGpuCreateOptions } from '../utils/map-surface/map-gpu-budget';
 import { wrapMapResize } from '../utils/map-utils';
@@ -331,7 +332,7 @@ export class ProtomapsUIProvider extends BaseUIProvider {
         return new sdk.NavigationControl({
           showCompass: options.showCompass !== false,
           showZoom: options.showZoom !== false,
-          visualizePitch: false,
+          visualizePitch: options.visualizePitch !== false,
         });
       case 'scale':
         return new sdk.ScaleControl({
@@ -340,7 +341,7 @@ export class ProtomapsUIProvider extends BaseUIProvider {
         });
       case 'fullscreen':
         return new sdk.FullscreenControl({
-          container: options.container ? document.querySelector(options.container) : undefined,
+          container: resolveFullscreenContainer(options.container),
         });
       case 'geolocate':
         return new sdk.GeolocateControl({

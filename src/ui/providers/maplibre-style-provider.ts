@@ -1,3 +1,4 @@
+import { resolveFullscreenContainer } from '../components/controls/resolve-fullscreen-container';
 import { mapGpuCreateOptions } from '../utils/map-surface/map-gpu-budget';
 import { wrapMapResize } from '../utils/map-utils';
 import { loadMapLibreModule } from './maplibre-gl-runtime';
@@ -303,14 +304,13 @@ export class MapLibreStyleUIProvider extends BaseUIProvider {
         return new this.maplibre.NavigationControl({
           showCompass: options.showCompass !== false,
           showZoom: options.showZoom !== false,
-          // Pitch visualization scales the glyph with camera tilt, so it overflows the button.
-          visualizePitch: false,
+          visualizePitch: options.visualizePitch !== false,
         });
       case 'scale':
         return new this.maplibre.ScaleControl({ maxWidth: 100, unit: options.unit || 'metric' });
       case 'fullscreen':
         return new this.maplibre.FullscreenControl({
-          container: options.container ? document.querySelector(options.container) : undefined,
+          container: resolveFullscreenContainer(options.container),
         });
       case 'geolocate':
         return new this.maplibre.GeolocateControl({
