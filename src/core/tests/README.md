@@ -7,7 +7,7 @@
 | `tests/unit/`                     | Fast unit tests (happy-dom). Mirrors `src/` areas: `api`, `config`, `ui`, `utils`. |
 | `tests/unit/ui/browser/`          | Playwright browser tests (`yarn test:browser`) — real WebGL for map controls.             |
 | `tests/integration/`              | Live API smoke tests (`yarn test:integration`). Skips when env keys are missing.          |
-| `tests/integration/demo-smoke.ts` | Playwright smoke test for repo-root `demo/` pages (`yarn test:demo`).                               |
+| `tests/integration/demo-pages.ts` | Static GitHub Pages demo: providers, routes, chat, and street descent (`yarn test:demo`). |
 | `tests/fixtures/`                 | Reusable GeoJSON, coordinates, and map boot helpers.                                      |
 | `tests/mocks/`                    | Provider stubs and fetch helpers.                                                         |
 | `tests/setup/`                    | Vitest setup (polyfills) and shared test hooks.                                           |
@@ -36,7 +36,7 @@ Prefer happy-dom's built-in DOM in unit tests. Avoid `installJsdomWindow()` in t
 yarn test                  # unit tests (excludes browser + integration)
 yarn test:browser          # Playwright map/control tests
 yarn test:integration      # live provider smoke tests
-yarn test:demo             # Playwright smoke test for repo-root demo/ pages
+yarn test:demo             # Build the static demo and check providers, routes, chat, and street descent
 yarn test:all              # unit + integration
 ```
 

@@ -15,6 +15,16 @@ export {
   type MountedWaystoneMap,
 } from './runtime';
 
+export {
+  bindMapControlEvents,
+  bindMapSessionView,
+  createMapSessionView,
+  type BindMapControlEventsOptions,
+  type BindMapSessionViewOptions,
+  type MapControlActionDetail,
+  type MapControlToggleDetail,
+} from './map-session';
+
 // Re-export base classes
 export { BaseElement } from './components/base-element';
 export { MapChildElement } from './components/map-child-element';
@@ -52,6 +62,7 @@ import './components/elements/point/point';
 import './components/elements/point/point-layer';
 import './components/elements/polygon';
 import './components/elements/polyline';
+import './components/elements/route';
 import './components/elements/popup/popup';
 import './components/elements/layer/layer';
 import './components/elements/h3';

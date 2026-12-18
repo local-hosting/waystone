@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.5.8
+
+- Collapse the map layer control to one saved H3 toggle.
+- Add a framework-neutral map session view-model, view binders, and Vue/React/Svelte adapters.
 - Remove the retired CDN application and ETL package from Waystone.
 - Add provider-neutral directions routing and MCP route/isochrone tools; share isochrone fetching, caching, and prefetching across UI consumers.
 

@@ -9,6 +9,7 @@
 import { consoleArgsMessage } from '../utils/console-args-message';
 import { mapGpuCreateOptions } from '../utils/map-surface/map-gpu-budget';
 import { wrapMapResize } from '../utils/map-utils';
+import { loadMapLibreModule } from './maplibre-gl-runtime';
 import { getProviderConfig } from './registry';
 import { BaseUIProvider } from './types';
 import type {
@@ -208,13 +209,6 @@ async function fetchSanitizedStyleUrl(url: string): Promise<Record<string, unkno
   }
 }
 
-function mapLibreFromModule(mod: unknown): MapLibreModule {
-  const candidate = mod as MapLibreModule;
-  if (typeof candidate.Map === 'function') return candidate;
-  if (candidate.default && typeof candidate.default.Map === 'function') return candidate.default;
-  throw new Error('maplibre-gl did not export Map');
-}
-
 async function loadBasemaps(): Promise<BasemapsApi> {
   if (basemapsModule) return basemapsModule;
   const mod = (await import('@protomaps/basemaps')) as BasemapsApi & { default?: BasemapsApi };
@@ -278,8 +272,7 @@ export class ProtomapsUIProvider extends BaseUIProvider {
     if (this.sdkLoadPromise) {
       await this.sdkLoadPromise;
     } else if (!this.maplibre) {
-      this.sdkLoadPromise = import('maplibre-gl').then((mod) => {
-        const sdk = mapLibreFromModule(mod);
+      this.sdkLoadPromise = loadMapLibreModule<MapLibreModule>().then((sdk) => {
         if (typeof window !== 'undefined') {
           (window as unknown as { maplibregl?: MapLibreModule }).maplibregl = sdk;
         }
@@ -359,7 +352,7 @@ export class ProtomapsUIProvider extends BaseUIProvider {
         return new sdk.NavigationControl({
           showCompass: options.showCompass !== false,
           showZoom: options.showZoom !== false,
-          visualizePitch: true,
+          visualizePitch: false,
         });
       case 'scale':
         return new sdk.ScaleControl({

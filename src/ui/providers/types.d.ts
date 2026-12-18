@@ -178,6 +178,7 @@ export interface MapInstance {
     getPaintProperty?(layerId: string, property: string): unknown;
     setLayoutProperty?(layerId: string, property: string, value: unknown): void;
     addControl?(control: unknown, position?: string): void;
+    addMarker(marker: unknown): unknown;
     removeControl?(control: unknown): void;
     setCenter?(center: [number, number]): void;
     getCenter?(): {

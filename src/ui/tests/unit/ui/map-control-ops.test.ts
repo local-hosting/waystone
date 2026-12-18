@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import {
   addControlToMapInstance,
   controlIsCompatibleWithMap,
+  mapControlSurfaceReady,
+  mapHasControl,
   mapSupportsAddControl,
   removeControlFromMap,
 } from '../../../components/map-control-ops';
@@ -22,10 +24,36 @@ function createStrictMap() {
       }
       this._controls.push(control);
     },
+    hasControl(this: { _controls: unknown[] }, control: unknown) {
+      return this._controls.includes(control);
+    },
   };
 }
 
 describe('map-control-ops', () => {
+  it('mounts MapLibre controls from the canvas while the style is still settling', () => {
+    const map = {
+      isStyleLoaded: () => false,
+      getCanvas: () => ({}),
+    };
+    expect(mapControlSurfaceReady(map)).toBe(true);
+  });
+
+  it('waits for a MapTiler transform when the style is not loaded', () => {
+    const map: {
+      isStyleLoaded: () => boolean;
+      transform: { getProjection: () => object } | null;
+      getCanvas: () => object;
+    } = {
+      isStyleLoaded: () => false,
+      transform: null,
+      getCanvas: () => ({}),
+    };
+    expect(mapControlSurfaceReady(map)).toBe(false);
+    map.transform = { getProjection: () => ({}) };
+    expect(mapControlSurfaceReady(map)).toBe(true);
+  });
+
   it('mapSupportsAddControl detects addControl', () => {
     expect(mapSupportsAddControl(createStrictMap())).toBe(true);
     expect(mapSupportsAddControl({})).toBe(false);
@@ -45,6 +73,36 @@ describe('map-control-ops', () => {
     const control = { id: 'nav' };
 
     expect(() => addControlToMapInstance(map, control, 'top-right')).not.toThrow();
+    expect(map._controls).toEqual([control]);
+  });
+
+  it('does not add a corner control that is already on the map', () => {
+    const map = createStrictMap();
+    const control = {
+      id: 'nav',
+      onAdd() {
+        return { id: 'nav-el' };
+      },
+    };
+
+    addControlToMapInstance(map, control, 'top-right');
+    addControlToMapInstance(map, control, 'top-left');
+
+    expect(mapHasControl(map, control)).toBe(true);
+    expect(map._controls).toEqual([control]);
+  });
+
+  it('treats _controls membership as already mounted when hasControl is missing', () => {
+    const control = { id: 'layers' };
+    const map = {
+      _controls: [control],
+      addControl(this: { _controls: unknown[] }, next: unknown) {
+        this._controls.push(next);
+      },
+    };
+
+    addControlToMapInstance(map, control, 'bottom-left');
+
     expect(map._controls).toEqual([control]);
   });
 

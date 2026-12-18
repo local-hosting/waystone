@@ -2,25 +2,77 @@ import { setupMapsDemo } from './shared/bootstrap-maps.js';
 import { createMcpChatController } from './shared/mcp-chat-controller.js';
 import { createMapPerformanceLogger } from './shared/map-performance.js';
 import { waystoneNotify } from '../src/core/utils/logger.ts';
+import { addControlToMapInstance } from '../src/ui/components/map-control-ops.ts';
 import { createMapThemeController } from '../src/ui/utils/map-surface/theme.ts';
 import { encodeGeohash, decodeGeohash, geohashBounds } from '../src/core/utils/geohash/index.ts';
 import { coordinatesToH3, h3ToCoordinates } from '../src/h3/src/geometry/core.ts';
-import { h3ToBoundary } from '../src/h3/src/geometry/boundary.ts';
-import { h3CellsForMapViewport } from '../src/h3/src/viewport/map-viewport-h3.ts';
+import { h3ResolutionFromZoom } from '../src/h3/src/geometry/resolution-from-zoom.ts';
+import { h3ToBoundary, h3ToPolygon } from '../src/h3/src/geometry/boundary.ts';
 import { h3CoveragePolygonCollection } from '../src/h3/src/viewport/viewport-coverage.ts';
-import { mapCameraScopeH3Cells } from '../src/h3/src/viewport/map-camera-scope-cells.ts';
+import { mapCameraScopeH3Cells, mapClickScopeH3Cells } from '../src/h3/src/viewport/map-camera-scope-cells.ts';
 import { readMapViewportSizePx } from '../src/h3/src/viewport/h3-pan-lock-resolution-containing-viewport.ts';
 import { createH3GridLayerController } from '../src/ui/utils/map-surface/h3-grid-layer-controller.ts';
-
+import { readMapCamera } from '../src/core/utils/camera/index.ts';
+import { createMapSession } from '../src/core/utils/map-session/index.ts';
+import { createMemoryMapPersistPort } from '../src/core/utils/map-session/ports/memory-map-ports.ts';
+import {
+  bindMapControlEvents,
+  bindMapSessionCamera,
+  createMapSessionCameraView,
+} from '../src/ui/map-session/index.ts';
+import {
+  activeReplayMark,
+  bindMapSessionReplay,
+  createMapReplay,
+  droneStoryboard,
+  applyMapReplayFrame,
+  encodeMapReplayPath,
+  encodeMapReplayTrack,
+  replayRouteMarks,
+  trackAlongLine,
+} from '../src/core/utils/replay/index.ts';
+import { polylineLengthMeters } from '../src/core/utils/interpolation/index.ts';
+import { DRIVING } from '../src/core/utils/logistics/traveler.ts';
+import { createRouteVehicle } from '../src/core/utils/logistics/route-vehicle.ts';
+import { calendarFor } from '../src/core/utils/calendar/index.ts';
+import { routePresenceFor, stopsAlongLine } from '../src/core/utils/logistics/route-presence.ts';
+import { makiSvg } from '../src/ui/icons/maki.ts';
+import { STREET_DIP_ROUTE, streetDipTrack, US_ROUTES, usRouteTrack } from '../src/core/tests/unit/us-route-fixtures.ts';
+import {
+  DRIVE_ISOCHRONE_ROUTE,
+  pickDriveIsochrone,
+  startDriveIsochroneRoute,
+  stopDriveIsochroneRoute,
+} from './drive-isochrone-route.js';
 const demoLog = waystoneNotify('demo');
 
 const demoConfig = await setupMapsDemo({ useFullUi: true });
+
+const mapSession = createMapSession({
+  document: {
+    id: 'demo',
+    camera: {
+      center: [-74.006, 40.7128],
+      zoom: 11,
+      pitch: 0,
+      bearing: 0,
+    },
+    theme: 'light',
+    layers: {},
+    sources: {},
+  },
+  ports: {
+    persist: createMemoryMapPersistPort(),
+  },
+});
+let unbindSessionCamera = null;
+let sessionBindGeneration = 0;
+let mapSessionSeeded = false;
 
 const mapElement = document.getElementById('ws-map-workspace-map');
 const messagesElement = document.getElementById('ws-chat-messages');
 const formElement = document.getElementById('ws-chat-form');
 const inputElement = document.getElementById('ws-chat-input');
-const selectElement = document.getElementById('ws-demo-select');
 const themeToggleElement = document.getElementById('ws-theme-toggle');
 const latInputElement = document.getElementById('ws-map-lat');
 const lngInputElement = document.getElementById('ws-map-lng');
@@ -31,30 +83,6 @@ const geohashInputElement = document.getElementById('ws-map-geohash');
 const h3InputElement = document.getElementById('ws-map-h3');
 const outerGeohashInputElement = document.getElementById('ws-map-geohash-outer');
 const outerH3InputElement = document.getElementById('ws-map-h3-outer');
-const savedScopeH3Grid = createH3GridLayerController({
-  sourceId: 'ws-map-saved-h3-grid-source',
-  fillLayerId: 'ws-map-saved-h3-grid-fill',
-  lineLayerId: 'ws-map-saved-h3-grid-line',
-  fillLayer: {
-    id: 'ws-map-saved-h3-grid-fill',
-    type: 'fill',
-    source: 'ws-map-saved-h3-grid-source',
-    paint: {
-      'fill-color': '#18181b',
-      'fill-opacity': 0.12,
-    },
-  },
-  lineLayer: {
-    id: 'ws-map-saved-h3-grid-line',
-    type: 'line',
-    source: 'ws-map-saved-h3-grid-source',
-    paint: {
-      'line-color': '#18181b',
-      'line-opacity': 0.72,
-      'line-width': 2,
-    },
-  },
-});
 const innerH3Grid = createH3GridLayerController({
   sourceId: 'ws-map-inner-h3-grid-source',
   fillLayerId: 'ws-map-inner-h3-grid-fill',
@@ -79,41 +107,94 @@ const innerH3Grid = createH3GridLayerController({
     },
   },
 });
+const outerH3Grid = createH3GridLayerController({
+  sourceId: 'ws-map-outer-h3-grid-source',
+  fillLayerId: 'ws-map-outer-h3-grid-fill',
+  lineLayerId: 'ws-map-outer-h3-grid-line',
+  fillLayer: {
+    id: 'ws-map-outer-h3-grid-fill',
+    type: 'fill',
+    source: 'ws-map-outer-h3-grid-source',
+    paint: {
+      'fill-color': '#ea580c',
+      'fill-opacity': 0.08,
+    },
+  },
+  lineLayer: {
+    id: 'ws-map-outer-h3-grid-line',
+    type: 'line',
+    source: 'ws-map-outer-h3-grid-source',
+    paint: {
+      'line-color': '#ea580c',
+      'line-opacity': 0.95,
+      'line-width': 3,
+    },
+  },
+});
 
-function syncSavedScopeH3(liveMap) {
+let clickedScopeCells = null;
+
+function syncClickedScopeH3(liveMap) {
   if (!liveMap) return;
-
-  const center = liveMap.getCenter?.();
-  const zoom = liveMap.getZoom?.();
-  if (!center || !Number.isFinite(zoom)) return;
-
-  const pair = mapCameraScopeH3Cells(
-    { center: [center.lng, center.lat], zoom },
-    readMapViewportSizePx(liveMap),
-  );
-
-  const legacyEnabled = mapElement.getAttribute('saved-scope-enabled') !== 'false';
-  if (!legacyEnabled) {
-    savedScopeH3Grid.removeLayers(liveMap);
+  const enabled = mapElement.getAttribute('saved-scope-enabled') !== 'false';
+  if (!enabled || !clickedScopeCells) {
     innerH3Grid.removeLayers(liveMap);
+    outerH3Grid.removeLayers(liveMap);
     return;
   }
-  const savedPair = savedCamera?.center && savedCamera.zoom !== null
-    ? mapCameraScopeH3Cells(
-        { center: savedCamera.center, zoom: savedCamera.zoom },
-        readMapViewportSizePx(liveMap),
-      )
-    : pair;
-  savedScopeH3Grid.ensureLayers(liveMap);
   innerH3Grid.ensureLayers(liveMap);
-  savedScopeH3Grid.setData(
-    liveMap,
-    h3CoveragePolygonCollection([savedPair.outer], { maxFeatures: 1 }),
-  );
   innerH3Grid.setData(
     liveMap,
-    h3CoveragePolygonCollection([savedPair.inner], { maxFeatures: 1 }),
+    h3CoveragePolygonCollection([clickedScopeCells.inner], { maxFeatures: 1 }),
   );
+  outerH3Grid.ensureLayers(liveMap);
+  outerH3Grid.setData(
+    liveMap,
+    h3CoveragePolygonCollection([clickedScopeCells.outer], { maxFeatures: 1 }),
+  );
+}
+
+function applyClickedScope(lng, lat) {
+  const liveMap = typeof mapElement.getMap === 'function' ? mapElement.getMap() : null;
+  if (!liveMap?.getCenter || typeof liveMap.getZoom !== 'function') return;
+  if (!Number.isFinite(lng) || !Number.isFinite(lat)) return;
+  const center = liveMap.getCenter();
+  const zoom = liveMap.getZoom();
+  if (!center || !Number.isFinite(zoom)) return;
+  clickedScopeCells = mapClickScopeH3Cells(
+    { center: [center.lng, center.lat], zoom },
+    [lng, lat],
+    readMapViewportSizePx(liveMap),
+  );
+  writeClickedScopeInspector();
+  syncClickedScopeH3(liveMap);
+}
+
+function clearClickedScope() {
+  if (!clickedScopeCells) return;
+  clickedScopeCells = null;
+  const liveMap = typeof mapElement.getMap === 'function' ? mapElement.getMap() : null;
+  syncClickedScopeH3(liveMap);
+  if (liveMap) syncMapInspector(liveMap);
+}
+
+function applyChatSelection(selection) {
+  const coordinates = selection?.coordinates;
+  if (!Array.isArray(coordinates) || coordinates.length < 2) {
+    clearClickedScope();
+    return;
+  }
+  applyClickedScope(coordinates[0], coordinates[1]);
+}
+
+function writeClickedScopeInspector() {
+  const inner = clickedScopeCells?.inner ?? '';
+  const outer = clickedScopeCells?.outer ?? '';
+  if (h3InputElement) h3InputElement.value = inner.replace(/f+$/, '');
+  if (outerH3InputElement) outerH3InputElement.value = outer.replace(/f+$/, '');
+  if (outerGeohashInputElement) {
+    outerGeohashInputElement.value = outer ? (outerGeohashForH3Outer(outer) ?? '') : '';
+  }
 }
 
 const themeController = createMapThemeController({
@@ -341,24 +422,34 @@ function syncMapInspector(liveMap) {
   const pitch = typeof liveMap.getPitch === 'function' ? liveMap.getPitch() : 0;
   const bearing = typeof liveMap.getBearing === 'function' ? liveMap.getBearing() : 0;
   const innerGeohash = encodeDemoGeohash([lat, lng]);
-  const viewportSize = readMapViewportSizePx(liveMap);
-  const scopeCells = mapCameraScopeH3Cells(
-    { center: [lng, lat], zoom },
-    viewportSize,
-  );
-  const innerH3 = scopeCells.inner;
-  const outerGeohash = outerGeohashForH3Outer(scopeCells.outer);
 
-  if (latInputElement) latInputElement.value = lat.toFixed(3);
-  if (lngInputElement) lngInputElement.value = lng.toFixed(3);
-  if (zoomInputElement) zoomInputElement.value = (Math.round(zoom * 100) / 100).toFixed(2);
-  if (pitchInputElement) pitchInputElement.value = (Math.round(pitch * 10) / 10).toFixed(1);
-  if (bearingInputElement) bearingInputElement.value = (Math.round(bearing * 10) / 10).toFixed(1);
-  if (geohashInputElement) geohashInputElement.value = innerGeohash;
-  if (h3InputElement) h3InputElement.value = innerH3.replace(/f+$/, '');
-  if (outerGeohashInputElement) outerGeohashInputElement.value = outerGeohash ?? '';
-  if (outerH3InputElement) outerH3InputElement.value = scopeCells.outer.replace(/f+$/, '');
-  syncSavedScopeH3(liveMap);
+  writeInspectorInput(latInputElement, lat.toFixed(3));
+  writeInspectorInput(lngInputElement, lng.toFixed(3));
+  writeInspectorInput(zoomInputElement, (Math.round(zoom * 100) / 100).toFixed(2));
+  writeInspectorInput(pitchInputElement, (Math.round(pitch * 10) / 10).toFixed(1));
+  writeInspectorInput(bearingInputElement, (Math.round(bearing * 10) / 10).toFixed(1));
+  writeInspectorInput(geohashInputElement, innerGeohash);
+  writeCameraScopeInspector(liveMap, lng, lat, zoom);
+}
+
+function writeInspectorInput(input, value) {
+  if (!input || document.activeElement === input) return;
+  input.value = value;
+}
+
+function writeCameraScopeInspector(liveMap, lng, lat, zoom) {
+  let scope;
+  try {
+    scope = mapCameraScopeH3Cells(
+      { center: [lng, lat], zoom },
+      readMapViewportSizePx(liveMap),
+    );
+  } catch {
+    return;
+  }
+  writeInspectorInput(h3InputElement, scope.inner.replace(/f+$/, ''));
+  writeInspectorInput(outerH3InputElement, scope.outer.replace(/f+$/, ''));
+  writeInspectorInput(outerGeohashInputElement, outerGeohashForH3Outer(scope.outer) ?? '');
 }
 
 function applyMapInspector(liveMap) {
@@ -415,7 +506,7 @@ function attachMapInspectorInputs(liveMap) {
       const normalized = raw.length < 15 ? raw.padEnd(15, 'f') : raw;
       const point = h3ToCoordinates(normalized);
       activeLocationType = 'h3';
-      syncSavedScopeH3(liveMap);
+      syncClickedScopeH3(liveMap);
       void mcp.syncCamera({
         lat: point[0],
         lng: point[1],
@@ -434,13 +525,33 @@ const performanceLogger = createMapPerformanceLogger({
   log: demoLog,
 });
 
+function publishChatIdea(phase, idea, subject) {
+  const detail = { idea };
+  if (subject) detail.subject = subject;
+  demoLog.event(`map.chat.${phase}.${idea}`, detail);
+  mapElement.dispatchEvent(new CustomEvent(`ws-chat-${phase}-${idea}`, { bubbles: true, detail }));
+}
+
 const mcp = createMcpChatController({
   mapElement,
   messagesElement,
   formElement,
   inputElement,
   onThemeChange(themeName) {
+    if (themeController.getThemeName() === themeName) return;
     themeController.setThemeName(themeName);
+  },
+  onSelectionChange: applyChatSelection,
+  onIdea: publishChatIdea,
+  getReplay() {
+    return {
+      record: recordReplay,
+      stop: stopReplay,
+      play: playReplay,
+      pause: pauseReplay,
+      load: loadReplayEncoding,
+      status: readReplayStatus,
+    };
   },
 });
 
@@ -471,15 +582,23 @@ function applyInitialLocation(liveMap) {
   updateUnifiedUrl(liveMap);
 }
 
-mapElement.addEventListener('ws-map-ready', () => {
-  const liveMap = typeof mapElement.getMap === 'function' ? mapElement.getMap() : null;
+function bindMapInspector(liveMap) {
+  if (!liveMap?.on || liveMap.__wsInspectorBound) return;
+  liveMap.__wsInspectorBound = true;
   applyInitialLocation(liveMap);
   syncMapInspector(liveMap);
   attachMapInspectorInputs(liveMap);
-  applyPendingDemoCamera();
-  liveMap?.on?.('moveend', () => {
+  let inspectorFrame = 0;
+  liveMap.on('move', () => {
+    if (inspectorFrame) return;
+    inspectorFrame = requestAnimationFrame(() => {
+      inspectorFrame = 0;
+      syncMapInspector(liveMap);
+    });
+  });
+  liveMap.on('moveend', () => {
     const center = liveMap.getCenter?.();
-    if (center) {
+    if (center && replay.getPlayback() !== 'playing') {
       void mcp.syncCamera({
         lat: center.lat,
         lng: center.lng,
@@ -491,12 +610,845 @@ mapElement.addEventListener('ws-map-ready', () => {
     updateUnifiedUrl(liveMap);
     syncMapInspector(liveMap);
   });
-}, { once: false });
+}
+
+mapElement.addEventListener('ws-map-ready', () => {
+  bindMapInspector(typeof mapElement.getMap === 'function' ? mapElement.getMap() : null);
+});
+bindMapInspector(typeof mapElement.getMap === 'function' ? mapElement.getMap() : null);
 
 let navigationElement = mapElement.querySelector('ws-control-navigation');
 let layerTogglesElement = mapElement.querySelector('ws-control-layer-toggles');
 let actionsElement = mapElement.querySelector('ws-control-actions');
-let savedCamera = null;
+
+async function syncSessionFromMap(liveMap) {
+  const camera = readMapCamera(liveMap);
+  if (!camera) return;
+  await mapSession.dispatch({ type: 'camera.sync', camera });
+}
+
+async function bindDemoSession(liveMap) {
+  if (!liveMap) return;
+  const generation = ++sessionBindGeneration;
+  unbindSessionCamera?.();
+  unbindSessionCamera = null;
+  await syncSessionFromMap(liveMap);
+  if (generation !== sessionBindGeneration) return;
+  mapSession.attachView(createMapSessionCameraView(liveMap));
+  unbindSessionCamera = bindMapSessionCamera(mapSession, liveMap);
+  if (mapSessionSeeded) return;
+  mapSessionSeeded = true;
+  await mapSession.dispatch({ type: 'camera.save' });
+}
+
+function handleMapPoint(lngLat) {
+  if (!lngLat || !Number.isFinite(lngLat.lng) || !Number.isFinite(lngLat.lat)) return;
+  applyClickedScope(lngLat.lng, lngLat.lat);
+  void mcp.callTool('map.select', {
+    selection: {
+      id: 'map-click',
+      kind: 'place',
+      coordinates: [lngLat.lng, lngLat.lat],
+    },
+  }).catch((error) => {
+    demoLog.warn('Map click MCP select failed', error instanceof Error ? error.message : String(error));
+  });
+}
+
+async function saveMapView() {
+  const liveMap = typeof mapElement.getMap === 'function' ? mapElement.getMap() : null;
+  await syncSessionFromMap(liveMap);
+  const state = await mapSession.dispatch({ type: 'camera.save' });
+  demoLog.event('map.camera.save', state.savedCamera ?? undefined);
+}
+
+const replay = createMapReplay();
+const replayBinding = bindMapSessionReplay(mapSession, replay);
+const replayStatusElement = document.getElementById('ws-replay-status');
+const replayRecordElement = document.getElementById('ws-replay-record');
+const replayPlayElement = document.getElementById('ws-replay-play');
+
+let replayBeat = null;
+let replayIndex = -1;
+let replayScrubbing = false;
+let replaySeeking = false;
+let replayTickCount = -1;
+
+function formatReplayClock(ms) {
+  const total = Math.max(0, Math.round(ms / 1000));
+  const minutes = Math.floor(total / 60);
+  const seconds = total % 60;
+  return `${minutes}:${String(seconds).padStart(2, '0')}`;
+}
+
+function renderReplayTicks(count) {
+  const host = document.getElementById('ws-replay-ticks');
+  if (!host || count === replayTickCount) return;
+  replayTickCount = count;
+  host.replaceChildren();
+  if (count < 2) return;
+  const marks = Math.min(count, 48);
+  for (let index = 0; index < marks; index += 1) {
+    const tick = document.createElement('span');
+    const at = marks === 1 ? 0 : index / (marks - 1);
+    tick.style.left = `${at * 100}%`;
+    const stride = Math.max(1, Math.round(marks / 8));
+    if (index === 0 || index === marks - 1 || index % stride === 0) tick.className = 'is-major';
+    host.append(tick);
+  }
+}
+
+function paintReplayScrub(scrub) {
+  const max = Number(scrub.max);
+  const value = Number(scrub.value);
+  const pct = max > 0 ? (Math.min(max, Math.max(0, value)) / max) * 100 : 0;
+  scrub.style.setProperty('--ws-scrub', `${pct}%`);
+}
+
+function renderReplayStatus() {
+  const frames = replay.getTrack().frames;
+  const recording = replayBinding.isRecording();
+  const playback = replay.getPlayback();
+  const label = recording ? 'Recording' : playback === 'playing' ? 'Playing' : playback === 'paused' ? 'Paused' : 'Idle';
+  if (!replayScrubbing && recording) replayIndex = Math.max(0, frames.length - 1);
+  const shown = replayIndex >= 0 && replayIndex < frames.length
+    ? replayIndex
+    : playback === 'playing'
+      ? 0
+      : Math.max(0, frames.length - 1);
+  const beat = frames[shown] ?? replayBeat ?? frames[frames.length - 1];
+  const startAt = frames[0]?.at ?? 0;
+  const endAt = frames[frames.length - 1]?.at ?? startAt;
+  const clock = document.getElementById('ws-replay-clock');
+  const duration = document.getElementById('ws-replay-duration');
+  const scrub = document.getElementById('ws-replay-scrub');
+  const timeline = document.getElementById('ws-timeline');
+  if (clock) clock.textContent = formatReplayClock((beat?.at ?? startAt) - startAt);
+  if (duration) duration.textContent = formatReplayClock(endAt - startAt);
+  if (timeline) timeline.dataset.playback = recording ? 'recording' : playback;
+  if (scrub instanceof HTMLInputElement && !replayScrubbing) {
+    const max = Math.max(0, frames.length - 1);
+    scrub.max = String(max);
+    scrub.value = String(Math.min(max, Math.max(0, shown)));
+    scrub.disabled = frames.length < 2;
+    paintReplayScrub(scrub);
+  }
+  renderReplayTicks(frames.length);
+  if (replayStatusElement) replayStatusElement.textContent = `${label} · ${frames.length}`;
+  replayRecordElement?.setAttribute('aria-pressed', recording ? 'true' : 'false');
+  replayPlayElement?.setAttribute('aria-pressed', playback === 'playing' ? 'true' : 'false');
+}
+
+function readReplayStatus() {
+  return {
+    recording: replayBinding.isRecording(),
+    playback: replay.getPlayback(),
+    frames: replay.getTrack().frames.length,
+    encoding: replay.encode(),
+  };
+}
+
+let loggedReplayFrames = 0;
+
+function publishReplay(action) {
+  const detail = {
+    action,
+    recording: replayBinding.isRecording(),
+    playback: replay.getPlayback(),
+    frames: replay.getTrack().frames.length,
+  };
+  demoLog.event(`map.replay.${action}`, detail);
+  mapElement.dispatchEvent(new CustomEvent(`ws-replay-${action}`, { bubbles: true, detail }));
+  renderReplayStatus();
+}
+
+function replayFrameDetail(frame, index) {
+  const [lng, lat] = frame.camera.center;
+  const layers = Object.values(frame.layers)
+    .map((layer) => `${layer.id}:${layer.visible ? 'on' : 'off'}`)
+    .join(',');
+  return {
+    index,
+    at: frame.at,
+    lng: Number(lng.toFixed(5)),
+    lat: Number(lat.toFixed(5)),
+    zoom: Number(frame.camera.zoom.toFixed(2)),
+    pitch: Number(frame.camera.pitch.toFixed(1)),
+    bearing: Number(frame.camera.bearing.toFixed(1)),
+    theme: frame.theme,
+    selection: frame.selection?.id ?? null,
+    layers: layers || null,
+  };
+}
+
+function replayMovementNames(previous, frame) {
+  if (!previous) return ['camera'];
+  const names = [];
+  const [lng, lat] = frame.camera.center;
+  const [previousLng, previousLat] = previous.camera.center;
+  if (Math.abs(lng - previousLng) > 1e-5 || Math.abs(lat - previousLat) > 1e-5) names.push('pan');
+  if (Math.abs(frame.camera.zoom - previous.camera.zoom) > 1e-4) names.push('zoom');
+  if (Math.abs(frame.camera.pitch - previous.camera.pitch) > 1e-2) names.push('pitch');
+  if (Math.abs(frame.camera.bearing - previous.camera.bearing) > 1e-2) names.push('bearing');
+  if ((frame.selection?.id ?? null) !== (previous.selection?.id ?? null)) names.push('selection');
+  if (frame.theme !== previous.theme) names.push('theme');
+  const layers = replayFrameDetail(frame, 0).layers;
+  const previousLayers = replayFrameDetail(previous, 0).layers;
+  if (layers !== previousLayers) names.push('layer');
+  return names.length > 0 ? names : ['camera'];
+}
+
+function logReplayMovements(phase, frame, index, previous) {
+  const detail = replayFrameDetail(frame, index);
+  for (const movement of replayMovementNames(previous, frame)) {
+    demoLog.event(`map.replay.${phase}.${movement}`, { ...detail, movement });
+    mapElement.dispatchEvent(new CustomEvent(`ws-replay-${phase}-${movement}`, {
+      bubbles: true,
+      detail: { ...detail, movement },
+    }));
+  }
+}
+
+function logNewReplaySamples() {
+  const frames = replay.getTrack().frames;
+  while (loggedReplayFrames < frames.length) {
+    const index = loggedReplayFrames;
+    logReplayMovements('record', frames[index], index, frames[index - 1] ?? null);
+    loggedReplayFrames += 1;
+  }
+}
+
+function recordReplay() {
+  followReplayInteraction = true;
+  replayBinding.stopPlayback();
+  replayBinding.start();
+  publishReplay('record');
+  logNewReplaySamples();
+}
+
+function freezeLiveMap() {
+  const liveMap = typeof mapElement.getMap === 'function' ? mapElement.getMap() : null;
+  liveMap?.stop?.();
+}
+
+function stopReplay() {
+  followReplayInteraction = false;
+  freezeLiveMap();
+  stopRouteVehicle();
+  stopVehicleTween();
+  replayBinding.stopPlayback();
+  replayBinding.stop();
+  replayIndex = -1;
+  clearReplayMarks();
+  publishReplay('stop');
+}
+
+let followReplayInteraction = true;
+
+function continueReplay() {
+  if (!followReplayInteraction || replay.getPlayback() === 'playing') return;
+  replayBinding.start();
+  logNewReplaySamples();
+  renderReplayStatus();
+}
+
+const REPLAY_MARK_SOURCE = 'ws-replay-marks';
+const REPLAY_MARK_LAYER = 'ws-replay-marks-circle';
+const REPLAY_HEX_SOURCE = 'ws-replay-mark-hex';
+const REPLAY_HEX_FILL = 'ws-replay-mark-hex-fill';
+const REPLAY_HEX_LINE = 'ws-replay-mark-hex-line';
+const REPLAY_MARK_COLOR = '#1e40af';
+
+let replayMarks = [];
+let replayMarkActive = -1;
+let replayMarkResolution = 6;
+let replayMarkMode = 'opacity';
+let replayMarkPaintQueued = false;
+
+function emptyFeatureCollection() {
+  return { type: 'FeatureCollection', features: [] };
+}
+
+function showReplayMarks() {
+  const frames = replay.getTrack().frames;
+  if (followRoad && routeLine) {
+    replayMarks = [];
+  } else {
+    const shaped = droneStoryboard(frames);
+    const centers = (shaped ?? frames).map((frame) => frame.camera.center);
+    replayMarks = replayRouteMarks(centers);
+  }
+  replayMarkActive = -1;
+  paintReplayMarks();
+}
+
+function emphasizeReplayMark(center, zoom) {
+  const active = activeReplayMark(replayMarks, center);
+  const resolution = replayMarkResolutionFor(zoom);
+  if (active === replayMarkActive && resolution === replayMarkResolution) return;
+  replayMarkActive = active;
+  replayMarkResolution = resolution;
+  paintReplayMarks();
+}
+
+function replayMarkResolutionFor(zoom) {
+  const value = Number(zoom);
+  return h3ResolutionFromZoom(Number.isFinite(value) ? value : 8, { min: 3, max: 8 });
+}
+
+function clearReplayMarks() {
+  replayMarks = [];
+  replayMarkActive = -1;
+  paintReplayMarks();
+}
+
+function replayMarkFeatures() {
+  const emphasizeOpacity = replayMarkMode === 'opacity';
+  return {
+    type: 'FeatureCollection',
+    features: replayMarks.map((center, index) => ({
+      type: 'Feature',
+      properties: { emphasis: emphasizeOpacity && index === replayMarkActive ? 1 : 0 },
+      geometry: { type: 'Point', coordinates: center },
+    })),
+  };
+}
+
+function replayHexFeatures() {
+  if (replayMarkMode !== 'hex') return emptyFeatureCollection();
+  const center = replayMarks[replayMarkActive];
+  if (!center) return emptyFeatureCollection();
+  const cell = coordinatesToH3(replayMarkResolution)([center[1], center[0]]);
+  const polygon = h3ToPolygon(cell);
+  if (!polygon) return emptyFeatureCollection();
+  return {
+    type: 'FeatureCollection',
+    features: [{ type: 'Feature', properties: {}, geometry: polygon }],
+  };
+}
+
+function paintReplayMarks() {
+  const map = typeof mapElement.getMap === 'function' ? mapElement.getMap() : null;
+  if (!map) return;
+  if (typeof map.isStyleLoaded === 'function' && !map.isStyleLoaded()) {
+    if (!replayMarkPaintQueued && typeof map.once === 'function') {
+      replayMarkPaintQueued = true;
+      map.once('idle', () => {
+        replayMarkPaintQueued = false;
+        paintReplayMarks();
+      });
+    }
+    return;
+  }
+  ensureReplayMarkLayers(map);
+  map.getSource(REPLAY_MARK_SOURCE)?.setData(replayMarkFeatures());
+  map.getSource(REPLAY_HEX_SOURCE)?.setData(replayHexFeatures());
+  raiseRoutePoints(map);
+  map.setPaintProperty(REPLAY_MARK_LAYER, 'circle-stroke-width', 0);
+  map.setPaintProperty(REPLAY_MARK_LAYER, 'circle-color', REPLAY_MARK_COLOR);
+  if (replayMarkMode === 'hex') {
+    map.setPaintProperty(REPLAY_MARK_LAYER, 'circle-opacity', 0.45);
+    map.setPaintProperty(REPLAY_MARK_LAYER, 'circle-radius', 5);
+  } else {
+    map.setPaintProperty(REPLAY_MARK_LAYER, 'circle-opacity', [
+      'interpolate', ['linear'], ['get', 'emphasis'], 0, 0.22, 1, 0.95,
+    ]);
+    map.setPaintProperty(REPLAY_MARK_LAYER, 'circle-radius', [
+      'interpolate', ['linear'], ['get', 'emphasis'], 0, 5, 1, 9,
+    ]);
+  }
+}
+
+function ensureReplayMarkLayers(map) {
+  if (!map.getSource(REPLAY_MARK_SOURCE)) {
+    map.addSource(REPLAY_MARK_SOURCE, { type: 'geojson', data: emptyFeatureCollection() });
+  }
+  if (!map.getSource(REPLAY_HEX_SOURCE)) {
+    map.addSource(REPLAY_HEX_SOURCE, { type: 'geojson', data: emptyFeatureCollection() });
+  }
+  if (!map.getLayer(REPLAY_HEX_FILL)) {
+    map.addLayer({
+      id: REPLAY_HEX_FILL,
+      type: 'fill',
+      source: REPLAY_HEX_SOURCE,
+      paint: { 'fill-color': REPLAY_MARK_COLOR, 'fill-opacity': 0.28 },
+    });
+  }
+  if (!map.getLayer(REPLAY_HEX_LINE)) {
+    map.addLayer({
+      id: REPLAY_HEX_LINE,
+      type: 'line',
+      source: REPLAY_HEX_SOURCE,
+      paint: { 'line-color': REPLAY_MARK_COLOR, 'line-width': 2 },
+    });
+  }
+  if (!map.getLayer(REPLAY_MARK_LAYER)) {
+    map.addLayer({
+      id: REPLAY_MARK_LAYER,
+      type: 'circle',
+      source: REPLAY_MARK_SOURCE,
+      paint: {
+        'circle-radius': 5,
+        'circle-color': REPLAY_MARK_COLOR,
+        'circle-stroke-width': 0,
+        'circle-opacity': 0.22,
+      },
+    });
+  }
+}
+
+function raiseRoutePoints(map) {
+  if (map.getLayer?.(REPLAY_MARK_LAYER)) map.moveLayer(REPLAY_MARK_LAYER);
+}
+
+function playReplay() {
+  const frames = replay.getTrack().frames;
+  if (frames.length === 0) {
+    demoLog.warn('No map replay to play');
+    return;
+  }
+  const resumeAt = replayIndex > 0 && replayIndex < frames.length - 1 ? frames[replayIndex]?.at : undefined;
+  showReplayMarks();
+  replayBinding.play({
+    ease: replayEase,
+    followFrames: followRoad,
+    ...(resumeAt == null ? {} : { from: resumeAt }),
+    onFrame: (frame, index) => {
+      replayBeat = frame;
+      replayIndex = index;
+      emphasizeReplayMark(frame.camera.center, frame.camera.zoom);
+      tweenVehicleStep(index);
+      const previous = replay.getTrack().frames[index - 1] ?? null;
+      logReplayMovements('play', frame, index, previous);
+      renderReplayStatus();
+    },
+    onEnd: () => {
+      replayBeat = null;
+      replayIndex = -1;
+      publishReplay('end');
+      continueReplay();
+    },
+  });
+  publishReplay('play');
+}
+
+async function seekReplay(index) {
+  const frames = replay.getTrack().frames;
+  if (frames.length === 0) return;
+  const clamped = Math.min(frames.length - 1, Math.max(0, index));
+  if (replay.getPlayback() === 'playing') replayBinding.pause();
+  if (replayBinding.isRecording()) {
+    followReplayInteraction = false;
+    replayBinding.stop();
+  }
+  const shaped = droneStoryboard(frames);
+  const frame = shaped?.[clamped] ?? frames[clamped];
+  if (!frame) return;
+  replayBeat = frame;
+  replayIndex = clamped;
+  replaySeeking = true;
+  try {
+    await applyMapReplayFrame(mapSession, frame, null, 'linear');
+  } finally {
+    replaySeeking = false;
+  }
+  emphasizeReplayMark(frame.camera.center, frame.camera.zoom);
+  stopVehicleTween();
+  const progress = frameProgress(frame, clamped);
+  placeVehicle(progress);
+  syncRouteClock(progress);
+  renderReplayStatus();
+}
+
+function pauseReplay() {
+  freezeLiveMap();
+  replayBinding.pause();
+  publishReplay('pause');
+}
+
+function alignReplayClock() {
+  const track = replay.getTrack();
+  const last = track.frames[track.frames.length - 1];
+  if (!last) return;
+  const shift = Date.now() - last.at;
+  if (Math.abs(shift) < 60_000) return;
+  replay.load({
+    version: track.version,
+    mapId: track.mapId,
+    frames: track.frames.map((frame) => ({
+      ...frame,
+      at: frame.at + shift,
+      camera: {
+        ...frame.camera,
+        ...(frame.camera.at === undefined ? {} : { at: frame.camera.at + shift }),
+      },
+    })),
+  });
+}
+
+function isReplayEncoding(value) {
+  const text = value.trim();
+  return text.startsWith('{') || /^tm[2-4]\./.test(text);
+}
+
+function loadReplayEncoding(value, keepRoad = false) {
+  if (!keepRoad) followRoad = false;
+  const text = value.trim();
+  if (!isReplayEncoding(text)) {
+    const error = new Error('Replay encoding was not recognized');
+    demoLog.warn(error.message);
+    throw error;
+  }
+  try {
+    replayBinding.stopPlayback();
+    replay.load(text);
+    alignReplayClock();
+  } catch (error) {
+    demoLog.warn('Replay encoding is invalid', error instanceof Error ? error.message : String(error));
+    throw error;
+  }
+  loggedReplayFrames = replay.getTrack().frames.length;
+  followReplayInteraction = true;
+  replayBeat = null;
+  replayIndex = -1;
+  replayTickCount = -1;
+  publishReplay('load');
+}
+
+let replayEase = 'smooth';
+let followRoad = false;
+
+const replayRoutesElement = document.getElementById('ws-replay-routes');
+if (replayRoutesElement instanceof HTMLSelectElement) {
+  const routeTracks = new Map();
+  const addRoute = (name, track) => {
+    const option = document.createElement('option');
+    option.value = name;
+    option.textContent = name;
+    replayRoutesElement.append(option);
+    routeTracks.set(name, track);
+  };
+  for (const route of US_ROUTES) addRoute(route.name, route);
+  addRoute(STREET_DIP_ROUTE, null);
+  addRoute(DRIVE_ISOCHRONE_ROUTE, 'isochrone');
+  let routeRequest = 0;
+  replayRoutesElement.addEventListener('change', () => {
+    const request = ++routeRequest;
+    const name = replayRoutesElement.value;
+    if (!name) {
+      stopDriveIsochroneRoute(mapElement);
+      return;
+    }
+    void loadReplayRoute(name, request);
+  });
+
+  async function loadReplayRoute(name, request) {
+    if (name === DRIVE_ISOCHRONE_ROUTE) {
+      showRoad(null);
+      followRoad = false;
+      stopReplay();
+      await startDriveIsochroneRoute(mapElement, {
+        mapboxToken: demoConfig.mapboxToken,
+        onStatus: pushToolNote,
+        onDestination: (from, to) => travelInsideIsochrone(from, to, () => request === routeRequest),
+      });
+      return;
+    }
+    stopDriveIsochroneRoute(mapElement);
+    const route = routeTracks.get(name);
+    let track;
+    if (route) {
+      const driven = await drivingLine(route.from, route.to);
+      if (request !== routeRequest) return;
+      const line = driven?.path ?? null;
+      const followed = line
+        ? trackAlongLine(line, { mapId: 'demo' })
+        : usRouteTrack(route);
+      const path = line ?? [route.from, route.to];
+      const storyMs = driven?.durationMs > 0 ? driven.durationMs : DRIVING.durationMs(polylineLengthMeters(path));
+      routeLeg = routeStops(route.name, path);
+      showRoad(path, route.color, null, storyMs);
+      syncRoutePresence(0);
+      followRoad = true;
+      track = { ...followed, ease: replayEase };
+    } else {
+      showRoad(null);
+      followRoad = false;
+      track = streetDipTrack();
+    }
+    if (request !== routeRequest) return;
+    const encoding = followRoad
+      ? encodeMapReplayTrack(track)
+      : encodeMapReplayPath(track) ?? encodeMapReplayTrack(track);
+    stopReplay();
+    loadReplayEncoding(encoding, followRoad);
+    playReplay();
+  }
+}
+
+const ROAD_LINE_ID = 'ws-replay-road';
+
+let routeLine = null;
+let routeTraveler = null;
+let routeLengthMeters = 0;
+let routeStoryMs = 0;
+let routeStoryAppliedMs = 0;
+let routeLeg = null;
+
+function routeStops(name, line) {
+  const parts = name.split(' → ');
+  return stopsAlongLine(line, {
+    from: parts[0] ?? name,
+    to: parts[1] ?? name,
+  });
+}
+
+function syncRoutePresence(progress) {
+  if (!routeLeg || !mapElement) return;
+  routePresenceFor(mapElement).follow(routeLeg, progress);
+}
+
+function paintRoutePresence(presence) {
+  const label = document.getElementById('ws-route-presence');
+  if (!label) return;
+  if (!presence) {
+    label.textContent = '—';
+    return;
+  }
+  label.replaceChildren();
+  if (presence.mode === 'visiting' && presence.place.maki) {
+    const icon = document.createElement('span');
+    icon.className = 'ws-route-presence-icon';
+    icon.innerHTML = makiSvg(presence.place.maki, 14);
+    label.append(icon);
+  }
+  label.append(presence.mode === 'visiting' ? `Visiting ${presence.place.name}` : 'In transit');
+}
+
+if (mapElement) routePresenceFor(mapElement).subscribe(paintRoutePresence);
+
+function showRoad(line, color = '#2563eb', traveler = null, storyMs = 0) {
+  stopRouteVehicle();
+  const existing = document.getElementById(ROAD_LINE_ID);
+  routeLine = line && line.length >= 2 ? line : null;
+  routeTraveler = routeLine ? traveler : null;
+  routeLengthMeters = routeTraveler && routeLine ? polylineLengthMeters(routeLine) : 0;
+  routeStoryMs = routeLine && storyMs > 0 ? storyMs : 0;
+  routeStoryAppliedMs = 0;
+  if (!routeLine) {
+    existing?.remove();
+    return;
+  }
+  const route = existing?.tagName === 'WS-ROUTE' ? existing : document.createElement('ws-route');
+  if (existing && existing !== route) existing.remove();
+  route.id = ROAD_LINE_ID;
+  route.color = color;
+  route.marker = routeTraveler?.marker ?? '▲';
+  route.width = 7;
+  route.points = routeLine;
+  route.progress = 0;
+  if (!route.isConnected) mapElement.append(route);
+  stopVehicleTween();
+  placeVehicle(0);
+}
+
+let vehicleTween = 0;
+let routeVehicle = null;
+let routeVehicleFrame = 0;
+
+function stopRouteVehicle() {
+  if (routeVehicleFrame) cancelAnimationFrame(routeVehicleFrame);
+  routeVehicleFrame = 0;
+  routeVehicle = null;
+}
+
+function startRouteVehicle(traveler, path, durationMs) {
+  stopRouteVehicle();
+  routeVehicle = createRouteVehicle(traveler, path, {
+    ...(durationMs > 0 ? { durationMs } : {}),
+    rate: () => (mapElement ? calendarFor(mapElement).rate() : 1),
+  });
+  routeVehicle.start(performance.now());
+  const story = mapElement ? calendarFor(mapElement) : null;
+  let appliedMs = 0;
+  const tick = (now) => {
+    if (!routeVehicle) return;
+    const place = routeVehicle.place(now);
+    const delta = place.elapsedMs - appliedMs;
+    appliedMs = place.elapsedMs;
+    if (delta > 0) story?.advance(delta);
+    placeVehicle(place.progress);
+    routeVehicleFrame = place.done ? 0 : requestAnimationFrame(tick);
+  };
+  routeVehicleFrame = requestAnimationFrame(tick);
+  return routeVehicle;
+}
+
+function stopVehicleTween() {
+  if (!vehicleTween) return;
+  cancelAnimationFrame(vehicleTween);
+  vehicleTween = 0;
+}
+
+function tweenVehicle(from, to, durationMs) {
+  stopVehicleTween();
+  if (!(durationMs > 0) || from === to) {
+    placeVehicle(to);
+    syncRouteClock(to);
+    return;
+  }
+  const story = routeTraveler && mapElement ? calendarFor(mapElement) : null;
+  let appliedMs = 0;
+  let storyMs = 0;
+  let last = performance.now();
+  const tick = (now) => {
+    const rate = story?.rate() ?? 1;
+    const dt = Math.max(0, now - last);
+    last = now;
+    storyMs = Math.min(durationMs, storyMs + dt * rate);
+    const delta = storyMs - appliedMs;
+    appliedMs = storyMs;
+    if (delta > 0) story?.advance(delta);
+    const t = durationMs > 0 ? storyMs / durationMs : 1;
+    const progress = from + (to - from) * t;
+    placeVehicle(progress);
+    syncRouteClock(progress);
+    vehicleTween = t < 1 ? requestAnimationFrame(tick) : 0;
+  };
+  vehicleTween = requestAnimationFrame(tick);
+}
+
+function syncRouteClock(progress) {
+  syncRoutePresence(progress);
+  if (!(routeStoryMs > 0) || !mapElement) return;
+  const target = routeStoryMs * Math.min(1, Math.max(0, progress));
+  const delta = target - routeStoryAppliedMs;
+  if (!(delta > 0)) return;
+  routeStoryAppliedMs = target;
+  calendarFor(mapElement).advance(delta);
+}
+
+function frameProgress(frame, index) {
+  if (routeTraveler && routeLengthMeters > 0 && frame) {
+    return routeTraveler.progress(routeLengthMeters, frame.at);
+  }
+  return replayProgress(index);
+}
+
+function tweenVehicleStep(index) {
+  if (routeVehicle) return;
+  const frames = replay.getTrack().frames;
+  const to = frameProgress(frames[index], index);
+  const from = index > 0 ? frameProgress(frames[index - 1], index - 1) : to;
+  const current = frames[index];
+  const previous = frames[index - 1];
+  const duration = current && previous ? current.at - previous.at : 0;
+  tweenVehicle(from, to, duration);
+}
+
+function replayProgress(index) {
+  const count = replay.getTrack().frames.length;
+  if (count <= 1) return 0;
+  return index / (count - 1);
+}
+
+function placeVehicle(progress) {
+  const route = document.getElementById(ROAD_LINE_ID);
+  if (route) route.progress = progress;
+}
+
+function pushToolNote(text) {
+  if (!messagesElement) return;
+  const message = document.createElement('div');
+  message.className = 'ws-chat-message tool';
+  message.textContent = text;
+  messagesElement.append(message);
+  messagesElement.scrollTop = messagesElement.scrollHeight;
+}
+
+async function travelInsideIsochrone(from, to, isCurrent) {
+  const driven = await drivingLine(from, to);
+  if (!isCurrent()) return;
+  const path = driven?.path ?? [from, to];
+  showRoad(path, '#1d4ed8', DRIVING);
+  stopReplay();
+  const routedMs = driven?.durationMs ?? 0;
+  const routed = routedMs > 0 ? createRouteVehicle(DRIVING, path, { durationMs: routedMs }) : null;
+  const durationMs = routed && routed.kilometersPerHour >= DRIVING.kilometersPerHour ? routedMs : 0;
+  const vehicle = startRouteVehicle(DRIVING, path, durationMs);
+  const pace = Math.round(vehicle.kilometersPerHour);
+  const minutes = Math.max(1, Math.round(vehicle.pathMeters / vehicle.metersPerSecond / 60));
+  pushToolNote(`Driving at ${pace} km/h. About ${minutes} min on this road.`);
+}
+
+async function drivingLine(from, to) {
+  const token = demoConfig.mapboxToken;
+  if (!token) return null;
+  const coordinates = `${from[0]},${from[1]};${to[0]},${to[1]}`;
+  const url = new URL(`https://api.mapbox.com/directions/v5/mapbox/driving/${coordinates}`);
+  url.searchParams.set('geometries', 'geojson');
+  url.searchParams.set('overview', 'full');
+  url.searchParams.set('access_token', token);
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      demoLog.warn('Road route unavailable', response.status);
+      return null;
+    }
+    const data = await response.json();
+    const route = data?.routes?.[0];
+    const line = route?.geometry?.coordinates;
+    if (!Array.isArray(line) || line.length < 2) return null;
+    const path = line
+      .filter((position) => Array.isArray(position) && Number.isFinite(position[0]) && Number.isFinite(position[1]))
+      .map((position) => [position[0], position[1]]);
+    if (path.length < 2) return null;
+    const durationSeconds = Number(route.duration);
+    return {
+      path,
+      durationMs: Number.isFinite(durationSeconds) && durationSeconds > 0 ? durationSeconds * 1000 : 0,
+    };
+  } catch (error) {
+    demoLog.warn('Road route unavailable', error instanceof Error ? error.message : String(error));
+    return null;
+  }
+}
+
+document.getElementById('ws-replay-record')?.addEventListener('click', recordReplay);
+document.getElementById('ws-replay-stop')?.addEventListener('click', stopReplay);
+document.getElementById('ws-replay-play')?.addEventListener('click', playReplay);
+document.getElementById('ws-replay-pause')?.addEventListener('click', pauseReplay);
+const replayScrubElement = document.getElementById('ws-replay-scrub');
+replayScrubElement?.addEventListener('pointerdown', () => {
+  replayScrubbing = true;
+});
+replayScrubElement?.addEventListener('pointerup', () => {
+  replayScrubbing = false;
+});
+replayScrubElement?.addEventListener('pointercancel', () => {
+  replayScrubbing = false;
+});
+replayScrubElement?.addEventListener('input', () => {
+  if (!(replayScrubElement instanceof HTMLInputElement)) return;
+  paintReplayScrub(replayScrubElement);
+  void seekReplay(Number(replayScrubElement.value));
+});
+mapSession.subscribe(() => {
+  if (replaySeeking || !followReplayInteraction || replay.getPlayback() === 'playing') return;
+  if (!replayBinding.isRecording()) replayBinding.start();
+  renderReplayStatus();
+  logNewReplaySamples();
+});
+recordReplay();
+
+async function snapMapView() {
+  if (!mapSession.getState().savedCamera) {
+    demoLog.warn('No saved map view');
+    return;
+  }
+  const state = await mapSession.dispatch({ type: 'camera.revert' });
+  demoLog.event('map.camera.revert', state.camera);
+}
 
 function rehydrateDemoControls() {
   navigationElement?.remove();
@@ -510,8 +1462,6 @@ function rehydrateDemoControls() {
 
   layerTogglesElement = document.createElement('ws-control-layer-toggles');
   layerTogglesElement.setAttribute('position', 'bottom-left');
-  layerTogglesElement.addEventListener('change', handleLayerToggleChange);
-
   actionsElement = document.createElement('ws-control-actions');
   actionsElement.setAttribute('position', 'bottom-right');
   actionsElement.setAttribute('aria-label', 'Map view actions');
@@ -522,31 +1472,6 @@ function rehydrateDemoControls() {
 
   mapElement.append(navigationElement, layerTogglesElement, actionsElement);
 
-  actionsElement.addEventListener('action', (event) => {
-    const liveMap = typeof mapElement.getMap === 'function' ? mapElement.getMap() : null;
-    if (!liveMap) return;
-    if (event.detail?.id === 'save') {
-      const center = liveMap.getCenter?.();
-      savedCamera = {
-        center: center ? [center.lng, center.lat] : null,
-        zoom: typeof liveMap.getZoom === 'function' ? liveMap.getZoom() : null,
-        pitch: typeof liveMap.getPitch === 'function' ? liveMap.getPitch() : 0,
-        bearing: typeof liveMap.getBearing === 'function' ? liveMap.getBearing() : 0,
-      };
-      demoLog.log('Map view saved', savedCamera);
-    }
-    if (event.detail?.id === 'snap' && savedCamera?.center && savedCamera.zoom !== null) {
-      liveMap.easeTo?.({
-        center: savedCamera.center,
-        zoom: savedCamera.zoom,
-        pitch: savedCamera.pitch,
-        bearing: savedCamera.bearing,
-        duration: 400,
-        essential: true,
-      });
-    }
-  });
-
   requestAnimationFrame(surfaceDemoControls);
 }
 
@@ -555,16 +1480,6 @@ function surfaceDemoControls() {
   if (!liveMap || typeof liveMap.addControl !== 'function') return;
 
   if (mapElement.getAttribute('provider') === 'mapbox') return;
-
-  if (!savedCamera) {
-    const center = liveMap.getCenter?.();
-    savedCamera = {
-      center: center ? [center.lng, center.lat] : null,
-      zoom: typeof liveMap.getZoom === 'function' ? liveMap.getZoom() : null,
-      pitch: typeof liveMap.getPitch === 'function' ? liveMap.getPitch() : 0,
-      bearing: typeof liveMap.getBearing === 'function' ? liveMap.getBearing() : 0,
-    };
-  }
 
   for (const element of [navigationElement, layerTogglesElement, actionsElement]) {
     const control = element?.control;
@@ -575,84 +1490,56 @@ function surfaceDemoControls() {
         : element === layerTogglesElement
           ? 'bottom-left'
           : 'bottom-right';
-    const hasControl =
-      typeof liveMap.hasControl === 'function'
-        ? liveMap.hasControl(control)
-        : false;
-    if (!hasControl) {
-      liveMap.addControl(control, position);
-    }
+    addControlToMapInstance(liveMap, control, position);
   }
 }
 
 mapElement.addEventListener('ws-map-ready', () => {
   requestAnimationFrame(surfaceDemoControls);
-  applyPendingDemoCamera();
+  const liveMap = typeof mapElement.getMap === 'function' ? mapElement.getMap() : null;
+  void bindDemoSession(liveMap);
 });
 mapElement.addEventListener('ws-map-style-load', () => {
   const liveMap = typeof mapElement.getMap === 'function' ? mapElement.getMap() : null;
-  syncSavedScopeH3(liveMap);
+  paintReplayMarks();
+  syncClickedScopeH3(liveMap);
   requestAnimationFrame(surfaceDemoControls);
-  applyPendingDemoCamera();
+  void bindDemoSession(liveMap);
 });
 mapElement.addEventListener('ws-map-provider-change', (event) => {
   if (!event.detail?.success) return;
   rehydrateDemoControls();
   requestAnimationFrame(() => {
     const liveMap = typeof mapElement.getMap === 'function' ? mapElement.getMap() : null;
-    syncSavedScopeH3(liveMap);
-    applyPendingDemoCamera();
+    syncClickedScopeH3(liveMap);
   });
 });
 
-actionsElement?.addEventListener('action', (event) => {
-  const liveMap = typeof mapElement.getMap === 'function' ? mapElement.getMap() : null;
-  if (!liveMap) return;
-
-  if (event.detail?.id === 'save') {
-    const center = liveMap.getCenter?.();
-    savedCamera = {
-      center: center ? [center.lng, center.lat] : null,
-      zoom: typeof liveMap.getZoom === 'function' ? liveMap.getZoom() : null,
-      pitch: typeof liveMap.getPitch === 'function' ? liveMap.getPitch() : 0,
-      bearing: typeof liveMap.getBearing === 'function' ? liveMap.getBearing() : 0,
-    };
-    demoLog.log('Map view saved', savedCamera);
-  }
-
-  if (event.detail?.id === 'snap') {
-    if (!savedCamera?.center || savedCamera.zoom === null) {
-      demoLog.warn('No saved map view');
-      return;
-    }
-    if (typeof liveMap.easeTo === 'function') {
-      liveMap.easeTo({
-        center: savedCamera.center,
-        zoom: savedCamera.zoom,
-        pitch: savedCamera.pitch,
-        bearing: savedCamera.bearing,
-        duration: 400,
-        essential: true,
-      });
-    }
-  }
-});
-
-function handleLayerToggleChange(event) {
-  demoLog.log('Map layer toggle changed', event.detail);
-  if (event.detail?.toggle === 'savedScope'
-  ) {
+bindMapControlEvents({
+  element: mapElement,
+  onAction(detail) {
+    if (detail.id === 'save') void saveMapView();
+    if (detail.id === 'snap') void snapMapView();
+  },
+  onToggle(detail) {
+    if (detail.toggle !== 'savedScope') return;
     const liveMap = typeof mapElement.getMap === 'function' ? mapElement.getMap() : null;
-    syncSavedScopeH3(liveMap);
-  }
-}
-
-layerTogglesElement?.addEventListener('change', handleLayerToggleChange);
+    syncClickedScopeH3(liveMap);
+  },
+  onClick(detail) {
+    if (pickDriveIsochrone(detail.lngLat)) return;
+    handleMapPoint(detail.lngLat);
+  },
+  onLayerClick(detail) {
+    if (pickDriveIsochrone(detail.lngLat)) return;
+    handleMapPoint(detail.lngLat);
+  },
+});
 
 mapElement.addEventListener('ws-map-provider-change', (event) => {
   const detail = event.detail ?? {};
   if (detail.success) {
-    demoLog.log('Map provider changed', {
+    demoLog.event('map.provider.change', {
       success: detail.success,
       provider: detail.provider,
       previousProvider: detail.previousProvider,
@@ -668,59 +1555,6 @@ mapElement.addEventListener('ws-map-provider-change', (event) => {
   }
 });
 
-
-const demoModes = {
-  overview: { center: [-74.006, 40.7128], zoom: 12 },
-  scrolling: { center: [-98.5795, 39.8283], zoom: 4 },
-  standalone: { center: [-98.5795, 39.8283], zoom: 4 },
-  'fit-bounds': { center: [-98.5795, 39.8283], zoom: 3 },
-  selection: { center: [-74.006, 40.7128], zoom: 12 },
-  layers: { center: [-98.5795, 39.8283], zoom: 4 },
-  facets: { center: [-74.006, 40.7128], zoom: 11 },
-  popup: { center: [-122.3421, 47.6101], zoom: 12 },
-  static: { center: [-74.006, 40.7128], zoom: 11 },
-};
-
-let pendingDemoCameraMode = null;
-
-function applyPendingDemoCamera() {
-  if (!pendingDemoCameraMode) return;
-  const liveMap = mcp.getLiveMap();
-  if (!liveMap) return;
-  if (
-    typeof liveMap.isStyleLoaded === 'function'
-    && !liveMap.isStyleLoaded()
-  ) return;
-
-  const modeName = pendingDemoCameraMode;
-  pendingDemoCameraMode = null;
-  const mode = demoModes[modeName] ?? demoModes.overview;
-  if (modeName === 'fit-bounds' && liveMap.fitBounds) {
-    liveMap.fitBounds([-125.0, 24.5, -66.5, 49.5], { padding: 48, duration: 800 });
-  } else {
-    liveMap.jumpTo?.({
-      center: mode.center,
-      zoom: mode.zoom,
-      pitch: 0,
-      bearing: 0,
-    });
-  }
-  syncSavedScopeH3(liveMap);
-  repaintLiveMap(liveMap);
-}
-
-function clearDemoChildren() {
-  Array.from(mapElement.children).forEach((child) => {
-    const tagName = child.tagName?.toLowerCase();
-    if (
-      tagName !== 'ws-control-navigation'
-      && tagName !== 'ws-control-layer-toggles'
-      && tagName !== 'ws-control-actions'
-    ) {
-      child.remove();
-    }
-  });
-}
 
 function repaintLiveMap(liveMap) {
   if (!liveMap) return;
@@ -739,50 +1573,13 @@ function repaintLiveMap(liveMap) {
   }, 300);
 }
 
-function applyDemoMode(modeName) {
-  const mode = demoModes[modeName] ?? demoModes.overview;
-  clearDemoChildren();
-
-  if (modeName === 'static') {
-    mapElement.removeAttribute('interactive');
-  } else {
-    mapElement.setAttribute('interactive', '');
-  }
-
-  if (modeName === 'selection') {
-    const point = document.createElement('ws-point');
-    point.setAttribute('lat', '40.7128');
-    point.setAttribute('lng', '-74.006');
-    point.setAttribute('point-id', 'nyc-center');
-    point.setAttribute('point-name', 'New York City');
-    point.setAttribute('color', '#18181b');
-    point.setAttribute('size', '12');
-    mapElement.append(point);
-  }
-
-  if (modeName === 'popup') {
-    const popup = document.createElement('ws-popup');
-    popup.setAttribute('lat', '47.6101');
-    popup.setAttribute('lng', '-122.3421');
-    popup.setAttribute('content', '<h4>Seattle demo</h4><p>Lazy popup</p>');
-    popup.setAttribute('anchor', 'bottom');
-    popup.setAttribute('close-button', 'true');
-    mapElement.append(popup);
-  }
-
-  pendingDemoCameraMode = modeName;
-  applyPendingDemoCamera();
-
-  const url = new URL(window.location.href);
-  url.searchParams.set('demo', modeName);
-  window.history.replaceState({}, '', url);
-}
-
-selectElement.addEventListener('change', () => applyDemoMode(selectElement.value));
-
 const providerModes = {
   'open-maps': {
     provider: 'open-maps',
+    styleUrls: {
+      light: 'https://tiles.openfreemap.org/styles/bright',
+      dark: 'https://tiles.openfreemap.org/styles/dark',
+    },
   },
   protomaps: {
     provider: 'protomaps',
@@ -820,7 +1617,10 @@ const credentialByProvider = new Map(
   (demoConfig.credentials ?? []).map((credential) => [credential.provider, credential]),
 );
 
-for (const button of document.querySelectorAll('[data-provider]')) {
+const providerTabs = document.getElementById('ws-provider-tabs');
+const providerButtons = [...document.querySelectorAll('#ws-provider-tabs [data-provider]')];
+
+for (const button of providerButtons) {
   const providerName = button.dataset.provider;
   const credential = credentialByProvider.get(providerName);
   const unavailable = Boolean(credential && !credential.value?.trim());
@@ -828,6 +1628,14 @@ for (const button of document.querySelectorAll('[data-provider]')) {
   button.setAttribute('aria-disabled', unavailable ? 'true' : 'false');
   if (unavailable) {
     button.title = `${providerName} needs ${credential.envName}`;
+  }
+}
+
+if (providerTabs) {
+  const enabled = providerButtons.filter((button) => !button.disabled);
+  const disabled = providerButtons.filter((button) => button.disabled);
+  for (const button of [...enabled, ...disabled]) {
+    providerTabs.appendChild(button);
   }
 }
 
@@ -854,6 +1662,13 @@ async function applyProviderMode(providerName) {
       return false;
     }
     if (providerName === 'mapbox' && !demoConfig.mapboxToken?.trim()) {
+      return false;
+    }
+    if (
+      providerName === 'protomaps'
+      && !demoConfig.protomapsKey?.trim()
+      && !demoConfig.protomapsPmtilesUrl?.trim()
+    ) {
       return false;
     }
     const credentialGuards = {
@@ -891,23 +1706,21 @@ async function applyProviderMode(providerName) {
   }
 
   activeProviderName = providerName;
+  await mcp.setActiveProvider(providerName);
 
   const liveMap = mcp.getLiveMap();
   if (liveMap) {
-    const demoMode = demoModes[selectElement.value] ?? demoModes.overview;
     const locationState = readUnifiedUrlState();
     if (locationState?.type) activeLocationType = locationState.type;
-    const cameraCenter = locationState?.center ?? demoMode.center;
-    const cameraZoom = locationState?.zoom ?? demoMode.zoom;
-    const cameraPitch = locationState?.pitch ?? 0;
-    const cameraBearing = locationState?.bearing ?? 0;
-    liveMap.jumpTo({
-      center: cameraCenter,
-      zoom: cameraZoom,
-      pitch: cameraPitch,
-      bearing: cameraBearing,
-    });
-    repaintLiveMap(liveMap);
+    if (locationState?.center) {
+      liveMap.jumpTo({
+        center: locationState.center,
+        zoom: locationState.zoom ?? liveMap.getZoom?.() ?? 11,
+        pitch: locationState.pitch ?? 0,
+        bearing: locationState.bearing ?? 0,
+      });
+      repaintLiveMap(liveMap);
+    }
   }
 
   const url = new URL(window.location.href);
@@ -922,19 +1735,6 @@ document.querySelectorAll('[data-provider]').forEach((button) => {
 });
 
 const params = new URLSearchParams(window.location.search);
-const requestedDemo = params.get('demo') === 'mcp-chat'
-  ? 'overview'
-  : params.get('demo');
-if (requestedDemo && demoModes[requestedDemo]) {
-  selectElement.value = requestedDemo;
-  applyDemoMode(requestedDemo);
-}
-mapElement.addEventListener('ws-map-ready', () => {
-  if (requestedDemo && demoModes[requestedDemo]) {
-    applyDemoMode(requestedDemo);
-  }
-}, { once: true });
-
 const requestedProvider = params.get('provider');
 const initialProvider =
   requestedProvider && providerModes[requestedProvider] ? requestedProvider : 'open-maps';

@@ -39,6 +39,7 @@ jobs:
       - run: yarn build
       - run: yarn check:parity-fixtures
       - run: yarn check
+      - run: yarn test:demo
       - name: Refresh README badges
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |

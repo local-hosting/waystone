@@ -13,4 +13,12 @@ export {
   type PointToLineDistanceOptions,
   type PointToLineDistanceUnits,
 } from './point-to-line-distance';
-export { resample } from './resample';
+export {
+  geodesicMeters,
+  headingAlongLine,
+  pointAlongLine,
+  pointsAlongLine,
+  sliceAlongLine,
+  polylineLengthMeters,
+  resample,
+} from './resample';

@@ -157,7 +157,12 @@ export function createWaystoneLogger(
 /**
  * Operational log surface — always emits through @local-hosting/logger (not gated by `__WAYSTONE_DEBUG__`).
  */
-export function waystoneNotify(scope: string): Pick<DebugLogger, 'log' | 'warn' | 'error'> {
+export type WaystoneNotify = Pick<DebugLogger, 'log' | 'warn' | 'error'> & {
+  /** Console event row via `@local-hosting/logger` `event` (info + event layout). */
+  event: (name: string, fields?: Record<string, unknown>) => void;
+};
+
+export function waystoneNotify(scope: string): WaystoneNotify {
   const defaultPb = pbForModule(moduleNameForScope(scope));
   return {
     log(message: string, ...args: unknown[]) {
@@ -171,6 +176,14 @@ export function waystoneNotify(scope: string): Pick<DebugLogger, 'log' | 'warn' 
     error(message: string, ...args: unknown[]) {
       const { pb, text } = resolveEmitTarget(scope, defaultPb, message);
       emitPb(pb, 'error', text, args);
+    },
+    event(name: string, fields?: Record<string, unknown>) {
+      const { pb, text } = resolveEmitTarget(scope, defaultPb, name);
+      if (fields && isMetaObject(fields)) {
+        pb.event(text, sanitizeMetaValue(fields) as Record<string, unknown>);
+        return;
+      }
+      pb.event(text);
     },
   };
 }

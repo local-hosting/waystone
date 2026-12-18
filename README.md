@@ -7,7 +7,7 @@
 
 Waystone gives applications a provider-neutral map contract. Use the same camera, selection, layer, source, theme, and command model everywhere, then connect it to the map provider or local data source that fits your product.
 
-![A map interface built with Waystone](https://raw.githubusercontent.com/local-hosting/waystone/main/docs/assets/waystone-map-banner.png)
+![Waystone demo: map providers, routes, chat, and the San Francisco street descent](docs/assets/waystone-demo.gif)
 
 ## Map UI
 
@@ -57,6 +57,10 @@ corepack yarn dev
 ```
 
 This installs dependencies from the lockfile and starts the Vite demo at http://localhost:3001.
+
+The same demo is published at [local-hosting.github.io/waystone](https://local-hosting.github.io/waystone/).
+
+![A map interface built with Waystone](https://raw.githubusercontent.com/local-hosting/waystone/main/docs/assets/waystone-map-banner.png)
 
 ## Quick start
 

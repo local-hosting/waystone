@@ -13,6 +13,7 @@ describe('createLayerTogglesControl', () => {
     const buttons = [...root.querySelectorAll('button')] as HTMLButtonElement[];
     expect(buttons[0]?.classList.contains('maplibregl-ctrl-terrain')).toBe(true);
     expect(buttons[1]?.classList.contains('ws-ctrl-saved-scope')).toBe(true);
+    expect(buttons[1]?.getAttribute('aria-label')).toBe('Saved H3 region');
   });
 
   it('dispatches toggle ids independently', () => {
@@ -25,6 +26,7 @@ describe('createLayerTogglesControl', () => {
 
     buttons[1]?.click();
     expect(onChange).toHaveBeenCalledWith('savedScope', false);
+    expect(mapEl.getAttribute('saved-scope-enabled')).toBe('false');
     buttons[0]?.click();
     expect(onChange).toHaveBeenCalledWith('terrain', true);
   });

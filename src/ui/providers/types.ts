@@ -239,6 +239,7 @@ export interface MapInstance {
 
   // IControl attach (MapLibre / MapTiler)
   addControl?(control: unknown, position?: string): void;
+  addMarker(marker: unknown): unknown;
   removeControl?(control: unknown): void;
 
   // Map controls
@@ -250,6 +251,10 @@ export interface MapInstance {
   setPitch?(pitch: number): void;
   getBearing?(): number;
   setBearing?(bearing: number): void;
+  scrollZoom?: {
+    enable: () => void;
+    disable: () => void;
+  };
 
   // Feature state (MapLibre promoteId + hover/selection)
   setFeatureState?(

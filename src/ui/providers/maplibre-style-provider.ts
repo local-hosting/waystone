@@ -1,5 +1,6 @@
 import { mapGpuCreateOptions } from '../utils/map-surface/map-gpu-budget';
 import { wrapMapResize } from '../utils/map-utils';
+import { loadMapLibreModule } from './maplibre-gl-runtime';
 import { getProviderConfig } from './registry';
 import { presetForProvider, resolvePresetStyle } from './provider-presets';
 import { BaseUIProvider } from './types';
@@ -27,6 +28,28 @@ function decodeStyleTemplateBraces(value: string): string {
   return value.split('%7B').join('{').split('%7D').join('}');
 }
 
+const REF_LENGTH_IN_SHIELD_SPRITE = ['>=', ['coalesce', ['get', 'ref_length'], 7], 1];
+
+function expressionMentionsRefLength(value: unknown): boolean {
+  if (Array.isArray(value)) return value.some(expressionMentionsRefLength);
+  if (value === 'ref_length') return true;
+  if (value && typeof value === 'object') {
+    return Object.values(value as Record<string, unknown>).some(expressionMentionsRefLength);
+  }
+  return false;
+}
+
+function keepRefLengthInShieldSprite(filter: unknown): unknown {
+  if (Array.isArray(filter) && filter[0] === 'all') {
+    const hasFloor = filter.some((clause) =>
+      Array.isArray(clause) && clause[0] === '>=' && expressionMentionsRefLength(clause)
+    );
+    return hasFloor ? filter : [...filter, REF_LENGTH_IN_SHIELD_SPRITE];
+  }
+  if (filter == null) return ['all', REF_LENGTH_IN_SHIELD_SPRITE];
+  return ['all', filter, REF_LENGTH_IN_SHIELD_SPRITE];
+}
+
 export function sanitizeMapLibreStyleObject(
   style: unknown,
 ): Record<string, unknown> {
@@ -39,7 +62,8 @@ export function sanitizeMapLibreStyleObject(
         value[0] === 'get' &&
         value[1] === 'ref_length'
       ) {
-        return ['coalesce', ['get', 'ref_length'], 0];
+        // Shield sprites start at road_1. A 0 fallback asks for a missing "road_0".
+        return ['coalesce', ['get', 'ref_length'], 7];
       }
       return value.map(sanitizeExpression);
     }
@@ -65,6 +89,9 @@ export function sanitizeMapLibreStyleObject(
           ? layerRecord.layout as Record<string, unknown>
           : null;
       if (!layout) return layerRecord;
+      if (expressionMentionsRefLength(layout['icon-image'])) {
+        layerRecord.filter = keepRefLengthInShieldSprite(layerRecord.filter);
+      }
       const sortKey = layout['symbol-sort-key'];
       if (Array.isArray(sortKey) && sortKey[0] !== 'coalesce') {
         layout['symbol-sort-key'] = ['coalesce', sortKey, 0];
@@ -73,13 +100,6 @@ export function sanitizeMapLibreStyleObject(
     });
   }
   return result;
-}
-
-function mapLibreFromModule(mod: unknown): MapLibreModule {
-  const candidate = mod as MapLibreModule;
-  if (typeof candidate.Map === 'function') return candidate;
-  if (candidate.default && typeof candidate.default.Map === 'function') return candidate.default;
-  throw new Error('maplibre-gl did not export Map');
 }
 
 async function resolveMapLibreStyleObject(
@@ -206,8 +226,7 @@ export class MapLibreStyleUIProvider extends BaseUIProvider {
     if (this.sdkLoadPromise) {
       await this.sdkLoadPromise;
     } else if (!this.maplibre) {
-      this.sdkLoadPromise = import('maplibre-gl').then((mod) => {
-        const sdk = mapLibreFromModule(mod);
+      this.sdkLoadPromise = loadMapLibreModule<MapLibreModule>().then((sdk) => {
         this.maplibre = sdk;
         this.sdk = sdk;
         return sdk;
@@ -280,7 +299,8 @@ export class MapLibreStyleUIProvider extends BaseUIProvider {
         return new this.maplibre.NavigationControl({
           showCompass: options.showCompass !== false,
           showZoom: options.showZoom !== false,
-          visualizePitch: true,
+          // Pitch visualization scales the glyph with camera tilt, so it overflows the button.
+          visualizePitch: false,
         });
       case 'scale':
         return new this.maplibre.ScaleControl({ maxWidth: 100, unit: options.unit || 'metric' });

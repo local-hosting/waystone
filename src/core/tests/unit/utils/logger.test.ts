@@ -8,6 +8,7 @@ const pbSpy = vi.hoisted(() => ({
   debug: vi.fn(),
   warn: vi.fn(),
   error: vi.fn(),
+  event: vi.fn(),
   child: vi.fn(),
 }));
 
@@ -17,11 +18,13 @@ vi.mock('@local-hosting/logger/browser', () => ({
       debug: pbSpy.debug,
       warn: pbSpy.warn,
       error: pbSpy.error,
+      event: pbSpy.event,
       child: pbSpy.child,
     })),
     debug: pbSpy.debug,
     warn: pbSpy.warn,
     error: pbSpy.error,
+    event: pbSpy.event,
   })),
 }));
 
@@ -40,6 +43,7 @@ describe('logger', () => {
     pbSpy.debug.mockClear();
     pbSpy.warn.mockClear();
     pbSpy.error.mockClear();
+    pbSpy.event.mockClear();
     pbSpy.child.mockClear();
     const win = getWindow();
     delete win[FLAG];
@@ -123,6 +127,12 @@ describe('logger', () => {
       const notify = waystoneNotify('api');
       notify.warn('rate limited', { attempt: 1 });
       expect(pbSpy.warn).toHaveBeenCalledWith('rate limited', { attempt: 1 });
+    });
+
+    it('emits console events through @local-hosting/logger event', () => {
+      const notify = waystoneNotify('map');
+      notify.event('map.click', { lng: -74, lat: 40.7 });
+      expect(pbSpy.event).toHaveBeenCalledWith('map.click', { lng: -74, lat: 40.7 });
     });
   });
 

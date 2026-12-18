@@ -18,4 +18,6 @@ export { createLayerTogglesControl } from './create-layer-toggles-control';
 export { createStackedMapAttributeTogglesControl } from './create-stacked-map-attribute-toggles-control';
 export { createMapAttributeToggleControl } from './create-map-attribute-toggle-control';
 export { ActionsControlElement } from './actions-control';
+export { ClockControlElement } from './clock-control';
+export { createClockControl } from './create-clock-control';
 export { createLabeledActionsControl, parseLabeledActionsAttribute, type LabeledAction, } from './create-labeled-actions-control';

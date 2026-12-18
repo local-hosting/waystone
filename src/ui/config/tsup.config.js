@@ -16,16 +16,25 @@ function hasAssetExtension(importPath) {
 
 /** Prefer a sibling `.js` file when both `name.js` and `name/` exist (e.g. elements-lite). */
 function relativeEsmImportSuffix(fileDir, importPath) {
-  const siblingModule = `${importPath}.js`;
-  const siblingFile = join(fileDir, siblingModule);
-  if (existsSync(siblingFile) && statSync(siblingFile).isFile()) {
-    return siblingModule;
+  const spec = importPath.endsWith('.ts') ? importPath.slice(0, -3) : importPath;
+  // Emit lives in dist/esm, two levels below the source root, so imports that
+  // leave src/ui (for example ../core) need two extra ".." segments.
+  for (const attempt of [spec, `../../${spec}`]) {
+    const siblingFile = join(fileDir, `${attempt}.js`);
+    if (existsSync(siblingFile) && statSync(siblingFile).isFile()) {
+      return `${attempt}.js`;
+    }
+    const tsFile = join(fileDir, `${attempt}.ts`);
+    if (existsSync(tsFile) && statSync(tsFile).isFile()) {
+      return `${attempt}.ts`;
+    }
+    const resolvedPath = join(fileDir, attempt);
+    if (existsSync(resolvedPath) && statSync(resolvedPath).isDirectory()) {
+      if (existsSync(join(resolvedPath, 'index.js'))) return `${attempt}/index.js`;
+      if (existsSync(join(resolvedPath, 'index.ts'))) return `${attempt}/index.ts`;
+    }
   }
-  const resolvedPath = join(fileDir, importPath);
-  if (existsSync(resolvedPath) && statSync(resolvedPath).isDirectory()) {
-    return `${importPath}/index.js`;
-  }
-  return siblingModule;
+  return `${spec}.js`;
 }
 
 /** @param {Set<string>} ignore relative paths under src/ */
@@ -67,6 +76,7 @@ function srcEntries(ignore = new Set()) {
     'dev-proxy',
     'elements-lite',
     'geojson-loader',
+    'map-session',
     'map-view-scope',
     'providers',
     'storage',

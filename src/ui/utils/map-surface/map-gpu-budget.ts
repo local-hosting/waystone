@@ -1,6 +1,8 @@
 /**
  * Map GPU / memory budget helpers.
- * Cap framebuffer DPR, lean create options, and soft-pause render when covered/hidden.
+ * Cap framebuffer DPR, lean create options, and soft-pause render on request.
+ * Hidden tabs need no pause: browsers already stop requestAnimationFrame there, and
+ * embedded webviews can report `document.hidden` while on screen.
  */
 
 /** Cap canvas backing-store DPR (Retina 2–3× otherwise multiplies GPU memory). */
@@ -57,7 +59,7 @@ export function mapGpuCreateOptions(devicePixelRatio?: number): MapGpuCreateOpti
 
 /**
  * Soft-pause GPU render without destroying the WebGL context.
- * Refcounted so tab-hidden + covered-overlay can nest; restores on final resume.
+ * Refcounted so pause reasons can nest; restores on final resume.
  */
 export function setMapGpuPaused(map: MapGpuPauseTarget | null | undefined, paused: boolean): void {
   if (!map) return;
@@ -104,19 +106,4 @@ export function setMapGpuPaused(map: MapGpuPauseTarget | null | undefined, pause
       /* mid-teardown */
     }
   }
-}
-
-/** Pause map GPU while the browser tab is hidden; returns unbind. */
-export function bindMapDocumentVisibilityGpu(map: MapGpuPauseTarget): () => void {
-  if (typeof document === 'undefined') return () => undefined;
-
-  const sync = () => {
-    setMapGpuPaused(map, document.hidden);
-  };
-  sync();
-  document.addEventListener('visibilitychange', sync);
-  return () => {
-    document.removeEventListener('visibilitychange', sync);
-    setMapGpuPaused(map, false);
-  };
 }

@@ -22,16 +22,11 @@ import type { MapInstance } from '../../providers/types';
 import type { Feature } from '@local-hosting/waystone/core/types';
 import type { IsochroneOptions } from '@local-hosting/waystone/service/types';
 import { getServiceForCapability } from '@local-hosting/waystone/service/registry';
-import {
-  bindMapDocumentVisibilityGpu,
-  resolveMapPixelRatio,
-  type MapGpuPauseTarget,
-} from './map-gpu-budget';
+import { resolveMapPixelRatio, type MapGpuPauseTarget } from './map-gpu-budget';
 
 export {
   DEFAULT_MAP_MAX_TILE_CACHE_SIZE,
   MAX_MAP_PIXEL_RATIO,
-  bindMapDocumentVisibilityGpu,
   mapGpuCreateOptions,
   resolveMapPixelRatio,
   setMapGpuPaused,
@@ -513,15 +508,6 @@ export function wrapMapResize(map: WrapMapResizeTarget | null | undefined): void
     window.addEventListener('orientationchange', guardedOnWindowResize, false);
     window.addEventListener(fullscreenEvent, guardedOnWindowResize, false);
     map._onWindowResize = guardedOnWindowResize;
-  }
-
-  const unbindGpuVisibility = bindMapDocumentVisibilityGpu(map);
-  if (typeof map.remove === 'function') {
-    const originalRemove = map.remove.bind(map);
-    map.remove = () => {
-      unbindGpuVisibility();
-      return originalRemove();
-    };
   }
 }
 

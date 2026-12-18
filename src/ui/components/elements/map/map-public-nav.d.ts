@@ -27,6 +27,7 @@ export declare class MapPublicNav extends MapControlsState {
         lng: number;
         lat: number;
     } | undefined;
+    jumpTo(lat: number, lng: number, zoom?: number): void;
     flyTo(lat: number, lng: number, zoom?: number): void;
     /**
      * Get the current theme
