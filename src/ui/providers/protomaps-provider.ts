@@ -6,10 +6,17 @@
  * or a PMTiles archive via the `pmtiles://` protocol.
  */
 
+import { resolveFullscreenContainer } from '../components/controls/resolve-fullscreen-container';
 import { consoleArgsMessage } from '../utils/console-args-message';
 import { mapGpuCreateOptions } from '../utils/map-surface/map-gpu-budget';
 import { wrapMapResize } from '../utils/map-utils';
 import { loadMapLibreModule } from './maplibre-gl-runtime';
+import {
+  ensurePmtilesProtocol,
+  pmtilesSourceUrl,
+  resetPmtilesProtocolForTests,
+  type PmtilesProtocolHost,
+} from './pmtiles-protocol';
 import { getProviderConfig } from './registry';
 import { BaseUIProvider } from './types';
 import type {
@@ -50,7 +57,7 @@ const STYLE_FLAVORS: Record<string, ProtomapsFlavor> = {
   hybrid: 'light',
 };
 
-type MapLibreModule = {
+type MapLibreModule = PmtilesProtocolHost & {
   Map: new (options: Record<string, unknown>) => { resize?: () => void };
   NavigationControl: new (options: Record<string, unknown>) => unknown;
   ScaleControl: new (options: Record<string, unknown>) => unknown;
@@ -58,18 +65,14 @@ type MapLibreModule = {
   GeolocateControl: new (options: Record<string, unknown>) => unknown;
   Marker: new (options: MarkerOptions) => unknown;
   Popup: new (options: PopupOptions) => unknown;
-  addProtocol?: (scheme: string, handler: ProtocolTile) => void;
   default?: MapLibreModule;
 };
-
-type ProtocolTile = (params: unknown, abortController: AbortController) => Promise<unknown>;
 
 type BasemapsApi = {
   layers: (source: string, flavor: unknown, options: { lang: string }) => unknown[];
   namedFlavor: (name: string) => unknown;
 };
 
-let pmtilesProtocolReady: Promise<void> | null = null;
 let basemapsModule: BasemapsApi | null = null;
 
 export function protomapsFlavorForStyle(styleName: string | undefined): ProtomapsFlavor {
@@ -94,12 +97,6 @@ export function buildProtomapsHostedStyleUrl(
 ): string {
   const language = protomapsLabelLanguage(lang);
   return `${HOSTED_STYLE_BASE}/${flavor}/${language}.json?key=${encodeURIComponent(apiKey)}`;
-}
-
-function pmtilesSourceUrl(archiveUrl: string): string {
-  const trimmed = archiveUrl.trim();
-  if (trimmed.startsWith('pmtiles://')) return trimmed;
-  return `pmtiles://${trimmed}`;
 }
 
 function explicitStyle(optionStyle: string | undefined, styleUrl: string | undefined): string | null {
@@ -220,23 +217,6 @@ async function loadBasemaps(): Promise<BasemapsApi> {
   return api;
 }
 
-async function ensurePmtilesProtocol(sdk: MapLibreModule): Promise<void> {
-  if (!pmtilesProtocolReady) {
-    pmtilesProtocolReady = (async () => {
-      const { Protocol } = await import('pmtiles');
-      const protocol = new Protocol();
-      if (typeof sdk.addProtocol !== 'function') {
-        throw new Error('maplibre-gl addProtocol is unavailable');
-      }
-      sdk.addProtocol('pmtiles', protocol.tile as ProtocolTile);
-    })().catch((error) => {
-      pmtilesProtocolReady = null;
-      throw error;
-    });
-  }
-  await pmtilesProtocolReady;
-}
-
 function withSuppressedEmptyContainerWarning<T>(create: () => T): T {
   const originalWarn = console.warn;
   console.warn = (...args: unknown[]) => {
@@ -352,7 +332,7 @@ export class ProtomapsUIProvider extends BaseUIProvider {
         return new sdk.NavigationControl({
           showCompass: options.showCompass !== false,
           showZoom: options.showZoom !== false,
-          visualizePitch: false,
+          visualizePitch: options.visualizePitch !== false,
         });
       case 'scale':
         return new sdk.ScaleControl({
@@ -361,7 +341,7 @@ export class ProtomapsUIProvider extends BaseUIProvider {
         });
       case 'fullscreen':
         return new sdk.FullscreenControl({
-          container: options.container ? document.querySelector(options.container) : undefined,
+          container: resolveFullscreenContainer(options.container),
         });
       case 'geolocate':
         return new sdk.GeolocateControl({
@@ -418,6 +398,6 @@ export class ProtomapsUIProvider extends BaseUIProvider {
 
 /** Test hook — protocol registration is process-wide. */
 export function resetProtomapsProviderForTests(): void {
-  pmtilesProtocolReady = null;
+  resetPmtilesProtocolForTests();
   basemapsModule = null;
 }

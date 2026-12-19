@@ -59,6 +59,7 @@ export function buildWaystoneVitestAliases(repoRoot) {
     'esri',
     'here',
     'osm',
+    'overture',
     ['foursquare/foursquare-places', 'src/providers/foursquare/src/foursquare-places.ts'],
   ];
 

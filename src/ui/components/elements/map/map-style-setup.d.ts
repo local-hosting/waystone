@@ -55,6 +55,8 @@ export declare class MapStyleSetup extends MapConnectedInit {
      * Explicit `theme` attr wins; otherwise browser preference (or active system theme).
      */
     protected syncThemeClass(): void;
+    /** Keep map chrome visible without click-to-select (`controls-always`). */
+    protected syncControlsAlwaysClass(): void;
     /**
      * Set up listener for system theme changes (prefers-color-scheme).
      * Only active when no explicit theme attribute is set.

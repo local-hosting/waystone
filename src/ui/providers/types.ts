@@ -15,8 +15,10 @@ export interface UIProviderConfig {
   rasterTileUrl?: string;
   /** Full MapLibre style.json URL — overrides built-in theme/style names. */
   styleUrl?: string;
-  /** Theme-keyed style URIs (e.g. Corio light/dark). Wins over stock theme names. */
+  /** Theme-keyed style URIs. Wins over stock theme names. */
   styleUrls?: { light?: string; dark?: string };
+  /** Overture tile release, e.g. `2026-11-18.0`. */
+  release?: string;
   /** Protomaps label language (`en` by default). Two-letter code used in hosted style URLs. */
   labelLanguage?: string;
   /** PMTiles archive URL. Used when the map should read a Protomaps basemap file instead of the hosted API. */
@@ -43,7 +45,8 @@ export type UIProviderId =
   | 'here'
   | 'tomtom'
   | 'azure'
-  | 'osm';
+  | 'osm'
+  | 'overture';
 
 export interface MapTilerUIProviderConfig extends UIProviderConfig {
   apiKey?: string;
@@ -85,6 +88,7 @@ export type UIProviderConfigById = {
   tomtom: MapLibreStyleUIProviderConfig;
   azure: MapLibreStyleUIProviderConfig;
   osm: MapLibreStyleUIProviderConfig;
+  overture: MapLibreStyleUIProviderConfig;
 };
 
 /**
@@ -120,8 +124,11 @@ export interface ControlOptions {
   position?: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
   showCompass?: boolean;
   showZoom?: boolean;
+  /** Tilt the compass glyph with camera pitch (MapLibre/Mapbox NavigationControl). */
+  visualizePitch?: boolean;
   unit?: 'metric' | 'imperial' | 'nautical';
-  container?: string;
+  /** Fullscreen target: CSS selector string or resolved element. */
+  container?: string | HTMLElement;
   trackUserLocation?: boolean;
   showAccuracyCircle?: boolean;
   showUserHeading?: boolean;

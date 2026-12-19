@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- `ws-control-fullscreen`: resolve `container` via closest/querySelector so hosts can target `.map-shell` for computer/display fullscreen.
+- `ws-control-fullscreen`: pop-out icon (rectangle + diagonal arrow) for display fullscreen; distinct from in-app expand.
+- Fullscreen pop icon: raise selector weight + `!important` so Mapbox stock sprites do not win.
+- `ws-map` `controls-always`: keep control chrome visible without click-to-select (expanded / display fullscreen hosts).
+- Navigation control: enable compass pitch visualization by default (bearing + pitch).
+- Fix Mapbox `NavigationControl` silently skipped — `_rotateCompassArrow` is shared with MapLibre and is not a cross-SDK reject signal.
+
 ## 0.5.8
 
 - Collapse the map layer control to one saved H3 toggle.

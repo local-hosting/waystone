@@ -14,6 +14,13 @@ describe('h3 map-viewport', () => {
       expect(bounds.north).toBeGreaterThan(40.7);
     });
 
+    it('matches GL map bounds for a 512 px tile world', () => {
+      const bounds = approximateViewportBoundsFromCenterZoom(40.7128, -74.006, 11, 550, 702);
+      expect(bounds.east - bounds.west).toBeCloseTo(0.1888, 4);
+      expect(bounds.north - bounds.south).toBeCloseTo(0.1830, 3);
+      expect((bounds.north + bounds.south) / 2).toBeCloseTo(40.7128, 2);
+    });
+
     it('narrows bounds at higher zoom levels', () => {
       const zoom10 = approximateViewportBoundsFromCenterZoom(40.7, -74.0, 10);
       const zoom12 = approximateViewportBoundsFromCenterZoom(40.7, -74.0, 12);

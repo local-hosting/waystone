@@ -31,6 +31,17 @@ type MapLike = {
   once?: (event: string, fn: () => void) => void;
 };
 
+function mapStyleObjectReady(map: MapLike): boolean {
+  if (typeof map.getStyle !== 'function') return false;
+  try {
+    const style = map.getStyle();
+    return Boolean(style && typeof style === 'object' && 'version' in style);
+  } catch {
+    // The style is still being initialized; provider events will settle it.
+    return false;
+  }
+}
+
 /**
  * Wait for map style readiness through actual provider events.
  * Returns true on style/load readiness and false on the bounded timeout.
@@ -61,18 +72,11 @@ export function waitForMapStyleReady(
     map.on?.('load', handleLoad);
 
     timeoutId = setTimeout(() => {
-      finish(false);
+      finish(mapStyleObjectReady(map) || map.loaded?.() === true);
     }, timeout);
 
-    if (typeof map.getStyle === 'function') {
-      try {
-        const style = map.getStyle();
-        if (style && typeof style === 'object' && 'version' in style) {
-          finish(true);
-        }
-      } catch {
-        // The style is still being initialized; provider events will settle it.
-      }
+    if (mapStyleObjectReady(map)) {
+      finish(true);
     }
   });
 }

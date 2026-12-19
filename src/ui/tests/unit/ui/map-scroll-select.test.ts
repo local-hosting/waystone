@@ -1,6 +1,6 @@
 /** @vitest-environment happy-dom */
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,6 +27,16 @@ function fakeMap() {
 describe('map scroll zoom follows selection', () => {
   afterEach(() => {
     document.body.innerHTML = '';
+  });
+
+  it('registers the capture wheel listener as passive', () => {
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    const spy = vi.spyOn(host, 'addEventListener');
+    bindMapScrollZoom(host, fakeMap());
+
+    const wheelCall = spy.mock.calls.find(([type]) => type === 'wheel');
+    expect(wheelCall?.[2]).toEqual({ capture: true, passive: true });
   });
 
   it('keeps wheel zoom off until the map is focused', () => {

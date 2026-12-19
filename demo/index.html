@@ -851,16 +851,19 @@
         <button id="ws-theme-toggle" class="ws-theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch theme">☾</button>
       </header>
       <ws-control-clock map="ws-map-workspace-map"></ws-control-clock>
-      <section class="ws-map-inspector" aria-label="Map camera attributes">
+      <section class="ws-map-inspector" aria-label="Map view">
         <div class="ws-map-inspector-section">
-          <h2>Routes</h2>
-          <select id="ws-replay-routes" class="ws-route-select" aria-label="Routes">
-            <option value="">Choose a route</option>
-          </select>
-          <p id="ws-route-presence" class="ws-route-presence" aria-live="polite">—</p>
+          <h2>Map View</h2>
+          <div class="ws-map-inspector-grid">
+            <label class="ws-map-field"><span>ZO</span><input id="ws-map-zoom" inputmode="decimal" /></label>
+            <label class="ws-map-field"><span>PI</span><input id="ws-map-pitch" inputmode="decimal" /></label>
+            <label class="ws-map-field"><span>BE</span><input id="ws-map-bearing" inputmode="decimal" /></label>
+            <label class="ws-map-field"><span>H3</span><input id="ws-map-h3-outer" readonly /></label>
+            <label class="ws-map-field"><span>GH</span><input id="ws-map-geohash-outer" readonly /></label>
+          </div>
         </div>
         <div class="ws-map-inspector-section">
-          <h2>Map Center</h2>
+          <h2 id="ws-map-point-heading">Map Center</h2>
           <div class="ws-map-inspector-grid">
             <label class="ws-map-field"><span>LT</span><input id="ws-map-lat" inputmode="decimal" /></label>
             <label class="ws-map-field"><span>LN</span><input id="ws-map-lng" inputmode="decimal" /></label>
@@ -869,14 +872,11 @@
           </div>
         </div>
         <div class="ws-map-inspector-section">
-          <h2>Map Camera</h2>
-          <div class="ws-map-inspector-grid">
-            <label class="ws-map-field"><span>ZO</span><input id="ws-map-zoom" inputmode="decimal" /></label>
-            <label class="ws-map-field"><span>PI</span><input id="ws-map-pitch" inputmode="decimal" /></label>
-            <label class="ws-map-field"><span>BE</span><input id="ws-map-bearing" inputmode="decimal" /></label>
-            <label class="ws-map-field"><span>H3</span><input id="ws-map-h3-outer" readonly /></label>
-            <label class="ws-map-field"><span>GH</span><input id="ws-map-geohash-outer" readonly /></label>
-          </div>
+          <h2>Routes</h2>
+          <select id="ws-replay-routes" class="ws-route-select" aria-label="Routes">
+            <option value="">Choose a route</option>
+          </select>
+          <p id="ws-route-presence" class="ws-route-presence" aria-live="polite">—</p>
         </div>
       </section>
       <div id="ws-chat-messages" class="ws-chat-messages" aria-live="polite">
@@ -905,6 +905,7 @@
       <button type="button" data-provider="tomtom">TomTom</button>
       <button type="button" data-provider="azure">Azure</button>
       <button type="button" data-provider="osm">OSM</button>
+      <button type="button" data-provider="overture">Overture</button>
       <button type="button" data-provider="maptiler">MapTiler</button>
       <button type="button" data-provider="mapbox">Mapbox</button>
     </nav>
@@ -925,6 +926,25 @@
       max-pitch="75"
       interactive
       aria-label="Interactive demo map">
+      <ws-h3
+        id="ws-map-outer-h3"
+        visible="false"
+        color="#d4d4d4"
+        opacity="0"
+        stroke-color="#a3a3a3"
+        stroke-width="3"
+        mask-outside="true"
+        mask-color="#09090b"
+        mask-opacity="0.4"
+      ></ws-h3>
+      <ws-h3
+        id="ws-map-inner-h3"
+        visible="false"
+        color="#2563eb"
+        opacity="0"
+        stroke-color="#2563eb"
+        stroke-width="2"
+      ></ws-h3>
       <ws-control-navigation position="top-right" show-compass show-zoom></ws-control-navigation>
       <ws-control-layer-toggles position="bottom-left"></ws-control-layer-toggles>
       <ws-control-actions

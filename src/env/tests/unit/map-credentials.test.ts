@@ -36,6 +36,8 @@ describe('map-credentials', () => {
       resolveMapProviderIdFromEnv({ MAPTILER_KEY: 'mt', PROTOMAPS_KEY: 'pm' })
     ).toBe('maptiler');
     expect(resolveMapProviderIdFromEnv({}, { providerHint: 'carto' })).toBe('carto');
+    expect(resolveMapProviderIdFromEnv({}, { providerHint: 'overture' })).toBe('overture');
+    expect(resolveMapApiKeyFromEnv({}, 'overture')).toBe('');
     expect(resolveMapProviderIdFromEnv({}, { providerHint: 'here' })).toBe('here');
   });
 

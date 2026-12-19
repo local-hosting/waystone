@@ -7,6 +7,8 @@ import { h3CellsForViewportBounds } from './viewport';
 export type MapViewportSizePx = {
   widthPx?: number;
   heightPx?: number;
+  /** Visible canvas corners as `[lng, lat]` from the live map; accounts for bearing and pitch. */
+  cornersLngLat?: ReadonlyArray<readonly [number, number]>;
 };
 
 /** Single H3 cell at the map camera center (default resolution fits one hex to the viewport). */

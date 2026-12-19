@@ -262,6 +262,14 @@ export class MapStyleSetup extends MapConnectedInit {
       this._currentTheme = getTheme(getSystemTheme());
     }
     this.syncThemeClass();
+    this.syncControlsAlwaysClass();
+  }
+
+  /** Keep map chrome visible without click-to-select (`controls-always`). */
+  protected syncControlsAlwaysClass(): void {
+    const raw = this.getAttribute('controls-always');
+    const always = raw !== null && raw !== 'false';
+    this.classList.toggle('ws-controls-always', always);
   }
 
   /**
