@@ -27,6 +27,29 @@ export interface GeodesicRadiusRingLayerIds {
  * Generate a GeoJSON polygon ring (circle) around a center point.
  * Uses the haversine destination formula for geodesic accuracy.
  */
+export function reachPolygonsForPoints(
+  points: GeoJSON.FeatureCollection,
+  radiusMeters: number,
+  steps = DEFAULT_RING_STEPS,
+): GeoJSON.FeatureCollection {
+  return {
+    type: 'FeatureCollection',
+    features: points.features.flatMap((feature) => {
+      if (feature.geometry?.type !== 'Point') return [];
+      const [lng, lat] = feature.geometry.coordinates;
+      if (typeof lng !== 'number' || typeof lat !== 'number') return [];
+      return [{
+        type: 'Feature' as const,
+        properties: feature.properties ?? {},
+        geometry: {
+          type: 'Polygon' as const,
+          coordinates: [generateGeodesicCirclePolygon(lng, lat, radiusMeters, steps)],
+        },
+      }];
+    }),
+  };
+}
+
 export function generateGeodesicCirclePolygon(
   lng: number,
   lat: number,
