@@ -38,6 +38,7 @@
  */
 
 import { MapChildElement } from '../../map-child-element';
+import { layerSourceSpec } from './layer-source';
 import { findBeforeLayerId as findBeforeLayerIdFn } from './layer-order';
 import { setupLayerInteractions, type LayerInteractionsState } from './layer-interactions';
 export type {
@@ -105,6 +106,14 @@ export interface LayerOptions {
   cursor?: string;
   /** Additional layers to include when querying features on click (for hit areas) */
   hitLayers?: string[];
+  /** Cluster GeoJSON points in the source */
+  cluster?: boolean;
+  /** Cluster radius in pixels when cluster is true */
+  clusterRadius?: number;
+  /** Raster tile URLs. When set, the source is a raster tileset. */
+  tiles?: string[];
+  /** Raster tile size in pixels */
+  tileSize?: number;
 }
 
 /** Event detail for ws-layer-ready (dataset mode) */
@@ -153,6 +162,10 @@ export class LayerElement extends MapChildElement {
   private _hoverState?: boolean;
   private _cursor?: string;
   private _hitLayers?: string[];
+  private _cluster?: boolean;
+  private _clusterRadius?: number;
+  private _tiles?: string[];
+  private _tileSize?: number;
   private _datasetHandle: LayerDatasetHandle | null = null;
   private _datasetMountGeneration = 0;
   private _deferredZoomUnsub: (() => void) | null = null;
@@ -188,6 +201,10 @@ export class LayerElement extends MapChildElement {
     if (options.hoverState !== undefined) this._hoverState = options.hoverState;
     if (options.cursor) this._cursor = options.cursor;
     if (options.hitLayers) this._hitLayers = options.hitLayers;
+    if (options.cluster !== undefined) this._cluster = options.cluster;
+    if (options.clusterRadius !== undefined) this._clusterRadius = options.clusterRadius;
+    if (options.tiles) this._tiles = options.tiles;
+    if (options.tileSize !== undefined) this._tileSize = options.tileSize;
   }
 
   override async connectedCallback() {
@@ -514,13 +531,17 @@ export class LayerElement extends MapChildElement {
 
     // Create source if it doesn't exist and we have data
     if (!map.getSource?.(sourceId)) {
-      if (this._data) {
+      const source = layerSourceSpec({
+        data: this._data,
+        cluster: this._cluster,
+        clusterRadius: this._clusterRadius,
+        promoteId: this.promoteId,
+        tiles: this._tiles,
+        tileSize: this._tileSize,
+      });
+      if (source) {
         try {
-          map.addSource(sourceId, {
-            type: 'geojson',
-            data: this._data,
-            promoteId: this.promoteId,
-          });
+          map.addSource(sourceId, source);
           this._ownSource = true;
         } catch (error) {
           console.error(`[ws-layer] Failed to add source ${sourceId}:`, error);
