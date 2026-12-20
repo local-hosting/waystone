@@ -40,12 +40,8 @@ jobs:
       - run: yarn check:parity-fixtures
       - run: yarn check
       - run: yarn test:demo
-      - name: Refresh README badges
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      - name: Verify README badges
+        if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           yarn badges
-          git add docs/badges README.md
-          git diff --cached --quiet || git commit -m "chore(docs): refresh README badges"
-          git push
+          git diff --exit-code -- docs/badges README.md
