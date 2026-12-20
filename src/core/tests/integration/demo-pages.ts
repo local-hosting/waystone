@@ -20,6 +20,7 @@ const MIME: Record<string, string> = {
   '.css': 'text/css; charset=utf-8',
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.map': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
@@ -87,6 +88,10 @@ async function exerciseDemo(page: Page): Promise<void> {
     throw new Error(`demo page HTTP ${response?.status() ?? 'no response'}`);
   }
   await waitForMap(page);
+  const worker = await page.request.get(`${ORIGIN}${BASE_PATH}assets/maplibre-gl-worker.mjs`);
+  if (!worker.ok()) {
+    throw new Error(`MapLibre worker HTTP ${worker.status()} at ${BASE_PATH}assets/maplibre-gl-worker.mjs`);
+  }
 
   await page.locator('[data-provider="carto"]').click();
   await page.waitForFunction(() => new URL(location.href).searchParams.get('provider') === 'carto');

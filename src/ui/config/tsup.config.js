@@ -1,4 +1,4 @@
-import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -228,8 +228,23 @@ function validateDistEsmJs(dir) {
   }
 }
 
+async function copyMapLibreWorkerAssets() {
+  const dist = join(waystoneRoot, '../../node_modules/maplibre-gl/dist');
+  const files = ['maplibre-gl-worker.mjs', 'maplibre-gl-shared.mjs'];
+  for (const destDir of [
+    join(waystoneRoot, 'dist/esm/providers'),
+    join(waystoneRoot, 'dist/cjs/providers'),
+  ]) {
+    await mkdir(destDir, { recursive: true });
+    for (const file of files) {
+      await copyFile(join(dist, file), join(destDir, file));
+    }
+  }
+}
+
 async function finalizeBuild() {
   await copyThemeCss();
+  await copyMapLibreWorkerAssets();
   await fixEsmImports(join(waystoneRoot, 'dist/esm'));
   await fixCjsRequires(join(waystoneRoot, 'dist/cjs'));
   validateDistEsmJs(join(waystoneRoot, 'dist/esm'));
