@@ -3,7 +3,9 @@
  * Import theme.css in your app: import 'waystone/ui/theme.css'
  * Theme logic here: name + mapStyle only; CSS provides --ws-* variables via :root and ws-map.ws-theme-*.
  */
-export type ThemeName = 'light' | 'dark';
+import type { ColorSchemeId } from '../../themes/palettes';
+export type ThemeMode = 'light' | 'dark';
+export type ThemeName = ThemeMode | ColorSchemeId;
 export interface Theme {
     name: ThemeName;
     /** MapTiler style name (e.g., 'dataviz', 'dataviz-dark') */
@@ -11,6 +13,9 @@ export interface Theme {
 }
 export declare const darkTheme: Theme;
 export declare const lightTheme: Theme;
+export declare function themeBackground(name: string): ThemeMode;
+export declare function toggleThemeName(name: ThemeName): ThemeName;
+export declare function themeClassNames(): string[];
 export declare function getTheme(name: ThemeName): Theme;
 export declare function getCurrentTheme(): Theme;
 export declare function setCurrentTheme(name: ThemeName): Theme;
@@ -20,7 +25,7 @@ export declare function isValidTheme(name: string): name is ThemeName;
  * Detect system color scheme preference.
  * Returns 'dark' if prefers-color-scheme: dark, otherwise 'light'.
  */
-export declare function getSystemTheme(): ThemeName;
+export declare function getSystemTheme(): ThemeMode;
 /**
  * Get the MediaQueryList for system color scheme.
  * Useful for listening to system theme changes.

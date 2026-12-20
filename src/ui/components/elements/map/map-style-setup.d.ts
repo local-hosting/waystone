@@ -55,6 +55,8 @@ export declare class MapStyleSetup extends MapConnectedInit {
      * Explicit `theme` attr wins; otherwise browser preference (or active system theme).
      */
     protected syncThemeClass(): void;
+    /** Recolor stock basemap layers from the active named scheme. */
+    protected applySchemeBasemapPaint(): void;
     /** Keep map chrome visible without click-to-select (`controls-always`). */
     protected syncControlsAlwaysClass(): void;
     /**

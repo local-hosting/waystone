@@ -461,7 +461,9 @@ export class MapTilerUIProvider extends BaseUIProvider {
       dataviz: 'dataviz',
       'dataviz-dark': 'dataviz-dark',
     };
-    const mapName = themeToStyle[key] ?? key;
+    const namedDark = key.endsWith('-dark');
+    const namedLight = key.endsWith('-light');
+    const mapName = themeToStyle[key] ?? (namedDark ? 'dataviz-dark' : namedLight ? 'dataviz' : key);
     return buildMaptilerStyleUrl(mapName, this.config.apiKey);
   }
 

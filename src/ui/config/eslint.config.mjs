@@ -13,7 +13,7 @@ export default [
     ignores: ['dist/**', 'node_modules/**', '*.cjs', '*.mjs'],
   },
   {
-    files: ['src/**/*.ts'],
+    files: ['src/**/*.ts', 'themes/**/*.ts'],
     languageOptions: {
       parser: tsParser,
       parserOptions: {

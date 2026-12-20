@@ -46,6 +46,9 @@ describe('protomaps style', () => {
     expect(protomapsFlavorForStyle('dataviz-dark')).toBe('black');
     expect(protomapsFlavorForStyle('streets')).toBe('light');
     expect(protomapsFlavorForStyle('dark')).toBe('dark');
+    expect(protomapsFlavorForStyle('tokyo-night-dark')).toBe('dark');
+    expect(protomapsFlavorForStyle('tokyo-night-light')).toBe('light');
+    expect(protomapsFlavorForStyle('solarized-dark')).toBe('dark');
     expect(protomapsFlavorForStyle('unknown-style')).toBe('light');
   });
 

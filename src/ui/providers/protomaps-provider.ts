@@ -81,6 +81,8 @@ export function protomapsFlavorForStyle(styleName: string | undefined): Protomap
   const mapped = STYLE_FLAVORS[key];
   if (mapped) return mapped;
   if ((PROTOMAPS_FLAVORS as readonly string[]).includes(key)) return key as ProtomapsFlavor;
+  if (key.endsWith('-dark') || key === 'dataviz-dark') return 'dark';
+  if (key.endsWith('-light')) return 'light';
   return 'light';
 }
 

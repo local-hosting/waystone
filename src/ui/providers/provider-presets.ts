@@ -68,13 +68,21 @@ export function presetForProvider(providerId: string): MapLibrePreset | undefine
   return MAPLIBRE_PROVIDER_PRESETS[providerId];
 }
 
+function isStockThemeStyleUrl(providerId: string, styleUrl: string): boolean {
+  const preset = presetForProvider(providerId);
+  return [preset?.styleUrls?.light, preset?.styleUrls?.dark, preset?.styleUrl]
+    .some((candidate) => candidate === styleUrl);
+}
+
 export function resolvePresetStyle(
   providerId: string,
   config: UIProviderConfig,
   styleName?: string
 ): string | Record<string, unknown> | null {
   const configuredStyle = config.styleUrl?.trim();
-  if (configuredStyle) return configuredStyle;
+  if (configuredStyle && !isStockThemeStyleUrl(providerId, configuredStyle)) {
+    return configuredStyle;
+  }
 
   if (providerId === 'overture') {
     const release = typeof config.release === 'string' ? config.release : undefined;
@@ -105,11 +113,12 @@ export function resolvePresetStyle(
   }
 
   const key = styleName?.trim().toLowerCase();
+  const dark = key === 'dark' || key === 'dataviz-dark' || Boolean(key?.endsWith('-dark'));
   const preset = presetForProvider(providerId);
-  if (config.styleUrls?.[key === 'dark' ? 'dark' : 'light']?.trim()) {
-    return config.styleUrls[key === 'dark' ? 'dark' : 'light']!.trim();
+  if (config.styleUrls?.[dark ? 'dark' : 'light']?.trim()) {
+    return config.styleUrls[dark ? 'dark' : 'light']!.trim();
   }
-  if (key === 'dark' && preset?.styleUrls?.dark) return preset.styleUrls.dark;
+  if (dark && preset?.styleUrls?.dark) return preset.styleUrls.dark;
   if (preset?.styleUrls?.light) return preset.styleUrls.light;
   if (preset?.styleUrl) return preset.styleUrl;
 

@@ -64,21 +64,21 @@ const LIGHT_PALETTE: BasemapPalette = {
 };
 
 const DARK_PALETTE: BasemapPalette = {
-  background: '#16181d',
-  land: '#22262d',
-  landCover: '#243028',
-  landUse: '#2a2e36',
-  water: '#1b3c54',
-  building: '#3a404a',
-  buildingOutline: '#4c5360',
-  road: '#4d5562',
-  roadMajor: '#c4a46a',
-  roadCasing: '#2c313a',
-  rail: '#6d7480',
-  boundary: '#8b93a1',
-  label: '#ece7df',
-  labelHalo: '#16181d',
-  place: '#9db7d8',
+  background: '#101218',
+  land: '#1c2129',
+  landCover: '#1e2a22',
+  landUse: '#252b34',
+  water: '#4a90b8',
+  building: '#4a5260',
+  buildingOutline: '#6b7382',
+  road: '#a7b0bd',
+  roadMajor: '#f0c56e',
+  roadCasing: '#2a303a',
+  rail: '#8b93a1',
+  boundary: '#b0b7c3',
+  label: '#f4f0e8',
+  labelHalo: '#0b0d12',
+  place: '#9ec4ea',
 };
 
 function paletteFor(theme: OvertureBasemapTheme): BasemapPalette {
@@ -289,5 +289,7 @@ export function buildOvertureBasemapStyle(
 }
 
 export function overtureBasemapTheme(styleName?: string): OvertureBasemapTheme {
-  return styleName?.trim().toLowerCase() === 'dark' ? 'dark' : 'light';
+  const key = styleName?.trim().toLowerCase() ?? '';
+  if (key === 'dark' || key === 'dataviz-dark' || key.endsWith('-dark')) return 'dark';
+  return 'light';
 }

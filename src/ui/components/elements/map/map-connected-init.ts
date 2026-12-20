@@ -665,6 +665,9 @@ export class MapConnectedInit extends MapBase {
           label: (this as unknown as { getMapLabel?: () => string }).getMapLabel?.() ?? '',
         });
 
+        mapEl(this)._onStyleLoadReaddLayers();
+        mapEl(this).applySchemeBasemapPaint();
+
         // Dispatch map-ready immediately so layers can be added
         this.dispatchEvent(
           new CustomEvent('ws-map-ready', {

@@ -2,7 +2,10 @@
  * waystone theme – all styles in CSS.
  * Import this file in your app: import 'waystone/ui/theme.css'
  * Default: light. Dark: @media (prefers-color-scheme: dark) or ws-map[theme="dark"].
+ * Named schemes use the same ids as @local-hosting/logger (`solarized-dark`, …).
  */
+
+@import './themes/schemes.css';
 
 /* Light (default). `:where` keeps defaults at zero specificity: bootstrap may inject this file after app tokens. */
 :where(:root) {

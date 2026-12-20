@@ -27,7 +27,10 @@ import {
   darkTheme,
   getSystemTheme,
   getSystemThemeMediaQuery,
+  themeClassNames,
 } from '../../../utils/theme';
+import { applySchemeBasemap } from '../../../themes/scheme-basemap';
+import { logThemeForMapTheme, setWaystoneLogTheme } from '@local-hosting/waystone/core';
 import { debug } from '../../../utils/logger';
 import {
   STUCK_PLACEHOLDER_MS as STUCK_MS,
@@ -277,14 +280,31 @@ export class MapStyleSetup extends MapConnectedInit {
    * Explicit `theme` attr wins; otherwise browser preference (or active system theme).
    */
   protected syncThemeClass(): void {
-    this.classList.remove('ws-theme-light', 'ws-theme-dark');
+    this.classList.remove(...themeClassNames());
     const themeAttr = this.getAttribute('theme');
     if (themeAttr && isValidTheme(themeAttr)) {
       this.classList.add('ws-theme-' + themeAttr);
+      setWaystoneLogTheme(logThemeForMapTheme(themeAttr));
+      this.applySchemeBasemapPaint();
       return;
     }
     const name = this._usingSystemTheme ? this._currentTheme.name : getSystemTheme();
     this.classList.add('ws-theme-' + name);
+    setWaystoneLogTheme(logThemeForMapTheme(name));
+    this.applySchemeBasemapPaint();
+  }
+
+  protected applySchemeBasemapPaint(): void {
+    if (!this.map) return;
+    const themeAttr = this.getAttribute('theme');
+    const themeName = themeAttr && isValidTheme(themeAttr)
+      ? themeAttr
+      : this._currentTheme.name;
+    try {
+      applySchemeBasemap(this.map, themeName);
+    } catch {
+      // Style may still be loading; style-load reapplies the scheme paint.
+    }
   }
 
   /**

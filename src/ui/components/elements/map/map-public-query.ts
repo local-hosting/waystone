@@ -88,6 +88,7 @@ import {
 } from '../../../utils/layer-styles';
 
 import { MapPublicNav } from './map-public-nav';
+import { resetSchemeBasemapPaint } from '../../../themes/scheme-basemap';
 
 export class MapPublicQuery extends MapPublicNav {
   protected _onStyleLoadReaddLayers(): void {
@@ -182,12 +183,14 @@ export class MapPublicQuery extends MapPublicNav {
           dispatched = true;
           cleanup();
           debug.log('dispatching ws-map-style-load', { fromTimeout, styleReady: ready });
+          resetSchemeBasemapPaint(this.map);
           this.dispatchEvent(
             new CustomEvent('ws-map-style-load', {
               detail: { map: this.map, element: this },
               bubbles: true,
             })
           );
+          this.applySchemeBasemapPaint();
         });
       });
     };

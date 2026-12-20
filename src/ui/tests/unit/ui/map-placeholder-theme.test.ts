@@ -35,4 +35,8 @@ describe('ws-map placeholder theme (no dark FOUC)', () => {
     expect(styleSetup).toMatch(/getSystemTheme\(\)/)
     expect(styleSetup).toMatch(/this\.classList\.add\('ws-theme-' \+ name\)/)
   })
+
+  it('clears every built-in theme class before applying a named color scheme', () => {
+    expect(styleSetup).toMatch(/themeClassNames\(\)/)
+  })
 })

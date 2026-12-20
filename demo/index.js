@@ -3,7 +3,12 @@ import { createMcpChatController } from './shared/mcp-chat-controller.js';
 import { createMapPerformanceLogger } from './shared/map-performance.js';
 import { waystoneNotify } from '../src/core/utils/logger.ts';
 import { addControlToMapInstance } from '../src/ui/components/map-control-ops.ts';
-import { createMapThemeController } from '../src/ui/utils/map-surface/theme.ts';
+import {
+  createMapThemeController,
+  isValidTheme,
+  themeBackground,
+} from '../src/ui/utils/map-surface/theme.ts';
+import { workspaceSchemeTokens } from '../src/ui/themes/workspace-scheme.ts';
 import { encodeGeohash, decodeGeohash, geohashBounds } from '../src/core/utils/geohash/index.ts';
 import { coordinatesToH3, h3ToCoordinates } from '../src/h3/src/geometry/core.ts';
 import { h3ResolutionFromZoom } from '../src/h3/src/geometry/resolution-from-zoom.ts';
@@ -76,6 +81,7 @@ const messagesElement = document.getElementById('ws-chat-messages');
 const formElement = document.getElementById('ws-chat-form');
 const inputElement = document.getElementById('ws-chat-input');
 const themeToggleElement = document.getElementById('ws-theme-toggle');
+const schemeSelectElement = document.getElementById('ws-scheme-select');
 const latInputElement = document.getElementById('ws-map-lat');
 const lngInputElement = document.getElementById('ws-map-lng');
 const zoomInputElement = document.getElementById('ws-map-zoom');
@@ -164,6 +170,39 @@ function writeClickedScopeInspector() {
   }
 }
 
+const WORKSPACE_SCHEME_VARS = [
+  '--canvas-bg',
+  '--canvas-paper',
+  '--canvas-ink',
+  '--canvas-muted',
+  '--canvas-line',
+];
+
+function applyWorkspaceScheme(themeName) {
+  const tokens = workspaceSchemeTokens(themeName);
+  if (!tokens) {
+    for (const name of WORKSPACE_SCHEME_VARS) document.body.style.removeProperty(name);
+    delete document.body.dataset.scheme;
+    return;
+  }
+  document.body.dataset.scheme = themeName;
+  document.body.style.setProperty('--canvas-bg', tokens.canvas);
+  document.body.style.setProperty('--canvas-paper', tokens.paper);
+  document.body.style.setProperty('--canvas-ink', tokens.ink);
+  document.body.style.setProperty('--canvas-muted', tokens.muted);
+  document.body.style.setProperty('--canvas-line', tokens.line);
+}
+
+function selectedSchemeFamily() {
+  return schemeSelectElement?.value ?? '';
+}
+
+function themeNameForFamily(family, mode) {
+  if (!family) return mode;
+  const named = `${family}-${mode}`;
+  return isValidTheme(named) ? named : mode;
+}
+
 const themeController = createMapThemeController({
   initialThemeName:
     mapElement.getAttribute('theme') === 'dark'
@@ -173,14 +212,16 @@ const themeController = createMapThemeController({
         : undefined,
   followSystem: mapElement.getAttribute('theme') === null,
   onChange(themeName) {
-    document.body.dataset.theme = themeName;
+    const mode = themeBackground(themeName);
+    document.body.dataset.theme = mode;
+    applyWorkspaceScheme(themeName);
     if (typeof mapElement.setTheme === 'function') {
       mapElement.setTheme(themeName);
     } else {
       mapElement.setAttribute('theme', themeName);
     }
     if (themeToggleElement) {
-      const dark = themeName === 'dark';
+      const dark = mode === 'dark';
       themeToggleElement.textContent = dark ? '☀' : '☾';
       themeToggleElement.setAttribute(
         'aria-label',
@@ -192,6 +233,11 @@ const themeController = createMapThemeController({
 
 themeToggleElement?.addEventListener('click', () => {
   themeController.toggleThemeName();
+});
+
+schemeSelectElement?.addEventListener('change', () => {
+  const mode = themeBackground(themeController.getThemeName());
+  themeController.setThemeName(themeNameForFamily(selectedSchemeFamily(), mode));
 });
 
 const encodeDemoGeohash = encodeGeohash(7);
@@ -436,6 +482,36 @@ function writeCameraScopeInspector(liveMap, lng, lat, zoom) {
   syncClickedScopeH3(liveMap);
 }
 
+function boundsFromH3Cell(cell) {
+  const boundary = h3ToBoundary(cell);
+  if (!boundary.length) return null;
+  const lngs = boundary.map(([, lng]) => lng);
+  const lats = boundary.map(([lat]) => lat);
+  return [Math.min(...lngs), Math.min(...lats), Math.max(...lngs), Math.max(...lats)];
+}
+
+function applyMapViewBounds(liveMap, bounds) {
+  const frame = liveMap.cameraForBounds?.(
+    [[bounds[0], bounds[1]], [bounds[2], bounds[3]]],
+    { padding: 24 },
+  );
+  const center = frame?.center;
+  const lng = typeof center?.lng === 'number' ? center.lng : center?.[0];
+  const lat = typeof center?.lat === 'number' ? center.lat : center?.[1];
+  const zoom = frame?.zoom;
+  if (![lng, lat, zoom].every(Number.isFinite)) {
+    syncMapInspector(liveMap);
+    return;
+  }
+  void mcp.syncCamera({
+    lat,
+    lng,
+    zoom,
+    pitch: Number(pitchInputElement?.value) || liveMap.getPitch?.() || 0,
+    bearing: Number(bearingInputElement?.value) || liveMap.getBearing?.() || 0,
+  }, true);
+}
+
 function applyMapInspector(liveMap) {
   if (!liveMap) return;
   const lat = Number(latInputElement?.value);
@@ -502,6 +578,26 @@ function attachMapInspectorInputs(liveMap) {
       syncMapInspector(liveMap);
     }
   });
+
+  outerH3InputElement?.addEventListener('change', () => {
+    try {
+      const bounds = boundsFromH3Cell(outerH3InputElement.value.trim());
+      if (!bounds) throw new Error('empty h3');
+      applyMapViewBounds(liveMap, bounds);
+    } catch {
+      syncMapInspector(liveMap);
+    }
+  });
+
+  outerGeohashInputElement?.addEventListener('change', () => {
+    try {
+      const hash = outerGeohashInputElement.value.trim();
+      if (!hash) throw new Error('empty geohash');
+      applyMapViewBounds(liveMap, geohashBounds(hash));
+    } catch {
+      syncMapInspector(liveMap);
+    }
+  });
 }
 
 const performanceLogger = createMapPerformanceLogger({
@@ -522,6 +618,7 @@ const mcp = createMcpChatController({
   formElement,
   inputElement,
   onThemeChange(themeName) {
+    if (!isValidTheme(themeName)) return;
     if (themeController.getThemeName() === themeName) return;
     themeController.setThemeName(themeName);
   },
@@ -1627,7 +1724,7 @@ if (providerTabs) {
 let activeProviderName = 'open-maps';
 
 function activeThemeName() {
-  return mapElement.getAttribute('theme') === 'dark' ? 'dark' : 'light';
+  return themeBackground(mapElement.getAttribute('theme') ?? themeController.getThemeName());
 }
 
 function styleUrlForMode(mode) {

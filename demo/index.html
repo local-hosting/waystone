@@ -19,7 +19,7 @@
       --canvas-paper: #18181b;
       --canvas-ink: #fafafa;
       --canvas-muted: #a1a1aa;
-      background: #09090b;
+      background: var(--canvas-bg, #09090b);
     }
 
     body.ws-map-workspace[data-theme="dark"] .ws-map-panel,
@@ -32,22 +32,23 @@
     }
 
     body.ws-map-workspace[data-theme="dark"] .ws-theme-toggle,
+    body.ws-map-workspace[data-theme="dark"] .ws-scheme-select,
     body.ws-map-workspace[data-theme="dark"] .ws-provider-tabs {
       border-color: rgb(255 255 255 / 0.14);
-      background: rgb(24 24 27 / 0.82);
-      color: #fafafa;
+      background: color-mix(in srgb, var(--canvas-paper) 82%, transparent);
+      color: var(--canvas-ink);
     }
 
     body.ws-map-workspace[data-theme="dark"] .ws-chat-form input {
       border-color: var(--canvas-line);
-      background: #27272a;
-      color: #fafafa;
+      background: var(--canvas-paper);
+      color: var(--canvas-ink);
     }
 
     body.ws-map-workspace[data-theme="dark"] .ws-chat-suggest {
       border-color: var(--canvas-line);
-      background: #18181b;
-      color: #fafafa;
+      background: var(--canvas-paper);
+      color: var(--canvas-ink);
     }
 
     body.ws-map-workspace[data-theme="dark"] .ws-chat-form .ws-chat-suggest button {
@@ -61,13 +62,13 @@
     }
 
     body.ws-map-workspace[data-theme="dark"] .ws-map-field {
-      background: #27272a;
-      color: #fafafa;
+      background: var(--canvas-bg, #27272a);
+      color: var(--canvas-ink);
     }
 
     body.ws-map-workspace[data-theme="dark"] .ws-map-field span {
-      background: #27272a;
-      color: #fafafa;
+      background: var(--canvas-bg, #27272a);
+      color: var(--canvas-ink);
       box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.18);
     }
 
@@ -133,7 +134,6 @@
     body.ws-map-workspace[data-theme="dark"] #ws-map-workspace-map {
       border-color: var(--canvas-line);
       background: #18181b;
-      --ws-key-color: #2f74da;
     }
 
     body.ws-map-workspace {
@@ -141,7 +141,7 @@
       height: 100vh;
       margin: 0;
       overflow: hidden;
-      background: #f4f4f5;
+      background: var(--canvas-bg, #f4f4f5);
       color: var(--canvas-ink);
       font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
@@ -239,6 +239,25 @@
       min-width: 0;
     }
 
+    .ws-theme-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 0 0 auto;
+    }
+
+    .ws-scheme-select {
+      max-width: 118px;
+      height: 26px;
+      border: 1px solid rgb(24 24 27 / 0.12);
+      border-radius: 999px;
+      background: rgb(255 255 255 / 0.72);
+      color: var(--canvas-ink);
+      font: inherit;
+      font-size: 11px;
+      padding: 0 8px;
+    }
+
     .ws-theme-toggle {
       width: 26px;
       height: 26px;
@@ -320,7 +339,7 @@
       height: 24px;
       border: 0;
       border-radius: 6px;
-      background: #f4f4f5;
+      background: var(--canvas-bg, #f4f4f5);
       color: var(--canvas-ink);
       font: inherit;
       font-size: 11px;
@@ -383,7 +402,7 @@
       height: 24px;
       border: 0;
       border-radius: 6px;
-      background: #f4f4f5;
+      background: var(--canvas-bg, #f4f4f5);
       padding: 2px 7px 2px 4px;
       box-sizing: border-box;
       font-size: 10px;
@@ -664,7 +683,7 @@
       box-sizing: border-box;
       border: 0;
       border-radius: 6px;
-      background: #f4f4f5;
+      background: var(--canvas-bg, #f4f4f5);
       color: var(--canvas-ink);
       padding: 0 8px;
       font: inherit;
@@ -848,7 +867,17 @@
             <div class="ws-map-brand-meta">Map workspace</div>
           </div>
         </div>
-        <button id="ws-theme-toggle" class="ws-theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch theme">☾</button>
+        <div class="ws-theme-controls">
+          <select id="ws-scheme-select" class="ws-scheme-select" aria-label="Color scheme" title="Color scheme">
+            <option value="">Default</option>
+            <option value="solarized">Solarized</option>
+            <option value="gruvbox">Gruvbox</option>
+            <option value="tokyo-night">Tokyo Night</option>
+            <option value="dracula">Dracula</option>
+            <option value="catppuccin">Catppuccin</option>
+          </select>
+          <button id="ws-theme-toggle" class="ws-theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch theme">☾</button>
+        </div>
       </header>
       <ws-control-clock map="ws-map-workspace-map"></ws-control-clock>
       <section class="ws-map-inspector" aria-label="Map view">
@@ -858,8 +887,8 @@
             <label class="ws-map-field"><span>ZO</span><input id="ws-map-zoom" inputmode="decimal" /></label>
             <label class="ws-map-field"><span>PI</span><input id="ws-map-pitch" inputmode="decimal" /></label>
             <label class="ws-map-field"><span>BE</span><input id="ws-map-bearing" inputmode="decimal" /></label>
-            <label class="ws-map-field"><span>H3</span><input id="ws-map-h3-outer" readonly /></label>
-            <label class="ws-map-field"><span>GH</span><input id="ws-map-geohash-outer" readonly /></label>
+            <label class="ws-map-field"><span>H3</span><input id="ws-map-h3-outer" /></label>
+            <label class="ws-map-field"><span>GH</span><input id="ws-map-geohash-outer" /></label>
           </div>
         </div>
         <div class="ws-map-inspector-section">
