@@ -9,4 +9,11 @@ describe('maki stop icons', () => {
     expect(makiImageId('cafe', '#2563eb')).toBe('ws-maki-2563eb-cafe');
     expect(makiDataUrl('cafe', '#36a')).toContain(encodeURIComponent('fill="#3366aa"'));
   });
+
+  it('draws rail, bus, and ferry glyphs', () => {
+    expect(makiSvg('rail')).toContain('<path');
+    expect(makiSvg('bus')).toContain('<path');
+    expect(makiSvg('ferry')).toContain('<path');
+  });
 });
+

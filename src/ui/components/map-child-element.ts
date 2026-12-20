@@ -83,6 +83,7 @@ export class MapChildElement extends BaseElement {
   private _mapReadyHandler: (() => void | Promise<void>) | null = null;
   protected _mapUnloadHandler: (() => void) | null = null;
   private _styleLoadHandler: (() => void) | null = null;
+  private _styleLoadFrame: number | null = null;
   private _contextLostHandler: (() => void) | null = null;
   private _mapReadyParent: HTMLElement | null = null;
   private _processedMapInstances: WeakSet<MapInstance> = new WeakSet();
@@ -278,7 +279,10 @@ export class MapChildElement extends BaseElement {
         // MapTiler coalesceChanges during the same render as the event.
         const handleStyleLoad = () => {
           debug.log('ws-map-style-load received', { tagName: this.tagName });
-          requestAnimationFrame(() => {
+          if (this._styleLoadFrame != null) cancelAnimationFrame(this._styleLoadFrame);
+          this._styleLoadFrame = requestAnimationFrame(() => {
+            this._styleLoadFrame = null;
+            if (!this.isConnected) return;
             debug.log('onStyleLoad running', { tagName: this.tagName });
             this.onStyleLoad();
           });
@@ -321,6 +325,10 @@ export class MapChildElement extends BaseElement {
     if (this._styleLoadHandler && this._mapReadyParent) {
       this._mapReadyParent.removeEventListener('ws-map-style-load', this._styleLoadHandler);
       this._styleLoadHandler = null;
+    }
+    if (this._styleLoadFrame != null) {
+      cancelAnimationFrame(this._styleLoadFrame);
+      this._styleLoadFrame = null;
     }
 
     if (this._contextLostHandler && this._mapReadyParent) {
