@@ -3,7 +3,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-import { waystoneConsumerViteResolveAliases } from '../../../bootstrap/vite-consumer-resolve';
+import {
+  waystoneConsumerViteResolveAliases,
+  waystoneMapLibreWorkerPlugin,
+} from '../../../bootstrap/vite-consumer-resolve';
 
 const waystoneRoot = join(dirname(fileURLToPath(import.meta.url)), '../../../../..');
 
@@ -23,5 +26,28 @@ describe('waystoneConsumerViteResolveAliases', () => {
     expect(maplibreCss?.replacement).toMatch(/maplibre-gl\.css$/);
     expect(existsSync(maplibreJs!.replacement)).toBe(true);
     expect(existsSync(maplibreCss!.replacement)).toBe(true);
+  });
+});
+
+describe('waystoneMapLibreWorkerPlugin', () => {
+  it('emits MapLibre worker assets without a node_modules web path', () => {
+    const plugin = waystoneMapLibreWorkerPlugin(waystoneRoot);
+    const emitted: Array<{ fileName?: string }> = [];
+    plugin.generateBundle?.call(
+      {
+        emitFile(asset: { fileName?: string }) {
+          emitted.push(asset);
+          return 'id';
+        },
+      } as never,
+      {} as never,
+      {} as never,
+      false,
+    );
+    expect(emitted.map((asset) => asset.fileName).sort()).toEqual([
+      'assets/maplibre-gl-shared.mjs',
+      'assets/maplibre-gl-worker.mjs',
+    ]);
+    expect(emitted.every((asset) => !String(asset.fileName).includes('node_modules'))).toBe(true);
   });
 });

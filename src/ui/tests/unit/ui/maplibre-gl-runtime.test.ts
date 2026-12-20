@@ -1,38 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { selectMapLibreWorkerUrl } from '../../../providers/maplibre-gl-runtime';
+import { resolveMapLibreWorkerUrl } from '../../../providers/maplibre-gl-runtime';
 
-describe('selectMapLibreWorkerUrl', () => {
-  it('leaves the default when the sibling worker is already served', async () => {
-    const url = await selectMapLibreWorkerUrl({
-      moduleUrl: 'https://app.example/assets/maplibre-gl.mjs',
-      pageUrl: 'https://app.example/',
-      probe: async (candidate) => candidate.endsWith('/assets/maplibre-gl-worker.mjs'),
+describe('resolveMapLibreWorkerUrl', () => {
+  it('serves the worker from the app asset path under a GitHub Pages base', () => {
+    const url = resolveMapLibreWorkerUrl({
+      moduleUrl: 'https://local-hosting.github.io/waystone/assets/maplibre-style-provider.js',
+      baseUrl: '/waystone/',
     });
-    expect(url).toBeNull();
+    expect(url).toBe('https://local-hosting.github.io/waystone/assets/maplibre-gl-worker.mjs');
+    expect(url).not.toContain('/node_modules/');
   });
 
-  it('uses the package worker without requesting a sibling of the bundle', async () => {
-    const probed: string[] = [];
-    const url = await selectMapLibreWorkerUrl({
-      moduleUrl: 'https://app.example/assets/maps.js',
-      pageUrl: 'https://app.example/index.html',
-      probe: async (candidate) => {
-        probed.push(candidate);
-        return candidate.includes('/node_modules/maplibre-gl/dist/');
-      },
+  it('keeps the worker beside the Waystone runtime when the library is not bundled', () => {
+    const url = resolveMapLibreWorkerUrl({
+      moduleUrl: 'https://app.example/dist/esm/providers/maplibre-gl-runtime.js',
     });
-    expect(probed).toEqual([
-      'https://app.example/node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs',
-    ]);
-    expect(url).toBe(probed[0]);
-  });
-
-  it('does nothing when neither worker URL can be fetched', async () => {
-    const url = await selectMapLibreWorkerUrl({
-      moduleUrl: 'https://app.example/assets/maps.js',
-      pageUrl: 'https://app.example/',
-      probe: async () => false,
-    });
-    expect(url).toBeNull();
+    expect(url).toBe('https://app.example/dist/esm/providers/maplibre-gl-worker.mjs');
+    expect(url).not.toContain('/node_modules/');
   });
 });

@@ -8,3 +8,5 @@ export declare function waystoneConsumerViteResolveAliases(waystonePackageRoot: 
 export declare function waystoneConsumerOptimizeDepsEsbuildAliases(waystonePackageRoot: string): Record<string, string>;
 /** Pre-resolve nested map SDK ids (Vite alias alone can miss optimizeDeps edge cases). */
 export declare function waystoneConsumerViteResolvePlugin(waystonePackageRoot: string): Plugin;
+/** Emit MapLibre worker files as app assets so hosts never serve `/node_modules`. */
+export declare function waystoneMapLibreWorkerPlugin(waystonePackageRoot: string): Plugin;

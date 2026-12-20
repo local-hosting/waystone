@@ -1,6 +1,8 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { Alias, Plugin } from 'vite';
+
+const MAPLIBRE_WORKER_FILES = ['maplibre-gl-worker.mjs', 'maplibre-gl-shared.mjs'] as const;
 
 function firstExistingPath(paths: string[]): string | null {
   for (const path of paths) {
@@ -116,11 +118,52 @@ function replacementForFind(aliases: Alias[], id: string): string | null {
 /** Pre-resolve nested map SDK ids (Vite alias alone can miss optimizeDeps edge cases). */
 export function waystoneConsumerViteResolvePlugin(waystonePackageRoot: string): Plugin {
   const aliases = waystoneConsumerViteResolveAliases(waystonePackageRoot);
+  const workerPlugin = waystoneMapLibreWorkerPlugin(waystonePackageRoot);
   return {
     name: 'waystone-map-sdk-resolve',
     enforce: 'pre',
     resolveId(source) {
       return replacementForFind(aliases, source) ?? null;
+    },
+    configureServer: workerPlugin.configureServer,
+    generateBundle: workerPlugin.generateBundle,
+  };
+}
+
+function maplibreDistFile(waystonePackageRoot: string, fileName: string): string | null {
+  const packageRoot = nestedPackageRoot(waystonePackageRoot, 'maplibre-gl');
+  if (!packageRoot) return null;
+  const file = resolve(packageRoot, 'dist', fileName);
+  return existsSync(file) ? file : null;
+}
+
+/** Emit MapLibre worker files as app assets so hosts never serve `/node_modules`. */
+export function waystoneMapLibreWorkerPlugin(waystonePackageRoot: string): Plugin {
+  return {
+    name: 'waystone-maplibre-worker',
+    configureServer(server) {
+      server.middlewares.use((request, response, next) => {
+        const pathname = (request.url ?? '').split('?')[0] ?? '';
+        const fileName = MAPLIBRE_WORKER_FILES.find((name) => pathname.endsWith(`/assets/${name}`));
+        if (!fileName) return next();
+        const file = maplibreDistFile(waystonePackageRoot, fileName);
+        if (!file) return next();
+        response.setHeader('Content-Type', 'text/javascript');
+        response.end(readFileSync(file));
+      });
+    },
+    generateBundle() {
+      for (const fileName of MAPLIBRE_WORKER_FILES) {
+        const file = maplibreDistFile(waystonePackageRoot, fileName);
+        if (!file) {
+          throw new Error(`MapLibre worker asset missing: ${fileName}`);
+        }
+        this.emitFile({
+          type: 'asset',
+          fileName: `assets/${fileName}`,
+          source: readFileSync(file),
+        });
+      }
     },
   };
 }
