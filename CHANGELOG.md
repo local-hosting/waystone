@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.10
+
+- Serve the MapLibre tile worker from Waystone-owned app assets so GitHub Pages and bundled hosts can decode tiles without a public `/node_modules` URL.
+
 ## 0.5.9
 
 - Add named map color schemes that recolor the basemap and keep the logger theme in sync.
