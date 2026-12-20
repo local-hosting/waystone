@@ -31,7 +31,7 @@ Say **service**, **plugin**, or **UI provider** — not bare "provider".
 | `@local-hosting/waystone/ui` | `src/ui/` |
 | `@local-hosting/waystone/service` | `src/service/` |
 | `@local-hosting/waystone/crosswalk` | `src/crosswalk/` |
-| `@local-hosting/waystone/foursquare`, `@local-hosting/waystone/google`, `@local-hosting/waystone/mapbox`, `@local-hosting/waystone/maptiler`, `@local-hosting/waystone/here`, `@local-hosting/waystone/osm`, `@local-hosting/waystone/esri` | `src/providers/*/` |
+| `@local-hosting/waystone/foursquare`, `@local-hosting/waystone/google`, `@local-hosting/waystone/mapbox`, `@local-hosting/waystone/maptiler`, `@local-hosting/waystone/here`, `@local-hosting/waystone/osm`, `@local-hosting/waystone/esri`, `@local-hosting/waystone/overture` | `src/providers/*/` |
 
 ## Install
 
@@ -58,7 +58,7 @@ npm ships **one** dependency: `@local-hosting/waystone` (built slices under `src
 
 **Capability-specific helpers**: `ensureGeocodingRouterReady()`, `ensureIsochroneRouterReady()`.
 
-**Opt-in**: HERE, OSM, Esri — register explicitly.
+**Opt-in**: HERE, OSM, Esri, and Overture places — register explicitly. The Overture basemap is the `overture` map provider. Theme overlays still register with `registerOvertureLayerDatasets({ release })` from `@local-hosting/waystone/ui/geojson-loader`.
 
 ```typescript
 import {

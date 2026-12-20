@@ -1,4 +1,4 @@
-import { copyFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -81,6 +81,7 @@ function srcEntries(ignore = new Set()) {
     'map-view-scope',
     'providers',
     'storage',
+    'themes',
     'utils',
   ]) {
     const full = join(waystoneRoot, name);
@@ -95,13 +96,17 @@ const cjsIgnore = new Set(['src/utils/performance/worker-pool.ts']);
 
 async function copyThemeCss() {
   const src = join(waystoneRoot, 'theme.css');
+  const schemeSrc = join(waystoneRoot, 'themes/schemes.css');
+  let css = await readFile(src, 'utf8');
+  const schemeCss = await readFile(schemeSrc, 'utf8');
+  css = css.replace("@import './themes/schemes.css';", schemeCss.trimEnd());
   for (const dest of [
     join(waystoneRoot, 'dist/ui/theme.css'),
     join(waystoneRoot, 'dist/esm/ui/theme.css'),
     join(waystoneRoot, 'dist/esm/theme.css'),
   ]) {
     await mkdir(dirname(dest), { recursive: true });
-    await copyFile(src, dest);
+    await writeFile(dest, css);
     console.log(`[waystone build] copied theme.css → ${dest.replace(`${waystoneRoot}/`, '')}`);
   }
 }

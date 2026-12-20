@@ -29,6 +29,7 @@
     "../map-view-scope/**/*.ts",
     "../providers/**/*.ts",
     "../storage/**/*.ts",
+    "../themes/**/*.ts",
     "../utils/**/*.ts"
   ],
   "exclude": [

@@ -422,6 +422,10 @@ export class H3Element extends MapChildElement {
     if (this.lineLayerId && this.map?.getLayer?.(this.lineLayerId)) {
       this.map?.setLayoutProperty?.(this.lineLayerId, 'visibility', visibility);
     }
+
+    if (this.maskLayerId && this.map?.getLayer?.(this.maskLayerId)) {
+      this.map?.setLayoutProperty?.(this.maskLayerId, 'visibility', visibility);
+    }
   }
 
   override disconnectedCallback(): void {

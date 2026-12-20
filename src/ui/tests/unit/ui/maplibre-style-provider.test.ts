@@ -18,10 +18,42 @@ describe('MapLibre style provider presets', () => {
     );
   });
 
+  it('treats Tokyo Night as night, and still uses the dark basemap for night and dark names', () => {
+    expect(resolvePresetStyle('open-maps', {}, 'tokyo-night-dark')).toBe(
+      'https://tiles.openfreemap.org/styles/dark'
+    );
+    expect(resolvePresetStyle('open-maps', {}, 'tokyo-night-light')).toBe(
+      'https://tiles.openfreemap.org/styles/bright'
+    );
+    expect(resolvePresetStyle('open-maps', {}, 'dataviz-dark')).toBe(
+      'https://tiles.openfreemap.org/styles/dark'
+    );
+    expect(resolvePresetStyle('open-maps', {}, 'solarized-dark')).toBe(
+      'https://tiles.openfreemap.org/styles/dark'
+    );
+  });
+
   it('prefers an explicit style URL', () => {
     expect(resolvePresetStyle('here', { styleUrl: 'https://example.test/style.json' })).toBe(
       'https://example.test/style.json'
     );
+  });
+
+  it('lets a theme swap replace a stock Open Maps style URL', () => {
+    expect(
+      resolvePresetStyle(
+        'open-maps',
+        { styleUrl: 'https://tiles.openfreemap.org/styles/bright' },
+        'dark',
+      ),
+    ).toBe('https://tiles.openfreemap.org/styles/dark');
+    expect(
+      resolvePresetStyle(
+        'open-maps',
+        { styleUrl: 'https://tiles.openfreemap.org/styles/dark' },
+        'light',
+      ),
+    ).toBe('https://tiles.openfreemap.org/styles/bright');
   });
 
   it('coalesces a missing ref length outside the shield sprite range', () => {

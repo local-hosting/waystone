@@ -110,10 +110,31 @@ describe('map-control-ops', () => {
     class MapLibreNavigationControl {
       _rotateCompassArrow() {}
     }
-    const map = { addControl: () => undefined };
-    const control = new MapLibreNavigationControl();
+    const prev = (window as unknown as { maplibregl?: unknown }).maplibregl;
+    (window as unknown as { maplibregl: { NavigationControl: typeof MapLibreNavigationControl } }).maplibregl =
+      { NavigationControl: MapLibreNavigationControl };
+    try {
+      const map = { addControl: () => undefined };
+      const control = new MapLibreNavigationControl();
 
-    expect(controlIsCompatibleWithMap(map, control)).toBe(false);
+      expect(controlIsCompatibleWithMap(map, control)).toBe(false);
+    } finally {
+      if (prev === undefined) {
+        delete (window as unknown as { maplibregl?: unknown }).maplibregl;
+      } else {
+        (window as unknown as { maplibregl: unknown }).maplibregl = prev;
+      }
+    }
+  });
+
+  it('accepts Mapbox navigation controls even though they share _rotateCompassArrow', () => {
+    class MapboxNavigationControl {
+      _rotateCompassArrow() {}
+    }
+    const map = { addControl: () => undefined };
+    const control = new MapboxNavigationControl();
+
+    expect(controlIsCompatibleWithMap(map, control)).toBe(true);
   });
 
   it('unbound removeControl reproduces the NavigationControl crash', () => {

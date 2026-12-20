@@ -6,7 +6,7 @@
  */
 
 import { createBrowserLogger } from '@local-hosting/logger/browser';
-import type { PBLogger } from '@local-hosting/logger';
+import type { LogThemeId, PBLogger } from '@local-hosting/logger';
 import { WAYSTONE_LOG_THEME } from './waystone-log-theme';
 
 export interface LoggerOptions {
@@ -31,12 +31,49 @@ export interface Logger {
 const WAYSTONE_TAG_PREFIX = /^\[(?:ws-[^\]]+|layer-styles)\]\s*/;
 
 const DEFAULT_MODULE = 'ws-core';
+const WAYSTONE_LOG_STATE = Symbol.for('local-hosting.waystone.log-state');
 
-const rootPb = createBrowserLogger('waystone', {
-  theme: WAYSTONE_LOG_THEME,
-  layout: 'complex',
-});
-const pbByModule = new Map<string, PBLogger>();
+interface WaystoneLogState {
+  theme: LogThemeId;
+  rootPb: PBLogger;
+  pbByModule: Map<string, PBLogger>;
+}
+
+function createRootLogger(theme: LogThemeId): PBLogger {
+  return createBrowserLogger('waystone', {
+    theme,
+    layout: 'complex',
+  });
+}
+
+function createLogState(): WaystoneLogState {
+  return {
+    theme: WAYSTONE_LOG_THEME,
+    rootPb: createRootLogger(WAYSTONE_LOG_THEME),
+    pbByModule: new Map<string, PBLogger>(),
+  };
+}
+
+function logState(): WaystoneLogState {
+  const host = globalThis as typeof globalThis & {
+    [WAYSTONE_LOG_STATE]?: WaystoneLogState;
+  };
+  host[WAYSTONE_LOG_STATE] ??= createLogState();
+  return host[WAYSTONE_LOG_STATE];
+}
+
+export function getWaystoneLogTheme(): LogThemeId {
+  return logState().theme;
+}
+
+/** Rebuild scoped loggers so later lines use the map's logger palette. */
+export function setWaystoneLogTheme(theme: LogThemeId): void {
+  const state = logState();
+  if (theme === state.theme) return;
+  state.theme = theme;
+  state.rootPb = createRootLogger(theme);
+  state.pbByModule.clear();
+}
 
 function moduleNameForScope(scope: string | undefined): string {
   if (!scope) return DEFAULT_MODULE;
@@ -54,23 +91,27 @@ function parseLegacyTag(message: string): { module: string; text: string } | nul
   return { module: legacyTagToModule(match[1]), text: message.slice(match[0].length) };
 }
 
+function scopedPb(scope: string | undefined): PBLogger {
+  return pbForModule(moduleNameForScope(scope));
+}
+
 function resolveEmitTarget(
   scope: string | undefined,
-  defaultPb: PBLogger,
   message: string,
 ): { pb: PBLogger; text: string } {
   const legacy = parseLegacyTag(message);
   if (legacy) {
     return { pb: pbForModule(legacy.module), text: legacy.text };
   }
-  return { pb: defaultPb, text: formatWaystoneMessage(scope, message) };
+  return { pb: scopedPb(scope), text: formatWaystoneMessage(scope, message) };
 }
 
 function pbForModule(module: string): PBLogger {
-  const cached = pbByModule.get(module);
+  const state = logState();
+  const cached = state.pbByModule.get(module);
   if (cached) return cached;
-  const child = rootPb.child({ module });
-  pbByModule.set(module, child);
+  const child = state.rootPb.child({ module });
+  state.pbByModule.set(module, child);
   return child;
 }
 
@@ -163,22 +204,21 @@ export type WaystoneNotify = Pick<DebugLogger, 'log' | 'warn' | 'error'> & {
 };
 
 export function waystoneNotify(scope: string): WaystoneNotify {
-  const defaultPb = pbForModule(moduleNameForScope(scope));
   return {
     log(message: string, ...args: unknown[]) {
-      const { pb, text } = resolveEmitTarget(scope, defaultPb, message);
+      const { pb, text } = resolveEmitTarget(scope, message);
       emitPb(pb, 'debug', text, args);
     },
     warn(message: string, ...args: unknown[]) {
-      const { pb, text } = resolveEmitTarget(scope, defaultPb, message);
+      const { pb, text } = resolveEmitTarget(scope, message);
       emitPb(pb, 'warn', text, args);
     },
     error(message: string, ...args: unknown[]) {
-      const { pb, text } = resolveEmitTarget(scope, defaultPb, message);
+      const { pb, text } = resolveEmitTarget(scope, message);
       emitPb(pb, 'error', text, args);
     },
     event(name: string, fields?: Record<string, unknown>) {
-      const { pb, text } = resolveEmitTarget(scope, defaultPb, name);
+      const { pb, text } = resolveEmitTarget(scope, name);
       if (fields && isMetaObject(fields)) {
         pb.event(text, sanitizeMetaValue(fields) as Record<string, unknown>);
         return;
@@ -190,7 +230,6 @@ export function waystoneNotify(scope: string): WaystoneNotify {
 
 export function createLogger(options?: LoggerOptions): Logger {
   const { windowFlag = '__DEBUG__', scope } = options || {};
-  const defaultPb = pbForModule(moduleNameForScope(scope));
 
   const isBrowser = typeof window !== 'undefined';
 
@@ -217,16 +256,16 @@ export function createLogger(options?: LoggerOptions): Logger {
   const debug: DebugLogger = {
     log(message: string, ...args: unknown[]): void {
       if (!isDebugEnabled()) return;
-      const { pb, text } = resolveEmitTarget(scope, defaultPb, message);
+      const { pb, text } = resolveEmitTarget(scope, message);
       emitPb(pb, 'debug', text, args);
     },
     warn(message: string, ...args: unknown[]): void {
       if (!isDebugEnabled()) return;
-      const { pb, text } = resolveEmitTarget(scope, defaultPb, message);
+      const { pb, text } = resolveEmitTarget(scope, message);
       emitPb(pb, 'warn', text, args);
     },
     error(message: string, ...args: unknown[]): void {
-      const { pb, text } = resolveEmitTarget(scope, defaultPb, message);
+      const { pb, text } = resolveEmitTarget(scope, message);
       emitPb(pb, 'error', text, args);
     },
   };

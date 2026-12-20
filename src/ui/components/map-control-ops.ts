@@ -44,21 +44,10 @@ export function controlIsCompatibleWithMap(
     mapboxgl?: { NavigationControl?: new (...args: unknown[]) => unknown };
   };
 
+  // Mapbox and MapLibre NavigationControls both expose `_rotateCompassArrow` —
+  // never use that as a MapLibre-only signal (it rejects real Mapbox nav).
   if (typeof map.getRoll !== 'function') {
-    const controlRecord =
-      control != null && (typeof control === 'object' || typeof control === 'function')
-        ? control as Record<string, unknown>
-        : null;
-    if (
-      controlRecord &&
-      (typeof controlRecord._rotateCompassArrow === 'function' ||
-        typeof (controlRecord.constructor as { prototype?: Record<string, unknown> } | undefined)
-          ?.prototype?._rotateCompassArrow === 'function')
-    ) {
-      return false;
-    }
-    const MapLibreNavigation =
-      globals.maplibregl?.NavigationControl;
+    const MapLibreNavigation = globals.maplibregl?.NavigationControl;
     if (
       typeof MapLibreNavigation === 'function' &&
       control instanceof MapLibreNavigation
@@ -66,8 +55,7 @@ export function controlIsCompatibleWithMap(
       return false;
     }
   } else {
-    const MapboxNavigation =
-      globals.mapboxgl?.NavigationControl;
+    const MapboxNavigation = globals.mapboxgl?.NavigationControl;
     if (
       typeof MapboxNavigation === 'function' &&
       control instanceof MapboxNavigation

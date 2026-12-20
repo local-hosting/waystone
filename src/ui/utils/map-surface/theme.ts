@@ -4,11 +4,20 @@
  * Theme logic here: name + mapStyle only; CSS provides --ws-* variables via :root and ws-map.ws-theme-*.
  */
 
+import {
+  builtInThemeIds,
+  getColorScheme,
+  isColorSchemeId,
+  pairedColorSchemeId,
+  type ColorSchemeId,
+} from '../../themes/index';
+
 // ============================================================================
 // Types
 // ============================================================================
 
-export type ThemeName = 'light' | 'dark';
+export type ThemeMode = 'light' | 'dark';
+export type ThemeName = ThemeMode | ColorSchemeId;
 
 export interface Theme {
   name: ThemeName;
@@ -30,9 +39,16 @@ export const lightTheme: Theme = {
   mapStyle: 'dataviz',
 };
 
-const themes: Map<ThemeName, Theme> = new Map([
+const themes: Map<ThemeName, Theme> = new Map<ThemeName, Theme>([
   ['dark', darkTheme],
   ['light', lightTheme],
+  ...builtInThemeIds().map((id): [ThemeName, Theme] => [
+    id,
+    {
+      name: id,
+      mapStyle: getColorScheme(id)?.background === 'dark' ? 'dataviz-dark' : 'dataviz',
+    },
+  ]),
 ]);
 
 let currentTheme: Theme = darkTheme;
@@ -41,11 +57,23 @@ let currentTheme: Theme = darkTheme;
 // Theme API
 // ============================================================================
 
+export function themeBackground(name: string): ThemeMode {
+  if (name === 'dark') return 'dark';
+  if (name === 'light') return 'light';
+  return getColorScheme(name)?.background ?? 'light';
+}
+
+export function toggleThemeName(name: ThemeName): ThemeName {
+  if (isColorSchemeId(name)) return pairedColorSchemeId(name);
+  return name === 'dark' ? 'light' : 'dark';
+}
+
+export function themeClassNames(): string[] {
+  return ['ws-theme-light', 'ws-theme-dark', ...builtInThemeIds().map((id) => `ws-theme-${id}`)];
+}
+
 export function getTheme(name: ThemeName): Theme {
-  if (name === 'dark') {
-    return darkTheme ?? { name: 'dark', mapStyle: 'dataviz-dark' };
-  }
-  return lightTheme ?? { name: 'light', mapStyle: 'dataviz' };
+  return themes.get(name) ?? (themeBackground(name) === 'dark' ? darkTheme : lightTheme);
 }
 
 export function getCurrentTheme(): Theme {
@@ -69,7 +97,7 @@ export function isValidTheme(name: string): name is ThemeName {
  * Detect system color scheme preference.
  * Returns 'dark' if prefers-color-scheme: dark, otherwise 'light'.
  */
-export function getSystemTheme(): ThemeName {
+export function getSystemTheme(): ThemeMode {
   if (typeof window === 'undefined' || !window.matchMedia) return 'light';
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
@@ -126,7 +154,7 @@ export function createMapThemeController(
       options.onChange(name, 'user');
     },
     toggleThemeName: () => {
-      const next: ThemeName = themeName === 'dark' ? 'light' : 'dark';
+      const next = toggleThemeName(themeName);
       followingSystem = false;
       themeName = next;
       setCurrentTheme(next);
@@ -143,9 +171,6 @@ export function createMapThemeController(
 // Class-based theming (styles from theme.css)
 // ============================================================================
 
-const THEME_CLASS_LIGHT = 'ws-theme-light';
-const THEME_CLASS_DARK = 'ws-theme-dark';
-
 /**
  * No-op. Styles are in theme.css – ensure your app imports it:
  * import 'waystone/ui/theme.css'
@@ -158,15 +183,15 @@ export function injectThemeStyles(): void {
  * Apply theme by class so CSS (theme.css) supplies --ws-* variables.
  */
 export function applyThemeToElement(element: HTMLElement, theme: Theme): void {
-  element.classList.remove(THEME_CLASS_LIGHT, THEME_CLASS_DARK);
-  element.classList.add(theme.name === 'dark' ? THEME_CLASS_DARK : THEME_CLASS_LIGHT);
+  element.classList.remove(...themeClassNames());
+  element.classList.add(`ws-theme-${theme.name}`);
 }
 
 /**
  * Remove theme class from element (reverts to :root / media defaults).
  */
 export function removeThemeFromElement(element: HTMLElement): void {
-  element.classList.remove(THEME_CLASS_LIGHT, THEME_CLASS_DARK);
+  element.classList.remove(...themeClassNames());
 }
 
 // ============================================================================

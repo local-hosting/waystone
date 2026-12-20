@@ -5,6 +5,7 @@
  * Handles map rendering, controls, markers, and popups
  */
 
+import { resolveFullscreenContainer } from '../components/controls/resolve-fullscreen-container';
 import { consoleArgsMessage } from '../utils/console-args-message';
 import { mapGpuCreateOptions } from '../utils/map-surface/map-gpu-budget';
 import { ensureMapboxGlCss } from '../utils/map-provider-css';
@@ -203,7 +204,7 @@ export class MapboxUIProvider extends BaseUIProvider {
         return new sdk.NavigationControl!({
           showCompass,
           showZoom: options.showZoom !== false,
-          visualizePitch: false,
+          visualizePitch: options.visualizePitch !== false,
         });
       }
 
@@ -215,7 +216,7 @@ export class MapboxUIProvider extends BaseUIProvider {
 
       case 'fullscreen':
         return new sdk.FullscreenControl!({
-          container: options.container ? document.querySelector(options.container) : undefined,
+          container: resolveFullscreenContainer(options.container),
         });
 
       case 'geolocate':
@@ -264,7 +265,7 @@ export class MapboxUIProvider extends BaseUIProvider {
     const urls = merged.styleUrls;
     if (urls) {
       const key = styleName.toLowerCase();
-      const dark = key === 'dark' || key === 'dataviz-dark';
+      const dark = key === 'dark' || key === 'dataviz-dark' || key.endsWith('-dark');
       const picked = (dark ? urls.dark : urls.light)?.trim() || urls.light?.trim() || urls.dark?.trim();
       if (picked) return picked;
     }
@@ -282,6 +283,9 @@ export class MapboxUIProvider extends BaseUIProvider {
       dataviz: 'mapbox://styles/mapbox/light-v11',
       'dataviz-dark': 'mapbox://styles/mapbox/dark-v11',
     };
-    return themeToStyle[key] ?? null;
+    if (themeToStyle[key]) return themeToStyle[key];
+    if (key.endsWith('-dark')) return themeToStyle.dark;
+    if (key.endsWith('-light')) return themeToStyle.light;
+    return null;
   }
 }

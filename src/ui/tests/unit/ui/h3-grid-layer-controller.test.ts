@@ -56,6 +56,40 @@ describe('h3-grid-layer-controller', () => {
     expect(addLayer).toHaveBeenCalledOnce();
   });
 
+  it('seeds the deferred source with data set while the style was loading', () => {
+    const controller = createController();
+    const addSource = vi.fn();
+    let styleLoaded = false;
+    let idle: (() => void) | undefined;
+    const map = {
+      isStyleLoaded: () => styleLoaded,
+      once: (_event: string, handler: () => void) => {
+        idle = handler;
+      },
+      getSource: () => undefined,
+      addSource,
+      getLayer: () => undefined,
+      addLayer: vi.fn(),
+    };
+    const data = {
+      type: 'FeatureCollection' as const,
+      features: [
+        {
+          type: 'Feature' as const,
+          properties: {},
+          geometry: { type: 'Polygon' as const, coordinates: [[[0, 0], [1, 0], [1, 1], [0, 0]]] },
+        },
+      ],
+    };
+
+    controller.ensureLayers(map);
+    controller.setData(map, data);
+    styleLoaded = true;
+    idle?.();
+
+    expect(addSource).toHaveBeenCalledWith('test-h3-grid', { type: 'geojson', data });
+  });
+
   it('adds source and fill layer after style load', () => {
     const controller = createController();
     const addSource = vi.fn();

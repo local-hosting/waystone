@@ -43,6 +43,8 @@ export function createH3GridLayerController(spec: H3GridLayerPaintSpec) {
     ({ type: 'FeatureCollection', features: [] } satisfies FeatureCollection<Polygon>);
 
   let retryPending = false;
+  /** setData can land while ensureLayers waits for style load; the deferred source must not start empty. */
+  let latestData: FeatureCollection = empty;
 
   function ensureLayers(map: H3GridLayerMap): void {
     const styleMap = map as {
@@ -71,7 +73,7 @@ export function createH3GridLayerController(spec: H3GridLayerPaintSpec) {
       if (!map.getSource?.(spec.sourceId)) {
         map.addSource?.(spec.sourceId, {
           type: 'geojson',
-          data: empty,
+          data: latestData,
         });
       }
 
@@ -90,10 +92,12 @@ export function createH3GridLayerController(spec: H3GridLayerPaintSpec) {
   }
 
   function setData(map: H3GridLayerMap, data: FeatureCollection): void {
+    latestData = data;
     map.getSource?.(spec.sourceId)?.setData?.(data);
   }
 
   function removeLayers(map: H3GridLayerMap | null | undefined): void {
+    latestData = empty;
     if (!map) return;
     try {
       if (spec.lineLayerId && map.getLayer?.(spec.lineLayerId)) {

@@ -27,6 +27,7 @@ import {
   darkTheme,
   getSystemTheme,
   getSystemThemeMediaQuery,
+  toggleThemeName,
 } from '../../../utils/theme';
 import { consoleArgsMessage } from '../../../utils/console-args-message';
 import { debug } from '../../../utils/logger';
@@ -444,7 +445,7 @@ export class MapPublicNav extends MapControlsState {
    * Toggle between light and dark themes
    */
   public toggleTheme(): ThemeName {
-    const newTheme = this._currentTheme.name === 'dark' ? 'light' : 'dark';
+    const newTheme = toggleThemeName(this._currentTheme.name);
     this.setTheme(newTheme);
     return newTheme;
   }

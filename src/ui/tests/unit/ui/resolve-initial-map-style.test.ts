@@ -31,6 +31,48 @@ describe('resolveInitialMapStyle', () => {
     ).toBe('dark');
     expect(
       resolveInitialMapStyle({
+        provider: 'overture',
+        themeName: 'dark',
+        themeMapStyle: 'dataviz-dark',
+      })
+    ).toBe('dark');
+    expect(
+      resolveInitialMapStyle({
+        provider: 'open-maps',
+        themeName: 'solarized-dark',
+        themeMapStyle: 'dataviz-dark',
+      })
+    ).toBe('dark');
+    expect(
+      resolveInitialMapStyle({
+        provider: 'protomaps',
+        themeName: 'catppuccin-light',
+        themeMapStyle: 'dataviz',
+      })
+    ).toBe('light');
+    expect(
+      resolveInitialMapStyle({
+        provider: 'overture',
+        themeName: 'solarized-dark',
+        themeMapStyle: 'dataviz-dark',
+      })
+    ).toBe('dark');
+    expect(
+      resolveInitialMapStyle({
+        provider: 'open-maps',
+        themeName: 'tokyo-night-dark',
+        themeMapStyle: 'dataviz-dark',
+      })
+    ).toBe('dark');
+    expect(
+      resolveInitialMapStyle({
+        provider: 'open-maps',
+        themeName: 'tokyo-night-light',
+        themeMapStyle: 'dataviz',
+      })
+    ).toBe('light');
+    expect(
+      resolveInitialMapStyle({
         provider: 'protomaps',
         styleUrl: 'pmtiles://https://example.test/basemap.pmtiles',
         themeName: 'light',
