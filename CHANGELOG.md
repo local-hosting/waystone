@@ -1,6 +1,18 @@
 # Changelog
 
-## Unreleased
+## 0.5.9
+
+- Add named map color schemes that recolor the basemap and keep the logger theme in sync.
+- Add Overture places search, tile overlays, and an Overture basemap provider.
+- Add layer cluster, vector tiles, H3 point counts, and reach polygons.
+- Size one H3 cell to the visible map frame and keep the outside mask in sync with the cell.
+- Recover map style loads when style events were missed, including H3 data set before the style loaded.
+- `ws-control-fullscreen`: resolve `container` via closest/querySelector so hosts can target `.map-shell` for computer/display fullscreen.
+- `ws-control-fullscreen`: pop-out icon (rectangle + diagonal arrow) for display fullscreen; distinct from in-app expand.
+- Fullscreen pop icon: raise selector weight + `!important` so Mapbox stock sprites do not win.
+- `ws-map` `controls-always`: keep control chrome visible without click-to-select (expanded / display fullscreen hosts).
+- Navigation control: enable compass pitch visualization by default (bearing + pitch).
+- Fix Mapbox `NavigationControl` silently skipped — `_rotateCompassArrow` is shared with MapLibre and is not a cross-SDK reject signal.
 
 ## 0.5.8
 

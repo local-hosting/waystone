@@ -1,6 +1,8 @@
+import { resolveFullscreenContainer } from '../components/controls/resolve-fullscreen-container';
 import { mapGpuCreateOptions } from '../utils/map-surface/map-gpu-budget';
 import { wrapMapResize } from '../utils/map-utils';
 import { loadMapLibreModule } from './maplibre-gl-runtime';
+import { ensurePmtilesProtocol, type PmtilesProtocolHost } from './pmtiles-protocol';
 import { getProviderConfig } from './registry';
 import { presetForProvider, resolvePresetStyle } from './provider-presets';
 import { BaseUIProvider } from './types';
@@ -13,7 +15,7 @@ import type {
   UIProviderConfig,
 } from './types';
 
-type MapLibreModule = {
+type MapLibreModule = PmtilesProtocolHost & {
   Map: new (options: Record<string, unknown>) => { resize?: () => void };
   NavigationControl: new (options: Record<string, unknown>) => unknown;
   ScaleControl: new (options: Record<string, unknown>) => unknown;
@@ -233,6 +235,9 @@ export class MapLibreStyleUIProvider extends BaseUIProvider {
       });
       await this.sdkLoadPromise;
     }
+    if (this.providerId === 'overture' && this.maplibre) {
+      await ensurePmtilesProtocol(this.maplibre);
+    }
   }
 
   private styleFor(styleName?: string): string | Record<string, unknown> | null {
@@ -299,14 +304,13 @@ export class MapLibreStyleUIProvider extends BaseUIProvider {
         return new this.maplibre.NavigationControl({
           showCompass: options.showCompass !== false,
           showZoom: options.showZoom !== false,
-          // Pitch visualization scales the glyph with camera tilt, so it overflows the button.
-          visualizePitch: false,
+          visualizePitch: options.visualizePitch !== false,
         });
       case 'scale':
         return new this.maplibre.ScaleControl({ maxWidth: 100, unit: options.unit || 'metric' });
       case 'fullscreen':
         return new this.maplibre.FullscreenControl({
-          container: options.container ? document.querySelector(options.container) : undefined,
+          container: resolveFullscreenContainer(options.container),
         });
       case 'geolocate':
         return new this.maplibre.GeolocateControl({

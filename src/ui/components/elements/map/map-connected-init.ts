@@ -270,7 +270,7 @@ export class MapConnectedInit extends MapBase {
             await ensureMaplibreGlCss();
           }
         } else if (
-          ['openfreemap', 'open-maps', 'carto', 'stadia', 'esri', 'here', 'tomtom', 'azure', 'osm'].includes(providerName)
+          ['openfreemap', 'open-maps', 'carto', 'stadia', 'esri', 'here', 'tomtom', 'azure', 'osm', 'overture'].includes(providerName)
         ) {
           if (!isMaplibreLayoutCssLoaded()) {
             await ensureMaplibreGlCss();
@@ -306,7 +306,7 @@ export class MapConnectedInit extends MapBase {
             registerUIProvider('protomaps', new ProtomapsUIProvider());
             provider = await getProviderByName('protomaps', this.protomapsConfigFromAttributes());
           } else if (
-            ['openfreemap', 'open-maps', 'carto', 'stadia', 'esri', 'here', 'tomtom', 'azure', 'osm'].includes(providerName)
+            ['openfreemap', 'open-maps', 'carto', 'stadia', 'esri', 'here', 'tomtom', 'azure', 'osm', 'overture'].includes(providerName)
           ) {
             const { MapLibreStyleUIProvider } = await import('../../../providers/maplibre-style-provider');
             const providerInstance = new MapLibreStyleUIProvider(providerName);
@@ -323,7 +323,7 @@ export class MapConnectedInit extends MapBase {
             );
           } else {
             throw new Error(
-              `Unknown provider: ${providerName}. Supported: maptiler, mapbox, protomaps, openfreemap, carto, stadia, esri, here, tomtom, azure, osm`
+              `Unknown provider: ${providerName}. Supported: maptiler, mapbox, protomaps, openfreemap, carto, stadia, esri, here, tomtom, azure, osm, overture`
             );
           }
         } else {
@@ -347,7 +347,7 @@ export class MapConnectedInit extends MapBase {
           } else if (providerName === 'protomaps') {
             config = this.protomapsConfigFromAttributes();
           } else if (
-            ['openfreemap', 'open-maps', 'carto', 'stadia', 'esri', 'here', 'tomtom', 'azure', 'osm'].includes(providerName)
+            ['openfreemap', 'open-maps', 'carto', 'stadia', 'esri', 'here', 'tomtom', 'azure', 'osm', 'overture'].includes(providerName)
           ) {
             const styleUrl = this.getAttribute('style-url') || undefined;
             if (apiKey || styleUrl) {
@@ -665,6 +665,9 @@ export class MapConnectedInit extends MapBase {
           label: (this as unknown as { getMapLabel?: () => string }).getMapLabel?.() ?? '',
         });
 
+        mapEl(this)._onStyleLoadReaddLayers();
+        mapEl(this).applySchemeBasemapPaint();
+
         // Dispatch map-ready immediately so layers can be added
         this.dispatchEvent(
           new CustomEvent('ws-map-ready', {
@@ -712,7 +715,16 @@ export class MapConnectedInit extends MapBase {
       } else {
         if (this.map) {
           void waitForMapStyleReady(this.map, 15000).then((ready) => {
-            if (ready) {
+            let styleReady = ready;
+            if (!styleReady && this.map && typeof (this.map as { getStyle?: () => unknown }).getStyle === 'function') {
+              try {
+                const style = (this.map as { getStyle: () => unknown }).getStyle();
+                styleReady = Boolean(style && typeof style === 'object' && 'version' in style);
+              } catch {
+                styleReady = false;
+              }
+            }
+            if (styleReady) {
               this.clearStyleLoadPoll();
               dispatchMapReady();
               return;
@@ -721,6 +733,13 @@ export class MapConnectedInit extends MapBase {
               this.clearStyleLoadPoll();
               return;
             }
+            const recoverReady = () => {
+              if (this.isInitialized || !this.map) return;
+              this.clearStyleLoadPoll();
+              dispatchMapReady();
+            };
+            this.map?.once?.('style.load', recoverReady);
+            this.map?.once?.('load', recoverReady);
             const kind = 'style-timeout' as const;
             console.error(
               '[ws-map]',

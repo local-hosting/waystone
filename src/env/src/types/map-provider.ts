@@ -13,4 +13,5 @@ export type MapUiProviderId =
   | 'here'
   | 'tomtom'
   | 'azure'
-  | 'osm';
+  | 'osm'
+  | 'overture';

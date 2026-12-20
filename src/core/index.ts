@@ -639,6 +639,12 @@ export {
   waystoneNotify,
   waystoneTag,
   formatWaystoneMessage,
+  getWaystoneLogTheme,
+  setWaystoneLogTheme,
 } from './utils/logger';
-export { WAYSTONE_LOG_THEME } from './utils/waystone-log-theme';
+export {
+  WAYSTONE_LOG_THEME,
+  WAYSTONE_LOG_THEME_LIGHT,
+  logThemeForMapTheme,
+} from './utils/waystone-log-theme';
 export { waystoneDebug } from './utils/waystone-debug';

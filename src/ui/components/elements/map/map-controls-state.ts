@@ -138,6 +138,11 @@ export class MapControlsState extends MapStyleSetup {
       return;
     }
 
+    if (name === 'controls-always') {
+      this.syncControlsAlwaysClass();
+      return;
+    }
+
     // Terrain toggle: re-run or lazily setup/cleanup when terrain-enabled changes
     if (name === 'terrain-enabled') {
       if (this._terrainZoomHandler) {

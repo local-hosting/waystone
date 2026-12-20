@@ -13,6 +13,7 @@ import {
   installMainThreadGeoProxyProtocol,
   rewriteMapTilerStyleResourceUrls,
 } from '../config/maptiler-dev-proxy';
+import { resolveFullscreenContainer } from '../components/controls/resolve-fullscreen-container';
 import { mapGpuCreateOptions } from '../utils/map-surface/map-gpu-budget';
 import { BaseUIProvider } from './types';
 import { getProviderConfig } from './registry';
@@ -409,7 +410,7 @@ export class MapTilerUIProvider extends BaseUIProvider {
 
       case 'fullscreen':
         return new this.sdk.FullscreenControl({
-          container: options.container,
+          container: resolveFullscreenContainer(options.container),
         });
 
       case 'geolocate':
@@ -460,7 +461,9 @@ export class MapTilerUIProvider extends BaseUIProvider {
       dataviz: 'dataviz',
       'dataviz-dark': 'dataviz-dark',
     };
-    const mapName = themeToStyle[key] ?? key;
+    const namedDark = key.endsWith('-dark');
+    const namedLight = key.endsWith('-light');
+    const mapName = themeToStyle[key] ?? (namedDark ? 'dataviz-dark' : namedLight ? 'dataviz' : key);
     return buildMaptilerStyleUrl(mapName, this.config.apiKey);
   }
 

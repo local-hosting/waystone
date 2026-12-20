@@ -466,6 +466,23 @@ describe('h3', () => {
       expect(geometry?.coordinates[0]?.[0]).toEqual([-180, -85]);
     });
 
+    it('unwraps an antimeridian hole so the clear region matches the cell ring', () => {
+      const h3Index = '80edfffffffffff';
+      const fc = h3OutsideMaskFeatureCollection(h3Index, 0);
+      const geometry = fc?.features[0]?.geometry;
+      const world = geometry?.coordinates[0] ?? [];
+      const hole = geometry?.coordinates[1] ?? [];
+      const holeLngs = hole.map(([lng]) => lng);
+      const cellLngs = h3ToPolygon(h3Index)?.coordinates[0]?.map(([lng]) => lng) ?? [];
+      expect(holeLngs.length).toBeGreaterThan(3);
+      expect(Math.max(...holeLngs) - Math.min(...holeLngs)).toBeLessThan(180);
+      expect(Math.min(...holeLngs)).toBeGreaterThanOrEqual(Math.min(...world.map(([lng]) => lng)));
+      expect(Math.max(...holeLngs)).toBeLessThanOrEqual(Math.max(...world.map(([lng]) => lng)));
+      for (const lng of holeLngs) {
+        expect(cellLngs.some((cellLng) => Math.abs(cellLng - lng) < 1e-6)).toBe(true);
+      }
+    });
+
     it('punches a larger clear region that includes bordering cells when k is 1', () => {
       const h3Index = coordinatesToH3(9)(nyc);
       const centerOnly = h3OutsideMaskFeatureCollection(h3Index, 0);

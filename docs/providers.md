@@ -10,7 +10,7 @@ Swift mirror: [`waystone-swift/docs/providers.md`](../../waystone-swift/docs/pro
 |---|---------------------------|-------------------------|
 | Primary GL backend | MapTiler (`@maptiler/sdk`) | Mapbox (`MapboxMaps`) |
 | Alternate backend | Mapbox GL JS, Protomaps (`maplibre-gl`) | Apple MapKit |
-| MapLibre style backends | OpenFreeMap, CARTO, Stadia, Esri, HERE, TomTom, Azure Maps, OSM | — |
+| MapLibre style backends | OpenFreeMap, CARTO, Stadia, Esri, HERE, TomTom, Azure Maps, OSM, Overture | — |
 | Static snapshot ids | `maptiler` \| `mapbox` | `mapbox` \| `apple` |
 | Registry | `configure()`, `src/ui/providers/registry.ts` | `WaystoneMapProviderRegistry` |
 | Env default | `WAYSTONE_MAP_PROVIDER`, `MAP_PROVIDER` (`@local-hosting/waystone/env`) | same + `Info.plist` |
@@ -50,6 +50,7 @@ Env: `WAYSTONE_MAP_PROVIDER=protomaps` and `PROTOMAPS_KEY` (alias `WAYSTONE_PROT
 | TomTom | `apiKey` and `styleUrl` |
 | Azure Maps | `apiKey` and `styleUrl` |
 | OSM | None |
+| Overture | None. Style is composed from the public PMTiles release. |
 
 ## Global key color
 

@@ -14,6 +14,8 @@ export {
   MAPTILER_KEY_KEYS,
   ESRI_KEY_KEYS,
   HERE_KEY_KEYS,
+  OVERTURE_PLACES_KEY_KEYS,
+  OVERTURE_PLACES_URL_KEYS,
   STADIA_KEY_KEYS,
   TOMTOM_KEY_KEYS,
   AZURE_MAPS_KEY_KEYS,
@@ -59,5 +61,7 @@ export {
   resolveRoutingAccessToken,
   resolveHereApiKey,
   resolveEsriApiKey,
+  resolveOverturePlacesUrl,
+  resolveOverturePlacesApiKey,
 } from './service-keys';
 

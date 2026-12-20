@@ -51,4 +51,15 @@ describe('waitForMapStyleReady', () => {
       off: () => {},
     }, 5)).resolves.toBe(false);
   });
+
+  it('accepts a style object that appears before the timeout even if load events were missed', async () => {
+    let style: { version: number } | null = null;
+    const ready = waitForMapStyleReady({
+      getStyle: () => style,
+      on: () => {},
+      off: () => {},
+    }, 20);
+    style = { version: 8 };
+    await expect(ready).resolves.toBe(true);
+  });
 });

@@ -1,13 +1,15 @@
 /**
  * Fullscreen Control Component
  *
- * Provides a button to toggle fullscreen mode
+ * Computer/display fullscreen via the Fullscreen API (not in-app layout expand).
  *
  * Usage:
  * <ws-control-fullscreen position="top-right"></ws-control-fullscreen>
+ * <ws-control-fullscreen container=".map-shell" position="bottom-right"></ws-control-fullscreen>
  */
 
 import { BaseControl } from '../base-control';
+import { resolveFullscreenContainer } from './resolve-fullscreen-container';
 
 export class FullscreenControlElement extends BaseControl {
   static observedAttributes = ['position', 'container'];
@@ -18,13 +20,11 @@ export class FullscreenControlElement extends BaseControl {
 
   protected async createControl(): Promise<any> {
     const provider = this.getUIProvider();
-    const container = this.getAttribute('container');
+    const container = resolveFullscreenContainer(this.getAttribute('container'), this);
 
-    const options = {
-      container: container || undefined,
-    };
-
-    return provider.createControl('fullscreen', options);
+    return provider.createControl('fullscreen', {
+      container,
+    });
   }
 
   protected handleAttributeChange(

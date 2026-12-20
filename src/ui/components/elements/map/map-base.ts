@@ -105,6 +105,7 @@ export class MapBase extends BaseElement {
     'interactive',
     'hide-controls',
     'auto-hide-controls',
+    'controls-always',
     'show-attribution',
     'provider',
     'sync-url',

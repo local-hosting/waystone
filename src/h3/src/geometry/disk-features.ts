@@ -1,5 +1,5 @@
 import type { Feature, FeatureCollection, Polygon } from 'geojson';
-import { h3ToPolygon } from '../geometry/boundary';
+import { h3ToPolygon, unwrapPolygonRingLongitudes } from '../geometry/boundary';
 import { h3Neighbors } from '../adjacency/neighbors';
 import { h3SetToMultiPolygon } from '../geometry/polygon';
 
@@ -78,7 +78,8 @@ export function h3OutsideMaskFeatureCollection(
     const multipoly = h3SetToMultiPolygon(cells);
     const holes = multipoly.coordinates
       .map((poly) => poly[0])
-      .filter((ring): ring is number[][] => Array.isArray(ring) && ring.length >= 4);
+      .filter((ring): ring is number[][] => Array.isArray(ring) && ring.length >= 4)
+      .map(unwrapMaskHoleRing);
     if (holes.length === 0) return null;
 
     return {
@@ -89,7 +90,7 @@ export function h3OutsideMaskFeatureCollection(
           properties: { type: 'h3-outside-mask' },
           geometry: {
             type: 'Polygon',
-            coordinates: [WORLD_MASK_RING, ...holes],
+            coordinates: [worldMaskRingForHoles(holes), ...holes],
           },
         },
       ],
@@ -97,4 +98,40 @@ export function h3OutsideMaskFeatureCollection(
   } catch {
     return null;
   }
+}
+
+/** Keep mask holes on the same continuous longitudes as the drawn H3 ring. */
+function unwrapMaskHoleRing(ring: number[][]): number[][] {
+  const closed =
+    ring.length > 1 &&
+    ring[0]?.[0] === ring[ring.length - 1]?.[0] &&
+    ring[0]?.[1] === ring[ring.length - 1]?.[1];
+  const openRing = (closed ? ring.slice(0, -1) : ring).map(
+    ([lng, lat]) => [lng, lat] as [number, number],
+  );
+  const unwrapped = unwrapPolygonRingLongitudes(openRing);
+  const first = unwrapped[0];
+  if (!first) return ring;
+  return [...unwrapped, [first[0], first[1]]];
+}
+
+/** Widen the world mask just enough to contain antimeridian-unwrapped holes. */
+function worldMaskRingForHoles(holes: number[][][]): number[][] {
+  let minLng = WORLD_MASK_RING[0]?.[0] ?? -180;
+  let maxLng = WORLD_MASK_RING[1]?.[0] ?? 180;
+  for (const hole of holes) {
+    for (const point of hole) {
+      const lng = point[0];
+      if (typeof lng !== 'number' || !Number.isFinite(lng)) continue;
+      minLng = Math.min(minLng, lng);
+      maxLng = Math.max(maxLng, lng);
+    }
+  }
+  return [
+    [minLng, -85],
+    [maxLng, -85],
+    [maxLng, 85],
+    [minLng, 85],
+    [minLng, -85],
+  ];
 }

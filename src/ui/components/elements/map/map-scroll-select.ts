@@ -68,7 +68,8 @@ export function bindMapScrollZoom(host: HTMLElement, map: MapWithScrollZoom | nu
     // Capture: map handlers stop focus events before they bubble.
     host.addEventListener('focusin', binding.onFocusIn, true);
     host.addEventListener('focusout', binding.onFocusOut, true);
-    host.addEventListener('wheel', binding.onWheel, { capture: true });
+    // Passive: only stopPropagation when unselected — never preventDefault.
+    host.addEventListener('wheel', binding.onWheel, { capture: true, passive: true });
   }
 
   binding.map = map;

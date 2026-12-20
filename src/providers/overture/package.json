@@ -1,0 +1,22 @@
+{
+  "name": "@local-hosting/waystone-overture",
+  "version": "0.1.0",
+  "description": "Overture Maps places search plugin for waystone",
+  "license": "MPL-2.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "yarn run -T tsc -p tsconfig.json --noEmit",
+    "test": "yarn run -T vitest run --config ../../config/vitest.plugin.config.ts"
+  },
+  "peerDependencies": {
+    "@local-hosting/waystone-core": ">=0.2.33",
+    "@local-hosting/waystone-service": ">=0.1.0"
+  }
+}

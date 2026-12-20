@@ -1,0 +1,9 @@
+{
+  "extends": [
+    "../../../config/tsconfig.service.json",
+    "../../../config/tsconfig.waystone-imports.json"
+  ],
+  "include": [
+    "src/**/*.ts"
+  ]
+}

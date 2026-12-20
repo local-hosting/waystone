@@ -2,7 +2,10 @@
  * waystone theme – all styles in CSS.
  * Import this file in your app: import 'waystone/ui/theme.css'
  * Default: light. Dark: @media (prefers-color-scheme: dark) or ws-map[theme="dark"].
+ * Named schemes use the same ids as @local-hosting/logger (`solarized-dark`, …).
  */
+
+@import './themes/schemes.css';
 
 /* Light (default). `:where` keeps defaults at zero specificity: bootstrap may inject this file after app tokens. */
 :where(:root) {
@@ -245,6 +248,12 @@ ws-map .mapboxgl-ctrl-group {
   box-shadow: var(--ws-control-shadow), var(--ws-control-inset-highlight) !important;
 }
 
+/* Pitch visualization scales the compass glyph — allow it past the 29px hit target. */
+ws-map .maplibregl-ctrl-group:has(.maplibregl-ctrl-compass),
+ws-map .mapboxgl-ctrl-group:has(.mapboxgl-ctrl-compass) {
+  overflow: visible;
+}
+
 /* Non-group controls only — do not wipe glass chrome on dual-class ctrl-groups. */
 ws-map .maplibregl-ctrl:not(.maplibregl-ctrl-group),
 ws-map .mapboxgl-ctrl:not(.mapboxgl-ctrl-group) {
@@ -358,12 +367,21 @@ ws-map button.maplibregl-ctrl-zoom-out .maplibregl-ctrl-icon {
   background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 29 29' fill='%23333'%3E%3Cpath fill-rule='evenodd' d='M14.5 3.25a11.25 11.25 0 1 0 0 22.5 11.25 11.25 0 1 0 0-22.5zm-5.75 8.75h11.5v3.5h-11.5z'/%3E%3C/svg%3E");
 }
 
-/* Fullscreen artwork is a 29px SVG, the same size as the button, so the arrows touch the edges. */
-ws-map button.maplibregl-ctrl-fullscreen .maplibregl-ctrl-icon,
-ws-map button.maplibregl-ctrl-shrink .maplibregl-ctrl-icon,
-ws-map button.mapboxgl-ctrl-fullscreen .mapboxgl-ctrl-icon,
-ws-map button.mapboxgl-ctrl-shrink .mapboxgl-ctrl-icon {
+/*
+ * Display fullscreen = rounded frame + diagonal expand arrows (NE / SW).
+ * Match Mapbox/MapLibre selector weight so stock four-corner sprites do not win.
+ * In-app expand keeps four-corner glyphs on ws-ctrl-action-icon--fullscreen.
+ */
+ws-map .maplibregl-ctrl button.maplibregl-ctrl-fullscreen .maplibregl-ctrl-icon,
+ws-map .mapboxgl-ctrl button.mapboxgl-ctrl-fullscreen .mapboxgl-ctrl-icon {
   background-size: 18px 18px;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='%23333' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Crect x='3.5' y='3.5' width='17' height='17' rx='3.5'/%3E%3Cpath d='M14 7h3v3M17 7l-5 5M10 17H7v-3M7 17l5-5'/%3E%3C/svg%3E") !important;
+}
+
+ws-map .maplibregl-ctrl button.maplibregl-ctrl-shrink .maplibregl-ctrl-icon,
+ws-map .mapboxgl-ctrl button.mapboxgl-ctrl-shrink .mapboxgl-ctrl-icon {
+  background-size: 18px 18px;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='%23333' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Crect x='3.5' y='3.5' width='17' height='17' rx='3.5'/%3E%3Cpath d='M17 10v3h-3M17 13l-5-5M7 14v-3h3M7 11l5 5'/%3E%3C/svg%3E") !important;
 }
 
 ws-map .maplibregl-ctrl button:hover,
@@ -461,6 +479,12 @@ ws-map.ws-selected .mapboxgl-canvas-container {
 ws-map:not(.ws-selected) .maplibregl-ctrl-group,
 ws-map:not(.ws-selected) .mapboxgl-ctrl-group {
   display: none !important;
+}
+
+/* Hosts (e.g. expanded workspace) can keep chrome visible without click-to-select. */
+ws-map.ws-controls-always .maplibregl-ctrl-group,
+ws-map.ws-controls-always .mapboxgl-ctrl-group {
+  display: block !important;
 }
 
 ws-map .ws-clock.maplibregl-ctrl-group {

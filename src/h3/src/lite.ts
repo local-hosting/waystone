@@ -25,6 +25,8 @@ export type { ViewportBounds } from './viewport/viewport-bounds';
 export {
   approximateViewportBoundsFromCenterZoom,
   mapViewportBounds,
+  viewportLngLatFromPixel,
+  viewportPixelFromLngLat,
 } from './viewport/map-viewport';
 export * from './cell/cell-fade';
 export * from './session/cursor-dwell';

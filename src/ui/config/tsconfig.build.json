@@ -24,10 +24,12 @@
     "../dev-proxy/**/*.ts",
     "../elements-lite/**/*.ts",
     "../geojson-loader/**/*.ts",
+    "../icons/**/*.ts",
     "../map-session/**/*.ts",
     "../map-view-scope/**/*.ts",
     "../providers/**/*.ts",
     "../storage/**/*.ts",
+    "../themes/**/*.ts",
     "../utils/**/*.ts"
   ],
   "exclude": [

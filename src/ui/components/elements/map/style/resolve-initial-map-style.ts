@@ -6,7 +6,9 @@
  * Open Maps and Protomaps keep their own tile styles. MapTiler names such as
  * `dataviz` are not forwarded to those providers.
  */
-const PROVIDERS_WITH_OWN_STYLES = new Set(['open-maps', 'openfreemap', 'protomaps']);
+import { themeBackground } from '../../../../utils/map-surface/theme';
+
+const PROVIDERS_WITH_OWN_STYLES = new Set(['open-maps', 'openfreemap', 'protomaps', 'overture']);
 
 export function resolveInitialMapStyle(options: {
   styleUrl?: string | null;
@@ -23,7 +25,7 @@ export function resolveInitialMapStyle(options: {
   if (mapStyleAttr) return mapStyleAttr;
 
   if (options.provider && PROVIDERS_WITH_OWN_STYLES.has(options.provider)) {
-    return options.themeName === 'dark' ? 'dark' : 'light';
+    return themeBackground(options.themeName ?? 'light');
   }
 
   const themeMapStyle = options.themeMapStyle?.trim();

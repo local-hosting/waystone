@@ -93,6 +93,7 @@ const providerRoots = [
   ['esri', 'src/providers/esri/src/index.ts'],
   ['here', 'src/providers/here/src/index.ts'],
   ['osm', 'src/providers/osm/src/index.ts'],
+  ['overture', 'src/providers/overture/src/index.ts'],
 ];
 
 for (const row of providerRoots) {

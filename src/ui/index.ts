@@ -38,6 +38,7 @@ export * from './components/elements';
 
 // Re-export utilities
 export * from './utils';
+export { makiDataUrl, makiImageId, makiImagePrefix, makiSvg } from './icons/maki';
 // Explicit re-exports so bundlers (Rollup/Vite) resolve them from the barrel
 export { createScrollIdle } from './utils/scroll-idle';
 export {

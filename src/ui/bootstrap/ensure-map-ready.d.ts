@@ -6,7 +6,7 @@ import type { MapTilerTransformRequest } from '../config/maptiler-dev-proxy';
 export type MapReadyPhaseHandler = (phase: string, elapsedMs?: number) => void;
 export type EnsureMapReadyOptions = {
     /** Interactive backend to initialize. Defaults to MapTiler. */
-    provider?: 'maptiler' | 'mapbox' | 'protomaps' | 'openfreemap' | 'open-maps' | 'carto' | 'stadia' | 'esri' | 'here' | 'tomtom' | 'azure' | 'osm';
+    provider?: 'maptiler' | 'mapbox' | 'protomaps' | 'openfreemap' | 'open-maps' | 'carto' | 'stadia' | 'esri' | 'here' | 'tomtom' | 'azure' | 'osm' | 'overture';
     maptiler?: {
         apiKey?: string;
         transformRequest?: MapTilerTransformRequest | null;

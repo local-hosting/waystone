@@ -5,6 +5,8 @@ import {
   resolveGeocodingApiKey,
   resolveGooglePlacesApiKey,
   resolveMapHostBaseUrlFromEnv,
+  resolveOverturePlacesApiKey,
+  resolveOverturePlacesUrl,
   resolveRoutingAccessToken,
 } from '../../src/service-keys';
 
@@ -25,6 +27,16 @@ describe('service-keys', () => {
     };
     expect(resolveGooglePlacesApiKey(env)).toBe('google-key');
     expect(resolveFoursquareApiKey(env)).toBe('fsq-key');
+  });
+
+  it('resolves overture places endpoint and optional key', () => {
+    const env = {
+      WAYSTONE_OVERTURE_PLACES_URL: '/api/overture/places',
+      OVERTURE_PLACES_API_KEY: 'overture-key',
+    };
+    expect(resolveOverturePlacesUrl(env)).toBe('/api/overture/places');
+    expect(resolveOverturePlacesApiKey(env)).toBe('overture-key');
+    expect(resolveOverturePlacesUrl({})).toBeUndefined();
   });
 
   it('falls back to default map host url and strips trailing slash', () => {
