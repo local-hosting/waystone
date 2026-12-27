@@ -21,3 +21,12 @@ export type {
   MapSessionView,
   MapUrlPort,
 } from '../../types/map-session';
+
+export {
+  createSavedMapCamera,
+  persistMapCamera,
+  shouldApplySavedMapCameraRefresh,
+  type SavedMapCamera,
+  type SavedMapCameraRefreshOptions,
+} from './saved-map-camera';
+export type { MapCameraPersistPort, SavedMapCameraState } from '../../types/map-session';

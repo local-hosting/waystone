@@ -292,6 +292,13 @@ export {
 // Provider-neutral map session (MVVM view-model)
 export {
   createMapSession,
+  createSavedMapCamera,
+  persistMapCamera,
+  shouldApplySavedMapCameraRefresh,
+  type SavedMapCamera,
+  type SavedMapCameraRefreshOptions,
+  type MapCameraPersistPort,
+  type SavedMapCameraState,
   createMemoryMapPersistPort,
   createMemoryMapSelectionPort,
   createMemoryMapUrlPort,

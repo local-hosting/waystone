@@ -147,3 +147,14 @@ Detail: [`waystone-swift/docs/parity.md`](../../waystone-swift/docs/parity.md) (
 - `getCenter` on bounds and coordinate sets uses Turf bbox center on both sides (`BoundsGeo.getCenter` ↔ `@turf/center` via `get-center.ts`). For exotic feature collections, validate in app tests if you need centroid vs bbox center.
 - `fitViewport(mapSize:)` is Swift-only size-aware zoom.
 - Node helpers are curried; Swift uses named parameters.
+
+## Saved map positions
+
+Both platforms support explicit saving through a host-provided storage port.
+
+| Platform | Storage port | Controller | Control |
+| --- | --- | --- | --- |
+| TypeScript | `MapCameraPersistPort` (`@local-hosting/waystone/core/map-session`) | `createSavedMapCamera` | `<ws-control-actions>` with the `savedCamera` property |
+| Swift | `MapCameraPersistPort` (`WaystoneContract`) | `WaystoneSavedCameraStore` and `WaystoneMapController` | `WaystoneMapControls`, with `.waystoneSavedCameras(_:mapID:)` on the map |
+
+Moving the map marks the view as changed. Storage is written only when the user saves, and the saved camera changes only after a successful write. Shared comparison cases are in `src/core/tests/unit/map-session/saved-map-camera-fixtures.json` and `waystone-swift/Tests/WaystoneCoreTests/Fixtures/saved-map-camera-fixtures.json`.
