@@ -30,6 +30,19 @@ export type MapPersistPort = {
   saveCamera(mapId: string, camera: MapCamera): Promise<void> | void;
   loadSelection(mapId: string): Promise<MapSelection | null> | MapSelection | null;
   saveSelection(mapId: string, selection: MapSelection | null): Promise<void> | void;
+  canSaveCamera?(mapId: string): boolean;
+};
+
+/** Camera storage supplied by the host, independent of any storage implementation. */
+export type MapCameraPersistPort = Pick<MapPersistPort, 'loadCamera' | 'saveCamera'> & {
+  canSaveCamera?(mapId: string): boolean;
+};
+
+export type SavedMapCameraState = {
+  camera: MapCamera | null;
+  savedCamera: MapCamera | null;
+  viewDirty: boolean;
+  saving: boolean;
 };
 
 export type MapSelectionPort = {

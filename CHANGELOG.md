@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.11
+
+- Save map positions through a host-provided storage port, and show Save map position on `ws-control-actions` after the view moves.
+
 ## 0.5.10
 
 - Serve the MapLibre tile worker from Waystone-owned app assets so GitHub Pages and bundled hosts can decode tiles without a public `/node_modules` URL.
