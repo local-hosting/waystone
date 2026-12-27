@@ -47,7 +47,7 @@ Workflows grant `id-token: write`. `npm publish` on GitHub-hosted runners exchan
 | Workflow | When |
 | --- | --- |
 | [publish-npmjs.yml](../.github/workflows/publish-npmjs.yml) | `workflow_dispatch` or tag `v*` |
-| [publish-packages.yml](../.github/workflows/publish-packages.yml) | tag `v*` or manual (GitHub Packages + npmjs) |
+| [publish-packages.yml](../.github/workflows/publish-packages.yml) | tag `v*` or manual (GitHub Packages) |
 
 **First release:** merge publish workflow changes, configure Trusted Publisher, run **Actions → Publish npmjs.com → Run workflow** (or push tag `v0.4.8`).
 
