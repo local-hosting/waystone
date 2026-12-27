@@ -70,6 +70,22 @@ describe('createMapSession', () => {
     session.dispose();
   });
 
+  it('keeps the previous saved camera when persist fails', async () => {
+    const persist = createMemoryMapPersistPort();
+    persist.saveCamera = async () => {
+      throw new Error('write failed');
+    };
+    const session = createMapSession({ document: document(), ports: { persist } });
+    await session.dispatch({
+      type: 'camera.move',
+      camera: { center: [-71, 41], zoom: 9, pitch: 10, bearing: 5 },
+    });
+    await expect(session.dispatch({ type: 'camera.save' })).rejects.toThrow('write failed');
+    expect(session.getState().savedCamera?.center).toEqual([-74.006, 40.7128]);
+    expect(session.getState().viewDirty).toBe(true);
+    session.dispose();
+  });
+
   it('attaches a view, marks ready, and applies the current camera', () => {
     const session = createMapSession({ document: document() });
     const applyCamera = vi.fn();

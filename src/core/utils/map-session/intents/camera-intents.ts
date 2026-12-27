@@ -2,6 +2,7 @@ import type { MapCamera, MapCameraMotion } from '../../camera';
 import type { MapSessionIntent } from '../../../types/map-session';
 import type { MapSessionContext } from '../map-session';
 import { cloneMapCamera, resolvePortValue } from '../ports/map-persist-port';
+import { persistMapCamera } from '../saved-map-camera';
 
 type CameraIntent = Extract<MapSessionIntent, { type: `camera.${string}` }>;
 
@@ -56,10 +57,9 @@ export async function applyCameraIntent(
     }
     case 'camera.save': {
       const camera = cloneMapCamera(ctx.runtime.getSnapshot().camera);
-      if (ctx.ports.persist) {
-        await resolvePortValue(ctx.ports.persist.saveCamera(ctx.mapId, camera));
-      }
-      ctx.setSavedCamera(camera);
+      await persistMapCamera(ctx.ports.persist, ctx.mapId, camera, (saved) => {
+        ctx.setSavedCamera(saved);
+      });
       return;
     }
     case 'camera.revert': {

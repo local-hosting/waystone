@@ -1,0 +1,12 @@
+{
+  "saved": { "center": [-73.5673, 45.5017], "zoom": 12, "pitch": 0, "bearing": 0 },
+  "cases": [
+    { "name": "same camera", "live": { "center": [-73.5673, 45.5017], "zoom": 12, "pitch": 0, "bearing": 0 }, "dirty": false },
+    { "name": "floating point noise", "live": { "center": [-73.5673001, 45.5017], "zoom": 12, "pitch": 0, "bearing": 0 }, "dirty": false },
+    { "name": "panned", "live": { "center": [-73.56, 45.5017], "zoom": 12, "pitch": 0, "bearing": 0 }, "dirty": true },
+    { "name": "zoomed", "live": { "center": [-73.5673, 45.5017], "zoom": 13, "pitch": 0, "bearing": 0 }, "dirty": true },
+    { "name": "pitched", "live": { "center": [-73.5673, 45.5017], "zoom": 12, "pitch": 30, "bearing": 0 }, "dirty": true },
+    { "name": "rotated", "live": { "center": [-73.5673, 45.5017], "zoom": 12, "pitch": 0, "bearing": 20 }, "dirty": true },
+    { "name": "no live camera", "live": null, "dirty": false }
+  ]
+}
