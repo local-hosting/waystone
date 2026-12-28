@@ -698,6 +698,24 @@
       "require": "./src/ui/dist/cjs/utils/boundary-map.cjs",
       "default": "./src/ui/dist/esm/utils/boundary-map.js"
     },
+    "./ui/country-outlines": {
+      "types": "./src/ui/dist/esm/utils/country-outlines.d.ts",
+      "import": "./src/ui/dist/esm/utils/country-outlines.js",
+      "require": "./src/ui/dist/cjs/utils/country-outlines.cjs",
+      "default": "./src/ui/dist/esm/utils/country-outlines.js"
+    },
+    "./ui/fit-world-bounds": {
+      "types": "./src/ui/dist/esm/utils/fit-world-bounds.d.ts",
+      "import": "./src/ui/dist/esm/utils/fit-world-bounds.js",
+      "require": "./src/ui/dist/cjs/utils/fit-world-bounds.cjs",
+      "default": "./src/ui/dist/esm/utils/fit-world-bounds.js"
+    },
+    "./ui/place-h3-layer": {
+      "types": "./src/ui/dist/esm/utils/place-h3-layer.d.ts",
+      "import": "./src/ui/dist/esm/utils/place-h3-layer.js",
+      "require": "./src/ui/dist/cjs/utils/place-h3-layer.cjs",
+      "default": "./src/ui/dist/esm/utils/place-h3-layer.js"
+    },
     "./ui/choropleth-fill-layer": {
       "types": "./src/ui/dist/esm/utils/choropleth-fill-layer.d.ts",
       "import": "./src/ui/dist/esm/utils/choropleth-fill-layer.js",
