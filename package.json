@@ -1,6 +1,6 @@
 {
   "name": "@local-hosting/waystone",
-  "version": "0.5.11",
+  "version": "0.5.12",
   "description": "Geospatial SDK for map hosts and place search",
   "license": "MPL-2.0",
   "type": "module",
@@ -915,10 +915,21 @@
       "require": "./src/ui/dist/cjs/elements-lite/register.cjs",
       "default": "./src/ui/dist/esm/elements-lite/register.js"
     },
+    "./ui/elements-lite/mapbox": {
+      "types": "./src/ui/dist/esm/elements-lite/mapbox.d.ts",
+      "import": "./src/ui/dist/esm/elements-lite/mapbox.js",
+      "require": "./src/ui/dist/cjs/elements-lite/mapbox.cjs",
+      "default": "./src/ui/dist/esm/elements-lite/mapbox.js"
+    },
     "./ui/elements/map": {
       "types": "./src/ui/dist/esm/components/elements/map/map.d.ts",
       "import": "./src/ui/dist/esm/components/elements/map/map.js",
       "default": "./src/ui/dist/esm/components/elements/map/map.js"
+    },
+    "./ui/elements/map-mapbox": {
+      "types": "./src/ui/dist/esm/components/elements/map/map-mapbox.d.ts",
+      "import": "./src/ui/dist/esm/components/elements/map/map-mapbox.js",
+      "default": "./src/ui/dist/esm/components/elements/map/map-mapbox.js"
     },
     "./ui/elements/point": {
       "types": "./src/ui/dist/esm/components/elements/point/point-static-factory.d.ts",

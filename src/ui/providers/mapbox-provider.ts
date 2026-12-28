@@ -8,7 +8,7 @@
 import { resolveFullscreenContainer } from '../components/controls/resolve-fullscreen-container';
 import { consoleArgsMessage } from '../utils/console-args-message';
 import { mapGpuCreateOptions } from '../utils/map-surface/map-gpu-budget';
-import { ensureMapboxGlCss } from '../utils/map-provider-css';
+import { ensureMapboxGlCss } from '../utils/mapbox-gl-css';
 import { wrapMapResize } from '../utils/map-utils';
 import { getProviderConfig } from './registry';
 import { resolveMapboxGlRuntime, type MapboxGlRuntime } from './mapbox-gl-runtime';

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.12
+
+- Load only the selected map provider, with Mapbox-only entries that keep MapTiler and MapLibre out of the bundle.
+
 ## 0.5.11
 
 - Save map positions through a host-provided storage port, and show Save map position on `ws-control-actions` after the view moves.
