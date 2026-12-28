@@ -334,11 +334,24 @@
       "require": "./dist/cjs/elements-lite/register.cjs",
       "default": "./dist/esm/elements-lite/register.js"
     },
+    "./elements-lite/mapbox": {
+      "source": "./src/elements-lite/mapbox.ts",
+      "types": "./dist/esm/elements-lite/mapbox.d.ts",
+      "import": "./dist/esm/elements-lite/mapbox.js",
+      "require": "./dist/cjs/elements-lite/mapbox.cjs",
+      "default": "./dist/esm/elements-lite/mapbox.js"
+    },
     "./elements/map": {
       "source": "./src/components/elements/map/map.ts",
       "types": "./dist/esm/components/elements/map/map.d.ts",
       "import": "./dist/esm/components/elements/map/map.js",
       "default": "./dist/esm/components/elements/map/map.js"
+    },
+    "./elements/map-mapbox": {
+      "source": "./src/components/elements/map/map-mapbox.ts",
+      "types": "./dist/esm/components/elements/map/map-mapbox.d.ts",
+      "import": "./dist/esm/components/elements/map/map-mapbox.js",
+      "default": "./dist/esm/components/elements/map/map-mapbox.js"
     },
     "./elements/point": {
       "source": "./src/components/elements/point/point-static-factory.ts",
@@ -419,10 +432,15 @@
     "./dist/cjs/core.cjs",
     "./dist/cjs/components/elements/**/*.cjs",
     "./dist/cjs/components/controls/**/*.cjs",
-    "./src/index.ts",
-    "./src/core.ts",
-    "./src/components/elements/**/*.ts",
-    "./src/components/controls/**/*.ts"
+    "./dist/esm/elements-lite.js",
+    "./dist/esm/elements-lite/**/*.js",
+    "./dist/cjs/elements-lite.cjs",
+    "./dist/cjs/elements-lite/**/*.cjs",
+    "./index.ts",
+    "./components/elements/**/*.ts",
+    "./components/controls/**/*.ts",
+    "./elements-lite.ts",
+    "./elements-lite/**/*.ts"
   ],
   "files": [
     "dist",

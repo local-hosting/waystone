@@ -33,6 +33,7 @@ const required = [
   './ui/theme.css',
   './ui/elements-lite',
   './ui/elements-lite/register',
+  './ui/elements-lite/mapbox',
   './ui/config/tile-cdn',
   './service/types/api-composite',
 ];

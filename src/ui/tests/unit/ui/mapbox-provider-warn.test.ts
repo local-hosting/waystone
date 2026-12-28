@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../../../utils/map-provider-css', () => ({
+vi.mock('../../../utils/mapbox-gl-css', () => ({
   ensureMapboxGlCss: async () => undefined,
 }));
 
