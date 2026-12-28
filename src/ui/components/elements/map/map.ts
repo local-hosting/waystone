@@ -8,4 +8,6 @@
  */
 
 import './register-default-map-provider';
-export { MapElement } from './map-static-factory';
+import { MapElement } from './map-static-factory';
+
+export { MapElement };

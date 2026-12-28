@@ -432,10 +432,15 @@
     "./dist/cjs/core.cjs",
     "./dist/cjs/components/elements/**/*.cjs",
     "./dist/cjs/components/controls/**/*.cjs",
-    "./src/index.ts",
-    "./src/core.ts",
-    "./src/components/elements/**/*.ts",
-    "./src/components/controls/**/*.ts"
+    "./dist/esm/elements-lite.js",
+    "./dist/esm/elements-lite/**/*.js",
+    "./dist/cjs/elements-lite.cjs",
+    "./dist/cjs/elements-lite/**/*.cjs",
+    "./index.ts",
+    "./components/elements/**/*.ts",
+    "./components/controls/**/*.ts",
+    "./elements-lite.ts",
+    "./elements-lite/**/*.ts"
   ],
   "files": [
     "dist",

@@ -99,6 +99,8 @@ describe('Mapbox-only map entry', () => {
     const factoryAt = source.indexOf('map-static-factory');
     expect(registerAt).toBeGreaterThan(-1);
     expect(factoryAt).toBeGreaterThan(registerAt);
+    expect(source).toMatch(/import \{ MapElement \} from '\.\/map-static-factory'/);
+    expect(source).not.toMatch(/export \{ MapElement \} from '\.\/map-static-factory'/);
   });
 
   it('keeps MapTiler, MapLibre, and Protomaps out of the Mapbox graph', () => {
@@ -118,6 +120,22 @@ describe('Mapbox-only map entry', () => {
   it('default map entry still registers the selected-provider loader', () => {
     const source = read('components/elements/map/map.ts');
     expect(source).toMatch(/register-default-map-provider/);
+    expect(source).toMatch(/import \{ MapElement \} from '\.\/map-static-factory'/);
+    expect(source).not.toMatch(/export \{ MapElement \} from '\.\/map-static-factory'/);
     expect(read('providers/ensure-map-provider.ts')).toMatch(/ensureMaptilerUIProviderRegistered/);
+  });
+
+  it('marks source map entries as side-effectful so bundlers keep provider registration', () => {
+    const pkg = JSON.parse(readFileSync(resolve(uiSrc, 'package.json'), 'utf8')) as {
+      sideEffects: string[];
+    };
+    expect(pkg.sideEffects).toEqual(expect.arrayContaining([
+      './index.ts',
+      './components/elements/**/*.ts',
+      './elements-lite.ts',
+      './elements-lite/**/*.ts',
+      './dist/esm/components/elements/**/*.js',
+      './dist/esm/elements-lite/**/*.js',
+    ]));
   });
 });
