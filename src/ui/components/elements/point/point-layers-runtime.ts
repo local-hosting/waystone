@@ -11,11 +11,7 @@
  */
 
 import { MapChildElement } from '../../map-child-element';
-import {
-  extractPointLngLat,
-  normalizeCoordinatesArray,
-  isValidCoordinate,
-} from '@local-hosting/waystone/core/coordinates';
+import { isValidCoordinate } from '@local-hosting/waystone/core/coordinates';
 import type { MapEvent, MapRenderedFeature } from '../../../providers/types';
 import { getCSSVariable, getCSSVariableNumber } from '../../../utils/theme';
 import { createWaystoneLogger } from '../../../utils/logger';
@@ -83,9 +79,9 @@ export class PointLayersRuntime extends PointStyleGetters {
       return;
     }
 
-    // Normalize coordinates
-    const normalized = normalizeCoordinatesArray([[lng, lat]], 'lonlat', 'auto');
-    const [normLng, normLat] = normalized[0];
+    // Named lat/lng attributes are already ordered; GeoJSON is [lng, lat].
+    const normLng = lng;
+    const normLat = lat;
 
     // Remove existing point
     pointEl(this).removePoint();

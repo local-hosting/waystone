@@ -11,11 +11,7 @@
  */
 
 import { MapChildElement } from '../../map-child-element';
-import {
-  extractPointLngLat,
-  normalizeCoordinatesArray,
-  isValidCoordinate,
-} from '@local-hosting/waystone/core/coordinates';
+import { extractPointLngLat } from '@local-hosting/waystone/core/coordinates';
 import type { MapEvent, MapRenderedFeature } from '../../../providers/types';
 import { getCSSVariable, getCSSVariableNumber } from '../../../utils/theme';
 import { createWaystoneLogger } from '../../../utils/logger';
@@ -107,11 +103,9 @@ export class PointSelectRuntime extends PointLayersRuntime {
     if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
       return fallback.geometry?.type === 'Point' ? fallback : null;
     }
-    const normalized = normalizeCoordinatesArray([[lng, lat]], 'lonlat', 'auto');
-    const [normLng, normLat] = normalized[0];
     return {
       type: 'Feature',
-      geometry: { type: 'Point', coordinates: [normLng, normLat] },
+      geometry: { type: 'Point', coordinates: [lng, lat] },
       properties,
     };
   }

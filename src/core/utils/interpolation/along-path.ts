@@ -3,7 +3,7 @@
 import type { LatLon, LineString, LonLat, Polyline } from '../../types';
 import { METERS_TO_KILOMETERS } from '../../constants';
 import { detectAndConvertCoordinateFormat } from '../coordinates/extraction';
-import { toLonLatArray } from '../coordinates/conversion';
+import { toLatLonArray, toLonLatArray } from '../coordinates/conversion';
 import { lineLengthMeters } from '../length';
 import { extractLatLon } from '../turf-utils';
 import { lineString, turfAlong } from '../turf/deps';
@@ -27,7 +27,9 @@ function normalizePolyline(polyline: Polyline | LonLat[]): LatLon[] | null {
 
 function resolvePolyline(polyline: Polyline | LonLat[] | LineString): LatLon[] | null {
   if (typeof polyline === 'object' && 'type' in polyline && polyline.type === 'LineString') {
-    return normalizePolyline(polyline.coordinates as LonLat[]);
+    const coordinates = polyline.coordinates as LonLat[];
+    if (!coordinates?.length) return null;
+    return toLatLonArray(coordinates);
   }
 
   return normalizePolyline(polyline as Polyline | LonLat[]);

@@ -11,7 +11,6 @@
  */
 
 import {
-  normalizeCoordinatesArray,
   isValidCoordinate,
 } from '@local-hosting/waystone/core/coordinates';
 import { pointEl } from './point-el';
@@ -63,8 +62,8 @@ export class PointAccessorsApi extends PointSelectRuntime {
     const lat = pointEl(this)._propLat ?? parseFloat(pointEl(this).safeGetAttribute('lat') || '');
     const lng = pointEl(this)._propLng ?? parseFloat(pointEl(this).safeGetAttribute('lng') || '');
     if (isNaN(lat) || isNaN(lng) || !isValidCoordinate([lat, lng])) return null;
-    const normalized = normalizeCoordinatesArray([[lng, lat]], 'lonlat', 'auto');
-    const [normLng, normLat] = normalized[0];
+    const normLng = lng;
+    const normLat = lat;
     const pointId = pointEl(this)._propPointId ?? pointEl(this).safeGetAttribute('point-id');
     const pointName = pointEl(this)._propPointName ?? pointEl(this).safeGetAttribute('point-name');
     const featureId = pointId ?? `point-${pointEl(this).sourceId ?? crypto.randomUUID()}`;

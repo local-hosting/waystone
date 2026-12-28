@@ -39,6 +39,19 @@ describe('interpolateAlongPath', () => {
     expect(point?.[1]).toBeCloseTo(-73.99, 4);
   });
 
+  it('keeps GeoJSON LineString order for Antwerp', () => {
+    const line = {
+      type: 'LineString' as const,
+      coordinates: [
+        [4.4025, 51.2194],
+        [4.42, 51.23],
+      ],
+    };
+    const point = interpolateAlongPath(0)(line);
+    expect(point?.[0]).toBeCloseTo(51.2194, 4);
+    expect(point?.[1]).toBeCloseTo(4.4025, 4);
+  });
+
   it('returns null for empty path', () => {
     expect(interpolateAlongPath(0.5)([])).toBeNull();
   });

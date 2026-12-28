@@ -129,6 +129,34 @@
       "require": "./dist/cjs/utils/boundary-map.cjs",
       "default": "./dist/esm/utils/boundary-map.js"
     },
+    "./country-outlines": {
+      "source": "./src/utils/country-outlines.ts",
+      "types": "./dist/esm/utils/country-outlines.d.ts",
+      "import": "./dist/esm/utils/country-outlines.js",
+      "require": "./dist/cjs/utils/country-outlines.cjs",
+      "default": "./dist/esm/utils/country-outlines.js"
+    },
+    "./fit-world-bounds": {
+      "source": "./src/utils/fit-world-bounds.ts",
+      "types": "./dist/esm/utils/fit-world-bounds.d.ts",
+      "import": "./dist/esm/utils/fit-world-bounds.js",
+      "require": "./dist/cjs/utils/fit-world-bounds.cjs",
+      "default": "./dist/esm/utils/fit-world-bounds.js"
+    },
+    "./place-h3-layer": {
+      "source": "./src/utils/place-h3-layer.ts",
+      "types": "./dist/esm/utils/place-h3-layer.d.ts",
+      "import": "./dist/esm/utils/place-h3-layer.js",
+      "require": "./dist/cjs/utils/place-h3-layer.cjs",
+      "default": "./dist/esm/utils/place-h3-layer.js"
+    },
+    "./map-points": {
+      "source": "./src/utils/map-points.ts",
+      "types": "./dist/esm/utils/map-points.d.ts",
+      "import": "./dist/esm/utils/map-points.js",
+      "require": "./dist/cjs/utils/map-points.cjs",
+      "default": "./dist/esm/utils/map-points.js"
+    },
     "./choropleth-fill-layer": {
       "source": "./src/utils/choropleth-fill-layer.ts",
       "types": "./dist/esm/utils/choropleth-fill-layer.d.ts",

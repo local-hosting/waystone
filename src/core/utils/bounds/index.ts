@@ -16,6 +16,17 @@ export {
 } from './resolve-states-in-viewport';
 export { calculateFitBoundsViewport } from './fit-viewport';
 export {
+  normalizeLng,
+  unwrapLngSpan,
+  boundsFromLngLats,
+  boundsFromGeoJson,
+  padBounds,
+  worldFitCamera,
+  type LngLatPoint,
+  type WorldFitCamera,
+  type WorldFitCameraOptions,
+} from './world-fit';
+export {
   DEFAULT_CONTAINED_FRAME_PADDING,
   boundsToLngLatCorners,
   getContainedFrameZoom,
