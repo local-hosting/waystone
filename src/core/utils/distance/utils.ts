@@ -1,5 +1,5 @@
 import type { LatLon } from '../../types';
-import { haversineMeters } from './haversine';
+import { haversineKm, haversineMeters } from './haversine';
 
 /**
  * Curried function to check if two points are within a specified distance
@@ -42,4 +42,19 @@ export function withinDistance(
  */
 export function distance(lat1: number, lon1: number, lat2: number, lon2: number): number {
   return haversineMeters([lat1, lon1])([lat2, lon2]);
+}
+
+/**
+ * Shortest haversine distance in kilometers between two point sets.
+ * Returns null when either set is empty.
+ */
+export function nearestHaversineKm(from: LatLon[], to: LatLon[]): number | null {
+  if (!from.length || !to.length) return null;
+  let min = Infinity;
+  for (const origin of from) {
+    for (const point of to) {
+      min = Math.min(min, haversineKm(origin)(point));
+    }
+  }
+  return Number.isFinite(min) ? min : null;
 }

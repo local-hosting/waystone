@@ -150,6 +150,13 @@
       "require": "./dist/cjs/utils/place-h3-layer.cjs",
       "default": "./dist/esm/utils/place-h3-layer.js"
     },
+    "./map-points": {
+      "source": "./src/utils/map-points.ts",
+      "types": "./dist/esm/utils/map-points.d.ts",
+      "import": "./dist/esm/utils/map-points.js",
+      "require": "./dist/cjs/utils/map-points.cjs",
+      "default": "./dist/esm/utils/map-points.js"
+    },
     "./choropleth-fill-layer": {
       "source": "./src/utils/choropleth-fill-layer.ts",
       "types": "./dist/esm/utils/choropleth-fill-layer.d.ts",

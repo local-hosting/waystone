@@ -118,6 +118,12 @@
       "require": "./src/core/dist/cjs/utils/bounds/index.cjs",
       "default": "./src/core/dist/esm/utils/bounds/index.js"
     },
+    "./core/centroid": {
+      "types": "./src/core/dist/esm/utils/centroid/index.d.ts",
+      "import": "./src/core/dist/esm/utils/centroid/index.js",
+      "require": "./src/core/dist/cjs/utils/centroid/index.cjs",
+      "default": "./src/core/dist/esm/utils/centroid/index.js"
+    },
     "./core/camera": {
       "types": "./src/core/dist/esm/utils/camera/index.d.ts",
       "import": "./src/core/dist/esm/utils/camera/index.js",
@@ -715,6 +721,12 @@
       "import": "./src/ui/dist/esm/utils/place-h3-layer.js",
       "require": "./src/ui/dist/cjs/utils/place-h3-layer.cjs",
       "default": "./src/ui/dist/esm/utils/place-h3-layer.js"
+    },
+    "./ui/map-points": {
+      "types": "./src/ui/dist/esm/utils/map-points.d.ts",
+      "import": "./src/ui/dist/esm/utils/map-points.js",
+      "require": "./src/ui/dist/cjs/utils/map-points.cjs",
+      "default": "./src/ui/dist/esm/utils/map-points.js"
     },
     "./ui/choropleth-fill-layer": {
       "types": "./src/ui/dist/esm/utils/choropleth-fill-layer.d.ts",

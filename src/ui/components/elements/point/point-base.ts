@@ -11,11 +11,7 @@
  */
 
 import { MapChildElement } from '../../map-child-element';
-import {
-  extractPointLngLat,
-  normalizeCoordinatesArray,
-  isValidCoordinate,
-} from '@local-hosting/waystone/core/coordinates';
+import { extractPointLngLat } from '@local-hosting/waystone/core/coordinates';
 import type { MapEvent, MapRenderedFeature } from '../../../providers/types';
 import { getCSSVariable, getCSSVariableNumber } from '../../../utils/theme';
 import { createWaystoneLogger } from '../../../utils/logger';
