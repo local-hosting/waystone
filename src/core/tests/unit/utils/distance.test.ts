@@ -17,6 +17,7 @@ import {
   rhumbLineKm,
   rhumbLineMiles,
   withinDistance,
+  nearestHaversineKm,
 } from '../../../utils/distance';
 
 describe('distance', () => {
@@ -385,6 +386,20 @@ describe('distance', () => {
         const distance = haversineKm(point1)(point2);
         expect(distance).toBeGreaterThan(5500);
         expect(distance).toBeLessThan(5600);
+      });
+    });
+
+    describe('nearestHaversineKm', () => {
+      it('returns the shortest pair distance', () => {
+        const km = nearestHaversineKm(
+          [[51.2194, 4.4025], [42.3601, -71.0589]],
+          [[51.2194, 4.4025]],
+        );
+        expect(km).toBeCloseTo(0, 5);
+      });
+
+      it('returns null for empty sets', () => {
+        expect(nearestHaversineKm([], [[51.2194, 4.4025]])).toBeNull();
       });
     });
 
