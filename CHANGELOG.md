@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.13
+
+- Add world-fit, country outlines, and place H3 layers.
+- Keep `ws-point` markers on named lat/lng, and export centroid, nearest haversine, and map point helpers.
+
 ## 0.5.12
 
 - Load only the selected map provider, with Mapbox-only entries that keep MapTiler and MapLibre out of the bundle.
