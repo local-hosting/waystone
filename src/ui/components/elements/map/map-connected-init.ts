@@ -7,12 +7,7 @@
  * <ws-map lat="40.7128" lng="-74.006" zoom="10" style="streets"></ws-map>
  */
 
-import {
-  registerUIProvider,
-  getProviderByName,
-  setUIProvider,
-} from '../../../providers/registry';
-import { ensureMaptilerUIProviderRegistered } from '../../../providers/lazy-ui-provider';
+import { ensureMapProvider } from './map-provider-ensure';
 import {
   getTheme,
   isValidTheme,
@@ -29,10 +24,6 @@ import {
   mapUnavailableLogDetail,
   mapUnavailableMessage,
 } from './style/map-unavailable-message';
-import {
-  isMaplibreLayoutCssLoaded,
-} from './style/map-controls-styles';
-import { ensureMapboxGlCss, ensureMaplibreGlCss } from '../../../utils/map-provider-css';
 
 
 
@@ -247,142 +238,12 @@ export class MapConnectedInit extends MapBase {
     this._isInitializing = true;
 
     try {
-      // Get provider name from attribute or try auto-detection
-      const providerName = this.getAttribute('provider');
-      const apiKey = this.getAttribute('api-key');
-      const accessToken = this.getAttribute('access-token');
-
-      let provider;
-
-      // If provider is explicitly specified, use it
-      if (providerName) {
-        const existingProvider = await getProviderByName(providerName).catch(() => null);
-
-        // Load CSS for the provider (skip if already loaded via preload)
-        if (providerName === 'maptiler') {
-          if (!isMaplibreLayoutCssLoaded()) {
-            await import('@maptiler/sdk/dist/maptiler-sdk.css');
-          }
-        } else if (providerName === 'mapbox') {
-          await ensureMapboxGlCss();
-        } else if (providerName === 'protomaps') {
-          if (!isMaplibreLayoutCssLoaded()) {
-            await ensureMaplibreGlCss();
-          }
-        } else if (
-          ['openfreemap', 'open-maps', 'carto', 'stadia', 'esri', 'here', 'tomtom', 'azure', 'osm', 'overture'].includes(providerName)
-        ) {
-          if (!isMaplibreLayoutCssLoaded()) {
-            await ensureMaplibreGlCss();
-          }
-        }
-
-        if (!existingProvider) {
-          // Provider not registered, register and initialize it
-          if (providerName === 'maptiler') {
-            await ensureMaptilerUIProviderRegistered();
-            // Only pass config if explicitly provided via attributes
-            provider = await getProviderByName('maptiler', apiKey ? { apiKey } : undefined);
-          } else if (providerName === 'mapbox') {
-            const { MapboxUIProvider } = await import('../../../providers/mapbox-provider');
-            registerUIProvider('mapbox', new MapboxUIProvider());
-            // Only pass config if explicitly provided via attributes
-            // Access env var - Vite will replace import.meta.env at build time
-            // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-            // @ts-ignore - import.meta is available in ESNext modules
-            const token = accessToken || import.meta.env?.MAPBOX_TOKEN;
-            const styleUrl = this.getAttribute('style-url') || undefined;
-            provider = await getProviderByName(
-              'mapbox',
-              token || styleUrl
-                ? {
-                    ...(token ? { accessToken: token } : {}),
-                    ...(styleUrl ? { styleUrl } : {}),
-                  }
-                : undefined
-            );
-          } else if (providerName === 'protomaps') {
-            const { ProtomapsUIProvider } = await import('../../../providers/protomaps-provider');
-            registerUIProvider('protomaps', new ProtomapsUIProvider());
-            provider = await getProviderByName('protomaps', this.protomapsConfigFromAttributes());
-          } else if (
-            ['openfreemap', 'open-maps', 'carto', 'stadia', 'esri', 'here', 'tomtom', 'azure', 'osm', 'overture'].includes(providerName)
-          ) {
-            const { MapLibreStyleUIProvider } = await import('../../../providers/maplibre-style-provider');
-            const providerInstance = new MapLibreStyleUIProvider(providerName);
-            registerUIProvider(providerName, providerInstance);
-            const styleUrl = this.getAttribute('style-url') || undefined;
-            provider = await getProviderByName(
-              providerName,
-              apiKey || styleUrl
-                ? {
-                    ...(apiKey ? { apiKey } : {}),
-                    ...(styleUrl ? { styleUrl } : {}),
-                  }
-                : undefined
-            );
-          } else {
-            throw new Error(
-              `Unknown provider: ${providerName}. Supported: maptiler, mapbox, protomaps, openfreemap, carto, stadia, esri, here, tomtom, azure, osm, overture`
-            );
-          }
-        } else {
-          // Initialize existing provider with config (if provided)
-          let config:
-            | { accessToken?: string }
-            | { apiKey?: string; styleUrl?: string; pmtilesUrl?: string; labelLanguage?: string }
-            | undefined = undefined;
-          if (providerName === 'mapbox') {
-            // Access env var - Vite will replace import.meta.env at build time
-            // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-            // @ts-ignore - import.meta is available in ESNext modules
-            const token = accessToken || import.meta.env?.MAPBOX_TOKEN;
-            const styleUrl = this.getAttribute('style-url') || undefined;
-            if (token || styleUrl) {
-              config = {
-                ...(token ? { accessToken: token } : {}),
-                ...(styleUrl ? { styleUrl } : {}),
-              };
-            }
-          } else if (providerName === 'protomaps') {
-            config = this.protomapsConfigFromAttributes();
-          } else if (
-            ['openfreemap', 'open-maps', 'carto', 'stadia', 'esri', 'here', 'tomtom', 'azure', 'osm', 'overture'].includes(providerName)
-          ) {
-            const styleUrl = this.getAttribute('style-url') || undefined;
-            if (apiKey || styleUrl) {
-              config = {
-                ...(apiKey ? { apiKey } : {}),
-                ...(styleUrl ? { styleUrl } : {}),
-              };
-            }
-          } else if (apiKey) {
-            config = { apiKey };
-          }
-          provider = await getProviderByName(providerName, config);
-        }
-        await setUIProvider(providerName);
-      } else {
-        // Auto-initialize MapTiler provider if api-key is present
-        try {
-          provider = this.getUIProvider(); // Check if default provider exists
-        } catch {
-          // No provider set, auto-initialize MapTiler if we have an API key
-          if (apiKey) {
-            debug.warn('Auto-initializing MapTiler provider from api-key attribute');
-            await ensureMaptilerUIProviderRegistered();
-            provider = await getProviderByName('maptiler', { apiKey });
-            if (!this.getAttribute('provider')) {
-              this.setAttribute('provider', 'maptiler');
-            }
-            await setUIProvider('maptiler');
-          } else {
-            throw new Error(
-              'No UI provider set. Add provider="maptiler", provider="mapbox", or provider="protomaps", or provide api-key for auto MapTiler initialization'
-            );
-          }
-        }
-      }
+      const provider = await ensureMapProvider({
+        getAttribute: (name) => this.getAttribute(name),
+        setAttribute: (name, value) => this.setAttribute(name, value),
+        getUIProvider: () => this.getUIProvider(),
+        protomapsConfigFromAttributes: () => this.protomapsConfigFromAttributes(),
+      });
 
       const container = this as HTMLElement;
 
