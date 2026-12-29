@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.14
+
+- Keep `ws-point` layers through disconnect, reconnect, and zoom.
+
 ## 0.5.13
 
 - Add world-fit, country outlines, and place H3 layers.
