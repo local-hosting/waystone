@@ -164,6 +164,7 @@ export class MapChildElement extends BaseElement {
         if (this.map && this.map.off) {
           this.map.off('load', loadHandler);
           this.map.off('style.load', styleLoadHandler);
+          this.map.off('idle', loadHandler);
         }
         resolve(); // Resolve anyway after timeout - style might still work
       }, 2000); // Reduced timeout
@@ -171,7 +172,9 @@ export class MapChildElement extends BaseElement {
       const loadHandler = () => {
         clearTimeout(timeout);
         if (this.map && this.map.off) {
+          this.map.off('load', loadHandler);
           this.map.off('style.load', styleLoadHandler);
+          this.map.off('idle', loadHandler);
         }
         resolve();
       };
@@ -180,6 +183,8 @@ export class MapChildElement extends BaseElement {
         clearTimeout(timeout);
         if (this.map && this.map.off) {
           this.map.off('load', loadHandler);
+          this.map.off('style.load', styleLoadHandler);
+          this.map.off('idle', loadHandler);
         }
         resolve();
       };
@@ -187,6 +192,7 @@ export class MapChildElement extends BaseElement {
       if (this.map && this.map.on) {
         this.map.on('load', loadHandler);
         this.map.on('style.load', styleLoadHandler);
+        this.map.on('idle', loadHandler);
       } else {
         clearTimeout(timeout);
         resolve(); // No event system, resolve immediately
@@ -337,9 +343,11 @@ export class MapChildElement extends BaseElement {
     }
 
     this._mapReadyParent = null;
-    // Note: We don't clear _processedMapInstances here because WeakSet will automatically
-    // clean up when map instances are garbage collected. This prevents re-processing
-    // the same map instance if the element is reconnected.
+    // Disconnect removes child layers while map-pool reuse keeps `this.map`.
+    // Allow onMapReady to run again when the element reconnects.
+    if (this.map) {
+      this._processedMapInstances.delete(this.map);
+    }
   }
 
   disconnectedCallback(): void {

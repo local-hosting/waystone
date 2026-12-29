@@ -258,6 +258,9 @@ export class PointSelectRuntime extends PointLayersRuntime {
       pointEl(this).popupInstance = null;
     }
 
+    clearSelectedVisual(pointEl(this).map as any, pointEl(this).selectedLayers);
+    pointEl(this).selectedLayers = null;
+
     pointEl(this).removeMapListeners();
 
     // Cleanup layers
