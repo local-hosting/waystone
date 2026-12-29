@@ -1,35 +1,33 @@
 import type { Feature, FeatureCollection, Polygon } from 'geojson';
-import { coordinatesToH3 } from '../geometry/core';
+import { coordinatesToH3, validateH3 } from '../geometry/core';
 import { h3ToPolygon } from '../geometry/boundary';
-import { h3ResolutionFromZoom, type H3ResolutionFromZoomOptions } from '../geometry/resolution-from-zoom';
 
 export type H3Place = {
   name: string;
   lat: number;
   lng: number;
+  /** Stored H3 cell id. When set, that cell is painted as-is. */
+  h3?: string;
 };
 
-export const PLACE_H3_RESOLUTION_FROM_ZOOM: H3ResolutionFromZoomOptions = { min: 3, max: 7 };
+/** Default H3 resolution for a place cell (~1.2 km edge). */
+export const PLACE_H3_CELL_RESOLUTION = 7;
 
-export function placeH3Resolution(
-  zoom: number,
-  options: H3ResolutionFromZoomOptions = PLACE_H3_RESOLUTION_FROM_ZOOM,
-): number {
-  return h3ResolutionFromZoom(zoom, options);
+function cellForPlace(place: H3Place, resolution: number): string | null {
+  if (place.h3 && validateH3(place.h3)) return place.h3;
+  if (!Number.isFinite(place.lat) || !Number.isFinite(place.lng)) return null;
+  return coordinatesToH3(resolution)([place.lat, place.lng]);
 }
 
-/** One H3 polygon per place at the resolution for `zoom`. */
+/** One H3 polygon per place. Each place keeps the same cell at `resolution`. */
 export function placesToH3FeatureCollection(
   places: H3Place[],
-  zoom: number,
-  options?: H3ResolutionFromZoomOptions,
+  resolution: number = PLACE_H3_CELL_RESOLUTION,
 ): FeatureCollection<Polygon> {
-  const resolution = placeH3Resolution(zoom, options);
-  const toCell = coordinatesToH3(resolution);
   const features: Feature<Polygon>[] = [];
   for (const place of places) {
-    if (!Number.isFinite(place.lat) || !Number.isFinite(place.lng)) continue;
-    const cell = toCell([place.lat, place.lng]);
+    const cell = cellForPlace(place, resolution);
+    if (!cell) continue;
     const geometry = h3ToPolygon(cell);
     if (!geometry) continue;
     features.push({
