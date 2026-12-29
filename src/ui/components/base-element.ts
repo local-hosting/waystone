@@ -146,9 +146,7 @@ export class BaseElement extends HTMLElement {
       // loaded() covers children added after style.load, when isStyleLoaded()
       // is briefly false and the load listeners have already fired.
       requestAnimationFrame(() => {
-        if (this.map) {
-          callback();
-        }
+        this.runStyleReadyCallback(callback);
       });
       return;
     }
@@ -169,15 +167,17 @@ export class BaseElement extends HTMLElement {
     // dead queue. Fall back to rAF since the style must be loaded.
     if (cache.listenersSetup && cache.callbacks.size === 0) {
       requestAnimationFrame(() => {
-        if (this.map) {
-          callback();
-        }
+        this.runStyleReadyCallback(callback);
       });
       return;
     }
 
+    const ready = () => {
+      this.runStyleReadyCallback(callback);
+    };
+
     // Add callback to shared set
-    cache.callbacks.add(callback);
+    cache.callbacks.add(ready);
 
     // If listeners aren't set up yet, create shared promise and set up listeners once
     if (!cache.listenersSetup) {
@@ -185,7 +185,7 @@ export class BaseElement extends HTMLElement {
 
       cache.promise = new Promise<void>((resolve) => {
         const fireAllCallbacks = () => {
-          // We're only invoked from load/style.load handlers, so style is ready (or will be).
+          // We're only invoked from load/style.load/idle handlers, so style is ready (or will be).
           // Don't require isStyleLoaded() - MapTiler SDK may not expose it or may return false briefly.
           if (!cache || cache.callbacks.size === 0) return;
 
@@ -214,11 +214,17 @@ export class BaseElement extends HTMLElement {
           fireAllCallbacks();
         };
 
-        // Register listeners once for all elements
+        const idleHandler = () => {
+          fireAllCallbacks();
+        };
+
+        // Register listeners once for all elements. `load` fires once; later
+        // tile/style work can make loaded() false, so `idle` must also drain.
         if (this.map) {
           if (this.map.on) {
             this.map.on('load', loadHandler);
             this.map.on('style.load', styleLoadHandler);
+            this.map.on('idle', idleHandler);
           } else {
             // Fallback if 'on' method doesn't exist
             if (this.map.once) {
@@ -227,6 +233,10 @@ export class BaseElement extends HTMLElement {
               });
             }
           }
+          const alreadyLoaded = (this.map as { loaded?: () => boolean }).loaded;
+          if (typeof alreadyLoaded === 'function' && alreadyLoaded.call(this.map) === true) {
+            fireAllCallbacks();
+          }
         }
       });
 
@@ -234,10 +244,10 @@ export class BaseElement extends HTMLElement {
       // But keep this as a fallback in case the promise resolves before callback is added
       cache.promise.then(() => {
         // Callback should already be executed, but check if it wasn't
-        if (cache && cache.callbacks.has(callback)) {
+        if (cache && cache.callbacks.has(ready)) {
           try {
-            callback();
-            cache.callbacks.delete(callback);
+            ready();
+            cache.callbacks.delete(ready);
           } catch (err) {
             debug.warn('[BaseElement] Error in style-ready callback (fallback):', err);
           }
@@ -247,16 +257,22 @@ export class BaseElement extends HTMLElement {
       // Listeners already set up, just wait for existing promise
       cache.promise.then(() => {
         // Callback should already be executed, but check if it wasn't
-        if (cache && cache.callbacks.has(callback)) {
+        if (cache && cache.callbacks.has(ready)) {
           try {
-            callback();
-            cache.callbacks.delete(callback);
+            ready();
+            cache.callbacks.delete(ready);
           } catch (err) {
             debug.warn('[BaseElement] Error in style-ready callback (promise):', err);
           }
         }
       });
     }
+  }
+
+  /** Skip deferred style work after disconnect; map-pool reuse keeps `this.map`. */
+  private runStyleReadyCallback(callback: () => void): void {
+    if (!this.map || !this.isConnected) return;
+    callback();
   }
 
   async connectedCallback(): Promise<void> {

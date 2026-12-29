@@ -55,7 +55,7 @@ import { PointStyleGetters } from './point-style-getters';
 
 export class PointLayersRuntime extends PointStyleGetters {
   protected addPoint(): void {
-    if (!pointEl(this).map) return;
+    if (!pointEl(this).map || !pointEl(this).isConnected) return;
 
     // When inside ws-point-layer, don't create own source/layers; parent gathers from children
     if (pointEl(this).isInsidePointLayer) {
@@ -117,6 +117,11 @@ export class PointLayersRuntime extends PointStyleGetters {
 
     // Setup both hover and click handlers (hover always; click when pointId or pointName)
     pointEl(this).setupInteractions(featureId);
+
+    const selected = pointEl(this).safeGetAttribute('selected');
+    if (selected !== null && selected !== 'false') {
+      pointEl(this).focus();
+    }
 
     // Dispatch event
     pointEl(this).dispatchEvent(

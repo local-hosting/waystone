@@ -200,7 +200,7 @@ export class PointBase extends MapChildElement {
 
   protected override async onMapReady(): Promise<void> {
     await super.onMapReady();
-    if (!pointEl(this).map) return;
+    if (!pointEl(this).map || !pointEl(this).isConnected) return;
 
     // MapTiler may report loaded() before addSource/addLayer are safe; defer like polyline.
     pointEl(this).waitForStyleLoaded(() => pointEl(this).addPoint());
@@ -226,7 +226,7 @@ export class PointBase extends MapChildElement {
     const hadSelected = !!pointEl(this).selectedLayers;
     // Wait for new style to be ready so addSource/addLayer succeed (e.g. when switching to light, style may not be ready yet).
     pointEl(this).waitForStyleLoaded(() => {
-      if (!pointEl(this).map) return;
+      if (!pointEl(this).map || !pointEl(this).isConnected) return;
       pointEl(this).addPoint();
       if (hadSelected) {
         const lat = pointEl(this)._propLat ?? parseFloat(pointEl(this).safeGetAttribute('lat') || '');
