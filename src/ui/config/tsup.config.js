@@ -242,9 +242,25 @@ async function copyMapLibreWorkerAssets() {
   }
 }
 
+async function copyMapboxWorkerAssets() {
+  const dist = join(waystoneRoot, '../../node_modules/mapbox-gl/dist/esm');
+  if (!existsSync(dist)) return;
+  const files = readdirSync(dist).filter((name) => name.endsWith('.js') && name !== 'mapbox-gl.js');
+  for (const destDir of [
+    join(waystoneRoot, 'dist/esm/providers/mapbox-gl'),
+    join(waystoneRoot, 'dist/cjs/providers/mapbox-gl'),
+  ]) {
+    await mkdir(destDir, { recursive: true });
+    for (const file of files) {
+      await copyFile(join(dist, file), join(destDir, file));
+    }
+  }
+}
+
 async function finalizeBuild() {
   await copyThemeCss();
   await copyMapLibreWorkerAssets();
+  await copyMapboxWorkerAssets();
   await fixEsmImports(join(waystoneRoot, 'dist/esm'));
   await fixCjsRequires(join(waystoneRoot, 'dist/cjs'));
   validateDistEsmJs(join(waystoneRoot, 'dist/esm'));

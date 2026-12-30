@@ -10,3 +10,5 @@ export declare function waystoneConsumerOptimizeDepsEsbuildAliases(waystonePacka
 export declare function waystoneConsumerViteResolvePlugin(waystonePackageRoot: string): Plugin;
 /** Emit MapLibre worker files as app assets so hosts never serve `/node_modules`. */
 export declare function waystoneMapLibreWorkerPlugin(waystonePackageRoot: string): Plugin;
+/** Emit Mapbox worker files as app assets so hosts never serve `/node_modules`. */
+export declare function waystoneMapboxWorkerPlugin(waystonePackageRoot: string): Plugin;

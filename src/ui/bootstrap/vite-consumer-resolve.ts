@@ -1,8 +1,9 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { Alias, Plugin } from 'vite';
 
 const MAPLIBRE_WORKER_FILES = ['maplibre-gl-worker.mjs', 'maplibre-gl-shared.mjs'] as const;
+const MAPBOX_WORKER_DIR = 'mapbox-gl';
 
 function firstExistingPath(paths: string[]): string | null {
   for (const path of paths) {
@@ -118,15 +119,26 @@ function replacementForFind(aliases: Alias[], id: string): string | null {
 /** Pre-resolve nested map SDK ids (Vite alias alone can miss optimizeDeps edge cases). */
 export function waystoneConsumerViteResolvePlugin(waystonePackageRoot: string): Plugin {
   const aliases = waystoneConsumerViteResolveAliases(waystonePackageRoot);
-  const workerPlugin = waystoneMapLibreWorkerPlugin(waystonePackageRoot);
+  const maplibreWorkerPlugin = waystoneMapLibreWorkerPlugin(waystonePackageRoot);
+  const mapboxWorkerPlugin = waystoneMapboxWorkerPlugin(waystonePackageRoot);
   return {
     name: 'waystone-map-sdk-resolve',
     enforce: 'pre',
     resolveId(source) {
       return replacementForFind(aliases, source) ?? null;
     },
-    configureServer: workerPlugin.configureServer,
-    generateBundle: workerPlugin.generateBundle,
+    configureServer(server) {
+      const maplibreHook = maplibreWorkerPlugin.configureServer;
+      const mapboxHook = mapboxWorkerPlugin.configureServer;
+      if (typeof maplibreHook === 'function') maplibreHook.call(this, server);
+      if (typeof mapboxHook === 'function') mapboxHook.call(this, server);
+    },
+    generateBundle(options, bundle, isWrite) {
+      const maplibreHook = maplibreWorkerPlugin.generateBundle;
+      const mapboxHook = mapboxWorkerPlugin.generateBundle;
+      if (typeof maplibreHook === 'function') maplibreHook.call(this, options, bundle, isWrite);
+      if (typeof mapboxHook === 'function') mapboxHook.call(this, options, bundle, isWrite);
+    },
   };
 }
 
@@ -162,6 +174,56 @@ export function waystoneMapLibreWorkerPlugin(waystonePackageRoot: string): Plugi
           type: 'asset',
           fileName: `assets/${fileName}`,
           source: readFileSync(file),
+        });
+      }
+    },
+  };
+}
+
+function mapboxEsmDir(waystonePackageRoot: string): string | null {
+  const packageRoot = nestedPackageRoot(waystonePackageRoot, 'mapbox-gl');
+  if (!packageRoot) return null;
+  const dir = resolve(packageRoot, 'dist/esm');
+  return existsSync(dir) ? dir : null;
+}
+
+function mapboxWorkerFiles(waystonePackageRoot: string): string[] {
+  const dir = mapboxEsmDir(waystonePackageRoot);
+  if (!dir) return [];
+  return readdirSync(dir).filter((name) => name.endsWith('.js') && name !== 'mapbox-gl.js');
+}
+
+/** Emit Mapbox worker files as app assets so hosts never serve `/node_modules`. */
+export function waystoneMapboxWorkerPlugin(waystonePackageRoot: string): Plugin {
+  return {
+    name: 'waystone-mapbox-worker',
+    configureServer(server) {
+      server.middlewares.use((request, response, next) => {
+        const pathname = (request.url ?? '').split('?')[0] ?? '';
+        const marker = `/assets/${MAPBOX_WORKER_DIR}/`;
+        const index = pathname.lastIndexOf(marker);
+        if (index < 0) return next();
+        const fileName = pathname.slice(index + marker.length);
+        if (!fileName || fileName.includes('/') || fileName.includes('..')) return next();
+        const dir = mapboxEsmDir(waystonePackageRoot);
+        if (!dir) return next();
+        const file = resolve(dir, fileName);
+        if (!existsSync(file)) return next();
+        response.setHeader('Content-Type', 'text/javascript');
+        response.end(readFileSync(file));
+      });
+    },
+    generateBundle() {
+      const dir = mapboxEsmDir(waystonePackageRoot);
+      const files = mapboxWorkerFiles(waystonePackageRoot);
+      if (!dir || files.length === 0) {
+        throw new Error('Mapbox worker assets missing');
+      }
+      for (const fileName of files) {
+        this.emitFile({
+          type: 'asset',
+          fileName: `assets/${MAPBOX_WORKER_DIR}/${fileName}`,
+          source: readFileSync(resolve(dir, fileName)),
         });
       }
     },

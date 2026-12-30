@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import {
   waystoneConsumerViteResolveAliases,
   waystoneMapLibreWorkerPlugin,
+  waystoneMapboxWorkerPlugin,
 } from '../../../bootstrap/vite-consumer-resolve';
 
 const waystoneRoot = join(dirname(fileURLToPath(import.meta.url)), '../../../../..');
@@ -49,5 +50,28 @@ describe('waystoneMapLibreWorkerPlugin', () => {
       'assets/maplibre-gl-worker.mjs',
     ]);
     expect(emitted.every((asset) => !String(asset.fileName).includes('node_modules'))).toBe(true);
+  });
+});
+
+describe('waystoneMapboxWorkerPlugin', () => {
+  it('emits Mapbox worker assets without a node_modules web path', () => {
+    const plugin = waystoneMapboxWorkerPlugin(waystoneRoot);
+    const emitted: Array<{ fileName?: string }> = [];
+    plugin.generateBundle?.call(
+      {
+        emitFile(asset: { fileName?: string }) {
+          emitted.push(asset);
+          return 'id';
+        },
+      } as never,
+      {} as never,
+      {} as never,
+      false,
+    );
+    const names = emitted.map((asset) => asset.fileName).sort();
+    expect(names).toContain('assets/mapbox-gl/worker.js');
+    expect(names).toContain('assets/mapbox-gl/shared.js');
+    expect(names.every((name) => String(name).startsWith('assets/mapbox-gl/'))).toBe(true);
+    expect(names.every((name) => !String(name).includes('node_modules'))).toBe(true);
   });
 });

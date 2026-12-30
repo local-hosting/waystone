@@ -11,7 +11,12 @@ import { mapGpuCreateOptions } from '../utils/map-surface/map-gpu-budget';
 import { ensureMapboxGlCss } from '../utils/mapbox-gl-css';
 import { wrapMapResize } from '../utils/map-utils';
 import { getProviderConfig } from './registry';
-import { resolveMapboxGlRuntime, type MapboxGlRuntime } from './mapbox-gl-runtime';
+import {
+  loadMapboxModule,
+  pointMapboxWorker,
+  resolveMapboxGlRuntime,
+  type MapboxGlRuntime,
+} from './mapbox-gl-runtime';
 import { BaseUIProvider } from './types';
 import type {
   UIProviderConfig,
@@ -25,6 +30,11 @@ import { waystoneNotify } from '@local-hosting/waystone/core';
 const mapboxUiLog = waystoneNotify('mapbox');
 
 /** Vite/Rollup ESM often exports mapbox-gl with a read-only namespace `accessToken`. */
+function workerUrlFromConfig(config: UIProviderConfig | null | undefined): string | undefined {
+  const workerUrl = config?.workerUrl;
+  return typeof workerUrl === 'string' && workerUrl.trim() ? workerUrl.trim() : undefined;
+}
+
 function trySetMapboxAccessToken(sdk: unknown, token: string | undefined): void {
   if (!token || sdk == null || typeof sdk !== 'object') return;
   try {
@@ -58,6 +68,7 @@ export class MapboxUIProvider extends BaseUIProvider {
 
     // Return resolved promise if already loaded
     if (this.sdk) {
+      pointMapboxWorker(this.sdk, { workerUrl: workerUrlFromConfig(config) });
       return;
     }
 
@@ -67,6 +78,8 @@ export class MapboxUIProvider extends BaseUIProvider {
     if (globalSdk) {
       try {
         this.sdk = resolveMapboxGlRuntime(globalSdk);
+        pointMapboxWorker(globalSdk, { workerUrl: workerUrlFromConfig(config) });
+        pointMapboxWorker(this.sdk, { workerUrl: workerUrlFromConfig(config) });
         trySetMapboxAccessToken(this.sdk, config?.accessToken);
         return;
       } catch {
@@ -77,12 +90,7 @@ export class MapboxUIProvider extends BaseUIProvider {
     // Load SDK dynamically
     this.sdkLoadPromise = (async () => {
       try {
-        let mapboxgl: MapboxGlRuntime;
-        try {
-          mapboxgl = resolveMapboxGlRuntime(await import('mapbox-gl'));
-        } catch {
-          mapboxgl = resolveMapboxGlRuntime(await import('mapbox-gl/esm'));
-        }
+        const mapboxgl = await loadMapboxModule({ workerUrl: workerUrlFromConfig(config) });
 
         trySetMapboxAccessToken(mapboxgl, config?.accessToken);
 
@@ -119,6 +127,12 @@ export class MapboxUIProvider extends BaseUIProvider {
       throw new Error('Mapbox access token is required. Call initialize() with accessToken first.');
     }
     trySetMapboxAccessToken(this.sdk, accessToken);
+    pointMapboxWorker(this.sdk, {
+      workerUrl: workerUrlFromConfig({
+        ...(getProviderConfig('mapbox') || {}),
+        ...(this.config || {}),
+      }),
+    });
 
     // Build style: theme-keyed / configured style URL wins over stock Mapbox theme names.
     let style = options.style;

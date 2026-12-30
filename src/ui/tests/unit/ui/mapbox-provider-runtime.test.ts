@@ -10,8 +10,8 @@ const source = readFileSync(
 
 describe('MapboxUIProvider sdk resolution', () => {
   it('normalizes mapbox-gl import interop before calling Map constructor', () => {
-    expect(source).toMatch(/resolveMapboxGlRuntime/);
-    expect(source).toMatch(/mapbox-gl\/esm/);
+    expect(source).toMatch(/loadMapboxModule/);
+    expect(source).toMatch(/pointMapboxWorker/);
     expect(source).toMatch(/typeof this\.sdk\.Map !== 'function'/);
   });
 });

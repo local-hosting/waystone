@@ -2,7 +2,7 @@ import { defineConfig, loadEnv } from 'vite';
 import { dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { ensureWaystoneSelfLink } from './scripts/link-self-for-dev.mjs';
-import { waystoneMapLibreWorkerPlugin } from './src/ui/bootstrap/vite-consumer-resolve.ts';
+import { waystoneMapboxWorkerPlugin, waystoneMapLibreWorkerPlugin } from './src/ui/bootstrap/vite-consumer-resolve.ts';
 
 const repoRoot = dirname(fileURLToPath(import.meta.url));
 ensureWaystoneSelfLink();
@@ -28,7 +28,7 @@ export default defineConfig(({ mode }) => {
       outDir: resolve(repoRoot, 'demo-dist'),
       emptyOutDir: true,
     },
-    plugins: [waystoneMapLibreWorkerPlugin(repoRoot), {
+    plugins: [waystoneMapLibreWorkerPlugin(repoRoot), waystoneMapboxWorkerPlugin(repoRoot), {
       name: 'waystone-demo-env',
       configureServer(server) {
         server.middlewares.use('/__waystone-env', (_request, response) => {

@@ -25,6 +25,8 @@ export interface UIProviderConfig {
   pmtilesUrl?: string;
   /** Optional URL to load MapTiler SDK from (e.g. external script URL). Script must set window.maptilersdk. */
   sdkScriptUrl?: string;
+  /** Absolute or site-root URL of the map SDK worker when the host bundles the library. */
+  workerUrl?: string;
   /** MapLibre transformRequest — rewrite tile/style URLs (e.g. dev proxy for referrer-restricted keys). */
   transformRequest?: (
     url: string,
@@ -58,6 +60,8 @@ export interface MapboxUIProviderConfig extends UIProviderConfig {
   accessToken?: string;
   styleUrl?: string;
   styleUrls?: UIProviderConfig['styleUrls'];
+  /** Absolute or site-root URL of Mapbox `worker.js` when the host bundles the SDK. */
+  workerUrl?: string;
 }
 
 export interface ProtomapsUIProviderConfig extends UIProviderConfig {
