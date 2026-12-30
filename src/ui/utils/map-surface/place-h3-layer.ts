@@ -1,3 +1,4 @@
+import { padBounds } from '@local-hosting/waystone/core/bounds';
 import {
   boundsForH3FeatureCollection,
   PLACE_H3_CELL_RESOLUTION,
@@ -8,6 +9,7 @@ import {
   createH3GridLayerController,
   type H3GridLayerMap,
 } from './h3-grid-layer-controller';
+import { fitWorldBounds } from './fit-world-bounds';
 
 export type PlaceH3LayerOptions = {
   sourceId?: string;
@@ -16,6 +18,11 @@ export type PlaceH3LayerOptions = {
   fillOpacity?: number;
   resolution?: number;
   legacyLayerIds?: readonly string[];
+};
+
+export type PlaceH3FitOptions = PlaceH3LayerOptions & {
+  duration?: number;
+  padding?: number;
 };
 
 export type PlaceH3MapElement = HTMLElement & {
@@ -99,4 +106,22 @@ export function paintPlaceH3Cells(
   const controller = gridController(element, options);
   controller.setData(map, placesToH3FeatureCollection(places, layerResolution(element, options)));
   controller.ensureLayers(map);
+}
+
+/** Frame the map on the H3 cells for these places, including a single city. */
+export function fitPlaceH3Cells(
+  element: PlaceH3MapElement,
+  places: H3Place[],
+  options?: PlaceH3FitOptions,
+): void {
+  if (!places.length) return;
+  const bounds = placeH3Bounds(places, {
+    ...options,
+    resolution: layerResolution(element, options),
+  });
+  if (!bounds) return;
+  fitWorldBounds(element, padBounds(bounds), {
+    duration: options?.duration ?? 0,
+    padding: options?.padding ?? 28,
+  });
 }
