@@ -61,6 +61,137 @@ describe('searchPlacesWithGeocodeFallback', () => {
     expect(results).toHaveLength(1);
   });
 
+  it('prepends a matching city geocode when venue hits do not name that city', async () => {
+    placeSearch.mockResolvedValue([
+      {
+        id: 'fsq:betim',
+        name: 'Betinho do Sanduiche',
+        address: 'Betim, MG',
+        location: [-44.198, -19.954],
+      },
+    ]);
+    geocode.mockResolvedValue({
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          id: 'san-antonio-tx',
+          place_type: ['municipality'],
+          geometry: { type: 'Point', coordinates: [-98.495, 29.425] },
+          properties: {
+            name: 'San Antonio',
+            place_name: 'San Antonio, Texas, United States',
+          },
+        },
+      ],
+    });
+
+    const results = await searchPlacesWithGeocodeFallback({
+      query: 'San Antonio',
+      placeSearch: { foursquareApiKey: 'fsq' },
+      maptilerApiKey: 'mt',
+    });
+
+    expect(results[0]).toEqual({
+      id: 'san-antonio-tx',
+      name: 'San Antonio',
+      address: 'San Antonio, Texas, United States',
+      location: [-98.495, 29.425],
+    });
+    expect(results[1]).toEqual(
+      expect.objectContaining({
+        name: 'Betinho do Sanduiche',
+      }),
+    );
+  });
+
+  it('keeps venue hits when geocode only finds a same-named county', async () => {
+    placeSearch.mockResolvedValue([
+      {
+        id: 'fsq:cafe',
+        name: 'HeBrews Cafe',
+        address: 'Glen Elder, KS',
+        location: [-98.3, 39.5],
+      },
+    ]);
+    geocode.mockResolvedValue({
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          id: 'coffee-ga',
+          place_type: ['county'],
+          geometry: { type: 'Point', coordinates: [-82.8, 31.5] },
+          properties: {
+            name: 'Coffee',
+            place_name: 'Coffee, Georgia, United States',
+          },
+        },
+      ],
+    });
+
+    const results = await searchPlacesWithGeocodeFallback({
+      query: 'coffee',
+      placeSearch: { foursquareApiKey: 'fsq' },
+      maptilerApiKey: 'mt',
+    });
+
+    expect(results[0]).toEqual(
+      expect.objectContaining({
+        name: 'HeBrews Cafe',
+      }),
+    );
+  });
+
+  it('starts geocode before venue search resolves', async () => {
+    let releaseVenues: ((rows: Array<{ id: string; name: string; location: [number, number] }>) => void) | undefined;
+    placeSearch.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          releaseVenues = resolve;
+        }),
+    );
+    geocode.mockResolvedValue({
+      type: 'FeatureCollection',
+      features: [],
+    });
+
+    const pending = searchPlacesWithGeocodeFallback({
+      query: 'market',
+      placeSearch: { foursquareApiKey: 'fsq' },
+      maptilerApiKey: 'mt',
+    });
+
+    await vi.waitFor(() => {
+      expect(geocode).toHaveBeenCalled();
+    });
+    expect(releaseVenues).toBeTypeOf('function');
+    releaseVenues?.([
+      { id: 'fsq:1', name: 'Central Market', location: [-97.74, 30.26] },
+    ]);
+
+    await expect(pending).resolves.toEqual([
+      { id: 'fsq:1', name: 'Central Market', location: [-97.74, 30.26] },
+    ]);
+  });
+
+  it('returns venue hits when geocode fails', async () => {
+    placeSearch.mockResolvedValue([
+      { id: 'fsq:1', name: 'Central Market', location: [-97.74, 30.26] },
+    ]);
+    geocode.mockRejectedValue(new Error('geocode unavailable'));
+
+    const results = await searchPlacesWithGeocodeFallback({
+      query: 'market',
+      placeSearch: { foursquareApiKey: 'fsq' },
+      maptilerApiKey: 'mt',
+    });
+
+    expect(results).toEqual([
+      { id: 'fsq:1', name: 'Central Market', location: [-97.74, 30.26] },
+    ]);
+  });
+
   it('falls back to geocode when venue search is empty', async () => {
     placeSearch.mockResolvedValue([]);
     geocode.mockResolvedValue({
