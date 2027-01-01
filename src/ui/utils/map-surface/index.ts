@@ -11,6 +11,7 @@ export * from './map-events';
 export * from './map-gpu-budget';
 export * from './map-semantic-events';
 export * from './map-terrain-disable';
+export * from './map-style-document';
 export * from './map-utils';
 export * from './map-viewport';
 export * from './popup-close-reason';

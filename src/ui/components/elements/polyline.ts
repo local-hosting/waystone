@@ -13,6 +13,7 @@ import { lineLengthMeters } from '@local-hosting/waystone/core';
 import { getBounds } from '@local-hosting/waystone/core/bounds';
 import { getCSSVariable } from '../../utils/theme';
 import { buildRouteProgressGradient } from '../../utils/map-surface/route-progress-gradient';
+import { readMapStyleLoaded } from '../../utils/map-surface/map-style-document';
 import type { Bounds } from '@local-hosting/waystone/core/types';
 import type { MapEvent } from '../../providers/types';
 
@@ -73,7 +74,7 @@ export class PolylineElement extends MapChildElement {
 
   private createPolyline(): void {
     if (!this.map || !this.visible || !this.points) return;
-    if (typeof this.map.isStyleLoaded === 'function' && !this.map.isStyleLoaded()) {
+    if (typeof this.map.isStyleLoaded === 'function' && !readMapStyleLoaded(this.map)) {
       this.map.once?.('idle', () => this.createPolyline());
       return;
     }

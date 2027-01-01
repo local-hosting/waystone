@@ -2,6 +2,8 @@
  * Tear down waystone / MapTiler terrain and hillshade on a flat map.
  */
 
+import { readMapStyleLoaded } from './map-style-document';
+
 export const WAYSTONE_TERRAIN_SOURCE_IDS = ['ws-terrain-dem', 'maptiler-terrain'] as const;
 export const WAYSTONE_HILLSHADE_LAYER_ID = 'ws-hillshade-layer';
 export const WAYSTONE_HILLSHADE_SOURCE_ID = 'ws-hillshade';
@@ -26,7 +28,7 @@ const guardByMap = new WeakMap<object, () => void>();
 function styleReadyForTerrainTeardown(map: TerrainMap | null | undefined): boolean {
   if (!map) return false;
   if (typeof map.isStyleLoaded !== 'function') return true;
-  return map.isStyleLoaded();
+  return readMapStyleLoaded(map);
 }
 
 /** Keep the map flat (zero pitch, no 3D relief). */

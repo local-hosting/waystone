@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   bindMapMoveendUrlSync,
   buildHashFromGeohash,
+  buildHashFromState,
   clampMapZoom,
   parseGeohashUrlHash,
   sanitizeMapHashFlatView,
@@ -18,6 +19,18 @@ describe('map url sync helpers', () => {
     window.location.hash = '#map=5/40/-90/30/45';
     sanitizeMapHashFlatView({ terrainEnabled: false });
     expect(window.location.hash).toBe('#map=5/40/-90');
+  });
+
+  it('keeps pitch and bearing in #map= hashes when they are 0', () => {
+    expect(
+      buildHashFromState({
+        zoom: 5,
+        lat: 40,
+        lng: -90,
+        pitch: 0,
+        bearing: 0,
+      }),
+    ).toBe('#map=5/40/-90/0/0');
   });
 
   it('bindMapMoveendUrlSync updates hash on moveend', () => {
@@ -38,7 +51,7 @@ describe('map url sync helpers', () => {
     const handle = bindMapMoveendUrlSync(map);
     map.handlers.moveend();
     vi.advanceTimersByTime(300);
-    expect(window.location.hash).toBe('#map=5/40/-90');
+    expect(window.location.hash).toBe('#map=5/40/-90/0/0');
     handle.unbind();
     vi.useRealTimers();
   });
@@ -54,5 +67,10 @@ describe('map url sync helpers', () => {
       pitch: 10,
       bearing: 20,
     })).toBe('#geohash=dr5regw3p9/5/10/20');
+    expect(buildHashFromGeohash('dr5regw3p9', {
+      zoom: 5,
+      pitch: 0,
+      bearing: 0,
+    })).toBe('#geohash=dr5regw3p9/5/0/0');
   });
 });

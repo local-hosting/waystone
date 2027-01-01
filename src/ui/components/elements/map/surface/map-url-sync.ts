@@ -48,9 +48,7 @@ export function buildHashFromGeohash(
   const zoom = Math.round(state.zoom * 100) / 100;
   const pitch = Math.round(state.pitch * 10) / 10;
   const bearing = Math.round(state.bearing * 10) / 10;
-  let hash = `#geohash=${geohash}/${zoom}`;
-  if (pitch !== 0 || bearing !== 0) hash += `/${pitch}/${bearing}`;
-  return hash;
+  return `#geohash=${geohash}/${zoom}/${pitch}/${bearing}`;
 }
 
 /** Clamp zoom to optional ws-map min-zoom / max-zoom navigation limits. */
@@ -102,9 +100,7 @@ export function parseUrlHashState(): UrlHashState | null {
   }
 }
 
-/**
- * Build hash string from state (only include pitch/bearing if non-zero).
- */
+/** Build `#map=zoom/lat/lng/pitch/bearing` from the current camera. */
 export function buildHashFromState(state: UrlHashState): string {
   const roundedZoom = Math.round(state.zoom * 100) / 100;
   const roundedLat = Math.round(state.lat * 100000) / 100000;
@@ -112,11 +108,7 @@ export function buildHashFromState(state: UrlHashState): string {
   const roundedPitch = Math.round(state.pitch * 10) / 10;
   const roundedBearing = Math.round(state.bearing * 10) / 10;
 
-  let hashString = `#map=${roundedZoom}/${roundedLat}/${roundedLng}`;
-  if (roundedPitch !== 0 || roundedBearing !== 0) {
-    hashString += `/${roundedPitch}/${roundedBearing}`;
-  }
-  return hashString;
+  return `#map=${roundedZoom}/${roundedLat}/${roundedLng}/${roundedPitch}/${roundedBearing}`;
 }
 
 /**

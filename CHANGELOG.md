@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.15
+
+- Skip Mapbox `isStyleLoaded()` until a style document exists, so map boot and HMR teardown no longer warn.
+
 ## 0.5.14
 
 - Keep `ws-point` layers through disconnect, reconnect, and zoom.

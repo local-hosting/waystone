@@ -74,6 +74,7 @@ import {
   waitUntilCanCreateMap,
 } from './lifecycle/map-freeze';
 import { safeResizeMap } from '../../../utils/map-utils';
+import { readMapStyleLoaded } from '../../../utils/map-surface/map-style-document';
 import { resolveEmbedPointScale } from '../../../utils/embed-point-scale';
 import {
   filterPoints as filterPointsFn,
@@ -150,7 +151,7 @@ export class MapPublicQuery extends MapPublicNav {
     const isStyleReady = (): boolean => {
       if (!this.map) return false;
       const m = this.map as { isStyleLoaded?: () => boolean; getStyle?: () => unknown };
-      if (typeof m.isStyleLoaded === 'function' && !m.isStyleLoaded()) return false;
+      if (typeof m.isStyleLoaded === 'function' && !readMapStyleLoaded(m)) return false;
       const style = typeof m.getStyle === 'function' ? m.getStyle() : null;
       return style != null;
     };
@@ -176,7 +177,7 @@ export class MapPublicQuery extends MapPublicNav {
           const ready = isStyleReady();
           if (!fromTimeout && !ready) {
             debug.log('dispatchReadd: style not ready, skipping dispatch', {
-              isStyleLoaded: (this.map as any)?.isStyleLoaded?.(),
+              isStyleLoaded: readMapStyleLoaded(this.map as never),
             });
             return;
           }
