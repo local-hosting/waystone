@@ -74,6 +74,7 @@ import {
   waitUntilCanCreateMap,
 } from './lifecycle/map-freeze';
 import { safeResizeMap } from '../../../utils/map-utils';
+import { readMapStyleLoaded } from '../../../utils/map-surface/map-style-document';
 import { resolveEmbedPointScale } from '../../../utils/embed-point-scale';
 import {
   filterPoints as filterPointsFn,
@@ -399,7 +400,7 @@ export class MapChildrenTrack extends MapPublicQuery {
       // Check if style is loaded - if not, map is still loading
       if (
         typeof (this.map as any).isStyleLoaded === 'function' &&
-        !(this.map as any).isStyleLoaded()
+        !readMapStyleLoaded(this.map as never)
       ) {
         return true;
       }

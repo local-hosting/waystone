@@ -3,6 +3,7 @@
  */
 
 import type { FeatureCollection, Polygon } from 'geojson';
+import { readMapStyleLoaded } from './map-style-document';
 
 export type H3GridLayerMap = {
   getSource?(id: string): { setData?: (data: FeatureCollection) => void } | undefined;
@@ -53,7 +54,7 @@ export function createH3GridLayerController(spec: H3GridLayerPaintSpec) {
     };
     if (
       typeof styleMap.isStyleLoaded === 'function' &&
-      !styleMap.isStyleLoaded()
+      !readMapStyleLoaded(styleMap)
     ) {
       if (!retryPending && styleMap.once) {
         retryPending = true;

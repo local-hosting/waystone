@@ -3,6 +3,8 @@
  * do not drop venues, selection badges, hover clones, etc.
  */
 
+import { readMapStyleLoaded } from '../../../../utils/map-surface/map-style-document'
+
 export type StyleOverlaySpec = {
   sources?: Record<string, unknown>
   layers?: Array<{ id: string; source?: string; [key: string]: unknown }>
@@ -97,7 +99,7 @@ export function setMapStyleOnceReady(
 
   let loaded = true
   try {
-    loaded = typeof map.isStyleLoaded !== 'function' || map.isStyleLoaded()
+    loaded = typeof map.isStyleLoaded !== 'function' || readMapStyleLoaded(map)
   } catch {
     loaded = false
   }
