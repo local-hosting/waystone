@@ -52,6 +52,7 @@ import {
 import { mapEl } from './map-el';
 import { clampMapZoom } from './map-url-sync';
 import { bindMapScrollZoom } from './map-scroll-select';
+import { readMapStyleLoaded } from '../../../utils/map-surface/map-style-document';
 
 /** How long a detached ws-map keeps its map before releasing WebGL. */
 const DETACHED_FREEZE_GRACE_MS = 300;
@@ -488,13 +489,9 @@ export class MapConnectedInit extends MapBase {
       mapEl(this).ensureValidMapStyleAfterLoad();
 
       // Check if map is already loaded (style might load synchronously or very fast)
-      // Use try-catch because isStyleLoaded may access properties that don't exist yet
       let styleAlreadyLoaded = false;
       try {
-        const isStyleLoaded = (this.map as { isStyleLoaded?: () => boolean }).isStyleLoaded;
-        if (isStyleLoaded && this.map) {
-          styleAlreadyLoaded = isStyleLoaded.call(this.map);
-        }
+        styleAlreadyLoaded = this.map ? readMapStyleLoaded(this.map) : false;
       } catch {
         // Map not ready yet, will wait for load event
         styleAlreadyLoaded = false;

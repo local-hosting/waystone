@@ -18,6 +18,7 @@ import { createWaystoneLogger } from '../../../utils/logger';
 import { PopupElement } from '../popup/popup';
 import { readFirstPointCoordinatesFromGeoJsonSource } from '../../../utils/geojson-source-options';
 import { applyPointPaintProperties } from './point-style';
+import { readMapStyleLoaded } from '../../../utils/map-surface/map-style-document';
 import { createPointLayers as createPointLayersFn, type PointMapLike } from './point-layers';
 import {
   applySelectedVisual as applySelectedVisualFn,
@@ -309,7 +310,7 @@ export class PointLayersRuntime extends PointStyleGetters {
     pointEl(this).mapClickHandler = (e: MapEvent) => {
       if (!pointEl(this).map || !pointEl(this).layerId) return;
       if (!pointEl(this).map.getLayer?.(pointEl(this).layerId)) return;
-      if (typeof pointEl(this).map.isStyleLoaded === 'function' && !pointEl(this).map.isStyleLoaded()) return;
+      if (typeof pointEl(this).map.isStyleLoaded === 'function' && !readMapStyleLoaded(pointEl(this).map)) return;
       if (!e.point || !pointEl(this).map.queryRenderedFeatures) return;
 
       let features: MapRenderedFeature[] = [];

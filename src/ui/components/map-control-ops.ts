@@ -3,6 +3,8 @@
  * Always invoke via `.call(map, …)` — never extract and call unbound.
  */
 
+import { readMapStyleLoaded } from '../utils/map-surface/map-style-document';
+
 export type MapWithControls = {
   removeControl?: (control: unknown) => void;
   addControl?: (control: unknown, position: string) => void;
@@ -11,6 +13,7 @@ export type MapWithControls = {
   _controls?: unknown[];
   getRoll?: () => number;
   getCanvas?: () => unknown;
+  getStyle?: () => unknown;
   isStyleLoaded?: () => boolean | void;
   _transform?: unknown;
   transform?: unknown;
@@ -26,7 +29,7 @@ export function mapSupportsAddControl(map: MapWithControls): boolean {
  * still accepts controls once the canvas exists, including while the camera moves.
  */
 export function mapControlSurfaceReady(map: MapWithControls): boolean {
-  if (typeof map.isStyleLoaded === 'function' && map.isStyleLoaded() === true) return true;
+  if (readMapStyleLoaded(map)) return true;
   const nested = map._map;
   const transform = map._transform || map.transform || nested?._transform || nested?.transform;
   if (transform) return true;

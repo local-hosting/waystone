@@ -23,6 +23,9 @@ import type { Feature } from '@local-hosting/waystone/core/types';
 import type { IsochroneOptions } from '@local-hosting/waystone/service/types';
 import { getServiceForCapability } from '@local-hosting/waystone/service/registry';
 import { resolveMapPixelRatio, type MapGpuPauseTarget } from './map-gpu-budget';
+import { readMapStyleLoaded } from './map-style-document';
+
+export { mapHasStyleDocument, readMapStyleLoaded } from './map-style-document';
 
 export {
   DEFAULT_MAP_MAX_TILE_CACHE_SIZE,
@@ -208,10 +211,8 @@ export function onMapUnfreezeInContainer(
  * @throws Error if timeout is reached or map is invalid
  */
 function isMapStyleLoadedNow(map: MapInstance): boolean {
-  const isStyleLoaded = (map as { isStyleLoaded?: () => boolean }).isStyleLoaded;
-  if (typeof isStyleLoaded === 'function') {
-    return isStyleLoaded.call(map);
-  }
+  if (readMapStyleLoaded(map)) return true;
+  if (typeof map.isStyleLoaded === 'function') return false;
   const getStyle = (map as { getStyle?: () => unknown }).getStyle;
   return typeof getStyle === 'function' && getStyle.call(map) != null;
 }
@@ -318,7 +319,7 @@ export function waitForMapStyleLoaded(
  */
 export function isMapStyleLoaded(map: MapInstance | null): boolean {
   if (!map) return false;
-  return typeof map.isStyleLoaded === 'function' ? map.isStyleLoaded() : false;
+  return readMapStyleLoaded(map);
 }
 
 // ============================================================================
@@ -348,7 +349,7 @@ export function isMapStyleLoaded(map: MapInstance | null): boolean {
 export function isMapUsable(map: MapInstance | null | undefined): boolean {
   if (!map) return false;
   try {
-    if (typeof map.isStyleLoaded === 'function' && !map.isStyleLoaded()) {
+    if (typeof map.isStyleLoaded === 'function' && !readMapStyleLoaded(map)) {
       return false;
     }
     const style = map.getStyle?.();

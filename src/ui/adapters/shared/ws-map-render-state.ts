@@ -1,8 +1,5 @@
 import type { WsMapElement } from './types';
-
-type MapStyleLike = {
-  isStyleLoaded?: () => boolean;
-};
+import { readMapStyleLoaded } from '../../utils/map-surface/map-style-document';
 
 export function getWsMapInstance(element: WsMapElement | null | undefined): unknown {
   try {
@@ -18,10 +15,6 @@ export function isWsMapRenderable(
   map: unknown
 ): { styleLoaded: boolean; hasCanvas: boolean; ready: boolean } {
   const hasCanvas = Boolean(element.querySelector('canvas'));
-  const styleLoaded = Boolean(
-    map &&
-      typeof (map as MapStyleLike).isStyleLoaded === 'function' &&
-      (map as MapStyleLike).isStyleLoaded?.()
-  );
+  const styleLoaded = Boolean(map && readMapStyleLoaded(map as never));
   return { styleLoaded, hasCanvas, ready: Boolean(map && (styleLoaded || hasCanvas)) };
 }

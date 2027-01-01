@@ -17,6 +17,7 @@ type MapStyleLike = {
 
 import { buildMaptilerStyleUrl } from '@local-hosting/waystone/ui/config/tile-cdn';
 import { isReservedMapStyleImageId } from '../../../../utils/map-surface/map-style-images';
+import { readMapStyleLoaded } from '../../../../utils/map-surface/map-style-document';
 import { mapStyleSwapOptions } from './preserve-custom-style-overlays';
 
 const defaultStyleUrl = (apiKey: string) => buildMaptilerStyleUrl('dataviz-dark', apiKey);
@@ -55,10 +56,10 @@ export function checkAndUpdateStyle(
 
     const validStyle = defaultStyleUrl(apiKey);
     const swapOpts = mapStyleSwapOptions();
-    if (typeof map.isStyleLoaded === 'function' && !map.isStyleLoaded()) {
+    if (typeof map.isStyleLoaded === 'function' && !readMapStyleLoaded(map)) {
       map.once?.('load', () => {
         try {
-          if (map.isStyleLoaded?.()) {
+          if (readMapStyleLoaded(map)) {
             map.setStyle?.(validStyle, swapOpts);
           }
         } catch {
@@ -93,7 +94,7 @@ export function ensureValidMapStyleAfterLoad(
     }, 0);
   };
 
-  if (typeof map.isStyleLoaded === 'function' && map.isStyleLoaded()) {
+  if (readMapStyleLoaded(map)) {
     checkAndSet();
   } else {
     map.once?.('load', checkAndSet);
